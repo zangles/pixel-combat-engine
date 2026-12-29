@@ -1,0 +1,811 @@
+import { crearAzar, semillaNueva } from "./azar.ts";
+import { codificar, decodificar } from "./codigo.ts";
+import { COMPORTAMIENTOS, HABITUAL, type IdComportamiento } from "./comportamientos.ts";
+import { aislados, COSTOS, despliegueInicial, disponible, lugarSugerido, medidas, PRESUPUESTO, ubicar } from "./despliegue.ts";
+import { Dibujo } from "./dibujo.ts";
+import { EDIFICIOS, NIVEL_MAXIMO, type Edificio, type IdEdificio } from "./edificios.ts";
+import { generarConEdificios, RASGOS, recetaDe, ZONAS, type Pedido, type Rasgo } from "./generador.ts";
+import { AZUL, Batalla, CONFIG, DT, ROJO, type Bando, TIPOS, VERSION_MOTOR, type Bloque, type Despliegue, type Tipo } from "./motor.ts";
+import { agrupar, ATRIBUTOS, IDS_ATRIBUTOS, leerModificadores, type FichaAtributo, type IdAtributo, type Modificador } from "./modificadores.ts";
+import { ALTURA_MAXIMA, SUELO, Terreno, TERRENOS, type TipoTerreno } from "./terreno.ts";
+import { COLORES, ICONOS, NOMBRES, tonoAltura, VISTA_TERRENO } from "./unidades.ts";
+
+const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+const campo = $<HTMLCanvasElement>("campo");
+const dibujo = new Dibujo(campo);
+const principal = $<HTMLButtonElement>("principal");
+const pausa = $<HTMLButtonElement>("pausa");
+const parejo = $<HTMLButtonElement>("parejo");
+const velocidades = [...document.querySelectorAll<HTMLButtonElement>("[data-vel]")];
+const vaciar = $<HTMLButtonElement>("vaciar");
+const paleta = $("paleta");
+const fantasma = $("fantasma");
+const AYUDA = "Arrastrá batallones al campo o tocalos para sumarlos. Tocá uno del campo para elegir cómo se comporta; sacalo del mapa para quitarlo.";
+const GUARDADO = "anverso-despliegue";
+const GUARDADO_TERRENO = "anverso-terreno";
+const GUARDADO_ALTURA = "anverso-altura";
+const GUARDADO_PEDIDO = "anverso-pedido";
+const GUARDADO_MARCAS = "anverso-marcas";
+const GUARDADO_EFECTOS = "anverso-efectos";
+const IDS_EDIFICIOS = Object.keys(EDIFICIOS) as IdEdificio[];
+
+let despliegue = recuperar() ?? despliegueInicial(CONFIG);
+let terreno = recuperarTerreno() ?? new Terreno(CONFIG.ancho, CONFIG.alto);
+/** Lo que se le pide al generador. */
+let pedido: Pedido = recuperarPedido() ?? { zona: "Valdepuente", semilla: "1", exigencias: {}, simetrico: false };
+/** Decide el desorden inicial de cada batalla. Con la misma, sale identica. */
+let semillaCombate = semillaNueva();
+let modo: "tropas" | "terreno" | "efectos" = "tropas";
+/** Ventajas y desventajas de cada bando. */
+let efectos: [Modificador[], Modificador[]] = recuperarEfectos();
+/** A que tropa se le estan editando; undefined = a todas. */
+let destino: Tipo | undefined;
+/** Lo que deja el pincel: un tipo de terreno o una altura. */
+let tinta: { tipo: TipoTerreno } | { altura: number } = { tipo: 1 };
+let suave = true;
+let radio = 6;
+let espejar = false;
+/** Ultimo punto pintado, mientras se arrastra el pincel. */
+let trazo: { puntero: number; x: number; y: number } | null = null;
+let pincel: { x: number; y: number; radio: number } | null = null;
+let batalla: Batalla;
+let desplegando = true;
+let corriendo = true;
+let velocidad = 1;
+let acumulado = 0;
+let ultimo = 0;
+/** Bloque en la mano. ox, oy: distancia del puntero a su centro. desde: donde se lo toco, hasta que empieza a moverse. */
+let agarre: { bando: Bando; bloque: Bloque; ox: number; oy: number; puntero: number; desde?: [number, number] } | null = null;
+/** Batallon con el menu abierto. */
+let elegido: { bando: Bando; bloque: Bloque } | null = null;
+/** Batallon al que se le esta marcando el punto a defender. Mientras tanto la bandera sigue al puntero. */
+let marcando: { bloque: Bloque; previo: Bloque["puesto"] } | null = null;
+/** Bandera que se esta arrastrando. */
+let bandera: { bloque: Bloque; puntero: number } | null = null;
+let informado = false;
+
+function batallon(tipo: Tipo): Bloque {
+  return { tipo, soldados: CONFIG.soldadosPorBloque[tipo], x: 0, y: 0, comportamiento: HABITUAL[tipo] };
+}
+
+/** El despliegue se recuerda en este navegador; si no se puede leer, se arranca del parejo. */
+function recuperar(): Despliegue | null {
+  try {
+    return leerDespliegue(JSON.parse(localStorage.getItem(GUARDADO)!));
+  } catch {
+    return null;
+  }
+}
+
+/** Valida un despliegue que viene de afuera. */
+function leerDespliegue(leido: Bloque[][]): Despliegue | null {
+  try {
+    const d: Despliegue = [[], []];
+    for (const bando of [AZUL, ROJO] as const) {
+      for (const { tipo, x, y, comportamiento, puesto } of leido[bando]) {
+        if (!TIPOS.includes(tipo) || !Number.isFinite(x) || !Number.isFinite(y)) return null;
+        const b = batallon(tipo);
+        if (Object.hasOwn(COMPORTAMIENTOS, comportamiento ?? "")) b.comportamiento = comportamiento;
+        if (b.comportamiento === "guardia" && Number.isFinite(puesto?.x) && Number.isFinite(puesto?.y)) b.puesto = { x: puesto!.x, y: puesto!.y };
+        ubicar(d[bando], bando, b, x, y, CONFIG);
+      }
+    }
+    return d;
+  } catch {
+    return null;
+  }
+}
+
+function recuperarTerreno(): Terreno | null {
+  try {
+    // Los mapas guardados antes no tienen altura ni marcas.
+    return leerTerreno(localStorage.getItem(GUARDADO_TERRENO)!, localStorage.getItem(GUARDADO_ALTURA), JSON.parse(localStorage.getItem(GUARDADO_MARCAS) ?? "[]"));
+  } catch {
+    return null;
+  }
+}
+
+/** Valida un mapa que viene de afuera. */
+function leerTerreno(tipos: string, guardadas: string | null, marcas: unknown): Terreno | null {
+  try {
+    const casillas = Uint8Array.from(tipos, Number);
+    const alturas = guardadas ? Uint8Array.from(guardadas, Number) : undefined;
+    if (!casillas.every((c) => (TERRENOS as readonly number[]).includes(c)) || alturas?.some((h) => h > ALTURA_MAXIMA)) return null;
+    const t = new Terreno(CONFIG.ancho, CONFIG.alto, casillas, alturas);
+    if (Array.isArray(marcas)) t.marcas = marcas.filter((m) => (m.bando === 0 || m.bando === 1) && Number.isFinite(m.x) && Number.isFinite(m.y));
+    return t;
+  } catch {
+    return null;
+  }
+}
+
+function recuperarEfectos(): [Modificador[], Modificador[]] {
+  try {
+    return leerEfectos(JSON.parse(localStorage.getItem(GUARDADO_EFECTOS) ?? "[]"));
+  } catch {
+    return [[], []];
+  }
+}
+
+function leerEfectos(e: unknown): [Modificador[], Modificador[]] {
+  return Array.isArray(e) ? [agrupar(leerModificadores(e[0])), agrupar(leerModificadores(e[1]))] : [[], []];
+}
+
+function recuperarPedido(): Pedido | null {
+  try {
+    return leerPedido(JSON.parse(localStorage.getItem(GUARDADO_PEDIDO)!));
+  } catch {
+    return null;
+  }
+}
+
+function leerPedido(p: any): Pedido | null {
+  try {
+    if (!Object.hasOwn(ZONAS, p.zona)) return null;
+    const exigencias = Object.fromEntries(RASGOS.filter((r) => typeof p.exigencias?.[r] === "boolean").map((r) => [r, p.exigencias[r]]));
+    const nivel = (n: unknown) => (Number.isInteger(n) ? Math.max(0, Math.min(NIVEL_MAXIMO, n as number)) : 0);
+    const edificios = Object.fromEntries(
+      IDS_EDIFICIOS.filter((id) => Array.isArray(p.edificios?.[id])).map((id) => [id, [nivel(p.edificios[id][0]), nivel(p.edificios[id][1])]]),
+    );
+    return { zona: p.zona, semilla: String(p.semilla), exigencias, simetrico: p.simetrico === true, edificios };
+  } catch {
+    return null;
+  }
+}
+
+function guardarTerreno(): void {
+  try {
+    localStorage.setItem(GUARDADO_TERRENO, terreno.casillas.join(""));
+    localStorage.setItem(GUARDADO_MARCAS, JSON.stringify(terreno.marcas));
+    localStorage.setItem(GUARDADO_PEDIDO, JSON.stringify(pedido));
+    localStorage.setItem(GUARDADO_ALTURA, terreno.alturas.join(""));
+  } catch {
+    // sin almacenamiento se juega igual
+  }
+}
+
+function guardar(): void {
+  try {
+    localStorage.setItem(GUARDADO, JSON.stringify(despliegue));
+    localStorage.setItem(GUARDADO_EFECTOS, JSON.stringify(efectos));
+  } catch {
+    // sin almacenamiento se juega igual
+  }
+}
+
+/** Rehace la batalla con los bloques actuales. Sin azar es solo una vista previa estable. */
+function preparar(azar?: () => number): void {
+  batalla = new Batalla(despliegue, CONFIG, azar, terreno, efectos);
+  dibujo.recordar(batalla);
+  dibujo.olvidarFlechas();
+  acumulado = 0;
+}
+
+/** Texto bajo el campo durante el despliegue. Avisa si alguien no tiene como llegar al rival. */
+function ayudar(): void {
+  const sinCamino = aislados(despliegue, terreno);
+  const nombres = [...new Set(sinCamino.map((b) => NOMBRES[b.tipo].toLowerCase()))].join(", ");
+  $("estado").textContent = sinCamino.length
+    ? `Atención: ${sinCamino.length === 1 ? "un batallón no tiene" : `${sinCamino.length} batallones no tienen`} camino hasta el rival (${nombres}).`
+    : modo === "efectos" ? "Los efectos de cada bando valen para toda la batalla."
+    : modo === "tropas" ? AYUDA : "Pintá sobre el campo. Los bordes gruesos son barrancos: por ahí no se pasa.";
+}
+
+function desplegar(): void {
+  desplegando = true;
+  marcando = bandera = null;
+  cerrarMenu();
+  preparar(() => 0.5);
+  ayudar();
+  actualizar();
+}
+
+function empezar(semilla = semillaNueva()): void {
+  semillaCombate = semilla;
+  desplegando = false;
+  corriendo = true;
+  marcando = bandera = null;
+  informado = false;
+  cerrarMenu();
+  agarre = null;
+  preparar(crearAzar(semilla, "combate"));
+  $("estado").textContent = "";
+  actualizar();
+  // El campo queda con el codigo de lo que se esta viendo, listo para copiar.
+  const foto = { v: VERSION_MOTOR, semilla, despliegue, efectos, tipos: terreno.casillas.join(""), alturas: terreno.alturas.join(""), marcas: terreno.marcas, pedido };
+  const texto = JSON.stringify(foto);
+  codificar(JSON.parse(texto)).then((codigo) => {
+    if (semillaCombate === semilla) $<HTMLInputElement>("codigo").value = codigo;
+  });
+}
+
+const alcanza = (bando: Bando, tipo: Tipo) => COSTOS[tipo] <= disponible(despliegue[bando]);
+
+function actualizar(): void {
+  const n = Math.max(1, ...despliegue.map((bs) => bs.reduce((s, b) => s + b.soldados, 0))); // las barras comparan ambos ejercitos
+  const [azules, rojos] = batalla.vivos;
+  const quedan = [[0, 0, 0, 0], [0, 0, 0, 0]];
+  for (let i = 0; i < batalla.total; i++) {
+    if (batalla.vida[i] > 0) quedan[batalla.bando[i]][batalla.tipo[i]]++;
+  }
+  for (const bando of [AZUL, ROJO] as const) {
+    // Se listan los tipos desplegados, aunque ya no quede ninguno en pie.
+    const lista = TIPOS.filter((t) => despliegue[bando].some((b) => b.tipo === t)).map((t) => {
+      const span = document.createElement("span");
+      span.style.color = COLORES[bando][t];
+      span.textContent = `${NOMBRES[t]} ${quedan[bando][t]}`;
+      return span;
+    });
+    $(bando === AZUL ? "detalle-azul" : "detalle-rojo").replaceChildren(...lista);
+  }
+  $("azules").textContent = String(azules);
+  $("rojos").textContent = String(rojos);
+  $("barra-azul").style.width = `${(azules / n) * 100}%`;
+  $("barra-roja").style.width = `${(rojos / n) * 100}%`;
+  $("tiempo").textContent = `${batalla.tiempo.toFixed(0)} s`;
+  const terminada = batalla.resultado !== null;
+  principal.textContent = desplegando ? "Empezar" : "Volver a desplegar";
+  principal.disabled = desplegando && despliegue.some((bs) => bs.length === 0);
+  for (const bando of [AZUL, ROJO] as const) {
+    $(bando === AZUL ? "pr-azul" : "pr-rojo").textContent = `${disponible(despliegue[bando])} / ${PRESUPUESTO} PR`;
+  }
+  for (const b of paleta.querySelectorAll("button")) {
+    b.setAttribute("aria-disabled", String(!alcanza(Number(b.dataset.bando) as Bando, Number(b.dataset.tipo) as Tipo)));
+  }
+  parejo.hidden = vaciar.hidden = paleta.hidden = !desplegando || modo !== "tropas";
+  $("modos").hidden = !desplegando;
+  $("editor").hidden = !desplegando || modo !== "terreno";
+  $("panel-efectos").hidden = !desplegando || modo !== "efectos";
+  pausa.hidden = $("repetir").hidden = desplegando;
+  pausa.disabled = terminada;
+  pausa.textContent = corriendo ? "Pausar" : "Seguir";
+  campo.classList.toggle("desplegando", desplegando && modo !== "terreno");
+  campo.classList.toggle("pintando", desplegando && modo === "terreno");
+  campo.classList.toggle("arrastrando", agarre !== null);
+  if (!desplegando && !terminada && batalla.sinGuardias) {
+    $("estado").textContent = "Nadie avanzaba: las guardias dejaron su puesto.";
+  }
+  if (terminada && !informado) {
+    informado = true;
+    const sinPelear = batalla.golpes.filter((g) => g === 0).length;
+    const quien =
+      batalla.resultado === "empate" ? (Math.min(...batalla.vivos) > 0 ? "Empate, nadie logra alcanzar al rival:" : "Empate") : batalla.resultado === AZUL ? "Ganan los azules" : "Ganan los rojos";
+    $("estado").textContent = `${quien} en ${batalla.tiempo.toFixed(0)} s con ${Math.max(...batalla.vivos)} sobrevivientes. ${sinPelear} de ${batalla.total} soldados no llegaron a atacar. Combate ${semillaCombate}.`;
+  }
+}
+
+function cuadro(ahora: number): void {
+  const pasado = Math.min(0.1, Math.max(0, (ahora - ultimo) / 1000)); // al volver de otra pestaña no recupera todo de golpe
+  ultimo = ahora;
+  if (!desplegando && corriendo && batalla.resultado === null) {
+    acumulado += pasado * velocidad;
+    while (acumulado >= DT) {
+      dibujo.recordar(batalla);
+      batalla.avanzar();
+      dibujo.anotarFlechas(batalla);
+      acumulado -= DT;
+    }
+    actualizar();
+  }
+  dibujo.pintar(batalla, batalla.resultado === null ? acumulado / DT : 1);
+  if (desplegando && modo === "terreno") dibujo.pintarGrilla(terreno, CONFIG, pincel);
+  if (desplegando) dibujo.pintarMarcas(terreno, CONFIG);
+  if (desplegando) dibujo.pintarDespliegue(despliegue, CONFIG, (marcando ?? bandera ?? agarre ?? elegido)?.bloque ?? null);
+  requestAnimationFrame(cuadro);
+}
+
+function enMapa(e: PointerEvent): [number, number] {
+  const r = campo.getBoundingClientRect();
+  return [((e.clientX - r.left) / r.width) * CONFIG.ancho, ((e.clientY - r.top) / r.height) * CONFIG.alto];
+}
+
+function cerrarMenu(): void {
+  elegido = null;
+  $("menu").hidden = true;
+}
+
+function abrirMenu(bando: Bando, bloque: Bloque): void {
+  elegido = { bando, bloque };
+  const menu = $("menu");
+  const titulo = document.createElement("p");
+  titulo.textContent = `${NOMBRES[bloque.tipo]}, ${bloque.soldados} soldados`;
+  titulo.style.color = COLORES[bando][bloque.tipo];
+  const opciones = (Object.keys(COMPORTAMIENTOS) as IdComportamiento[]).map((id) => {
+    const b = document.createElement("button");
+    const { nombre, descripcion } = COMPORTAMIENTOS[id];
+    b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONOS[id]}"/></svg><span>${nombre}</span><small>${descripcion}</small>`;
+    b.setAttribute("aria-pressed", String(bloque.comportamiento === id));
+    b.addEventListener("click", () => {
+      bloque.comportamiento = id;
+      cerrarMenu();
+      if (id === "guardia") {
+        marcando = { bloque, previo: bloque.puesto };
+        $("estado").textContent = "Tocá en el mapa el punto a defender, o el mismo batallón para que defienda donde está.";
+      } else delete bloque.puesto;
+      guardar();
+    });
+    return b;
+  });
+  const quitar = document.createElement("button");
+  quitar.className = "quitar";
+  quitar.textContent = "Quitar del campo";
+  quitar.addEventListener("click", () => {
+    despliegue[bando].splice(despliegue[bando].indexOf(bloque), 1);
+    guardar();
+    desplegar();
+  });
+  menu.replaceChildren(titulo, ...opciones, quitar);
+  menu.hidden = false;
+  // Al costado del batallon que da al centro del mapa, sin salirse de la ventana.
+  const r = campo.getBoundingClientRect();
+  const e = r.width / CONFIG.ancho;
+  const { mx, my } = medidas(bloque, CONFIG);
+  const x = r.left + (bloque.x + (bando === AZUL ? mx : -mx)) * e + (bando === AZUL ? 10 : -10 - menu.offsetWidth);
+  const y = r.top + (bloque.y - my) * e;
+  const ancho = document.documentElement.clientWidth;
+  menu.style.left = `${scrollX + Math.max(8, Math.min(x, ancho - menu.offsetWidth - 8))}px`;
+  menu.style.top = `${scrollY + Math.max(8, Math.min(y, innerHeight - menu.offsetHeight - 8))}px`;
+}
+
+addEventListener("keydown", (e) => {
+  if (e.key !== "Escape") return;
+  cerrarMenu();
+  if (marcando) {
+    marcando.bloque.puesto = marcando.previo;
+    marcando = null;
+    ayudar();
+  }
+});
+addEventListener("pointerdown", (e) => {
+  if (e.target !== campo && !$("menu").contains(e.target as Node)) cerrarMenu();
+});
+addEventListener("resize", cerrarMenu);
+
+/** Sigue al puntero: dentro del campo el bloque se acomoda en su sector; afuera queda en la mano y al soltarlo se descarta. */
+function arrastrar(e: PointerEvent): void {
+  if (!agarre) return;
+  if (agarre.desde) {
+    if (Math.hypot(e.clientX - agarre.desde[0], e.clientY - agarre.desde[1]) < 6) return; // todavia es un toque
+    agarre.desde = undefined;
+    cerrarMenu();
+  }
+  const { bando, bloque, ox, oy } = agarre;
+  const r = campo.getBoundingClientRect();
+  const margen = 12;
+  const adentro =
+    e.clientX > r.left - margen && e.clientX < r.right + margen && e.clientY > r.top - margen && e.clientY < r.bottom + margen;
+  const [x, y] = enMapa(e);
+  const bloques = despliegue[bando];
+  const puesto = adentro && ubicar(bloques, bando, bloque, x + ox, y + oy, CONFIG);
+  if (!puesto && bloques.includes(bloque)) bloques.splice(bloques.indexOf(bloque), 1);
+  fantasma.hidden = puesto;
+  fantasma.textContent = !adentro ? NOMBRES[bloque.tipo] : alcanza(bando, bloque.tipo) ? "No entra más" : "No alcanzan los PR";
+  fantasma.style.setProperty("--c", COLORES[bando][bloque.tipo]);
+  fantasma.style.transform = `translate(${e.clientX + 10}px, ${e.clientY - 48}px)`;
+  preparar(() => 0.5);
+  actualizar();
+}
+
+function soltar(): void {
+  if (!agarre) return;
+  const { desde, bando, bloque } = agarre;
+  agarre = null;
+  if (desde) return elegido?.bloque === bloque ? cerrarMenu() : abrirMenu(bando, bloque);
+  fantasma.hidden = true;
+  guardar();
+  actualizar();
+}
+
+campo.addEventListener("pointerdown", (e) => {
+  if (!desplegando || agarre) return;
+  const [x, y] = enMapa(e);
+  if (modo === "terreno") {
+    trazo ??= { puntero: e.pointerId, x, y };
+    campo.setPointerCapture(e.pointerId);
+    pintar(e);
+    return;
+  }
+  // Una bandera se agarra con un margen comodo para el dedo.
+  const alcance = (20 / campo.clientWidth) * CONFIG.ancho;
+  const tocada = marcando?.bloque ?? despliegue.flat().find((b) => b.puesto && Math.hypot(b.puesto.x - x, b.puesto.y - y) <= alcance);
+  if (tocada) {
+    marcando = null;
+    cerrarMenu();
+    bandera = { bloque: tocada, puntero: e.pointerId };
+    campo.setPointerCapture(e.pointerId);
+    plantar(tocada, x, y);
+    return;
+  }
+  for (const bando of [AZUL, ROJO] as const) {
+    for (const bloque of despliegue[bando]) {
+      const { mx, my } = medidas(bloque, CONFIG);
+      if (Math.abs(bloque.x - x) <= mx && Math.abs(bloque.y - y) <= my) {
+        agarre = { bando, bloque, ox: bloque.x - x, oy: bloque.y - y, puntero: e.pointerId, desde: [e.clientX, e.clientY] };
+      }
+    }
+  }
+  if (!agarre) return cerrarMenu();
+  campo.setPointerCapture(e.pointerId);
+  actualizar();
+});
+
+for (const bando of [AZUL, ROJO] as const) for (const tipo of TIPOS) {
+  const boton = document.createElement("button");
+  const costo = document.createElement("small");
+  boton.dataset.bando = String(bando);
+  boton.dataset.tipo = String(tipo);
+  boton.style.setProperty("--c", COLORES[bando][tipo]);
+  costo.textContent = `${COSTOS[tipo]} PR`;
+  boton.append(NOMBRES[tipo], costo);
+  boton.title = `${CONFIG.soldadosPorBloque[tipo]} soldados`;
+  $(bando === AZUL ? "tropas-azul" : "tropas-rojo").append(boton);
+  let inicio: PointerEvent | null = null;
+  let arrastro = false;
+  boton.setAttribute("aria-label", `Agregar ${NOMBRES[tipo].toLowerCase()} al bando ${bando === AZUL ? "azul" : "rojo"}, ${COSTOS[tipo]} PR`);
+  boton.addEventListener("pointerdown", (e) => {
+    if (agarre) return;
+    inicio = e;
+    arrastro = false;
+    boton.setPointerCapture(e.pointerId);
+  });
+  boton.addEventListener("pointermove", (e) => {
+    if (!inicio || agarre || Math.hypot(e.clientX - inicio.clientX, e.clientY - inicio.clientY) < 6) return;
+    arrastro = true;
+    agarre = { bando, bloque: batallon(tipo), ox: 0, oy: 0, puntero: e.pointerId };
+  });
+  for (const fin of ["pointerup", "pointercancel"] as const) boton.addEventListener(fin, () => (inicio = null));
+  // Un toque, o Enter con el teclado, la suma en un lugar razonable.
+  boton.addEventListener("click", () => {
+    if (arrastro) {
+      arrastro = false;
+      return;
+    }
+    const bloque: Bloque = batallon(tipo);
+    const hayPR = alcanza(bando, tipo);
+    const entro = ubicar(despliegue[bando], bando, bloque, ...lugarSugerido(bando, bloque, CONFIG), CONFIG);
+    guardar();
+    desplegar();
+    if (!entro) $("estado").textContent = `${hayPR ? "Ese sector está lleno" : "No alcanzan los PR"}: quitá un bloque para sumar otro.`;
+  });
+}
+
+addEventListener("pointermove", (e) => {
+  if (e.pointerId === agarre?.puntero) arrastrar(e);
+});
+/** Marca el punto a defender. Sobre el propio batallon equivale a defender donde esta. */
+function plantar(b: Bloque, x: number, y: number): void {
+  const { mx, my } = medidas(b, CONFIG);
+  const encima = Math.abs(b.x - x) <= mx && Math.abs(b.y - y) <= my;
+  if (encima) delete b.puesto;
+  else b.puesto = { x: Math.min(CONFIG.ancho, Math.max(0, x)), y: Math.min(CONFIG.alto, Math.max(0, y)) };
+}
+
+campo.addEventListener("pointermove", (e) => {
+  const enMano = marcando ?? (bandera?.puntero === e.pointerId ? bandera : null);
+  if (enMano) return plantar(enMano.bloque, ...enMapa(e));
+  if (!desplegando || modo !== "terreno") return;
+  const [x, y] = enMapa(e);
+  pincel = { x, y, radio };
+  pintar(e);
+});
+campo.addEventListener("pointerleave", () => (pincel = null));
+
+/** Pinta desde el punto anterior hasta el actual, para no dejar huecos si el puntero va rapido. */
+function pintar(e: PointerEvent): void {
+  if (trazo?.puntero !== e.pointerId) return;
+  const [x, y] = enMapa(e);
+  const n = Math.max(1, Math.ceil(Math.hypot(x - trazo.x, y - trazo.y) / 2));
+  for (let k = 1; k <= n; k++) {
+    const px = trazo.x + ((x - trazo.x) * k) / n;
+    const py = trazo.y + ((y - trazo.y) * k) / n;
+    for (const cx of espejar ? [px, CONFIG.ancho - px] : [px]) {
+      if ("tipo" in tinta) terreno.pintar(cx, py, radio, tinta.tipo);
+      else terreno.pintarAltura(cx, py, radio, tinta.altura, suave);
+    }
+  }
+  trazo.x = x;
+  trazo.y = y;
+}
+
+function elegirUno(botones: Iterable<HTMLElement>, elegido: HTMLElement): void {
+  for (const b of botones) b.setAttribute("aria-pressed", String(b === elegido));
+}
+
+const niveles = Array.from({ length: ALTURA_MAXIMA + 1 }, (_, h) => {
+  const b = document.createElement("button");
+  b.textContent = String(h);
+  b.setAttribute("aria-label", `Altura ${h}`);
+  b.style.setProperty("--c", tonoAltura(h * 1.6));
+  b.addEventListener("click", () => {
+    tinta = { altura: h };
+    elegirUno([...pinceles, ...niveles], b);
+    $("efecto").textContent = "Cada nivel sobre el objetivo suma 10 % de alcance. Nadie pasa ni golpea con más de 2 de desnivel; la caballería sube de a 1.";
+  });
+  return b;
+});
+$("niveles").append(...niveles);
+const pinceles = TERRENOS.map((t) => {
+  const b = document.createElement("button");
+  b.textContent = VISTA_TERRENO[t].nombre;
+  b.style.setProperty("--c", t === SUELO ? VISTA_TERRENO[t].color : VISTA_TERRENO[t].detalle);
+  b.addEventListener("click", () => {
+    tinta = { tipo: t };
+    elegirUno([...pinceles, ...niveles], b);
+    $("efecto").textContent = VISTA_TERRENO[t].efecto;
+  });
+  return b;
+});
+$("pinceles").append(...pinceles);
+pinceles[1].click();
+const radios = [...document.querySelectorAll<HTMLButtonElement>("[data-radio]")];
+for (const b of radios) b.addEventListener("click", () => {
+  radio = Number(b.dataset.radio);
+  elegirUno(radios, b);
+});
+$("suave").addEventListener("click", () => {
+  suave = !suave;
+  $("suave").setAttribute("aria-pressed", String(suave));
+});
+$("espejar").addEventListener("click", () => {
+  espejar = !espejar;
+  $("espejar").setAttribute("aria-pressed", String(espejar));
+});
+$("limpiar").addEventListener("click", () => {
+  terreno = new Terreno(CONFIG.ancho, CONFIG.alto);
+  guardarTerreno();
+  desplegar();
+});
+
+/** Rehace el mapa con el pedido actual. Lo pintado a mano se pierde. */
+function regenerar(cambios: Partial<Pedido>): void {
+  pedido = { ...pedido, ...cambios };
+  const { terreno: nuevo, sinEfecto } = generarConEdificios(CONFIG.ancho, CONFIG.alto, pedido);
+  terreno = nuevo;
+  guardarTerreno();
+  mostrarPedido();
+  $("nota-edificios").textContent = sinEfecto.length ? `En este mapa no cambian nada: ${sinEfecto.join(", ")}.` : NOTA_EDIFICIOS;
+  desplegar();
+}
+
+const NOTA_EDIFICIOS = "Nivel de cada edificio, para el bando azul y el rojo. Se aplican sobre el mapa generado.";
+$("nota-edificios").textContent = NOTA_EDIFICIOS;
+const obras = IDS_EDIFICIOS.map((id) => {
+  const { nombre, descripcion }: Edificio = EDIFICIOS[id];
+  const fila = document.createElement("div");
+  const texto = document.createElement("p");
+  const detalle = document.createElement("small");
+  detalle.textContent = descripcion;
+  texto.append(nombre, document.createElement("br"), detalle);
+  const listas = [AZUL, ROJO].map((bando) => {
+    const lista = document.createElement("select");
+    lista.id = `edificio-${id}-${bando}`;
+    lista.setAttribute("aria-label", `${nombre}, bando ${bando === AZUL ? "azul" : "rojo"}`);
+    lista.append(new Option("No", "0"), ...Array.from({ length: NIVEL_MAXIMO }, (_, k) => new Option(`Nv ${k + 1}`, String(k + 1))));
+    lista.addEventListener("change", () =>
+      regenerar({ edificios: { ...pedido.edificios, [id]: [Number(listas[0].value), Number(listas[1].value)] } }),
+    );
+    return lista;
+  });
+  fila.append(texto, ...listas);
+  $("edificios").append(fila);
+  return { id, listas };
+});
+$("demoler").addEventListener("click", () => regenerar({ edificios: {} }));
+
+const zonas = Object.keys(ZONAS).map((zona) => {
+  const b = document.createElement("button");
+  b.textContent = zona;
+  b.addEventListener("click", () => regenerar({ zona }));
+  return b;
+});
+$("zonas").append(...zonas);
+const NOMBRE_RASGO: Record<Rasgo, string> = { rio: "Río", puente: "Puentes", bosque: "Bosque", colina: "Colinas", hoyo: "Hoyos", barranco: "Barrancos" };
+const rasgos = RASGOS.map((r) => {
+  const etiqueta = document.createElement("label");
+  const lista = document.createElement("select");
+  lista.id = `rasgo-${r}`;
+  lista.append(new Option("", ""), new Option("Siempre", "si"), new Option("Nunca", "no"));
+  lista.addEventListener("change", () => {
+    const exigencias = { ...pedido.exigencias };
+    if (lista.value) exigencias[r] = lista.value === "si";
+    else delete exigencias[r];
+    regenerar({ exigencias });
+  });
+  etiqueta.append(NOMBRE_RASGO[r], lista);
+  $("rasgos").append(etiqueta);
+  return { r, lista };
+});
+const campoSemilla = $<HTMLInputElement>("semilla");
+campoSemilla.addEventListener("change", () => regenerar({ semilla: campoSemilla.value.trim() || semillaNueva() }));
+$("otra").addEventListener("click", () => regenerar({ semilla: semillaNueva() }));
+$("simetrico").addEventListener("click", () => regenerar({ simetrico: !pedido.simetrico }));
+
+function mostrarPedido(): void {
+  for (const { id, listas } of obras) listas.forEach((l, k) => (l.value = String(pedido.edificios?.[id]?.[k] ?? 0)));
+  for (const b of zonas) b.setAttribute("aria-pressed", String(b.textContent === pedido.zona));
+  campoSemilla.value = pedido.semilla;
+  $("simetrico").setAttribute("aria-pressed", String(pedido.simetrico === true));
+  const deZona = recetaDe({ zona: pedido.zona });
+  const actual = recetaDe(pedido);
+  for (const { r, lista } of rasgos) {
+    const [min, max] = deZona[r];
+    lista.options[0].text = `Zona: ${min > 0 ? "siempre" : max > 0 ? "a veces" : "nunca"}`;
+    lista.value = pedido.exigencias?.[r] === undefined ? "" : pedido.exigencias[r] ? "si" : "no";
+    // Sin rio no hay sobre que poner puentes.
+    if (r === "puente") lista.disabled = actual.rio[1] === 0;
+  }
+}
+mostrarPedido();
+
+const conSigno = (v: number, id: IdAtributo) => `${v > 0 ? "+" : v < 0 ? "−" : ""}${Math.abs(v).toLocaleString("es")} ${(ATRIBUTOS[id] as FichaAtributo).unidad}`;
+
+/** Suma `cambio` a lo que ya tiene el bando para el destino elegido. */
+function cambiarEfecto(bando: Bando, atributo: IdAtributo, cambio: number): void {
+  // Pueden llegar varios del mismo atributo: se edita la suma, que es lo que se ve y lo que aplica el motor.
+  efectos[bando] = agrupar(efectos[bando]);
+  const mismo = (m: Modificador) => m.atributo === atributo && m.tipo === destino;
+  const { min, max }: FichaAtributo = ATRIBUTOS[atributo];
+  const valor = Math.min(max, Math.max(min, (efectos[bando].find(mismo)?.valor ?? 0) + cambio));
+  efectos[bando] = efectos[bando].filter((m) => !mismo(m));
+  if (valor !== 0) efectos[bando].push({ atributo, valor, ...(destino === undefined ? {} : { tipo: destino }) });
+  guardar();
+  mostrarEfectos();
+}
+
+const filasEfectos = IDS_ATRIBUTOS.map((id) => {
+  const ficha: FichaAtributo = ATRIBUTOS[id];
+  const fila = document.createElement("div");
+  const texto = document.createElement("p");
+  const detalle = document.createElement("small");
+  detalle.textContent = ficha.descripcion;
+  texto.append(ficha.nombre, document.createElement("br"), detalle);
+  const valores = ([AZUL, ROJO] as const).map((bando) => {
+    const caja = document.createElement("div");
+    caja.className = "paso";
+    caja.style.setProperty("--b", COLORES[bando][0]);
+    const valor = document.createElement("output");
+    const boton = (signo: 1 | -1) => {
+      const b = document.createElement("button");
+      b.textContent = signo > 0 ? "+" : "−";
+      b.setAttribute("aria-label", `${signo > 0 ? "Subir" : "Bajar"} ${ficha.nombre.toLowerCase()} del bando ${bando === AZUL ? "azul" : "rojo"}`);
+      b.addEventListener("click", () => cambiarEfecto(bando, id, signo * ficha.paso));
+      return b;
+    };
+    caja.append(boton(-1), valor, boton(1));
+    fila.append(caja);
+    return valor;
+  });
+  fila.prepend(texto);
+  $("efectos").append(fila);
+  return { id, valores };
+});
+const destinos = [undefined, ...TIPOS].map((t) => {
+  const b = document.createElement("button");
+  b.textContent = t === undefined ? "Todas" : NOMBRES[t];
+  b.addEventListener("click", () => {
+    destino = t;
+    elegirUno(destinos, b);
+    mostrarEfectos();
+  });
+  return b;
+});
+$("destinos").append(...destinos);
+$("sin-efectos").addEventListener("click", () => {
+  efectos = [[], []];
+  guardar();
+  mostrarEfectos();
+});
+
+function mostrarEfectos(): void {
+  for (const { id, valores } of filasEfectos) {
+    valores.forEach((salida, bando) => {
+      const v = efectos[bando].find((m) => m.atributo === id && m.tipo === destino)?.valor ?? 0;
+      salida.textContent = conSigno(v, id).replace(" por s", "/s");
+      salida.classList.toggle("cero", v === 0);
+    });
+  }
+  // Resumen siempre a la vista, tambien durante la batalla.
+  const listas = [...$("resumen").children];
+  efectos.forEach((lista, bando) => {
+    listas[bando].replaceChildren(
+      ...lista.map((m) => {
+        const li = document.createElement("li");
+        li.className = m.valor > 0 ? "bien" : "mal";
+        li.textContent = `${ATRIBUTOS[m.atributo].nombre} ${conSigno(m.valor, m.atributo)}${m.tipo === undefined ? "" : `, ${NOMBRES[m.tipo].toLowerCase()}`}`;
+        return li;
+      }),
+    );
+  });
+  $("resumen").hidden = efectos.every((l) => l.length === 0);
+}
+destinos[0].click();
+
+const modos = [...document.querySelectorAll<HTMLButtonElement>("[data-modo]")];
+for (const b of modos) b.addEventListener("click", () => {
+  modo = b.dataset.modo as typeof modo;
+  elegirUno(modos, b);
+  desplegar();
+});
+
+for (const fin of ["pointerup", "pointercancel"] as const) {
+  addEventListener(fin, (e) => {
+    if (e.pointerId === bandera?.puntero) {
+      bandera = null;
+      guardar();
+      ayudar();
+    }
+    if (e.pointerId === trazo?.puntero) {
+      trazo = null;
+      guardarTerreno();
+      ayudar();
+    }
+    if (e.pointerId === agarre?.puntero) soltar();
+  });
+}
+
+principal.addEventListener("click", () => (desplegando ? empezar() : desplegar()));
+/** Un numero repite con el mapa y las tropas que estan puestos; un codigo trae todo. */
+async function repetirCodigo(): Promise<void> {
+  const texto = $<HTMLInputElement>("codigo").value.trim();
+  if (/^\d{1,12}$/.test(texto)) return empezar(texto);
+  try {
+    const foto = (await decodificar(texto)) as any;
+    const d = leerDespliegue(foto.despliegue);
+    const t = leerTerreno(foto.tipos, foto.alturas, foto.marcas);
+    if (!d || !t || d.some((bs) => bs.length === 0)) throw new Error("Incompleto");
+    despliegue = d;
+    terreno = t;
+    pedido = leerPedido(foto.pedido) ?? pedido;
+    efectos = leerEfectos(foto.efectos);
+    mostrarEfectos();
+    mostrarPedido();
+    guardar();
+    guardarTerreno();
+    empezar(String(foto.semilla));
+    if (foto.v !== VERSION_MOTOR) $("estado").textContent = "Este combate es de otra versión del motor: puede no salir igual.";
+  } catch {
+    $("estado").textContent = texto ? "Ese código no es válido o está incompleto. Fijate de haberlo copiado entero." : "Pegá primero un código o un número de combate.";
+  }
+}
+$("cargar").addEventListener("click", repetirCodigo);
+$("codigo").addEventListener("keydown", (e) => {
+  if (e.key === "Enter") repetirCodigo();
+});
+$("copiar").addEventListener("click", async () => {
+  const campo = $<HTMLInputElement>("codigo");
+  if (!campo.value) return void ($("estado").textContent = "Todavía no hay un combate para copiar.");
+  try {
+    await navigator.clipboard.writeText(campo.value);
+    $("copiar").textContent = "Copiado";
+    setTimeout(() => ($("copiar").textContent = "Copiar"), 1500);
+  } catch {
+    campo.select(); // sin permiso para copiar, queda seleccionado para hacerlo a mano
+  }
+});
+$("repetir").addEventListener("click", () => empezar(semillaCombate));
+parejo.addEventListener("click", () => {
+  despliegue = despliegueInicial(CONFIG);
+  guardar();
+  desplegar();
+});
+vaciar.addEventListener("click", () => {
+  despliegue = [[], []];
+  guardar();
+  desplegar();
+});
+pausa.addEventListener("click", () => {
+  corriendo = !corriendo;
+  actualizar();
+});
+for (const b of velocidades) {
+  b.addEventListener("click", () => {
+    velocidad = Number(b.dataset.vel);
+    for (const otro of velocidades) otro.setAttribute("aria-pressed", String(otro === b));
+  });
+}
+
+desplegar();
+requestAnimationFrame((t) => {
+  ultimo = t;
+  cuadro(t);
+});

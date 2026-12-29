@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Anverso: motor de combate</title>
+<meta name="claude:search" content="Simulador de batalla en vista cenital: un ejército azul contra uno rojo, con infantería, arqueros, caballería y magos, dibujados como cuadrados sobre un campo oscuro. Se arman los dos ejércitos arrastrando bloques de cada tropa al campo antes de empezar y después combaten solos hasta la eliminación. El mapa se genera por zona con una semilla, lo modifican edificios como torres o murallas, o se pinta con ríos, bosques y alturas sobre una grilla. Cada bando puede llevar ventajas y desventajas. Una batalla se puede repetir idéntica. Permite pausar, cambiar la velocidad y volver a desplegar. Prototipo de auto battler.">
+<meta name="viewport" content="width=device-width">
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;background:#1b1714;color:#f3ece4;font:16px/1.5 system-ui,sans-serif}
+main{max-width:1240px;margin:auto;padding:16px}
+header{display:grid;grid-template-columns:1fr auto 1fr;gap:16px;align-items:end;margin-bottom:12px}
+header b{display:block;font-size:clamp(32px,7vw,52px);line-height:1.05;font-variant-numeric:tabular-nums}
+.r{text-align:right}
+.azul{color:#5cb0ff}.rojo{color:#ff6a58}
+small{display:block;font-size:14px;line-height:1.4}small>span{white-space:nowrap;display:inline-block;margin-right:8px}.r small>span{margin:0 0 0 8px}
+
+.barra{height:6px;margin-top:8px;background:#3a322c;display:flex}
+.barra i{background:currentColor}
+.r .barra{justify-content:flex-end}
+#tiempo{font-size:20px;font-variant-numeric:tabular-nums}
+#campo{display:block;width:100%;aspect-ratio:200/112;background:#2a231d}
+.modos{display:inline-flex;margin-top:12px;border-radius:4px;background:#3a322c}
+.modos button{background:none}
+.fila{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.fila>span,.fila>label:first-child{flex:0 0 72px}
+#editor h2{font-size:18px;line-height:1.3;margin:20px 0 0}
+input,select{min-height:44px;padding:0 10px;border:1px solid #6b5d51;border-radius:4px;background:#2a231d;color:inherit;font:inherit;font-size:16px}
+input:focus-visible,select:focus-visible{outline:3px solid #ffc44d;outline-offset:2px}
+#semilla{width:140px}
+#codigo{flex:1 1 200px;max-width:420px;text-overflow:ellipsis}
+#nota-edificios{margin:4px 0 0}
+#edificios{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,400px),1fr));gap:4px 24px;margin-top:8px}
+#edificios div{display:grid;grid-template-columns:1fr 68px 68px;gap:8px;align-items:center;padding:4px 0;border-bottom:1px solid #3a322c}
+#edificios p{margin:0;line-height:1.3}#edificios small{opacity:.8}
+#edificios select{padding:0 4px}
+#edificios select:first-of-type{border-color:#3f9bff}#edificios select:last-of-type{border-color:#ff4a36}
+.rasgos{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+.rasgos label{display:grid;gap:2px;font-size:14px}
+#efecto{margin:8px 0 0;min-height:1.5em}
+#niveles button{min-width:44px;padding:0 8px;background:linear-gradient(var(--c),var(--c)),#2a231d;border:1px solid #ffffff33}
+#niveles button[aria-pressed=true]{color:#fff;outline:3px solid #f3ece4;outline-offset:1px}
+#pinceles button{display:flex;align-items:center;gap:8px}
+#pinceles button::before{content:"";width:22px;height:22px;border-radius:3px;border:1px solid #ffffff55;background:var(--c)}
+#campo.pintando{touch-action:none;cursor:crosshair}
+.paleta{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:12px}
+.paleta div{display:flex;flex-wrap:wrap;gap:8px}
+.paleta strong{flex-basis:100%;font-variant-numeric:tabular-nums}
+.paleta small{opacity:.75;white-space:nowrap}
+@media(max-width:480px){.paleta{gap:8px}.paleta button{padding:0 10px;gap:6px}}
+.paleta button[aria-disabled=true]{opacity:.45;cursor:default}
+.paleta .r{justify-content:flex-end}
+.paleta button{touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;display:flex;align-items:center;gap:8px;color:#f3ece4}
+.paleta button::before,#fantasma::before{content:"";width:12px;height:22px;background:var(--c)}
+#fantasma{position:fixed;left:0;top:0;pointer-events:none;z-index:9;display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:4px;background:#4a4038;opacity:.92}
+#menu{position:absolute;left:0;top:0;z-index:8;width:270px;padding:8px;border-radius:6px;background:#3a322c;box-shadow:0 8px 28px #000a;display:grid;gap:4px}
+#menu p{margin:2px 8px 4px;font-weight:600}
+#menu button{display:grid;grid-template-columns:24px 1fr;gap:0 10px;align-items:center;padding:8px;text-align:left;background:none;line-height:1.3}
+#menu button:hover{background:#4a4038}
+#menu button[aria-pressed=true]{background:#f3ece4}
+#menu svg{width:24px;height:24px;grid-row:span 2;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+#menu small{font-size:13px;opacity:.8}
+#menu .quitar{display:block;border-top:1px solid #55493f;border-radius:0 0 4px 4px;color:#ff9a8c}
+#resumen{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:8px;font-size:14px}
+#resumen ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:4px;align-content:start}
+#resumen ul:last-child{justify-content:flex-end}
+#resumen li{padding:2px 8px;border-radius:3px;background:#3a322c}
+#resumen li.mal{background:none;outline:1px dashed #8a7a6c;outline-offset:-1px}
+#panel-efectos>p{margin:12px 0 0}
+#efectos{margin-top:8px}
+#efectos>div{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:4px 20px;align-items:center;padding:6px 0;border-bottom:1px solid #3a322c}
+#efectos p{margin:0;line-height:1.3}#efectos small{opacity:.8}
+.paso{display:flex;align-items:center;border-radius:4px;border:1px solid var(--b)}
+.paso button{width:44px;padding:0;background:none;font-size:20px}
+.paso output{width:62px;text-align:center;font-variant-numeric:tabular-nums}
+.paso output.cero{opacity:.5}
+@media(max-width:600px){#efectos>div{grid-template-columns:auto auto;justify-content:space-between}#efectos p{grid-column:1/-1}.paso output{width:56px}}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+button{min-height:44px;padding:0 16px;border:0;border-radius:4px;background:#3a322c;color:inherit;font:inherit;cursor:pointer}
+button:hover{background:#4a4038}
+#campo.desplegando{touch-action:none;cursor:grab}#campo.arrastrando{cursor:grabbing}
+button[aria-pressed=true],.modos button[aria-pressed=true],#principal{background:#f3ece4;color:#1b1714}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible{outline:3px solid #ffc44d;outline-offset:2px}
+#principal{min-width:176px}#pausa{min-width:96px}[hidden]{display:none!important}
+#estado{min-height:1.5em;margin:12px 0 0}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div class="azul">Azules<b id="azules">500</b><small id="detalle-azul"></small><div class="barra"><i id="barra-azul"></i></div></div>
+<span id="tiempo">0 s</span>
+<div class="rojo r">Rojos<b id="rojos">500</b><small id="detalle-rojo"></small><div class="barra"><i id="barra-roja"></i></div></div>
+</header>
+<canvas id="campo" role="img" aria-label="Campo de batalla visto desde arriba"></canvas>
+<p id="estado" role="status"></p>
+<div id="resumen" aria-label="Efectos activos" hidden><ul></ul><ul></ul></div>
+<nav aria-label="Reproducción">
+<button id="principal">Empezar</button>
+<button id="pausa">Pausar</button>
+<button id="repetir">Repetir</button>
+<button id="parejo">Frente parejo</button>
+<button id="vaciar">Vaciar</button>
+<button data-vel="1" aria-pressed="true">1×</button>
+<button data-vel="2" aria-pressed="false">2×</button>
+<button data-vel="4" aria-pressed="false">4×</button>
+</nav>
+<div class="fila" id="combate"><label for="codigo">Combate</label><input id="codigo" placeholder="Pegá un código o número" autocomplete="off" spellcheck="false"><button id="copiar">Copiar</button><button id="cargar">Repetir este</button></div>
+<div class="modos" id="modos" role="group" aria-label="Qué editar">
+<button data-modo="tropas" aria-pressed="true">Tropas</button><button data-modo="terreno" aria-pressed="false">Terreno</button><button data-modo="efectos" aria-pressed="false">Efectos</button>
+</div>
+<section id="panel-efectos" aria-label="Ventajas y desventajas" hidden>
+<p>Más de cero es ventaja; menos de cero, desventaja. Lo de cada tropa se suma a lo de todas.</p>
+<div class="fila" id="destinos"><span>Para</span></div>
+<div id="efectos"></div>
+<div class="fila"><button id="sin-efectos">Sin efectos</button></div>
+</section>
+<section id="editor" aria-label="Terreno" hidden>
+<h2>Generar</h2>
+<div class="fila" id="zonas"><span>Zona</span></div>
+<div class="fila"><label for="semilla">Semilla</label><input id="semilla" maxlength="24" autocomplete="off" spellcheck="false"><button id="otra">Otra al azar</button><button id="simetrico" aria-pressed="false">Simétrico</button></div>
+<div class="fila rasgos" id="rasgos"></div>
+<h2>Edificios</h2>
+<p id="nota-edificios"></p>
+<div id="edificios"></div>
+<div class="fila"><button id="demoler">Sin edificios</button></div>
+<h2>Retocar a mano</h2>
+<div class="fila" id="pinceles"><span>Tipo</span></div>
+<div class="fila" id="niveles"><span>Altura</span></div>
+<p id="efecto"></p>
+<div class="fila"><span>Pincel</span><button data-radio="2" aria-pressed="false">Chico</button><button data-radio="6" aria-pressed="true">Mediano</button><button data-radio="12" aria-pressed="false">Grande</button><button id="espejar" aria-pressed="false">Pintar en espejo</button><button id="suave" aria-pressed="true">Laderas suaves</button><button id="limpiar">Limpiar mapa</button></div>
+</section>
+<section class="paleta" id="paleta" aria-label="Tropas para agregar">
+<div id="tropas-azul"><strong class="azul" id="pr-azul"></strong></div>
+<div class="r" id="tropas-rojo"><strong class="rojo" id="pr-rojo"></strong></div>
+</section>
+</main>
+<div id="fantasma" hidden></div>
+<div id="menu" role="dialog" aria-label="Comportamiento del batallón" hidden></div>
+<script type="module">
+/*MOTOR*/
+</script>
+</body>
+</html>

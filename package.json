@@ -1,0 +1,29 @@
+{
+  "name": "anverso-combate",
+  "version": "1.0.0",
+  "description": "",
+  "scripts": {
+    "build": "node build.mjs",
+    "espejo": "node test/espejo.ts",
+    "check": "tsc",
+    "laboratorio": "node test/laboratorio.ts",
+    "unidades": "node test/unidades.ts",
+    "composiciones": "node test/composiciones.ts",
+    "alturas": "node test/alturas.ts",
+    "semillas": "node test/semillas.ts",
+    "zonas": "node test/zonas.ts",
+    "edificios": "node test/edificios.ts",
+    "modificadores": "node test/modificadores.ts",
+    "precision": "node test/precision.ts",
+    "objetivos": "node test/objetivos.ts"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "esbuild": "^0.28.2",
+    "typescript": "^7.1.2"
+  },
+  "type": "module"
+}

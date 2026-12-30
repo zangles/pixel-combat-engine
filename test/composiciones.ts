@@ -1,11 +1,11 @@
 /**
- * Ejercitos del mismo costo en PR.
+ * Ejercitos con la misma cantidad de batallones en modo creativo.
  *   node test/composiciones.ts conductas [batallas]  la formacion inicial, cambiando un solo comportamiento
  *   node test/composiciones.ts ejercitos [batallas] [filtro]  todos contra todos
  * Al final se puede agregar un mapa: Albor, Valdepuente o Fresneda.
  */
 import { type IdComportamiento } from "../src/comportamientos.ts";
-import { COSTOS, formar } from "../src/despliegue.ts";
+import { COSTOS_CREATIVO as COSTOS, formar } from "../src/despliegue.ts";
 import { ARQUERO as A, AZUL, Batalla, CABALLERIA as C, CONFIG, DT, INFANTERIA as I, MAGO as M, ROJO, type Bando, type Bloque, type Tipo } from "../src/motor.ts";
 
 import { MAPAS } from "../src/terreno.ts";

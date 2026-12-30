@@ -15,6 +15,7 @@ export const ICONOS: Record<IdComportamiento, string> = {
   asalto: "M4 12H19M13 6L19 12L13 18",
   caceria: "M12 5A7 7 0 1 0 12 19A7 7 0 1 0 12 5M12 2V8M12 16V22M2 12H8M16 12H22",
   guardia: "M12 3L19 6V12C19 16.5 16 19.5 12 21C8 19.5 5 16.5 5 12V6Z",
+  tomarPosicion: "M12 22C10 19 4 14 4 10A8 8 0 1 1 20 10C20 14 14 19 12 22ZM9 10A3 3 0 1 0 15 10A3 3 0 1 0 9 10",
 };
 
 export const VISTA_TERRENO: Record<TipoTerreno, { nombre: string; efecto: string; color: string; detalle: string }> = {

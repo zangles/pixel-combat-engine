@@ -49,12 +49,12 @@ export interface Bloque extends Tropa {
 export type Despliegue = [Bloque[], Bloque[]];
 
 /** Subirla cuando un cambio de reglas o de atributos haga que las batallas viejas ya no salgan iguales. */
-export const VERSION_MOTOR = 3;
+export const VERSION_MOTOR = 6;
 
 export const CONFIG: Config = {
   ancho: 200,
   alto: 112,
-  soldadosPorBloque: [125, 125, 60, 40],
+  soldadosPorBloque: [125, 65, 60, 40],
   filasPorBloque: [17, 17, 9, 8],
   espaciado: 1.6,
   separacion: 1.1,
@@ -93,6 +93,8 @@ const EMPATE_POR_TIEMPO = 600;
 const DESCANSO = 3;
 /** Segundos que una guardia persigue a quien le dispara desde afuera de su zona, contados desde el ultimo disparo recibido o golpe dado. */
 const REACCION = 10;
+/** A menos de un metro del puesto se considera que el soldado ya esta en posicion. */
+const RADIO_PUESTO = 1;
 /** Cada cuantos pasos se recalculan los caminos. */
 const PASOS_FLUJO = 15;
 /** Metros que se suman al camino hacia un enemigo por cada punto de recargo de su comportamiento. */
@@ -146,6 +148,8 @@ export class Batalla {
   private readonly marchas = new Map<number, Flujo>();
   private readonly puestoX: Float64Array;
   private readonly puestoY: Float64Array;
+  /** Solo durante la marcha inicial de Tomar posicion. No se reinicia al salir a defender. */
+  private readonly enMarcha: Uint8Array;
   /** 1 si esta firme en su puesto: los aliados que avanzan pasan entre medio. Se decide para el paso siguiente. */
   private firme: Uint8Array;
   private firmeLuego: Uint8Array;
@@ -196,6 +200,7 @@ export class Batalla {
     this.provocado = new Float64Array(despliegue[AZUL].length + despliegue[ROJO].length);
     this.puestoX = new Float64Array(n);
     this.puestoY = new Float64Array(n);
+    this.enMarcha = new Uint8Array(n);
     this.desplegar(despliegue, azar);
   }
 
@@ -225,6 +230,7 @@ export class Batalla {
           this.y[i] = bloque.y + fila * espaciado + (azar() - 0.5) * 0.5;
           // En el puesto conserva su lugar dentro de la formacion.
           const { puesto } = bloque;
+          if (puesto && this.comportamiento[i].esperarPuesto) this.enMarcha[i] = 1;
           this.puestoX[i] = puesto ? Math.min(ancho - 1, Math.max(1, this.x[i] + puesto.x - bloque.x)) : this.x[i];
           this.puestoY[i] = puesto ? Math.min(alto - 1, Math.max(1, this.y[i] + puesto.y - bloque.y)) : this.y[i];
           this.batallon[i] = batallon;
@@ -270,6 +276,12 @@ export class Batalla {
     const n = activos.length;
     for (let a = 0; a < n; a++) {
       const i = activos[a];
+      if (this.enMarcha[i]) {
+        const px = this.puestoX[i], py = this.puestoY[i];
+        if (largo(px - x[i], py - y[i]) >= RADIO_PUESTO) continue;
+        if (!this.llano && !this.terreno.pasable(x[i], y[i], px, py, tipo[i] as Tipo)) continue;
+        this.enMarcha[i] = 0;
+      }
       const actual = objetivo[i];
       const vigente = actual >= 0 && vida[actual] > 0;
       if (vigente && (this.paso + i) % PASOS_REBUSQUEDA !== 0) continue;
@@ -344,12 +356,16 @@ export class Batalla {
       const i = activos[a];
       const { velocidad, alcance, danio, cadencia, embestida, dominio } = atributos[bando[i]][tipo[i]];
       if (espera[i] > 0) espera[i] -= 1;
+      const suelo = this.llano ? 1 : this.terreno.velocidad(x[i], y[i], tipo[i] as Tipo, dominio);
+      if (this.enMarcha[i]) {
+        if (this.volver(a, velocidad * suelo * DT)) hayAccion = true;
+        continue;
+      }
       const j = objetivo[i];
       if (j < 0) continue;
       const ex = x[j] - x[i];
       const ey = y[j] - y[i];
       const d = Math.sqrt(ex * ex + ey * ey);
-      const suelo = this.llano ? 1 : this.terreno.velocidad(x[i], y[i], tipo[i] as Tipo, dominio);
       const aDistancia = alcance > A_DISTANCIA;
       const llega = aDistancia ? alcanceDesde(alcance, nivel[i], nivel[j]) : alcance;
       // Lo tiene a mano pero no puede atacarlo: arboles en el medio, o demasiado desnivel para un golpe.
@@ -357,7 +373,7 @@ export class Batalla {
         !this.llano && d <= llega &&
         (aDistancia
           ? tipo[i] === ARQUERO && d > DERECHO && !this.terreno.tiroLibre(x[i], y[i], x[j], y[j])
-          : Math.abs(nivel[i] - nivel[j]) > DESNIVEL_QUE_GOLPEA);
+          : !this.terreno.sinPared(this.terreno.indice(x[i], y[i]), this.terreno.indice(x[j], y[j]), DESNIVEL_QUE_GOLPEA));
       if (d > llega || impedido) {
         const zona = this.sinGuardias || this.provocado[this.batallon[i]] > this.paso ? undefined : this.comportamiento[i].zona;
         if (zona !== undefined && largo(x[j] - puestoX[i], y[j] - puestoY[i]) > zona) {
@@ -392,7 +408,7 @@ export class Batalla {
         if (alcance > A_DISTANCIA) {
           this.disparos.push([i, j]);
           const defiende = this.comportamiento[j].zona;
-          if (defiende !== undefined && largo(x[i] - puestoX[j], y[i] - puestoY[j]) > defiende) {
+          if (!this.enMarcha[j] && defiende !== undefined && largo(x[i] - puestoX[j], y[i] - puestoY[j]) > defiende) {
             this.provocado[this.batallon[j]] = this.paso + REACCION / DT;
           }
         }
@@ -448,7 +464,7 @@ export class Batalla {
     const ey = puestoY[i] - y[i];
     const d = largo(ex, ey);
     this.corrido[i] = 0;
-    if (d < 1) this.firmeLuego[i] = 1;
+    if (d < RADIO_PUESTO) this.firmeLuego[i] = 1;
     if (d < 0.1) return false;
     let ux = ex / d;
     let uy = ey / d;
@@ -463,7 +479,7 @@ export class Batalla {
     const avance = Math.min(d > DERECHO && this.tapado(a, ux, uy) ? paso * this.cfg.estorbo : paso, d);
     this.dx[i] += ux * avance;
     this.dy[i] += uy * avance;
-    return d >= 1;
+    return d >= RADIO_PUESTO;
   }
 
   /** Camino del batallon del soldado `i` a su puesto. No cambia durante la batalla. */

@@ -28,7 +28,7 @@ x = pelea(INFANTERIA, INFANTERIA, mapa((c) => (c < 25 ? 0 : 2)));
 assert.ok(x.resultado !== null && golpes(x) > 0);
 // Arqueros arriba del barranco barren a la infanteria sin recibir un golpe.
 x = pelea(ARQUERO, INFANTERIA, mapa((c) => (c < 25 ? 5 : 0)));
-assert.equal(x.vivos[AZUL], 125);
+assert.equal(x.vivos[AZUL], CONFIG.soldadosPorBloque[ARQUERO]);
 // La caballeria no sube un escalon de 2, pero si dos de 1.
 x = pelea(CABALLERIA, CABALLERIA, mapa((c) => (c < 25 ? 0 : 2)));
 console.log("caballeria con escalon de 2:", x.resultado, golpes(x), "golpes");

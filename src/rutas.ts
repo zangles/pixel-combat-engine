@@ -30,13 +30,8 @@ export function calcularFlujo(terreno: Terreno, tipo: Tipo, metas: Map<number, n
   const lento = (i: number) => 1 / ritmoEn(casillas[i] as TipoTerreno, tipo, dominio);
 
   /** Costo de caminar de `desde` a su vecina `hasta`; Infinity si hay una pared o se cortaria una esquina. */
-  const tramo = (desde: number, hasta: number, vx: number, vy: number, largo: number) => {
+  const tramo = (desde: number, hasta: number, largo: number) => {
     if (!terreno.comunica(desde, hasta, tipo)) return Infinity;
-    if (vx !== 0 && vy !== 0) {
-      for (const esquina of [desde + vx, desde + vy * columnas]) {
-        if (!terreno.comunica(desde, esquina, tipo) || !terreno.comunica(esquina, hasta, tipo)) return Infinity;
-      }
-    }
     return (largo * CASILLA * (lento(desde) + lento(hasta))) / 2 + CASILLA * (1 / ritmoCuesta(alturas[hasta] - alturas[desde]) - 1);
   };
 
@@ -81,7 +76,7 @@ export function calcularFlujo(terreno: Terreno, tipo: Tipo, metas: Map<number, n
       const cy = fil + vy;
       if (cx < 0 || cy < 0 || cx >= columnas || cy >= filas) continue;
       const j = cy * columnas + cx;
-      const nuevo = c + tramo(j, i, -vx, -vy, largo); // se camina de j hacia el destino
+      const nuevo = c + tramo(j, i, largo); // se camina de j hacia el destino
       if (nuevo < costo[j]) {
         costo[j] = nuevo;
         meter(nuevo, j);
@@ -100,7 +95,7 @@ export function calcularFlujo(terreno: Terreno, tipo: Tipo, metas: Map<number, n
       const cy = fil + vy;
       if (cx < 0 || cy < 0 || cx >= columnas || cy >= filas) continue;
       const j = cy * columnas + cx;
-      const total = costo[j] + tramo(i, j, vx, vy, largo);
+      const total = costo[j] + tramo(i, j, largo);
       if (costo[j] < costo[i] && total < menor + 1e-6) {
         menor = total;
         mejor = j;

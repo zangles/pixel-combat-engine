@@ -6,9 +6,16 @@ Terreno plano: cada bando se arma arrastrando bloques de infantería, arqueros, 
     npm run build      # genera dist/index.html, se abre directo en el navegador
     npm run espejo     # 200 batallas sin dibujar (npm run espejo -- 1000 para más)
     npm run laboratorio  # cruza ocho formaciones entre sí y muestra cuáles son viables
-    npm run unidades   # cada tipo contra cada tipo, a igual costo en PR
-    npm run composiciones -- ejercitos 6   # ejércitos del mismo costo (o "conductas"); admite un mapa al final
+    npm run unidades   # cada tipo contra cada tipo, con tres batallones por bando
+    npm run arqueros -- 65 5   # 65 por bloque, 5 semillas por mapa, desde ambos lados
+    npm run terreno-arqueros -- 20   # arqueros contra caballería en 15 escenarios, 1 vs. 1 y 3 vs. 3
+    npm run terreno-arqueros -- --codigos curva4   # códigos para repetir el paso con curva en el navegador
+    npm run composiciones -- ejercitos 6   # seis batallones por bando en creativo (o "conductas")
+    npm run precios -- final 2   # torneo de ocho ejércitos con hasta 100 PR, dos semillas por mapa
     npm run alturas    # comprueba las reglas de altura
+    npm run esquinas   # comprueba los pasos diagonales, empujones y golpes entre barrancos
+    npm run posicion   # comprueba que las tropas esperen a llegar al puesto antes de atacar
+    npm run encuentros # comprueba el despliegue de la IA y el límite de PR en modo jugador
     npm run semillas   # misma semilla, mismo mapa y misma batalla; cada zona cumple su receta
     npm run zonas      # batallas completas en mapas generados
     npm run edificios  # cada edificio, en cada nivel y zona, deja un mapa jugable
@@ -18,6 +25,10 @@ Terreno plano: cada bando se arma arrastrando bloques de infantería, arqueros, 
     npm run check      # tipos
 
 Requiere Node 22.18 o superior.
+
+En **Modo jugador**, usá **Generar encuentro** para cambiar el terreno y el ejército azul. La IA elige su formación antes de que coloques tus tropas rojas. Ambos bandos tienen 100 PR. Cada batallón de caballería cuesta 15 PR, infantería 16, arqueros 22 y magos 42. Consultá las [pruebas de precios](precios.md) para ver las formaciones y los resultados.
+
+**Vaciar rojos** permite probar otra respuesta contra el mismo rival. El navegador guarda el encuentro por separado del **Modo creativo**, donde podés editar ambos bandos con 100 PR y cada batallón cuesta 1 PR.
 
 - `src/motor.ts`: la simulación. No conoce Canvas ni DOM. Los valores para ajustar están en `CONFIG`.
 - `src/tipos.ts`: tipos de unidad.

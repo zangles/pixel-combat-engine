@@ -18,7 +18,16 @@ export interface Comportamiento {
    * lejos, vuelve al puesto, salvo que le esten disparando desde afuera. Sin definir, persigue siempre.
    */
   zona?: number;
+  /** No busca enemigos hasta ocupar su lugar en la formacion por primera vez. */
+  esperarPuesto?: boolean;
 }
+
+const guardia = {
+  nombre: "Guardia",
+  descripcion: "Defiende el punto que marques. Si le disparan de lejos, sale a responder.",
+  recargo: () => 1,
+  zona: 25,
+};
 
 export const COMPORTAMIENTOS = {
   asalto: {
@@ -31,11 +40,12 @@ export const COMPORTAMIENTOS = {
     descripcion: "Busca arqueros y magos, salvo que otro esté mucho más cerca.",
     recargo: (enemigo) => (enemigo === ARQUERO || enemigo === MAGO ? 1 : 3),
   },
-  guardia: {
-    nombre: "Guardia",
-    descripcion: "Defiende el punto que marques. Si le disparan de lejos, sale a responder.",
-    recargo: () => 1,
-    zona: 25,
+  guardia,
+  tomarPosicion: {
+    ...guardia,
+    nombre: "Tomar posición",
+    descripcion: "Avanza sin atacar hasta el punto marcado. Al llegar, actúa como Guardia.",
+    esperarPuesto: true,
   },
 } satisfies Record<string, Comportamiento>;
 

@@ -84,7 +84,22 @@ export class Terreno {
 
   /** Se puede pasar de una casilla a su vecina? Vale igual para subir y para bajar. */
   comunica(desde: number, hasta: number, tipo: Tipo): boolean {
-    return Math.abs(this.alturas[desde] - this.alturas[hasta]) <= DESNIVEL_QUE_PASA[tipo];
+    return this.sinPared(desde, hasta, DESNIVEL_QUE_PASA[tipo]);
+  }
+
+  /** Entre vecinas diagonales deben estar abiertos los dos caminos por los lados del vertice. */
+  sinPared(desde: number, hasta: number, limite: number): boolean {
+    if (desde === hasta) return true;
+    const { alturas, columnas } = this;
+    const a = alturas[desde], b = alturas[hasta];
+    if (Math.abs(a - b) > limite) return false;
+    const dx = (hasta % columnas) - (desde % columnas);
+    const dy = hasta - desde - dx;
+    if (Math.abs(dx) > 1 || Math.abs(dy) > columnas) return false;
+    if (dx === 0 || dy === 0) return true;
+    const lateralX = alturas[desde + dx], lateralY = alturas[desde + dy];
+    return Math.abs(a - lateralX) <= limite && Math.abs(b - lateralX) <= limite &&
+      Math.abs(a - lateralY) <= limite && Math.abs(b - lateralY) <= limite;
   }
 
   /** Recorre un segmento cada 2 m y corta apenas `ver` devuelve false. */

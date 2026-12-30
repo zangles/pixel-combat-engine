@@ -3,7 +3,7 @@ import { COSTOS, disponible, formar, lugar } from "./despliegue.ts";
 import { generar, ZONAS, type Pedido } from "./generador.ts";
 import { proponerJugadas, type Plan } from "./jugadas.ts";
 import { leerMapa } from "./lectura.ts";
-import { ARQUERO as A, AZUL, CABALLERIA as C, CONFIG, INFANTERIA as I, MAGO as M, type Bloque, type Tipo } from "./motor.ts";
+import { ARQUERO as A, AZUL, CABALLERIA as C, CONFIG, INFANTERIA as I, MAGO as M, type Bando, type Bloque, type Tipo } from "./motor.ts";
 import { nivelOrden, TODO_DESBLOQUEADO, type Modificador } from "./modificadores.ts";
 import { calcularFlujo } from "./rutas.ts";
 import { probar, RIVALES } from "./simulacro.ts";
@@ -103,7 +103,8 @@ const PAREJO = 0.05;
 /** Los planes que pasan a la segunda vuelta. */
 const FINALISTAS = 5;
 
-export interface Encuentro { pedido: Pedido; terreno: Terreno; azules: Bloque[]; plan: string }
+/** `tropas`: el ejercito de la IA, en el lado que le toco. */
+export interface Encuentro { pedido: Pedido; terreno: Terreno; tropas: Bloque[]; plan: string }
 /** Una batalla en miniatura por jugar: el plan contra uno de los RIVALES. */
 export interface Prueba { azules: Bloque[]; rival: number }
 /** Pruebas que se pueden hacer en cualquier orden, o a la vez. Se responden con un resultado para cada una. */
@@ -111,9 +112,9 @@ export interface Tanda { terreno: Terreno; mejoras: Modificador[]; pruebas: Prue
 
 /**
  * La IA lee el mapa, arma planes con las ordenes que tiene y pide probarlos en miniatura contra ejercitos tipicos.
- * No los juega aca para que la pagina pueda repartirlos. null si no hay ningun plan posible.
+ * No los juega aca para que la pagina pueda repartirlos. null si no hay ningun plan posible. Siempre piensa como azul.
  */
-export function* planear(terreno: Terreno, semilla: string, mejoras: Modificador[]): Generator<Tanda, Plan | null, number[]> {
+function* pensar(terreno: Terreno, semilla: string, mejoras: Modificador[]): Generator<Tanda, Plan | null, number[]> {
   const planes = [...formaciones(terreno, semilla, nivelOrden(mejoras, "guardia") > 0), ...proponerJugadas(terreno, leerMapa(terreno), mejoras)];
   if (!planes.length) return null;
   let candidatos = planes.map((plan) => ({ plan, puntos: 0 }));
@@ -129,17 +130,29 @@ export function* planear(terreno: Terreno, semilla: string, mejoras: Modificador
   return parejos[Math.floor(crearAzar(semilla, "plan")() * parejos.length)].plan;
 }
 
+export const alOtroLado = (bloques: Bloque[]): Bloque[] => bloques.map((b) => ({
+  ...b,
+  x: CONFIG.ancho - b.x,
+  ...(b.ruta ? { ruta: b.ruta.map((t) => ({ ...t, x: CONFIG.ancho - t.x })) } : {}),
+}));
+
+/** Lo que haria la IA con ese bando. Para jugar de rojo mira el mapa espejado y despues espeja su plan. */
+export function* planear(terreno: Terreno, semilla: string, mejoras: Modificador[], bando: Bando = AZUL): Generator<Tanda, { nombre: string; tropas: Bloque[] } | null, number[]> {
+  const plan = yield* pensar(bando === AZUL ? terreno : terreno.espejado(), semilla, mejoras);
+  return plan && { nombre: plan.nombre, tropas: bando === AZUL ? plan.azules : alOtroLado(plan.azules) };
+}
+
 /** La semilla reproduce tanto el terreno como las decisiones de la IA. */
-export function* prepararEncuentro(semilla: string, mejoras = MEJORAS_IA, edificios?: Pedido["edificios"]): Generator<Tanda, Encuentro, number[]> {
+export function* prepararEncuentro(semilla: string, mejoras = MEJORAS_IA, edificios?: Pedido["edificios"], bando: Bando = AZUL): Generator<Tanda, Encuentro, number[]> {
   const zonas = Object.keys(ZONAS);
   const zona = zonas[Math.floor(crearAzar(semilla, "zona")() * zonas.length)];
   for (let intento = 0; intento < 10; intento++) {
     const pedido: Pedido = { zona, semilla: intento ? `${semilla}-${intento}` : semilla, ...(edificios ? { edificios } : {}) };
     const terreno = generar(CONFIG.ancho, CONFIG.alto, pedido);
-    const plan = yield* planear(terreno, pedido.semilla, mejoras);
-    if (plan) return { pedido, terreno, azules: plan.azules, plan: plan.nombre };
+    const plan = yield* planear(terreno, pedido.semilla, mejoras, bando);
+    if (plan) return { pedido, terreno, tropas: plan.tropas, plan: plan.nombre };
   }
-  throw new Error("No se encontró una formación con acceso al sector rojo");
+  throw new Error("No se encontró una formación con acceso al otro sector");
 }
 
 export const jugarPrueba = ({ terreno, mejoras }: Omit<Tanda, "pruebas">, { azules, rival }: Prueba): number => probar(azules, RIVALES[rival], terreno, mejoras);

@@ -11,7 +11,7 @@ const probados = new Set<string>();
 // Cada encuentro juega decenas de batallas en miniatura: alcanza con dar dos vueltas por las zonas.
 for (let k = 0; probados.size < Object.keys(ZONAS).length || k < 8; k++) {
   const semilla = String(k);
-  const { terreno, pedido, azules, plan } = generarEncuentro(semilla);
+  const { terreno, pedido, tropas: azules, plan } = generarEncuentro(semilla);
   zonas.add(pedido.zona);
   planes.add(plan);
   const saldo = disponible(azules, COSTOS);
@@ -31,7 +31,7 @@ for (let k = 0; probados.size < Object.keys(ZONAS).length || k < 8; k++) {
   if (probados.has(pedido.zona)) continue;
   probados.add(pedido.zona);
   const otro = generarEncuentro(semilla);
-  assert.deepEqual(otro.azules, azules);
+  assert.deepEqual(otro.tropas, azules);
   assert.equal(otro.plan, plan);
   assert.deepEqual(otro.terreno, terreno);
   assert.deepEqual(aislados([azules, rojos], terreno), []);

@@ -1,12 +1,12 @@
 /** Que lee la IA en un mapa y que sus planes solo usen lo que tiene desbloqueado. node test/ia.ts */
 import assert from "node:assert/strict";
 import { COSTOS, disponible, lugar, sinLlegada } from "../src/despliegue.ts";
-import { planear, resolver } from "../src/encuentro.ts";
+import { alOtroLado, planear, resolver } from "../src/encuentro.ts";
 import { generar, ZONAS } from "../src/generador.ts";
 import { proponerJugadas } from "../src/jugadas.ts";
 import { leerMapa } from "../src/lectura.ts";
 import type { IdAtributo, Modificador } from "../src/modificadores.ts";
-import { AZUL, CONFIG, type Bloque } from "../src/motor.ts";
+import { AZUL, CONFIG, ROJO, type Bloque } from "../src/motor.ts";
 import { MAPAS, Terreno } from "../src/terreno.ts";
 
 const { ancho, alto } = CONFIG;
@@ -34,6 +34,11 @@ assert.equal(loma(160).length, 0);
 const cortado = new Terreno(ancho, alto);
 for (let f = 0; f < cortado.filas; f++) cortado.alturas[f * cortado.columnas + 25] = 5;
 assert.equal(leerMapa(cortado).flancos.length, 0);
+
+// Espejar dos veces deja el mapa como estaba.
+const original = generar(ancho, alto, { zona: "Risco Alto", semilla: "1" });
+assert.notDeepEqual(original.espejado().alturas, original.alturas);
+assert.deepEqual([original.espejado().espejado().casillas, original.espejado().espejado().alturas], [original.casillas, original.alturas]);
 
 const con = (o: Partial<Record<IdAtributo, number>>): Modificador[] => (Object.entries(o) as [IdAtributo, number][]).map(([atributo, valor]) => ({ atributo, valor }));
 function permitido(azules: Bloque[], o: Partial<Record<IdAtributo, number>>, t: Terreno, donde: string): void {
@@ -66,11 +71,17 @@ for (const zona of Object.keys(ZONAS)) for (let s = 0; s < 8; s++) {
 assert.equal(vistos[0].size, 0);
 assert.ok(vistos[7].size === 6 && vistos[3].size < vistos[4].size, vistos.map((v) => v.size).join());
 
+const redondear = (x: unknown) => JSON.parse(JSON.stringify(x, (_, v) => (typeof v === "number" ? Math.round(v * 1e6) / 1e6 : v)));
 // La eleccion completa tambien respeta cada nivel.
 for (const o of [{}, { ruta: 1, guardia: 1 }]) {
   const t = generar(ancho, alto, { zona: "Valdepuente", semilla: "2" });
   const plan = resolver(planear(t, "1", con(o)))!;
-  permitido(plan.azules, o, t, plan.nombre);
+  permitido(plan.tropas, o, t, plan.nombre);
+  // De rojo hace lo mismo que haria de azul en el mapa dado vuelta, y en su propio sector.
+  const rojo = resolver(planear(t.espejado(), "1", con(o), ROJO))!;
+  assert.equal(rojo.nombre, plan.nombre);
+  assert.deepEqual(redondear(alOtroLado(rojo.tropas)), redondear(plan.tropas));
+  assert.ok(rojo.tropas.every((b) => b.x >= ancho * 0.75));
   console.log(JSON.stringify(o), "elige", plan.nombre);
 }
 niveles.forEach((o, k) => console.log(JSON.stringify(o).padEnd(48), [...vistos[k]].join(", ") || "solo formaciones"));

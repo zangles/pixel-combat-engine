@@ -130,7 +130,7 @@ button:active:not(:disabled){transform:translateY(1px)}
   #arena{grid-template-columns:1fr 1fr;gap:9px}
   #marco{grid-area:1/1/2/-1}
   #arena #tropas-azul,#informe,#parte-azul{grid-area:2/1}
-  #arena #tropas-rojo,#parte-rojo{grid-area:2/2}
+  #arena #tropas-rojo,#informe.derecha,#parte-rojo{grid-area:2/2}
   #arena section{gap:5px;padding:11px 8px}
   #arena section::after{display:none}
   #arena h2,#informe #lugar,.paleta strong{font-size:16px}
@@ -180,3 +180,4 @@ button:active:not(:disabled){transform:translateY(1px)}
 main[inert] #campo,main[inert] #paleta{opacity:.55}
 #desplegar-ia.viejo{outline:2px solid var(--oro);outline-offset:2px}
 @media(min-width:801px){#debajo:has(#desplegar-ia:not([hidden])){grid-template-columns:auto 1fr auto}#debajo:has(#desplegar-ia:not([hidden])) #acciones{justify-content:center}}
+#informe.derecha #plan{background:#2c0f0c;border-color:#ff8a6b;color:#ffece4}

@@ -76,6 +76,12 @@ export class Terreno {
     if (this.casillas.length !== this.columnas * this.filas || this.alturas.length !== this.casillas.length) throw new Error("La grilla no coincide con el mapa");
   }
 
+  /** El mismo mapa visto desde el otro lado: izquierda y derecha cambiadas. Sin las marcas de los edificios. */
+  espejado(): Terreno {
+    const girar = (de: Uint8Array) => de.map((_, i) => de[i - (i % this.columnas) + this.columnas - 1 - (i % this.columnas)]);
+    return new Terreno(this.columnas * CASILLA, this.filas * CASILLA, girar(this.casillas), girar(this.alturas));
+  }
+
   get llano(): boolean {
     return this.casillas.every((c) => c === SUELO || c === PUENTE) && this.alturas.every((h) => h === this.alturas[0]);
   }

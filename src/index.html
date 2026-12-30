@@ -47,7 +47,7 @@ input:focus-visible,select:focus-visible{outline:3px solid #ffc44d;outline-offse
 #campo.pintando{touch-action:none;cursor:crosshair}
 #paleta{display:contents}
 #tropas-azul,#informe{grid-area:1/1}
-#tropas-rojo{grid-area:1/3}
+#tropas-rojo,#informe.derecha{grid-area:1/3}
 #informe strong{line-height:1.2}
 #fuerzas{display:grid}
 .paleta small{white-space:nowrap}
@@ -116,7 +116,7 @@ button:focus-visible{outline:3px solid #ffc44d;outline-offset:2px}
 <section id="informe" aria-label="Encuentro">
 <div id="paisaje"></div>
 <div><strong id="lugar"></strong><small id="semilla-encuentro"></small></div>
-<div class="plan"><small>Formación de la IA</small><strong id="plan" class="azul"></strong><small id="gasto-ia"></small></div>
+<div class="plan"><small>Formación de la IA</small><strong id="plan"></strong><small id="gasto-ia"></small></div>
 <div id="espionaje"><small>Espionaje</small><b id="niveles-espionaje"></b><small id="sabido"></small></div>
 <div id="fuerzas"></div>
 </section>
@@ -154,8 +154,10 @@ button:focus-visible{outline:3px solid #ffc44d;outline-offset:2px}
 <div class="modos" id="modos" role="group" aria-label="Acción en el campo">
 <button data-modo="tropas" aria-pressed="true">Mover tropas</button><button data-modo="terreno" aria-pressed="false">Pintar terreno</button>
 </div>
-<button id="rival" aria-pressed="true">Jugar contra la IA</button>
-<button id="revelar" aria-pressed="false">Revelar a los azules</button>
+<div class="modos" id="quien" role="group" aria-label="Qué bando maneja la IA">
+<button data-ia="" aria-pressed="false">Sin IA</button><button data-ia="0" aria-pressed="true">IA azul</button><button data-ia="1" aria-pressed="false">IA roja</button>
+</div>
+<button id="revelar" aria-pressed="false">Revelar a la IA</button>
 <button id="lectura" aria-pressed="false">Ver cómo lee el mapa la IA</button>
 <div class="fila" id="combate"><label for="codigo">Combate</label><input id="codigo" placeholder="Pegá un código o número" autocomplete="off" spellcheck="false"><button id="copiar">Copiar</button><button id="cargar">Repetir este</button></div>
 </div>

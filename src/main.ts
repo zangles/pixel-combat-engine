@@ -26,6 +26,7 @@ const vistas = [$("jugador"), $("creador")];
 const modos = [...document.querySelectorAll<HTMLButtonElement>("[data-modo]")];
 const parejo = $<HTMLButtonElement>("parejo");
 const velocidades = [...document.querySelectorAll<HTMLButtonElement>("[data-vel]")];
+const botonesIA = [...document.querySelectorAll<HTMLButtonElement>("[data-ia]")];
 const vaciar = $<HTMLButtonElement>("vaciar");
 const paleta = $("paleta");
 const fantasma = $("fantasma");
@@ -96,29 +97,36 @@ function ordenar(b: Bloque): void {
 if (guardado) habilitarOrdenes();
 ajustarOrdenes();
 
-/** Los azules los maneja la IA. Es independiente de la vista: `creativo` solo decide que paneles se muestran. */
-let contraIA = partida?.contraIA ?? true;
+/** Que bando maneja la IA, si maneja alguno. Es independiente de la vista: `creativo` solo decide que paneles se muestran. */
+let iaManeja: Bando | null = partida ? partida.ia : AZUL;
+const contraIA = () => iaManeja !== null;
+/** El bando de la IA y el del jugador. Sin IA el jugador maneja los dos, y esto no se usa. */
+const suyo = (): Bando => iaManeja ?? AZUL;
+const mio = (): Bando => (suyo() === AZUL ? ROJO : AZUL);
+const con = (bando: Bando, bloques: Bloque[]): Despliegue => (bando === AZUL ? [bloques, despliegue[ROJO]] : [despliegue[AZUL], bloques]);
+const BANDO = ["azul", "rojo"] as const;
+const PLURAL = ["azules", "rojos"] as const;
 let planIA = partida?.plan ?? "";
 /** Con que mapa y ordenes eligio la IA su plan. */
 let huellaPlan = partida?.huella ?? "";
 /** Ya se peleo contra esta formacion: volver a desplegar no puede esconder lo que se vio. */
 let conocida = partida?.conocida ?? false;
-/** Los azules armados a mano, para devolverlos al dejar de jugar contra la IA. */
-let azulesPropios: Bloque[] = partida?.propios ?? [];
-/** En la vista creativa, mostrar a los azules sin las limitaciones del espionaje. */
-let revelados = false;
+/** Lo que habia armado a mano en el bando de la IA, para devolverlo cuando lo deje. */
+let guardadosDelRival: Bloque[] = partida?.propios ?? [];
+/** En la vista creativa, mostrar a la IA sin las limitaciones del espionaje. */
+let revelada = false;
 /** En la vista creativa, marcar en el mapa lo que encuentra la IA. */
 let conLectura = false;
-let leido: { terreno: Terreno; version: number; lectura: Lectura } | null = null;
-const efectivo = () => espionajeEfectivo(efectos[ROJO], efectos[AZUL]);
-const seEspia = () => desplegando && contraIA && !conocida && !(creativo && revelados);
-/** Lo que se conoce de cada batallon azul; null si se ve todo. */
-const vistos = (): Visto[] | null => seEspia() ? espiar(despliegue[AZUL], efectos[AZUL], efectivo(), pedido.semilla) : null;
-const costos = () => contraIA ? COSTOS : COSTOS_CREATIVO;
+let leido: { terreno: Terreno; version: number; bando: Bando; lectura: Lectura } | null = null;
+const efectivo = () => espionajeEfectivo(efectos[mio()], efectos[suyo()]);
+const seEspia = () => desplegando && contraIA() && !conocida && !(creativo && revelada);
+/** Lo que se conoce de cada batallon de la IA; null si se ve todo. */
+const vistos = (): Visto[] | null => seEspia() ? espiar(despliegue[suyo()], efectos[suyo()], efectivo(), pedido.semilla) : null;
+const costos = () => contraIA() ? COSTOS : COSTOS_CREATIVO;
 /** Lo que la IA tiene en cuenta al elegir. El espionaje no cambia sus planes. */
-const mejorasIA = () => JSON.stringify(efectos[AZUL].filter((m) => m.atributo !== "espionaje"));
-const huella = () => `${VERSION_IA}/${mejorasIA()}/${terreno.casillas.join("")}/${terreno.alturas.join("")}`;
-const planViejo = () => contraIA && huellaPlan !== huella();
+const mejorasIA = () => efectos[suyo()].filter((m) => m.atributo !== "espionaje").map((m) => `${m.atributo}:${m.tipo ?? ""}:${m.valor}`).sort().join();
+const huella = () => `${VERSION_IA}/${suyo()}/${mejorasIA()}/${terreno.casillas.join("")}/${terreno.alturas.join("")}`;
+const planViejo = () => contraIA() && huellaPlan !== huella();
 /** A que tropa se le estan editando; undefined = a todas. */
 let destino: Tipo | undefined;
 /** Lo que deja el pincel: un tipo de terreno o una altura. */
@@ -189,14 +197,16 @@ function leerDespliegue(leido: Bloque[][]): Despliegue | null {
 function recuperarPartida() {
   try {
     const p = JSON.parse(localStorage.getItem(GUARDADO_PARTIDA)!);
-    if (typeof p?.contraIA !== "boolean") return null;
+    // Las primeras solo decian si se jugaba contra la IA, que era siempre azul.
+    const ia = typeof p.contraIA === "boolean" ? (p.contraIA ? AZUL : null) : p.ia;
+    if (ia !== AZUL && ia !== ROJO && ia !== null) return null;
     return {
-      contraIA: p.contraIA as boolean,
+      ia: ia as Bando | null,
       creativo: p.creativo === true,
       conocida: p.conocida === true,
       plan: String(p.plan ?? ""),
       huella: String(p.huella ?? ""),
-      propios: leerDespliegue([p.propios ?? [], []])?.[AZUL] ?? [],
+      propios: leerDespliegue(ia === ROJO ? [[], p.propios ?? []] : [p.propios ?? [], []])?.[ia === ROJO ? ROJO : AZUL] ?? [],
     };
   } catch {
     return null;
@@ -276,7 +286,7 @@ function guardar(): void {
   try {
     localStorage.setItem(GUARDADO, JSON.stringify(despliegue));
     localStorage.setItem(GUARDADO_EFECTOS, JSON.stringify(efectos));
-    localStorage.setItem(GUARDADO_PARTIDA, JSON.stringify({ contraIA, creativo, conocida, plan: planIA, huella: huellaPlan, propios: azulesPropios }));
+    localStorage.setItem(GUARDADO_PARTIDA, JSON.stringify({ ia: iaManeja, creativo, conocida, plan: planIA, huella: huellaPlan, propios: guardadosDelRival }));
   } catch {
     // sin almacenamiento se juega igual
   }
@@ -300,21 +310,21 @@ async function pensando<T>(tarea: Promise<T>): Promise<T> {
 let proximo: { para: string; encuentro: Promise<Encuentro> } | null = null;
 function adelantar(): Promise<Encuentro> {
   // Si cambiaron las ordenes de la IA o los edificios, el que estaba listo ya no sirve.
-  const para = `${mejorasIA()}/${JSON.stringify(pedido.edificios ?? {})}`;
+  const para = `${suyo()}/${mejorasIA()}/${JSON.stringify(pedido.edificios ?? {})}`;
   if (proximo?.para !== para) {
     let semilla = semillaNueva();
     if (semilla === pedido.semilla) semilla = String((Number(semilla) + 1) % 1_000_000);
-    proximo = { para, encuentro: repartirPruebas(prepararEncuentro(semilla, efectos[AZUL], pedido.edificios)) };
+    proximo = { para, encuentro: repartirPruebas(prepararEncuentro(semilla, efectos[suyo()], pedido.edificios, suyo())) };
   }
   return proximo.encuentro;
 }
 
-function abrirEncuentro(encuentro: Encuentro, rojos: Bloque[] = []): void {
+function abrirEncuentro(encuentro: Encuentro, propios: Bloque[] = []): void {
   conocida = false;
   planIA = encuentro.plan;
   pedido = encuentro.pedido;
   terreno = encuentro.terreno;
-  despliegue = [encuentro.azules, rojos];
+  despliegue = suyo() === AZUL ? [encuentro.tropas, propios] : [propios, encuentro.tropas];
   huellaPlan = huella();
   recortar();
   ajustarOrdenes();
@@ -328,29 +338,30 @@ function abrirEncuentro(encuentro: Encuentro, rojos: Bloque[] = []): void {
   if (hayObreros()) adelantar();
 }
 
-/** Saca los ultimos batallones rojos que no entren en el presupuesto. Devuelve cuantos. */
+/** Saca los ultimos batallones del jugador que no entren en el presupuesto. Devuelve cuantos. */
 function recortar(): number {
-  const antes = despliegue[ROJO];
-  const rojos: Bloque[] = [];
-  for (const b of antes) if (COSTOS[b.tipo] <= disponible(rojos, COSTOS)) rojos.push(b);
-  despliegue = [despliegue[AZUL], rojos];
-  return antes.length - rojos.length;
+  const antes = despliegue[mio()];
+  const quedan: Bloque[] = [];
+  for (const b of antes) if (COSTOS[b.tipo] <= disponible(quedan, COSTOS)) quedan.push(b);
+  despliegue = con(mio(), quedan);
+  return antes.length - quedan.length;
 }
 
-/** La IA elige de nuevo en el mapa que se ve, con lo que tengan desbloqueado los azules. false si no hay como. */
-async function convocarIA(): Promise<boolean> {
-  const plan = await repartirPruebas(planear(terreno, semillaNueva(), efectos[AZUL]));
+/** La IA elige de nuevo en el mapa que se ve, con lo que tenga desbloqueado ese bando. false si no hay como. */
+async function convocarIA(bando = suyo()): Promise<boolean> {
+  const plan = await repartirPruebas(planear(terreno, semillaNueva(), efectos[bando], bando));
   if (!plan) return false;
-  despliegue = [plan.azules, despliegue[ROJO]];
+  iaManeja = bando;
+  despliegue = con(bando, plan.tropas);
   planIA = plan.nombre;
   huellaPlan = huella();
   conocida = false;
   return true;
 }
 
-/** Lo que se sabe del rival, en el panel de la izquierda. */
+/** Lo que se sabe del rival, en el panel de su lado. */
 function mostrarInforme(): void {
-  if (!contraIA) return;
+  if (!contraIA()) return;
   const conocido = vistos();
   const nivel = conocido ? efectivo() : 4;
   if ($("lugar").textContent !== pedido.zona) $("paisaje").replaceChildren(panorama(pedido.zona));
@@ -358,7 +369,7 @@ function mostrarInforme(): void {
   $("semilla-encuentro").textContent = `Semilla ${pedido.semilla}`;
   // El nombre del plan cuenta todo lo que va a hacer.
   $("plan").textContent = nivel >= 4 ? planIA : "Sin identificar";
-  $("gasto-ia").textContent = conocido?.some((v) => !v.tipo) ? "" : `${PRESUPUESTO - disponible(despliegue[AZUL], costos())} / ${PRESUPUESTO} PR usados`;
+  $("gasto-ia").textContent = conocido?.some((v) => !v.tipo) ? "" : `${PRESUPUESTO - disponible(despliegue[suyo()], costos())} / ${PRESUPUESTO} PR usados`;
   const fila = (icono: HTMLElement, nombre: string, cantidad: number) => {
     const div = document.createElement("div");
     const numero = document.createElement("b");
@@ -367,8 +378,8 @@ function mostrarInforme(): void {
     return div;
   };
   const fuerzas = TIPOS.flatMap((tipo) => {
-    const cantidad = despliegue[AZUL].filter((b, k) => b.tipo === tipo && (conocido?.[k].tipo ?? true)).length;
-    return cantidad ? [fila(retrato(tipo), NOMBRES[tipo], cantidad)] : [];
+    const cantidad = despliegue[suyo()].filter((b, k) => b.tipo === tipo && (conocido?.[k].tipo ?? true)).length;
+    return cantidad ? [fila(retrato(tipo + suyo() * 4), NOMBRES[tipo], cantidad)] : [];
   });
   const ocultos = conocido?.filter((v) => !v.tipo).length ?? 0;
   if (ocultos) {
@@ -378,23 +389,23 @@ function mostrarInforme(): void {
     fuerzas.push(fila(signo, "Sin identificar", ocultos));
   }
   $("fuerzas").replaceChildren(...fuerzas);
-  $("niveles-espionaje").textContent = `${nivelOrden(efectos[ROJO], "espionaje")} contra ${nivelOrden(efectos[AZUL], "espionaje")}`;
-  const lista = espiarEfectos(efectos[AZUL], nivel, pedido.semilla).filter((m) => m.atributo !== "espionaje").map((m) => `${ATRIBUTOS[m.atributo].nombre}${ATRIBUTOS[m.atributo].unidad === "permiso" ? "" : ` ${conSigno(m.valor, m.atributo)}`}`);
-  const texto = conocido ? describir(nivel) : conocida ? "ya peleaste contra esta formación" : "azules revelados";
+  $("niveles-espionaje").textContent = `${nivelOrden(efectos[mio()], "espionaje")} contra ${nivelOrden(efectos[suyo()], "espionaje")}`;
+  const lista = espiarEfectos(efectos[suyo()], nivel, pedido.semilla).filter((m) => m.atributo !== "espionaje").map((m) => `${ATRIBUTOS[m.atributo].nombre}${ATRIBUTOS[m.atributo].unidad === "permiso" ? "" : ` ${conSigno(m.valor, m.atributo)}`}`);
+  const texto = conocido ? describir(nivel) : conocida ? "ya peleaste contra esta formación" : "formación revelada";
   $("sabido").textContent = `${texto[0].toUpperCase()}${texto.slice(1)}. Efectos: ${[...lista, ...(nivel < 0 ? ["?"] : [])].join(", ") || "ninguno"}.`;
 }
 
 async function retomar(): Promise<void> {
   if (!partida) return estrenar();
-  if (contraIA) {
-    if (!despliegue[AZUL].length) await convocarIA();
+  if (contraIA()) {
+    if (!despliegue[suyo()].length) await convocarIA();
     recortar();
   }
   mostrarPedido();
   mostrarEfectos();
   mostrarPrecios();
   desplegar();
-  if (contraIA && hayObreros()) adelantar();
+  if (contraIA() && hayObreros()) adelantar();
 }
 
 /** Primera vez con una sola partida: arranca contra la IA, con el encuentro que hubiera guardado. */
@@ -428,13 +439,13 @@ function preparar(azar?: () => number): void {
   acumulado = 0;
 }
 
-/** Soldados de los batallones que no se sabe que son. El motor los numera por batallon, primero los azules. */
+/** Soldados de los batallones que no se sabe que son. El motor los numera por batallon, primero los azules y despues los rojos. */
 function sinIdentificar(): Set<number> | undefined {
   const conocido = vistos();
   if (!conocido) return;
   const ocultos = new Set<number>();
-  let i = 0;
-  despliegue[AZUL].forEach((b, k) => {
+  let i = suyo() === AZUL ? 0 : despliegue[AZUL].reduce((n, b) => n + b.soldados, 0);
+  despliegue[suyo()].forEach((b, k) => {
     for (const fin = i + b.soldados; i < fin; i++) if (!conocido[k].tipo) ocultos.add(i);
   });
   return ocultos;
@@ -442,8 +453,8 @@ function sinIdentificar(): Set<number> | undefined {
 
 /** Texto bajo el campo durante el despliegue. Avisa si alguien no tiene como llegar al rival. */
 function ayudar(): void {
-  // De los azules no se avisa nada mientras se espian: delataria su tropa o su ruta.
-  const avisable = (b: Bloque) => !seEspia() || despliegue[ROJO].includes(b);
+  // De la IA no se avisa nada mientras se la espia: delataria su tropa o su ruta.
+  const avisable = (b: Bloque) => !seEspia() || despliegue[mio()].includes(b);
   const sinCamino = aislados(despliegue, terreno).filter(avisable);
   const nombres = [...new Set(sinCamino.map((b) => NOMBRES[b.tipo].toLowerCase()))].join(", ");
   const cortadas = sinLlegada(despliegue, terreno).filter(avisable).length;
@@ -452,7 +463,7 @@ function ayudar(): void {
     : sinCamino.length
     ? `Atención: ${sinCamino.length === 1 ? "un batallón no tiene" : `${sinCamino.length} batallones no tienen`} camino hasta el rival (${nombres}).`
     : planViejo() ? "Cambió el mapa o lo que puede hacer la IA. Su despliegue es el de antes: tocá «Que la IA vuelva a desplegar»."
-    : contraIA && !despliegue[ROJO].length ? `La IA ya desplegó. Tenés ${PRESUPUESTO} PR para armar el ejército rojo a la derecha.`
+    : contraIA() && !despliegue[mio()].length ? `La IA ya desplegó. Tenés ${PRESUPUESTO} PR para armar el ejército ${BANDO[mio()]} a la ${mio() === AZUL ? "izquierda" : "derecha"}.`
     : modo === "tropas" ? AYUDA : "Pintá sobre la grilla. Los bordes gruesos son barrancos. Elegí «Mover tropas» para ver el relieve.";
 }
 
@@ -474,7 +485,7 @@ function desplegar(): void {
 
 function empezar(semilla = semillaNueva()): void {
   semillaCombate = semilla;
-  if (contraIA && !conocida) {
+  if (contraIA() && !conocida) {
     conocida = true;
     guardar();
   }
@@ -536,13 +547,14 @@ function actualizar(): void {
     }
   }
   const conocido = vistos();
-  const identificados = conocido ? despliegue[AZUL].reduce((s, b, k) => (conocido[k].tipo ? s + b.soldados : s), 0) : azules;
   const faltan = conocido?.some((v) => !v.tipo) ?? false;
-  $("azules").textContent = faltan ? (identificados ? `${identificados} + ?` : "?") : String(azules);
-  $("rojos").textContent = String(rojos);
-  // Sin saber cuantos son, las barras no se comparan: el largo de la roja diria el total azul.
-  $("barra-azul").style.width = `${faltan ? 100 : (azules / n) * 100}%`;
-  $("barra-roja").style.width = `${faltan ? 100 : (rojos / n) * 100}%`;
+  for (const bando of [AZUL, ROJO] as const) {
+    const vivos = bando === AZUL ? azules : rojos;
+    const identificados = conocido && bando === suyo() ? despliegue[bando].reduce((s, b, k) => (conocido[k].tipo ? s + b.soldados : s), 0) : 0;
+    $(bando === AZUL ? "azules" : "rojos").textContent = faltan && bando === suyo() ? (identificados ? `${identificados} + ?` : "?") : String(vivos);
+    // Sin saber cuantos son, las barras no se comparan: el largo de una diria el total de la otra.
+    $(bando === AZUL ? "barra-azul" : "barra-roja").style.width = `${faltan ? 100 : (vivos / n) * 100}%`;
+  }
   $("tiempo").textContent = `${batalla.tiempo.toFixed(0)} s`;
   const terminada = batalla.resultado !== null;
   principal.textContent = desplegando ? "Empezar" : "Volver a desplegar";
@@ -556,22 +568,27 @@ function actualizar(): void {
   paleta.hidden = !desplegando;
   $("partes").hidden = desplegando;
   $("formacion").hidden = $("vistas").hidden = !desplegando;
-  $("generar").hidden = !contraIA || !desplegando;
-  espejo.hidden = !desplegando || contraIA;
-  parejo.hidden = $("tropas-azul").hidden = contraIA;
-  $("informe").hidden = !contraIA;
-  $("nombre-azul").textContent = contraIA ? "Azules · IA" : "Azules";
-  $("nombre-rojo").textContent = contraIA ? "Rojos · Vos" : "Rojos";
-  vaciar.textContent = contraIA ? "Vaciar rojos" : "Vaciar";
+  $("generar").hidden = !contraIA() || !desplegando;
+  espejo.hidden = !desplegando || contraIA();
+  parejo.hidden = contraIA();
+  // El informe ocupa el lugar del reclutamiento del bando de la IA.
+  $("tropas-azul").hidden = iaManeja === AZUL;
+  $("tropas-rojo").hidden = iaManeja === ROJO;
+  $("informe").hidden = !contraIA();
+  $("informe").classList.toggle("derecha", iaManeja === ROJO);
+  const quien = (bando: Bando) => (!contraIA() ? "" : bando === iaManeja ? " · IA" : " · Vos");
+  $("nombre-azul").textContent = `Azules${quien(AZUL)}`;
+  $("nombre-rojo").textContent = `Rojos${quien(ROJO)}`;
+  vaciar.textContent = contraIA() ? `Vaciar ${PLURAL[mio()]}` : "Vaciar";
   const viejo = desplegando && planViejo();
-  $("desplegar-ia").hidden = !desplegando || !contraIA || !(creativo || viejo);
+  $("desplegar-ia").hidden = !desplegando || !contraIA() || !(creativo || viejo);
   $("desplegar-ia").classList.toggle("viejo", viejo);
-  $("rival").setAttribute("aria-pressed", String(contraIA));
+  for (const b of botonesIA) b.setAttribute("aria-pressed", String(b.dataset.ia === String(iaManeja ?? "")));
   espejo.disabled = despliegue.every(bs => bs.length === 0);
   espejo.title = despliegue[AZUL].length ? "Enfrentar a los azules contra su reflejo" : "Enfrentar a los rojos contra su reflejo";
   $("creativo").hidden = !creativo;
-  $("modos").hidden = $("rival").hidden = $("lectura").hidden = !desplegando;
-  $("revelar").hidden = !desplegando || !contraIA;
+  $("modos").hidden = $("quien").hidden = $("lectura").hidden = !desplegando;
+  $("revelar").hidden = !desplegando || !contraIA();
   $("editor").hidden = $("panel-efectos").hidden = !desplegando;
   pausa.hidden = $("repetir").hidden = desplegando;
   pausa.disabled = terminada;
@@ -622,10 +639,13 @@ function cuadro(ahora: number): void {
   if (desplegando && modo === "terreno") dibujo.pintarGrilla(terreno, CONFIG, pincel);
   if (desplegando) dibujo.pintarMarcas(terreno, CONFIG);
   if (desplegando && creativo && conLectura) {
-    if (leido?.terreno !== terreno || leido.version !== terreno.version) leido = { terreno, version: terreno.version, lectura: leerMapa(terreno) };
-    dibujo.pintarLectura(leido.lectura);
+    if (leido?.terreno !== terreno || leido.version !== terreno.version || leido.bando !== suyo()) {
+      leido = { terreno, version: terreno.version, bando: suyo(), lectura: leerMapa(suyo() === AZUL ? terreno : terreno.espejado()) };
+    }
+    dibujo.pintarLectura(leido.lectura, leido.bando);
   }
-  if (desplegando) dibujo.pintarDespliegue(despliegue, CONFIG, (trazando ?? punto ?? agarre ?? elegido)?.bloque ?? null, vistos());
+  const espiado = vistos();
+  if (desplegando) dibujo.pintarDespliegue(despliegue, CONFIG, (trazando ?? punto ?? agarre ?? elegido)?.bloque ?? null, espiado && { bando: suyo(), vistos: espiado });
 }
 
 function enPantalla(e: PointerEvent): [number, number] {
@@ -877,7 +897,7 @@ campo.addEventListener("pointerdown", (e) => {
   // Un punto se agarra con un margen comodo para el dedo.
   const alcance = (20 / campo.clientWidth) * CONFIG.ancho;
   const [u,v]=enPantalla(e);
-  const editables = (contraIA ? [ROJO] as const : [AZUL, ROJO] as const).flatMap((bando) => despliegue[bando].map((bloque) => ({ bando, bloque })));
+  const editables = (contraIA() ? [mio()] : [AZUL, ROJO] as const).flatMap((bando) => despliegue[bando].map((bloque) => ({ bando, bloque })));
   let cercano = alcance;
   for (const { bando, bloque } of editables) bloque.ruta?.forEach((t, k) => {
     const [px,py]=proyectar(terreno,t.x,t.y);
@@ -893,7 +913,7 @@ campo.addEventListener("pointerdown", (e) => {
   // Priorizar la insignia visible incluso si la tapa de una meseta cubre el bloque.
   let mejor = Infinity;
   for (const bando of [AZUL, ROJO] as const) {
-    if (contraIA && bando === AZUL) continue;
+    if (bando === iaManeja) continue;
     for (const bloque of despliegue[bando]) {
       const { mx, my } = medidas(bloque, CONFIG);
       const [bx,by]=proyectar(terreno,bloque.x,bloque.y);
@@ -926,18 +946,18 @@ campo.addEventListener("pointerdown", (e) => {
         desde = hasta;
       }
     }
-    contarAzul(x, y);
+    contarRival(x, y);
     return;
   }
   campo.setPointerCapture(e.pointerId);
   actualizar();
 });
 
-/** Al tocar un batallon azul que no se maneja, dice lo que se sabe de el. */
-function contarAzul(x: number, y: number): void {
-  if (!contraIA) return;
+/** Al tocar un batallon de la IA, dice lo que se sabe de el. */
+function contarRival(x: number, y: number): void {
+  if (!contraIA()) return;
   const conocido = vistos();
-  const cerca = despliegue[AZUL].map((b, k) => ({ b, k, d: Math.hypot(b.x - x, b.y - y) })).sort((p, q) => p.d - q.d)[0];
+  const cerca = despliegue[suyo()].map((b, k) => ({ b, k, d: Math.hypot(b.x - x, b.y - y) })).sort((p, q) => p.d - q.d)[0];
   // La zona de toque es igual para todos: su tamanio delataria la tropa.
   if (!cerca || cerca.d > 11) return;
   const { b, k } = cerca;
@@ -1199,7 +1219,7 @@ function cambiarEfecto(bando: Bando, atributo: IdAtributo, cambio: number): void
   if (atributo === "espionaje") conocida = false;
   guardar();
   mostrarEfectos();
-  if (contraIA) desplegar();
+  if (contraIA()) desplegar();
 }
 
 const filasEfectos = IDS_ATRIBUTOS.map((id) => {
@@ -1246,7 +1266,7 @@ $("sin-efectos").addEventListener("click", () => {
   ajustarOrdenes();
   guardar();
   mostrarEfectos();
-  if (contraIA) desplegar();
+  if (contraIA()) desplegar();
 });
 
 function mostrarEfectos(): void {
@@ -1326,39 +1346,36 @@ for (const fin of ["pointerup", "pointercancel"] as const) {
 
 principal.addEventListener("click", () => (desplegando ? empezar() : desplegar()));
 $("revelar").addEventListener("click", () => {
-  revelados = !revelados;
-  $("revelar").setAttribute("aria-pressed", String(revelados));
+  revelada = !revelada;
+  $("revelar").setAttribute("aria-pressed", String(revelada));
   desplegar();
 });
-$("rival").addEventListener("click", async () => {
-  if (agarre || punto || trazo) return;
+for (const boton of botonesIA) boton.addEventListener("click", async () => {
+  const bando = boton.dataset.ia ? (Number(boton.dataset.ia) as Bando) : null;
+  if (bando === iaManeja || agarre || punto || trazo) return;
   terminarRuta(false);
   cerrarMenu();
-  let aviso = "";
-  if (contraIA) {
-    contraIA = false;
-    // Sin azules propios quedan los de la IA, para partir de ahi.
-    if (azulesPropios.length) despliegue = [azulesPropios, despliegue[ROJO]];
-    azulesPropios = [];
-    ajustarOrdenes();
-  } else {
-    const propios = despliegue[AZUL];
-    if (!(await pensando(convocarIA()))) {
-      $("estado").textContent = SIN_PLAN;
-      return;
-    }
-    azulesPropios = propios;
-    contraIA = true;
-    const fuera = recortar();
-    if (fuera) aviso = `Contra la IA las tropas cuestan su precio real: ${fuera === 1 ? "se quitó un batallón rojo que no entraba" : `se quitaron ${fuera} batallones rojos que no entraban`} en ${PRESUPUESTO} PR.`;
+  // Lo que hay que devolver y lo que hay que guardar, segun que bando deja y cual toma la IA.
+  const deja = iaManeja;
+  const devolver = guardadosDelRival;
+  const reemplaza = bando === null ? [] : despliegue[bando];
+  if (bando !== null && !(await pensando(convocarIA(bando)))) {
+    $("estado").textContent = SIN_PLAN;
+    return;
   }
+  iaManeja = bando;
+  // Si no habia nada armado quedan las tropas de la IA, para partir de ahi.
+  if (deja !== null && devolver.length) despliegue = con(deja, devolver);
+  guardadosDelRival = reemplaza;
+  const fuera = contraIA() ? recortar() : 0;
+  ajustarOrdenes();
   mostrarPrecios();
   guardar();
   desplegar();
-  if (aviso) $("estado").textContent = aviso;
-  if (contraIA && hayObreros()) adelantar();
+  if (fuera) $("estado").textContent = `Contra la IA las tropas cuestan su precio real: ${fuera === 1 ? `se quitó un batallón ${BANDO[mio()]} que no entraba` : `se quitaron ${fuera} batallones ${PLURAL[mio()]} que no entraban`} en ${PRESUPUESTO} PR.`;
+  if (contraIA() && hayObreros()) adelantar();
 });
-const SIN_PLAN = "La IA no encontró cómo llegar al sector rojo en este mapa.";
+const SIN_PLAN = "La IA no encontró cómo llegar al otro sector en este mapa.";
 $("lectura").addEventListener("click", () => {
   conLectura = !conLectura;
   $("lectura").setAttribute("aria-pressed", String(conLectura));
@@ -1401,8 +1418,8 @@ async function repetirCodigo(): Promise<void> {
     if (!d || !t || d.some((bs) => bs.length === 0)) throw new Error("Incompleto");
     antesDelEspejo = null;
     // El codigo trae los dos ejercitos: ninguno queda en manos de la IA.
-    contraIA = false;
-    azulesPropios = [];
+    iaManeja = null;
+    guardadosDelRival = [];
     despliegue = d;
     terreno = t;
     pedido = leerPedido(foto.pedido) ?? pedido;
@@ -1442,7 +1459,7 @@ parejo.addEventListener("click", () => {
   desplegar();
 });
 vaciar.addEventListener("click", () => {
-  despliegue = contraIA ? [despliegue[AZUL], []] : [[], []];
+  despliegue = contraIA() ? con(mio(), []) : [[], []];
   guardar();
   desplegar();
 });

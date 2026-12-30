@@ -7,7 +7,7 @@ import { COMPORTAMIENTOS, type Comportamiento } from "./comportamientos.ts";
 import { medidas, sector } from "./despliegue.ts";
 import type { Lectura } from "./lectura.ts";
 import type { Visto } from "./espionaje.ts";
-import { AZUL, CONFIG, INFANTERIA, MAGO, ROJO, type Batalla, type Bloque, type Config, type Despliegue, type Tramo } from "./motor.ts";
+import { AZUL, CONFIG, INFANTERIA, MAGO, ROJO, type Bando, type Batalla, type Bloque, type Config, type Despliegue, type Tramo } from "./motor.ts";
 import { CASILLA, DESNIVEL_QUE_GOLPEA, PUENTE, type Terreno } from "./terreno.ts";
 import { COLORES, ICONOS, RUTA } from "./unidades.ts";
 
@@ -237,25 +237,26 @@ export class Dibujo {
     }
   }
 
-  /** Lo que la IA encontro en el mapa: pasos, alturas y flancos. */
-  pintarLectura({ pasos, alturas, flancos }: Lectura): void {
+  /** Lo que la IA encontro en el mapa: pasos, alturas y flancos. Con el rojo, la lectura viene espejada. */
+  pintarLectura({ pasos, alturas, flancos }: Lectura, bando: Bando): void {
+    const lado = (x: number) => (bando === AZUL ? x : CONFIG.ancho - x);
     const { ctx, densidad } = this;
     const e = this.lienzo.width / CONFIG.ancho;
     ctx.save();
     ctx.lineWidth = 3 * densidad;
     ctx.strokeStyle = "#ffcf49";
     ctx.setLineDash([8 * densidad, 6 * densidad]);
-    for (const { lado, medio, fondo } of flancos) {
+    for (const { lado: borde, medio, fondo } of flancos) {
       ctx.beginPath();
-      for (const p of [{ x: 44, y: lado === "norte" ? 12 : CONFIG.alto - 12 }, medio, fondo]) {
-        const [x, y] = proyectar(this.relieve, p.x, p.y);
+      for (const p of [{ x: 44, y: borde === "norte" ? 12 : CONFIG.alto - 12 }, medio, fondo]) {
+        const [x, y] = proyectar(this.relieve, lado(p.x), p.y);
         ctx.lineTo(x * e, y * e);
       }
       ctx.stroke();
     }
     ctx.setLineDash([]);
     const etiqueta = (p: { x: number; y: number }, texto: string) => {
-      const [x, y] = proyectar(this.relieve, p.x, p.y);
+      const [x, y] = proyectar(this.relieve, lado(p.x), p.y);
       ctx.font = `600 ${13 * densidad}px system-ui, sans-serif`;
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
@@ -272,8 +273,8 @@ export class Dibujo {
     ctx.restore();
   }
 
-  /** Sectores y contornos de los bloques, encima de lo ya pintado. `vistos`: lo que se conoce de los azules, si no es todo. */
-  pintarDespliegue(d: Despliegue, cfg: Config, elegido: object | null, vistos: Visto[] | null): void {
+  /** Sectores y contornos de los bloques, encima de lo ya pintado. `espiado`: lo que se conoce de los batallones de un bando, si no es todo. */
+  pintarDespliegue(d: Despliegue, cfg: Config, elegido: object | null, espiado: { bando: Bando; vistos: Visto[] } | null): void {
     const { ctx } = this;
     const e = this.lienzo.width / cfg.ancho;
     for (const bando of [AZUL, ROJO] as const) {
@@ -292,7 +293,7 @@ export class Dibujo {
       ctx.stroke();
       ctx.setLineDash([]);
       for (const [k, b] of d[bando].entries()) {
-        const visto = bando === AZUL ? vistos?.[k] : undefined;
+        const visto = bando === espiado?.bando ? espiado.vistos[k] : undefined;
         if (visto && !visto.tipo) {
           this.sinIdentificar(b, bando);
           continue;
@@ -336,7 +337,7 @@ export class Dibujo {
     // Las rutas van al final para que ningun batallon las tape.
     for (const bando of [AZUL, ROJO] as const) {
       for (const [k, b] of d[bando].entries()) {
-        const visto = bando === AZUL ? vistos?.[k] : undefined;
+        const visto = bando === espiado?.bando ? espiado.vistos[k] : undefined;
         if (!visto) {
           if (b.ruta?.length) this.pintarRuta(b, b.ruta, bando, b === elegido);
         } else if (visto.comportamiento && (visto.ruta.length || !visto.rutaCompleta)) this.pintarRuta(b, visto.ruta, bando, true, !visto.rutaCompleta);

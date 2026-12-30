@@ -71,11 +71,13 @@ La orden vive en `Bloque.ruta` (`src/motor.ts`). Reemplaza a Tomar posición y a
 | Avance en dos columnas | Dos pasos | 1 punto |
 | Tomar la altura | Una altura | Guardia, y 1 punto si está lejos |
 
-Con más órdenes, cada jugada mejora: con dos puntos la caballería da la vuelta completa, con Marcha no se detiene a pelear y con Cacería busca tiradores. Lo que tiene desbloqueado la IA es lo que los azules tengan en Efectos; empieza con `MEJORAS_IA`, en `src/encuentro.ts`. Si cambia su forma de elegir, hay que subir `VERSION_IA`.
+Con más órdenes, cada jugada mejora: con dos puntos la caballería da la vuelta completa, con Marcha no se detiene a pelear y con Cacería busca tiradores. Lo que tiene desbloqueado la IA es lo que su bando tenga en Efectos; empieza con `MEJORAS_IA`, en `src/encuentro.ts`. Si cambia su forma de elegir, hay que subir `VERSION_IA`.
 
 Las pruebas corren en Workers (`src/cuadrilla.ts` y `src/obrero.ts`), empaquetados dentro del mismo archivo. Si el navegador no los permite, corren en la página. Mientras se juega se prepara el próximo encuentro.
 
-En modo creativo, **Ver cómo lee el mapa la IA** marca lo que encontró. La IA juega en cualquier mapa, también en uno pintado a mano, con las órdenes que los azules tengan en Efectos.
+La IA siempre piensa como azul: para jugar de rojo mira el mapa espejado y después espeja su plan. Una jugada nueva sirve para los dos lados.
+
+En modo creativo, **Ver cómo lee el mapa la IA** marca lo que encontró. La IA juega en cualquier mapa, también en uno pintado a mano, con las órdenes que su bando tenga en Efectos.
 
 ## Espionaje
 
@@ -128,13 +130,13 @@ Requiere Node 22.18 o superior.
 Hay una sola partida: el mapa, los ejércitos y los efectos son los mismos en las dos vistas.
 
 - **Modo jugador** y **Modo creativo** solo cambian qué paneles se ven. El creativo suma terreno, edificios, efectos y códigos.
-- **Jugar contra la IA**, en el creativo, decide quién maneja a los azules. Encendido, la IA los despliega, no se pueden tocar y se ven según el espionaje. Las tropas de los dos bandos cuestan su precio real. Apagado, manejás los dos bandos y cada batallón cuesta 1 PR. Al apagarlo vuelven los azules que habías armado; si no había, quedan los de la IA.
+- **Sin IA**, **IA azul** e **IA roja**, en el creativo, deciden qué bando maneja la IA. El azul siempre sale de la izquierda y el rojo de la derecha. La IA despliega su bando, que no se puede tocar y se ve según el espionaje, y las tropas de los dos cuestan su precio real. Sin IA manejás los dos bandos y cada batallón cuesta 1 PR. Al cambiar, el bando que deja la IA recupera lo que habías armado; si no había nada, quedan sus tropas.
 
-Si cambia el mapa o lo que la IA tiene desbloqueado, su plan queda viejo y se ofrece **Que la IA vuelva a desplegar**. **Revelar a los azules** muestra su plan completo. Cargar un código apaga la IA, porque trae los dos ejércitos.
+Si cambia el mapa o lo que la IA tiene desbloqueado, su plan queda viejo y se ofrece **Que la IA vuelva a desplegar**. **Revelar a la IA** muestra su plan completo. Cargar un código apaga la IA, porque trae los dos ejércitos.
 
-**Generar encuentro** cambia el terreno y el ejército azul, y conserva los efectos y los edificios. La IA elige su formación antes de que coloques tus tropas rojas. Ambos bandos tienen 100 PR. Cada batallón de caballería cuesta 15 PR, infantería 16, arqueros 22 y magos 42. Consultá las [pruebas de precios](precios.md) para ver las formaciones y los resultados.
+**Generar encuentro** cambia el terreno y el ejército de la IA, y conserva los efectos y los edificios. La IA elige su formación antes de que coloques tus tropas. Ambos bandos tienen 100 PR. Cada batallón de caballería cuesta 15 PR, infantería 16, arqueros 22 y magos 42. Consultá las [pruebas de precios](precios.md) para ver las formaciones y los resultados.
 
-**Vaciar rojos** permite probar otra respuesta contra el mismo rival. El navegador guarda la partida.
+**Vaciar** permite probar otra respuesta contra el mismo rival. El navegador guarda la partida.
 
 - `src/motor.ts`: la simulación. No conoce Canvas ni DOM. Los valores para ajustar están en `CONFIG`.
 - `src/tipos.ts`: tipos de unidad.

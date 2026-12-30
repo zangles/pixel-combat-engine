@@ -10,7 +10,7 @@ import { hayObreros, repartirPruebas } from "./cuadrilla.ts";
 import { MEJORAS_IA, MEJORAS_JUGADOR, planear, prepararEncuentro, VERSION_IA, type Encuentro } from "./encuentro.ts";
 import { leerMapa, type Lectura } from "./lectura.ts";
 import { describir, espiar, espiarEfectos, espionajeEfectivo, type Visto } from "./espionaje.ts";
-import { generar, generarConEdificios, RASGOS, recetaDe, ZONAS, type Pedido, type Rasgo } from "./generador.ts";
+import { generarConEdificios, RASGOS, recetaDe, ZONAS, type Pedido, type Rasgo } from "./generador.ts";
 import { AZUL, Batalla, CONFIG, DT, ROJO, type Bando, TIPOS, TRAMOS_MAXIMOS, VERSION_MOTOR, type Bloque, type Despliegue, type Tipo, type Tramo } from "./motor.ts";
 import { agrupar, ATRIBUTOS, esOrden, IDS_ATRIBUTOS, leerModificadores, nivelOrden, type FichaAtributo, type IdAtributo, type IdOrden, type Modificador } from "./modificadores.ts";
 import { ALTURA_MAXIMA, PUENTE, SUELO, Terreno, TERRENOS, type TipoTerreno } from "./terreno.ts";
@@ -36,9 +36,10 @@ const GUARDADO_ALTURA = "valdepuente-altura";
 const GUARDADO_PEDIDO = "valdepuente-pedido";
 const GUARDADO_MARCAS = "valdepuente-marcas";
 const GUARDADO_EFECTOS = "valdepuente-efectos";
-const GUARDADO_ENCUENTRO = "valdepuente-encuentro";
+const GUARDADO_PARTIDA = "valdepuente-partida";
 const IDS_EDIFICIOS = Object.keys(EDIFICIOS) as IdEdificio[];
 
+const partida = recuperarPartida();
 const guardado = recuperar();
 let despliegue = guardado ?? despliegueInicial(CONFIG);
 let terreno = recuperarTerreno() ?? new Terreno(CONFIG.ancho, CONFIG.alto);
@@ -46,7 +47,8 @@ let terreno = recuperarTerreno() ?? new Terreno(CONFIG.ancho, CONFIG.alto);
 let pedido: Pedido = recuperarPedido() ?? { zona: "Valdepuente", semilla: "1", exigencias: {}, simetrico: false };
 /** Decide el desorden inicial de cada batalla. Con la misma, sale identica. */
 let semillaCombate = semillaNueva();
-let creativo = false;
+/** Vista con todos los paneles. La otra, la de jugador, los oculta; la partida es la misma. */
+let creativo = partida?.creativo ?? false;
 let modo: "tropas" | "terreno" = "tropas";
 let antesDelEspejo: { despliegue: Despliegue; efectos: [Modificador[], Modificador[]] } | null = null;
 /** Ventajas y desventajas de cada bando. */
@@ -94,24 +96,29 @@ function ordenar(b: Bloque): void {
 if (guardado) habilitarOrdenes();
 ajustarOrdenes();
 
-// El laboratorio conserva su terreno, ejercitos y efectos al generar o retomar un encuentro.
-const escenario = () => ({ despliegue, pedido, terreno, efectos });
-let otraVista = escenario();
-let semillaEncuentro = "";
-let planIA = "";
+/** Los azules los maneja la IA. Es independiente de la vista: `creativo` solo decide que paneles se muestran. */
+let contraIA = partida?.contraIA ?? true;
+let planIA = partida?.plan ?? "";
+/** Con que mapa y ordenes eligio la IA su plan. */
+let huellaPlan = partida?.huella ?? "";
 /** Ya se peleo contra esta formacion: volver a desplegar no puede esconder lo que se vio. */
-let conocida = false;
-/** En modo creativo, mostrar de los azules solo lo que saben los rojos. */
-let mirada = false;
-/** En modo creativo, marcar en el mapa lo que encuentra la IA. */
+let conocida = partida?.conocida ?? false;
+/** Los azules armados a mano, para devolverlos al dejar de jugar contra la IA. */
+let azulesPropios: Bloque[] = partida?.propios ?? [];
+/** En la vista creativa, mostrar a los azules sin las limitaciones del espionaje. */
+let revelados = false;
+/** En la vista creativa, marcar en el mapa lo que encuentra la IA. */
 let conLectura = false;
 let leido: { terreno: Terreno; version: number; lectura: Lectura } | null = null;
 const efectivo = () => espionajeEfectivo(efectos[ROJO], efectos[AZUL]);
-const ramaEspionaje = () => creativo ? "creativo" : semillaEncuentro;
-const seEspia = () => desplegando && (creativo ? mirada : !conocida);
+const seEspia = () => desplegando && contraIA && !conocida && !(creativo && revelados);
 /** Lo que se conoce de cada batallon azul; null si se ve todo. */
-const vistos = (): Visto[] | null => seEspia() ? espiar(despliegue[AZUL], efectos[AZUL], efectivo(), ramaEspionaje()) : null;
-const costos = () => creativo ? COSTOS_CREATIVO : COSTOS;
+const vistos = (): Visto[] | null => seEspia() ? espiar(despliegue[AZUL], efectos[AZUL], efectivo(), pedido.semilla) : null;
+const costos = () => contraIA ? COSTOS : COSTOS_CREATIVO;
+/** Lo que la IA tiene en cuenta al elegir. El espionaje no cambia sus planes. */
+const mejorasIA = () => JSON.stringify(efectos[AZUL].filter((m) => m.atributo !== "espionaje"));
+const huella = () => `${VERSION_IA}/${mejorasIA()}/${terreno.casillas.join("")}/${terreno.alturas.join("")}`;
+const planViejo = () => contraIA && huellaPlan !== huella();
 /** A que tropa se le estan editando; undefined = a todas. */
 let destino: Tipo | undefined;
 /** Lo que deja el pincel: un tipo de terreno o una altura. */
@@ -174,6 +181,23 @@ function leerDespliegue(leido: Bloque[][]): Despliegue | null {
       }
     }
     return d;
+  } catch {
+    return null;
+  }
+}
+
+function recuperarPartida() {
+  try {
+    const p = JSON.parse(localStorage.getItem(GUARDADO_PARTIDA)!);
+    if (typeof p?.contraIA !== "boolean") return null;
+    return {
+      contraIA: p.contraIA as boolean,
+      creativo: p.creativo === true,
+      conocida: p.conocida === true,
+      plan: String(p.plan ?? ""),
+      huella: String(p.huella ?? ""),
+      propios: leerDespliegue([p.propios ?? [], []])?.[AZUL] ?? [],
+    };
   } catch {
     return null;
   }
@@ -250,12 +274,9 @@ function guardarTerreno(): void {
 
 function guardar(): void {
   try {
-    if (!creativo) {
-      localStorage.setItem(GUARDADO_ENCUENTRO, JSON.stringify({ semilla: semillaEncuentro, rojos: despliegue[ROJO], conocida, azules: despliegue[AZUL], plan: planIA, pedido, ia: VERSION_IA }));
-      return;
-    }
     localStorage.setItem(GUARDADO, JSON.stringify(despliegue));
     localStorage.setItem(GUARDADO_EFECTOS, JSON.stringify(efectos));
+    localStorage.setItem(GUARDADO_PARTIDA, JSON.stringify({ contraIA, creativo, conocida, plan: planIA, huella: huellaPlan, propios: azulesPropios }));
   } catch {
     // sin almacenamiento se juega igual
   }
@@ -276,39 +297,67 @@ async function pensando<T>(tarea: Promise<T>): Promise<T> {
 }
 
 /** El proximo encuentro se prepara mientras se juega el actual. */
-let proximo: { semilla: string; encuentro: Promise<Encuentro> } | null = null;
-function adelantar(): void {
-  if (proximo) return;
-  let semilla = semillaNueva();
-  if (semilla === semillaEncuentro) semilla = String((Number(semilla) + 1) % 1_000_000);
-  proximo = { semilla, encuentro: repartirPruebas(prepararEncuentro(semilla)) };
+let proximo: { para: string; encuentro: Promise<Encuentro> } | null = null;
+function adelantar(): Promise<Encuentro> {
+  // Si cambiaron las ordenes de la IA o los edificios, el que estaba listo ya no sirve.
+  const para = `${mejorasIA()}/${JSON.stringify(pedido.edificios ?? {})}`;
+  if (proximo?.para !== para) {
+    let semilla = semillaNueva();
+    if (semilla === pedido.semilla) semilla = String((Number(semilla) + 1) % 1_000_000);
+    proximo = { para, encuentro: repartirPruebas(prepararEncuentro(semilla, efectos[AZUL], pedido.edificios)) };
+  }
+  return proximo.encuentro;
 }
 
-function abrirEncuentro(semilla: string, encuentro: Encuentro, rojos: Bloque[] = [], yaPeleada = false): void {
-  semillaEncuentro = semilla;
-  conocida = yaPeleada;
+function abrirEncuentro(encuentro: Encuentro, rojos: Bloque[] = []): void {
+  conocida = false;
   planIA = encuentro.plan;
   pedido = encuentro.pedido;
   terreno = encuentro.terreno;
   despliegue = [encuentro.azules, rojos];
-  efectos = [[...MEJORAS_IA], [...MEJORAS_JUGADOR]];
+  huellaPlan = huella();
+  recortar();
   ajustarOrdenes();
+  guardarTerreno();
   guardar();
+  mostrarPedido();
+  mostrarEfectos();
+  mostrarPrecios();
   desplegar();
   // Sin obreros trabaria la pagina en plena batalla: en ese caso se prepara al pedirlo.
   if (hayObreros()) adelantar();
 }
 
+/** Saca los ultimos batallones rojos que no entren en el presupuesto. Devuelve cuantos. */
+function recortar(): number {
+  const antes = despliegue[ROJO];
+  const rojos: Bloque[] = [];
+  for (const b of antes) if (COSTOS[b.tipo] <= disponible(rojos, COSTOS)) rojos.push(b);
+  despliegue = [despliegue[AZUL], rojos];
+  return antes.length - rojos.length;
+}
+
+/** La IA elige de nuevo en el mapa que se ve, con lo que tengan desbloqueado los azules. false si no hay como. */
+async function convocarIA(): Promise<boolean> {
+  const plan = await repartirPruebas(planear(terreno, semillaNueva(), efectos[AZUL]));
+  if (!plan) return false;
+  despliegue = [plan.azules, despliegue[ROJO]];
+  planIA = plan.nombre;
+  huellaPlan = huella();
+  conocida = false;
+  return true;
+}
+
 /** Lo que se sabe del rival, en el panel de la izquierda. */
 function mostrarInforme(): void {
-  if (creativo && !mirada) return;
+  if (!contraIA) return;
   const conocido = vistos();
   const nivel = conocido ? efectivo() : 4;
   if ($("lugar").textContent !== pedido.zona) $("paisaje").replaceChildren(panorama(pedido.zona));
   $("lugar").textContent = pedido.zona;
   $("semilla-encuentro").textContent = `Semilla ${pedido.semilla}`;
   // El nombre del plan cuenta todo lo que va a hacer.
-  $("plan").textContent = creativo ? "—" : nivel >= 4 ? planIA : "Sin identificar";
+  $("plan").textContent = nivel >= 4 ? planIA : "Sin identificar";
   $("gasto-ia").textContent = conocido?.some((v) => !v.tipo) ? "" : `${PRESUPUESTO - disponible(despliegue[AZUL], costos())} / ${PRESUPUESTO} PR usados`;
   const fila = (icono: HTMLElement, nombre: string, cantidad: number) => {
     const div = document.createElement("div");
@@ -330,39 +379,44 @@ function mostrarInforme(): void {
   }
   $("fuerzas").replaceChildren(...fuerzas);
   $("niveles-espionaje").textContent = `${nivelOrden(efectos[ROJO], "espionaje")} contra ${nivelOrden(efectos[AZUL], "espionaje")}`;
-  const lista = espiarEfectos(efectos[AZUL], nivel, ramaEspionaje()).filter((m) => m.atributo !== "espionaje").map((m) => `${ATRIBUTOS[m.atributo].nombre}${ATRIBUTOS[m.atributo].unidad === "permiso" ? "" : ` ${conSigno(m.valor, m.atributo)}`}`);
-  const texto = conocido ? describir(nivel) : "ya peleaste contra esta formación";
+  const lista = espiarEfectos(efectos[AZUL], nivel, pedido.semilla).filter((m) => m.atributo !== "espionaje").map((m) => `${ATRIBUTOS[m.atributo].nombre}${ATRIBUTOS[m.atributo].unidad === "permiso" ? "" : ` ${conSigno(m.valor, m.atributo)}`}`);
+  const texto = conocido ? describir(nivel) : conocida ? "ya peleaste contra esta formación" : "azules revelados";
   $("sabido").textContent = `${texto[0].toUpperCase()}${texto.slice(1)}. Efectos: ${[...lista, ...(nivel < 0 ? ["?"] : [])].join(", ") || "ninguno"}.`;
 }
 
-async function retomarEncuentro(): Promise<void> {
+async function retomar(): Promise<void> {
+  if (!partida) return estrenar();
+  if (contraIA) {
+    if (!despliegue[AZUL].length) await convocarIA();
+    recortar();
+  }
+  mostrarPedido();
+  mostrarEfectos();
+  mostrarPrecios();
+  desplegar();
+  if (contraIA && hayObreros()) adelantar();
+}
+
+/** Primera vez con una sola partida: arranca contra la IA, con el encuentro que hubiera guardado. */
+async function estrenar(): Promise<void> {
+  let semilla = "418404";
+  // La formacion de ejemplo usa 96 de los 100 PR.
+  let rojos = formar(ROJO, [[0,41,33],[0,41,76],[1,24,53],[3,10,54]],CONFIG);
   try {
-    const datos = JSON.parse(localStorage.getItem(GUARDADO_ENCUENTRO) ?? "null");
-    if (typeof datos?.semilla === "string" && /^\d{1,6}$/.test(datos.semilla)) {
-      // Los guardados antes, o por otra version de la IA, se vuelven a preparar con la misma semilla.
-      const p = datos.ia === VERSION_IA ? leerPedido(datos.pedido) : null;
-      const d = leerDespliegue([p ? datos.azules : [], datos.rojos]);
-      if (d) {
-        const rojos: Bloque[] = [];
-        for (const b of d[ROJO]) {
-          if (COSTOS[b.tipo] <= disponible(rojos, COSTOS)) rojos.push(b);
-        }
-        if (rojos.length < d[ROJO].length) {
-          localStorage.setItem(`${GUARDADO_ENCUENTRO}-anterior`, JSON.stringify(datos));
-        }
-        const encuentro = p && d[AZUL].length
-          ? { pedido: p, terreno: generar(CONFIG.ancho, CONFIG.alto, p), azules: d[AZUL], plan: String(datos.plan) }
-          : null;
-        abrirEncuentro(datos.semilla, encuentro ?? (await repartirPruebas(prepararEncuentro(datos.semilla))), rojos, encuentro !== null && datos.conocida === true);
-        if (rojos.length < d[ROJO].length) $("estado").textContent = "Se ajustó tu formación guardada al nuevo presupuesto de PR.";
-        return;
-      }
+    // El modo creativo tenia su propio mapa y ejercitos. Se guardan aparte antes de reemplazarlos.
+    const claves = [GUARDADO, GUARDADO_TERRENO, GUARDADO_ALTURA, GUARDADO_PEDIDO, GUARDADO_MARCAS, GUARDADO_EFECTOS];
+    if (guardado) localStorage.setItem("valdepuente-creativo-anterior", JSON.stringify(Object.fromEntries(claves.map((c) => [c, localStorage.getItem(c)]))));
+    const datos = JSON.parse(localStorage.getItem("valdepuente-encuentro") ?? "null");
+    const d = /^\d{1,6}$/.test(datos?.semilla) ? leerDespliegue([[], datos.rojos]) : null;
+    if (d) {
+      semilla = datos.semilla;
+      rojos = d[ROJO];
     }
   } catch {
-    // Sin partida recuperable se genera una nueva.
+    // Sin nada recuperable se empieza con el ejemplo.
   }
-  // Primera visita a la edición ilustrada. La formación de ejemplo usa 96 de los 100 PR.
-  abrirEncuentro("418404", await repartirPruebas(prepararEncuentro("418404")), formar(ROJO, [[0,41,33],[0,41,76],[1,24,53],[3,10,54]],CONFIG));
+  efectos = [[...MEJORAS_IA], [...MEJORAS_JUGADOR]];
+  abrirEncuentro(await repartirPruebas(prepararEncuentro(semilla, efectos[AZUL])), rojos);
 }
 
 /** Rehace la batalla con los bloques actuales. Sin azar es solo una vista previa estable. */
@@ -397,7 +451,8 @@ function ayudar(): void {
     ? `Atención: ${cortadas === 1 ? "una ruta tiene" : `${cortadas} rutas tienen`} un punto inaccesible. El batallón va a ir hasta el lugar más cercano al que pueda llegar.`
     : sinCamino.length
     ? `Atención: ${sinCamino.length === 1 ? "un batallón no tiene" : `${sinCamino.length} batallones no tienen`} camino hasta el rival (${nombres}).`
-    : !creativo && !despliegue[ROJO].length ? `La IA ya desplegó. Tenés ${PRESUPUESTO} PR para armar el ejército rojo a la derecha.`
+    : planViejo() ? "Cambió el mapa o lo que puede hacer la IA. Su despliegue es el de antes: tocá «Que la IA vuelva a desplegar»."
+    : contraIA && !despliegue[ROJO].length ? `La IA ya desplegó. Tenés ${PRESUPUESTO} PR para armar el ejército rojo a la derecha.`
     : modo === "tropas" ? AYUDA : "Pintá sobre la grilla. Los bordes gruesos son barrancos. Elegí «Mover tropas» para ver el relieve.";
 }
 
@@ -419,7 +474,7 @@ function desplegar(): void {
 
 function empezar(semilla = semillaNueva()): void {
   semillaCombate = semilla;
-  if (!creativo && !conocida) {
+  if (contraIA && !conocida) {
     conocida = true;
     guardar();
   }
@@ -501,18 +556,22 @@ function actualizar(): void {
   paleta.hidden = !desplegando;
   $("partes").hidden = desplegando;
   $("formacion").hidden = $("vistas").hidden = !desplegando;
-  $("generar").hidden = creativo || !desplegando;
-  espejo.hidden = !desplegando || !creativo;
-  parejo.hidden = !creativo;
-  $("tropas-azul").hidden = !creativo || mirada;
-  $("informe").hidden = creativo && !mirada;
-  $("nombre-azul").textContent = creativo ? "Azules" : "Azules · IA";
-  $("nombre-rojo").textContent = creativo ? "Rojos" : "Rojos · Vos";
-  vaciar.textContent = creativo ? "Vaciar" : "Vaciar rojos";
+  $("generar").hidden = !contraIA || !desplegando;
+  espejo.hidden = !desplegando || contraIA;
+  parejo.hidden = $("tropas-azul").hidden = contraIA;
+  $("informe").hidden = !contraIA;
+  $("nombre-azul").textContent = contraIA ? "Azules · IA" : "Azules";
+  $("nombre-rojo").textContent = contraIA ? "Rojos · Vos" : "Rojos";
+  vaciar.textContent = contraIA ? "Vaciar rojos" : "Vaciar";
+  const viejo = desplegando && planViejo();
+  $("desplegar-ia").hidden = !desplegando || !contraIA || !(creativo || viejo);
+  $("desplegar-ia").classList.toggle("viejo", viejo);
+  $("rival").setAttribute("aria-pressed", String(contraIA));
   espejo.disabled = despliegue.every(bs => bs.length === 0);
   espejo.title = despliegue[AZUL].length ? "Enfrentar a los azules contra su reflejo" : "Enfrentar a los rojos contra su reflejo";
   $("creativo").hidden = !creativo;
-  $("modos").hidden = $("mirada").hidden = $("lectura").hidden = $("desplegar-ia").hidden = !desplegando;
+  $("modos").hidden = $("rival").hidden = $("lectura").hidden = !desplegando;
+  $("revelar").hidden = !desplegando || !contraIA;
   $("editor").hidden = $("panel-efectos").hidden = !desplegando;
   pausa.hidden = $("repetir").hidden = desplegando;
   pausa.disabled = terminada;
@@ -818,7 +877,7 @@ campo.addEventListener("pointerdown", (e) => {
   // Un punto se agarra con un margen comodo para el dedo.
   const alcance = (20 / campo.clientWidth) * CONFIG.ancho;
   const [u,v]=enPantalla(e);
-  const editables = (creativo && !mirada ? [AZUL, ROJO] as const : [ROJO] as const).flatMap((bando) => despliegue[bando].map((bloque) => ({ bando, bloque })));
+  const editables = (contraIA ? [ROJO] as const : [AZUL, ROJO] as const).flatMap((bando) => despliegue[bando].map((bloque) => ({ bando, bloque })));
   let cercano = alcance;
   for (const { bando, bloque } of editables) bloque.ruta?.forEach((t, k) => {
     const [px,py]=proyectar(terreno,t.x,t.y);
@@ -834,7 +893,7 @@ campo.addEventListener("pointerdown", (e) => {
   // Priorizar la insignia visible incluso si la tapa de una meseta cubre el bloque.
   let mejor = Infinity;
   for (const bando of [AZUL, ROJO] as const) {
-    if ((!creativo || mirada) && bando === AZUL) continue;
+    if (contraIA && bando === AZUL) continue;
     for (const bloque of despliegue[bando]) {
       const { mx, my } = medidas(bloque, CONFIG);
       const [bx,by]=proyectar(terreno,bloque.x,bloque.y);
@@ -876,7 +935,7 @@ campo.addEventListener("pointerdown", (e) => {
 
 /** Al tocar un batallon azul que no se maneja, dice lo que se sabe de el. */
 function contarAzul(x: number, y: number): void {
-  if (creativo && !mirada) return;
+  if (!contraIA) return;
   const conocido = vistos();
   const cerca = despliegue[AZUL].map((b, k) => ({ b, k, d: Math.hypot(b.x - x, b.y - y) })).sort((p, q) => p.d - q.d)[0];
   // La zona de toque es igual para todos: su tamanio delataria la tropa.
@@ -1016,7 +1075,9 @@ const pinceles = TERRENOS.map((t) => {
   return b;
 });
 $("pinceles").append(...pinceles);
-pinceles[1].click();
+// Solo lo marca: un toque pasaria a pintar terreno.
+elegirUno([...pinceles, ...niveles], pinceles[1]);
+$("efecto").textContent = VISTA_TERRENO[TERRENOS[1]].efecto;
 for (const b of radios) b.addEventListener("click", () => {
   radio = Number(b.dataset.radio);
   elegirUno(radios, b);
@@ -1134,9 +1195,11 @@ function cambiarEfecto(bando: Bando, atributo: IdAtributo, cambio: number): void
   efectos[bando] = efectos[bando].filter((m) => !mismo(m));
   if (valor !== 0) efectos[bando].push({ atributo, valor, ...(tipo === undefined ? {} : { tipo }) });
   ajustarOrdenes();
+  // Probar otro nivel de espionaje no tendria efecto sobre una formacion ya revelada.
+  if (atributo === "espionaje") conocida = false;
   guardar();
   mostrarEfectos();
-  if (mirada) desplegar();
+  if (contraIA) desplegar();
 }
 
 const filasEfectos = IDS_ATRIBUTOS.map((id) => {
@@ -1183,6 +1246,7 @@ $("sin-efectos").addEventListener("click", () => {
   ajustarOrdenes();
   guardar();
   mostrarEfectos();
+  if (contraIA) desplegar();
 });
 
 function mostrarEfectos(): void {
@@ -1197,8 +1261,7 @@ function mostrarEfectos(): void {
   }
   // Resumen siempre a la vista, tambien durante la batalla.
   const listas = [...$("resumen").children];
-  efectos.forEach((todos, bando) => {
-    const lista = bando === AZUL && seEspia() ? espiarEfectos(todos, efectivo(), ramaEspionaje()) : todos;
+  efectos.forEach((lista, bando) => {
     listas[bando].replaceChildren(
       ...lista.map((m) => {
         const li = document.createElement("li");
@@ -1223,17 +1286,12 @@ for (const b of modos) b.addEventListener("click", () => seleccionarModo(b.datas
 for (const vista of vistas) vista.addEventListener("click", () => {
   const siguiente = vista.id === "creador";
   if (siguiente === creativo || agarre || punto || trazo) return;
-  const anterior = escenario();
-  ({ despliegue, pedido, terreno, efectos } = otraVista);
-  otraVista = anterior;
   creativo = siguiente;
-  mostrarPrecios();
   elegirUno(vistas, vista);
   modo = "tropas";
   pincel = null;
   elegirUno(modos, modos[0]);
-  mostrarPedido();
-  mostrarEfectos();
+  guardar();
   desplegar();
 });
 
@@ -1267,13 +1325,40 @@ for (const fin of ["pointerup", "pointercancel"] as const) {
 }
 
 principal.addEventListener("click", () => (desplegando ? empezar() : desplegar()));
-$("mirada").addEventListener("click", () => {
-  terminarRuta(false);
-  mirada = !mirada;
-  $("mirada").setAttribute("aria-pressed", String(mirada));
+$("revelar").addEventListener("click", () => {
+  revelados = !revelados;
+  $("revelar").setAttribute("aria-pressed", String(revelados));
   desplegar();
-  mostrarEfectos();
 });
+$("rival").addEventListener("click", async () => {
+  if (agarre || punto || trazo) return;
+  terminarRuta(false);
+  cerrarMenu();
+  let aviso = "";
+  if (contraIA) {
+    contraIA = false;
+    // Sin azules propios quedan los de la IA, para partir de ahi.
+    if (azulesPropios.length) despliegue = [azulesPropios, despliegue[ROJO]];
+    azulesPropios = [];
+    ajustarOrdenes();
+  } else {
+    const propios = despliegue[AZUL];
+    if (!(await pensando(convocarIA()))) {
+      $("estado").textContent = SIN_PLAN;
+      return;
+    }
+    azulesPropios = propios;
+    contraIA = true;
+    const fuera = recortar();
+    if (fuera) aviso = `Contra la IA las tropas cuestan su precio real: ${fuera === 1 ? "se quitó un batallón rojo que no entraba" : `se quitaron ${fuera} batallones rojos que no entraban`} en ${PRESUPUESTO} PR.`;
+  }
+  mostrarPrecios();
+  guardar();
+  desplegar();
+  if (aviso) $("estado").textContent = aviso;
+  if (contraIA && hayObreros()) adelantar();
+});
+const SIN_PLAN = "La IA no encontró cómo llegar al sector rojo en este mapa.";
 $("lectura").addEventListener("click", () => {
   conLectura = !conLectura;
   $("lectura").setAttribute("aria-pressed", String(conLectura));
@@ -1281,20 +1366,16 @@ $("lectura").addEventListener("click", () => {
 $("desplegar-ia").addEventListener("click", async () => {
   terminarRuta(false);
   cerrarMenu();
-  // Usa el mapa de la pantalla y solo lo que los azules tienen desbloqueado en Efectos.
-  const plan = await pensando(repartirPruebas(planear(terreno, semillaNueva(), efectos[AZUL])));
-  if (plan) despliegue = [plan.azules, despliegue[ROJO]];
+  const pudo = await pensando(convocarIA());
   guardar();
   desplegar();
-  $("estado").textContent = plan ? `La IA eligió: ${plan.nombre}.` : "La IA no encontró cómo llegar al sector rojo en este mapa.";
+  if (!pudo) $("estado").textContent = SIN_PLAN;
 });
 $("generar").addEventListener("click", async () => {
   if (agarre || punto || trazando) return;
-  adelantar();
-  const { semilla, encuentro } = proximo!;
-  const listo = await pensando(encuentro);
+  const listo = await pensando(adelantar());
   proximo = null;
-  abrirEncuentro(semilla, listo);
+  abrirEncuentro(listo);
 });
 espejo.addEventListener("click", () => {
   const lado = despliegue[AZUL].length ? AZUL : ROJO;
@@ -1319,6 +1400,9 @@ async function repetirCodigo(): Promise<void> {
     const t = leerTerreno(foto.tipos, foto.alturas, foto.marcas);
     if (!d || !t || d.some((bs) => bs.length === 0)) throw new Error("Incompleto");
     antesDelEspejo = null;
+    // El codigo trae los dos ejercitos: ninguno queda en manos de la IA.
+    contraIA = false;
+    azulesPropios = [];
     despliegue = d;
     terreno = t;
     pedido = leerPedido(foto.pedido) ?? pedido;
@@ -1326,6 +1410,7 @@ async function repetirCodigo(): Promise<void> {
     habilitarOrdenes();
     mostrarEfectos();
     mostrarPedido();
+    mostrarPrecios();
     guardar();
     guardarTerreno();
     empezar(String(foto.semilla));
@@ -1357,7 +1442,7 @@ parejo.addEventListener("click", () => {
   desplegar();
 });
 vaciar.addEventListener("click", () => {
-  despliegue = creativo ? [[], []] : [despliegue[AZUL], []];
+  despliegue = contraIA ? [despliegue[AZUL], []] : [[], []];
   guardar();
   desplegar();
 });
@@ -1372,8 +1457,8 @@ for (const b of velocidades) {
   });
 }
 
-mostrarPrecios();
-pensando(retomarEncuentro()).then(() => requestAnimationFrame((t) => {
+elegirUno(vistas, vistas[Number(creativo)]);
+pensando(retomar()).then(() => requestAnimationFrame((t) => {
   ultimo = t;
   cuadro(t);
 }));

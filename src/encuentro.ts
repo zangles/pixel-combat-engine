@@ -10,7 +10,7 @@ import { probar, RIVALES } from "./simulacro.ts";
 import { BOSQUE, CASILLA, RIO, type Terreno } from "./terreno.ts";
 
 /**
- * Lo que tiene desbloqueado cada uno en modo jugador. Provisorio: el jugador, todo, para poder probarlo.
+ * Con que empieza cada bando la primera vez. Despues se cambia en Efectos. Provisorio: el jugador, todo, para poder probarlo.
  * Cuando exista el arbol de tecnologia, reemplazar por lo que haya investigado.
  */
 export const MEJORAS_JUGADOR: Modificador[] = [...TODO_DESBLOQUEADO, { atributo: "espionaje", valor: 4 }];
@@ -130,11 +130,11 @@ export function* planear(terreno: Terreno, semilla: string, mejoras: Modificador
 }
 
 /** La semilla reproduce tanto el terreno como las decisiones de la IA. */
-export function* prepararEncuentro(semilla: string, mejoras = MEJORAS_IA): Generator<Tanda, Encuentro, number[]> {
+export function* prepararEncuentro(semilla: string, mejoras = MEJORAS_IA, edificios?: Pedido["edificios"]): Generator<Tanda, Encuentro, number[]> {
   const zonas = Object.keys(ZONAS);
   const zona = zonas[Math.floor(crearAzar(semilla, "zona")() * zonas.length)];
   for (let intento = 0; intento < 10; intento++) {
-    const pedido = { zona, semilla: intento ? `${semilla}-${intento}` : semilla };
+    const pedido: Pedido = { zona, semilla: intento ? `${semilla}-${intento}` : semilla, ...(edificios ? { edificios } : {}) };
     const terreno = generar(CONFIG.ancho, CONFIG.alto, pedido);
     const plan = yield* planear(terreno, pedido.semilla, mejoras);
     if (plan) return { pedido, terreno, azules: plan.azules, plan: plan.nombre };

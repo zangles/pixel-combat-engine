@@ -178,3 +178,5 @@ button:active:not(:disabled){transform:translateY(1px)}
 
 #espera{position:absolute;inset:0;margin:auto;width:max-content;height:max-content;max-width:90%;z-index:3;padding:.7em 1.3em;border:1px solid var(--oro);border-radius:6px;background:#061522f2;color:var(--marfil);font-size:18px;text-align:center}
 main[inert] #campo,main[inert] #paleta{opacity:.55}
+#desplegar-ia.viejo{outline:2px solid var(--oro);outline-offset:2px}
+@media(min-width:801px){#debajo:has(#desplegar-ia:not([hidden])){grid-template-columns:auto 1fr auto}#debajo:has(#desplegar-ia:not([hidden])) #acciones{justify-content:center}}

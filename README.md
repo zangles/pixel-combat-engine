@@ -51,7 +51,7 @@ Cada orden depende de un modificador. Vale para todo el bando o para nadie: no s
 | `caceria` | El comportamiento Cacería |
 | `guardia` | El comportamiento Guardia |
 
-Lo que no está habilitado no aparece en el menú, y el motor lo reemplaza por Asalto o por avanzar peleando. En **Modo creativo** se cambian en Efectos. En **Modo jugador** salen de `MEJORAS_JUGADOR` y `MEJORAS_IA` (`src/encuentro.ts`). Por ahora el jugador tiene todo. Si a `new Batalla` no se le pasan modificadores, está todo habilitado, como en las pruebas.
+Lo que no está habilitado no aparece en el menú, y el motor lo reemplaza por Asalto o por avanzar peleando. Se cambian en Efectos, en el **Modo creativo**. Al empezar salen de `MEJORAS_JUGADOR` y `MEJORAS_IA` (`src/encuentro.ts`), hasta que exista el árbol de tecnología.
 
 La orden vive en `Bloque.ruta` (`src/motor.ts`). Reemplaza a Tomar posición y a la bandera de Guardia. Los despliegues y códigos anteriores se convierten al cargarlos.
 
@@ -71,11 +71,11 @@ La orden vive en `Bloque.ruta` (`src/motor.ts`). Reemplaza a Tomar posición y a
 | Avance en dos columnas | Dos pasos | 1 punto |
 | Tomar la altura | Una altura | Guardia, y 1 punto si está lejos |
 
-Con más órdenes, cada jugada mejora: con dos puntos la caballería da la vuelta completa, con Marcha no se detiene a pelear y con Cacería busca tiradores. Lo que tiene la IA está en `MEJORAS_IA`, en `src/encuentro.ts`. Si cambia su forma de elegir, hay que subir `VERSION_IA`.
+Con más órdenes, cada jugada mejora: con dos puntos la caballería da la vuelta completa, con Marcha no se detiene a pelear y con Cacería busca tiradores. Lo que tiene desbloqueado la IA es lo que los azules tengan en Efectos; empieza con `MEJORAS_IA`, en `src/encuentro.ts`. Si cambia su forma de elegir, hay que subir `VERSION_IA`.
 
 Las pruebas corren en Workers (`src/cuadrilla.ts` y `src/obrero.ts`), empaquetados dentro del mismo archivo. Si el navegador no los permite, corren en la página. Mientras se juega se prepara el próximo encuentro.
 
-En modo creativo, **Ver cómo lee el mapa la IA** marca lo que encontró y **Que la IA despliegue a los azules** la hace jugar en ese mapa con las órdenes que tengan los azules.
+En modo creativo, **Ver cómo lee el mapa la IA** marca lo que encontró. La IA juega en cualquier mapa, también en uno pintado a mano, con las órdenes que los azules tengan en Efectos.
 
 ## Espionaje
 
@@ -93,7 +93,7 @@ Antes de empezar, cada bando ve del rival según su nivel de `espionaje` (0 a 4)
 
 Con medio nivel, la mitad de los batallones se ve con el de arriba y el resto con el de abajo. La semilla del encuentro decide cuáles. Lo que no se sabe se marca con «?», también cuando no hay nada más que esconder, salvo que los efectos conocidos lo descarten.
 
-Después de pelear un encuentro, su formación queda revelada. Los niveles del modo jugador son provisorios y están en `src/encuentro.ts`. En modo creativo, **Ver lo que saben los rojos** muestra el mapa con los niveles del panel.
+Después de pelear un encuentro, su formación queda revelada. Los niveles se cambian en Efectos. Con los que se empieza son provisorios y están en `src/encuentro.ts`.
 
 ## Compilar y probar
 
@@ -125,9 +125,16 @@ Después de pelear un encuentro, su formación queda revelada. Los niveles del m
 
 Requiere Node 22.18 o superior.
 
-En **Modo jugador**, usá **Generar encuentro** para cambiar el terreno y el ejército azul. La IA elige su formación antes de que coloques tus tropas rojas. Ambos bandos tienen 100 PR. Cada batallón de caballería cuesta 15 PR, infantería 16, arqueros 22 y magos 42. Consultá las [pruebas de precios](precios.md) para ver las formaciones y los resultados.
+Hay una sola partida: el mapa, los ejércitos y los efectos son los mismos en las dos vistas.
 
-**Vaciar rojos** permite probar otra respuesta contra el mismo rival. El navegador guarda el encuentro por separado del **Modo creativo**, donde podés editar ambos bandos con 100 PR y cada batallón cuesta 1 PR.
+- **Modo jugador** y **Modo creativo** solo cambian qué paneles se ven. El creativo suma terreno, edificios, efectos y códigos.
+- **Jugar contra la IA**, en el creativo, decide quién maneja a los azules. Encendido, la IA los despliega, no se pueden tocar y se ven según el espionaje. Las tropas de los dos bandos cuestan su precio real. Apagado, manejás los dos bandos y cada batallón cuesta 1 PR. Al apagarlo vuelven los azules que habías armado; si no había, quedan los de la IA.
+
+Si cambia el mapa o lo que la IA tiene desbloqueado, su plan queda viejo y se ofrece **Que la IA vuelva a desplegar**. **Revelar a los azules** muestra su plan completo. Cargar un código apaga la IA, porque trae los dos ejércitos.
+
+**Generar encuentro** cambia el terreno y el ejército azul, y conserva los efectos y los edificios. La IA elige su formación antes de que coloques tus tropas rojas. Ambos bandos tienen 100 PR. Cada batallón de caballería cuesta 15 PR, infantería 16, arqueros 22 y magos 42. Consultá las [pruebas de precios](precios.md) para ver las formaciones y los resultados.
+
+**Vaciar rojos** permite probar otra respuesta contra el mismo rival. El navegador guarda la partida.
 
 - `src/motor.ts`: la simulación. No conoce Canvas ni DOM. Los valores para ajustar están en `CONFIG`.
 - `src/tipos.ts`: tipos de unidad.

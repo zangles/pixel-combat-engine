@@ -129,12 +129,13 @@ button:focus-visible{outline:3px solid #ffc44d;outline-offset:2px}
 </div>
 </div>
 <div id="debajo">
-<div class="modos" id="vistas" role="group" aria-label="Modo de juego">
+<div class="modos" id="vistas" role="group" aria-label="Paneles">
 <button id="jugador" aria-pressed="true">Modo jugador</button>
 <button id="creador" aria-pressed="false" aria-controls="creativo">Modo creativo</button>
 </div>
 <div id="acciones">
 <button id="generar">Generar encuentro</button>
+<button id="desplegar-ia" hidden>Que la IA vuelva a desplegar</button>
 <button id="principal" disabled>Empezar</button>
 <button id="espejo" hidden>Enfrentar espejo</button>
 <button id="pausa" hidden>Pausar</button>
@@ -153,9 +154,9 @@ button:focus-visible{outline:3px solid #ffc44d;outline-offset:2px}
 <div class="modos" id="modos" role="group" aria-label="Acción en el campo">
 <button data-modo="tropas" aria-pressed="true">Mover tropas</button><button data-modo="terreno" aria-pressed="false">Pintar terreno</button>
 </div>
-<button id="mirada" aria-pressed="false">Ver lo que saben los rojos</button>
+<button id="rival" aria-pressed="true">Jugar contra la IA</button>
+<button id="revelar" aria-pressed="false">Revelar a los azules</button>
 <button id="lectura" aria-pressed="false">Ver cómo lee el mapa la IA</button>
-<button id="desplegar-ia">Que la IA despliegue a los azules</button>
 <div class="fila" id="combate"><label for="codigo">Combate</label><input id="codigo" placeholder="Pegá un código o número" autocomplete="off" spellcheck="false"><button id="copiar">Copiar</button><button id="cargar">Repetir este</button></div>
 </div>
 <section id="editor" aria-label="Terreno">

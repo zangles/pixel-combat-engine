@@ -2,8 +2,17 @@ import { crearAzar } from "./azar.ts";
 import { COSTOS, disponible, formar, lugar } from "./despliegue.ts";
 import { generar, ZONAS } from "./generador.ts";
 import { ARQUERO as A, AZUL, CABALLERIA as C, CONFIG, INFANTERIA as I, MAGO as M, type Bloque, type Tipo } from "./motor.ts";
+import { TODO_DESBLOQUEADO, type Modificador } from "./modificadores.ts";
 import { calcularFlujo } from "./rutas.ts";
 import { BOSQUE, CASILLA, RIO, type Terreno } from "./terreno.ts";
+
+/**
+ * Lo que tiene desbloqueado cada uno en modo jugador. Provisorio: el jugador, todo, para poder probarlo.
+ * Cuando exista el arbol de tecnologia, reemplazar por lo que haya investigado.
+ */
+export const MEJORAS_JUGADOR: Modificador[] = TODO_DESBLOQUEADO;
+/** Las ordenes que usa la IA al desplegar. Sin ellas, toda su tropa iria en Asalto. */
+export const MEJORAS_IA: Modificador[] = [{ atributo: "caceria", valor: 1 }, { atributo: "guardia", valor: 1 }];
 
 type Fila = [Tipo, number, number];
 

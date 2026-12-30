@@ -14,8 +14,8 @@ type Fila = [Tipo, number, number, IdComportamiento?, [number, number]?]; // el 
 const armar = (lado: Bando, filas: Fila[]): Bloque[] =>
   formar(lado, filas.map(([t, x, y]): [Tipo, number, number] => [t, x, y]), CONFIG).map((b, k) => {
     const [px, py] = filas[k][4] ?? [];
-    const puesto = px === undefined ? undefined : { x: lado === AZUL ? px : CONFIG.ancho - px, y: py! };
-    return { ...b, comportamiento: filas[k][3] ?? b.comportamiento, puesto };
+    const ruta = px === undefined ? undefined : [{ x: lado === AZUL ? px : CONFIG.ancho - px, y: py!, modo: "pelear" as const }];
+    return { ...b, comportamiento: filas[k][3] ?? b.comportamiento, ruta };
   });
 
 const N = Number(process.argv[3] ?? 10);

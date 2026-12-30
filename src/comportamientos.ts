@@ -1,5 +1,5 @@
 /**
- * Que decide un batallon por su cuenta. El motor pregunta y ejecuta: moverse, chocar y herir no se resuelven aca.
+ * Como pelea un batallon: desde el principio o, si tiene ruta, al terminarla. El motor pregunta y ejecuta: moverse, chocar y herir no se resuelven aca.
  * No depende del tipo de unidad: cualquier batallon puede llevar cualquier comportamiento.
  * Para sumar uno, alcanza con agregarlo a COMPORTAMIENTOS.
  */
@@ -14,20 +14,11 @@ export interface Comportamiento {
   recargo(enemigo: Tipo): number;
   descripcion: string;
   /**
-   * Hasta que distancia de su puesto (el punto a defender o, si no se marco, donde lo desplegaron) sale a buscar enemigos. Si el objetivo esta mas
+   * Hasta que distancia de su puesto (el final de su ruta o, si no tiene, donde lo desplegaron) sale a buscar enemigos. Si el objetivo esta mas
    * lejos, vuelve al puesto, salvo que le esten disparando desde afuera. Sin definir, persigue siempre.
    */
   zona?: number;
-  /** No busca enemigos hasta ocupar su lugar en la formacion por primera vez. */
-  esperarPuesto?: boolean;
 }
-
-const guardia = {
-  nombre: "Guardia",
-  descripcion: "Defiende el punto que marques. Si le disparan de lejos, sale a responder.",
-  recargo: () => 1,
-  zona: 25,
-};
 
 export const COMPORTAMIENTOS = {
   asalto: {
@@ -40,12 +31,11 @@ export const COMPORTAMIENTOS = {
     descripcion: "Busca arqueros y magos, salvo que otro esté mucho más cerca.",
     recargo: (enemigo) => (enemigo === ARQUERO || enemigo === MAGO ? 1 : 3),
   },
-  guardia,
-  tomarPosicion: {
-    ...guardia,
-    nombre: "Tomar posición",
-    descripcion: "Avanza sin atacar hasta el punto marcado. Al llegar, actúa como Guardia.",
-    esperarPuesto: true,
+  guardia: {
+    nombre: "Guardia",
+    descripcion: "Defiende su lugar. Si le disparan de lejos, sale a responder.",
+    recargo: () => 1,
+    zona: 25,
   },
 } satisfies Record<string, Comportamiento>;
 

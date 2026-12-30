@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { crearAzar } from "../src/azar.ts";
 import { despliegueInicial } from "../src/despliegue.ts";
 import { generar } from "../src/generador.ts";
-import { ATRIBUTOS, IDS_ATRIBUTOS, agrupar, aplicarModificadores, suma, type FichaAtributo, type Modificador } from "../src/modificadores.ts";
+import { ATRIBUTOS, IDS_ATRIBUTOS, TODO_DESBLOQUEADO, agrupar, aplicarModificadores, suma, type FichaAtributo, type Modificador } from "../src/modificadores.ts";
 import { AZUL, Batalla, CONFIG, ROJO, type Bando } from "../src/motor.ts";
 
 // Se suman, se limitan y no importa el orden.
@@ -25,13 +25,14 @@ const N = Number(process.argv[2] ?? 6);
 const terreno = generar(CONFIG.ancho, CONFIG.alto, { zona: "Valdepuente", semilla: "2", simetrico: true });
 for (const id of IDS_ATRIBUTOS) {
   if (process.argv[3] && !process.argv[3].split(",").includes(id)) continue;
+  if (["ruta", "marcha", "caceria", "guardia"].includes(id)) continue; // no cambian la fuerza; se prueban en rutas.ts
   const { min, paso, nombre }: FichaAtributo = ATRIBUTOS[id];
   const prueba = (valor: number) => {
     let gana = 0, empates = 0;
     for (let k = 0; k < N; k++) {
       const lado: Bando = k % 2 ? ROJO : AZUL;
-      const mods: [Modificador[], Modificador[]] = [[], []];
-      mods[lado] = [{ atributo: id, valor }];
+      const mods: [Modificador[], Modificador[]] = [[...TODO_DESBLOQUEADO], [...TODO_DESBLOQUEADO]];
+      mods[lado].push({ atributo: id, valor });
       const b = new Batalla(despliegueInicial(CONFIG), CONFIG, crearAzar(String(k), "combate"), terreno, mods);
       while (b.resultado === null) b.avanzar();
       if (b.resultado === lado) gana++;

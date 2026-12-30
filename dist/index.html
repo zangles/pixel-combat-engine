@@ -62,6 +62,10 @@ input:focus-visible,select:focus-visible{outline:3px solid #ffc44d;outline-offse
 #menu button[aria-pressed=true]{background:#f3ece4}
 #menu svg{width:24px;height:24px;grid-row:span 2;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 #menu small{font-size:13px;opacity:.8}
+#menu .tramo{display:grid;grid-template-columns:1fr 40px}
+#menu .tramo b{grid-row:span 2;width:24px;height:24px;border:2px solid;border-radius:50%;text-align:center;line-height:20px;font-size:13px}
+#menu .tramo button:last-child{display:block;text-align:center;font-size:20px;padding:0}
+#menu .tramo button:disabled{opacity:1;cursor:default}
 #menu .quitar{display:block;border-top:1px solid #55493f;border-radius:0 0 4px 4px;color:#ff9a8c}
 #resumen{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:8px;font-size:14px}
 #resumen ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:4px;align-content:start}
@@ -69,14 +73,14 @@ input:focus-visible,select:focus-visible{outline:3px solid #ffc44d;outline-offse
 #resumen li{padding:2px 8px;border-radius:3px;background:#3a322c}
 #resumen li.mal{background:none;outline:1px dashed #8a7a6c;outline-offset:-1px}
 #panel-efectos>p{margin:12px 0 0}
-#efectos{margin-top:8px}
-#efectos>div{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:4px 20px;align-items:center;padding:6px 0;border-bottom:1px solid #3a322c}
-#efectos p{margin:0;line-height:1.3}#efectos small{opacity:.8}
+:is(#efectos,#ordenes){margin-top:8px}
+:is(#efectos,#ordenes)>div{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:4px 20px;align-items:center;padding:6px 0;border-bottom:1px solid #3a322c}
+:is(#efectos,#ordenes) p{margin:0;line-height:1.3}:is(#efectos,#ordenes) small{opacity:.8}#panel-efectos h3{margin:18px 0 0;font-size:16px}#panel-efectos p{margin:2px 0 0}
 .paso{display:flex;align-items:center;border-radius:4px;border:1px solid var(--b)}
 .paso button{width:44px;padding:0;background:none;font-size:20px}
 .paso output{width:62px;text-align:center;font-variant-numeric:tabular-nums}
 .paso output.cero{opacity:.5}
-@media(max-width:600px){#efectos>div{grid-template-columns:auto auto;justify-content:space-between}#efectos p{grid-column:1/-1}.paso output{width:56px}}
+@media(max-width:600px){:is(#efectos,#ordenes)>div{grid-template-columns:auto auto;justify-content:space-between}:is(#efectos,#ordenes) p{grid-column:1/-1}.paso output{width:56px}}
 nav{display:grid;gap:8px;justify-items:center}
 nav>div{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap}
 button{min-height:44px;padding:0 16px;border:0;border-radius:4px;background:#3a322c;color:inherit;font:inherit;cursor:pointer}
@@ -251,6 +255,14 @@ button:active:not(:disabled){transform:translateY(1px)}
 }
 #cota::before{content:"▲";color:#ffda67;margin-right:5px;font-size:11px}
 
+/* Trazar una ruta: la barra de abajo cambia sus botones por los del trazado. */
+#debajo.trazando>:not(#trazado){display:none}
+#trazado{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:calc(.84*var(--u))}
+#trazado p{margin:0 1em 0 0;font:15px/1.35 system-ui,sans-serif}
+#trazado button:disabled{opacity:.45}
+#menu{max-height:calc(100vh - 16px);overflow-y:auto}
+@media(max-width:700px){#trazado{width:100%;gap:7px}#trazado p{flex-basis:100%;margin:0;text-align:center;font-size:14px}}
+
 </style>
 </head>
 <body>
@@ -299,6 +311,10 @@ button:active:not(:disabled){transform:translateY(1px)}
 <button id="pausa" hidden>Pausar</button>
 <button id="repetir" hidden>Repetir</button>
 </div>
+<div id="trazado" hidden>
+<p id="trazado-ayuda" role="status"></p>
+<button id="trazado-cancelar">Cancelar</button><button id="trazado-deshacer">Deshacer</button><button id="trazado-listo">Listo</button>
+</div>
 <div id="formacion"><button id="parejo">Frente parejo</button><button id="vaciar">Vaciar</button></div>
 </div>
 <p id="estado" role="status"></p>
@@ -327,6 +343,10 @@ button:active:not(:disabled){transform:translateY(1px)}
 </section>
 <section id="panel-efectos" aria-label="Ventajas y desventajas">
 <h2>Efectos</h2>
+<h3>Órdenes desbloqueadas</h3>
+<p>Valen para todo el bando.</p>
+<div id="ordenes"></div>
+<h3>Ventajas y desventajas</h3>
 <p>Más de cero es ventaja y menos de cero es desventaja. Lo de cada tropa se suma a lo de todas.</p>
 <div class="fila" id="destinos"><span>Para</span></div>
 <div id="efectos"></div>
@@ -335,7 +355,7 @@ button:active:not(:disabled){transform:translateY(1px)}
 </div>
 </main>
 <div id="fantasma" hidden></div>
-<div id="menu" role="dialog" aria-label="Comportamiento del batallón" hidden></div>
+<div id="menu" role="dialog" aria-label="Órdenes del batallón" hidden></div>
 <script type="module">
 // src/azar.ts
 function crearAzar(semilla, rama = "") {
@@ -724,14 +744,9 @@ var ARQUERO = 1;
 var CABALLERIA = 2;
 var MAGO = 3;
 var TIPOS = [INFANTERIA, ARQUERO, CABALLERIA, MAGO];
+var TRAMOS_MAXIMOS = 3;
 
 // src/comportamientos.ts
-var guardia = {
-  nombre: "Guardia",
-  descripcion: "Defiende el punto que marques. Si le disparan de lejos, sale a responder.",
-  recargo: () => 1,
-  zona: 25
-};
 var COMPORTAMIENTOS = {
   asalto: {
     nombre: "Asalto",
@@ -743,12 +758,11 @@ var COMPORTAMIENTOS = {
     descripcion: "Busca arqueros y magos, salvo que otro esté mucho más cerca.",
     recargo: (enemigo) => enemigo === ARQUERO || enemigo === MAGO ? 1 : 3
   },
-  guardia,
-  tomarPosicion: {
-    ...guardia,
-    nombre: "Tomar posición",
-    descripcion: "Avanza sin atacar hasta el punto marcado. Al llegar, actúa como Guardia.",
-    esperarPuesto: true
+  guardia: {
+    nombre: "Guardia",
+    descripcion: "Defiende su lugar. Si le disparan de lejos, sale a responder.",
+    recargo: () => 1,
+    zona: 25
   }
 };
 var HABITUAL = ["asalto", "asalto", "caceria", "asalto"];
@@ -766,14 +780,27 @@ var ATRIBUTOS = {
   terreno: { nombre: "Dominio del terreno", descripcion: "Con +100 % río y bosque no lo frenan", unidad: "%", min: -75, max: 100, paso: 25 },
   regeneracion: { nombre: "Regeneración", descripcion: "Vida que recupera sin recibir daño; en negativo, veneno constante", unidad: "% por s", min: -10, max: 10, paso: 0.5 },
   vampirismo: { nombre: "Robo de vida", descripcion: "Recupera parte de la vida que quita", unidad: "%", min: 0, max: 100, paso: 10 },
-  espinas: { nombre: "Espinas", descripcion: "Devuelve parte del daño cuerpo a cuerpo", unidad: "%", min: 0, max: 100, paso: 10 }
+  espinas: { nombre: "Espinas", descripcion: "Devuelve parte del daño cuerpo a cuerpo", unidad: "%", min: 0, max: 100, paso: 10 },
+  ruta: { nombre: "Puntos de ruta", descripcion: "Cuántos puntos se le pueden marcar antes de actuar. Con 0 no hay rutas", unidad: "puntos", min: 0, max: TRAMOS_MAXIMOS, paso: 1 },
+  marcha: { nombre: "Marcha", descripcion: "Permite recorrer un tramo ignorando enemigos. Sin esto, todos avanzan peleando", unidad: "permiso", min: 0, max: 1, paso: 1 },
+  caceria: { nombre: "Cacería", descripcion: "Permite ordenar que busquen arqueros y magos", unidad: "permiso", min: 0, max: 1, paso: 1 },
+  guardia: { nombre: "Guardia", descripcion: "Permite ordenar que defiendan su lugar", unidad: "permiso", min: 0, max: 1, paso: 1 }
 };
 var IDS_ATRIBUTOS = Object.keys(ATRIBUTOS);
+var TODO_DESBLOQUEADO = [
+  { atributo: "ruta", valor: TRAMOS_MAXIMOS },
+  { atributo: "marcha", valor: 1 },
+  { atributo: "caceria", valor: 1 },
+  { atributo: "guardia", valor: 1 }
+];
+var IDS_ORDENES = ["ruta", "marcha", "caceria", "guardia"];
+var esOrden = (id) => IDS_ORDENES.includes(id);
 function suma(modificadores, atributo, tipo) {
-  const total = modificadores.reduce((s, m) => m.atributo === atributo && (m.tipo === void 0 || m.tipo === tipo) ? s + m.valor : s, 0);
+  const total = modificadores.reduce((s, m) => m.atributo === atributo && (m.tipo === void 0 || m.tipo === tipo || esOrden(atributo)) ? s + m.valor : s, 0);
   const { min, max } = ATRIBUTOS[atributo];
   return Math.min(max, Math.max(min, total));
 }
+var nivelOrden = (modificadores, id) => Math.floor(suma(modificadores, id, 0));
 function aplicarModificadores(base, modificadores, esADistancia) {
   return TIPOS.map((tipo) => {
     const a = base[tipo];
@@ -792,7 +819,10 @@ function aplicarModificadores(base, modificadores, esADistancia) {
       dominio: de("terreno"),
       regeneracion: vida * de("regeneracion"),
       vampirismo: de("vampirismo"),
-      espinas: de("espinas")
+      espinas: de("espinas"),
+      tramos: nivelOrden(modificadores, "ruta"),
+      marcha: nivelOrden(modificadores, "marcha") > 0,
+      conductas: { asalto: true, caceria: nivelOrden(modificadores, "caceria") > 0, guardia: nivelOrden(modificadores, "guardia") > 0 }
     };
   });
 }
@@ -806,7 +836,13 @@ function agrupar(lista) {
 }
 function leerModificadores(lista) {
   if (!Array.isArray(lista)) return [];
-  return lista.filter((m) => m && Object.hasOwn(ATRIBUTOS, m.atributo) && Number.isFinite(m.valor) && (m.tipo === void 0 || TIPOS.includes(m.tipo))).map(({ atributo, valor, tipo }) => ({ atributo, valor, ...tipo === void 0 ? {} : { tipo } }));
+  const leidos = lista.filter((m) => m && Object.hasOwn(ATRIBUTOS, m.atributo) && Number.isFinite(m.valor) && (m.tipo === void 0 || TIPOS.includes(m.tipo))).map(({ atributo, valor, tipo }) => ({ atributo, valor, ...tipo === void 0 ? {} : { tipo } }));
+  const ordenes = IDS_ORDENES.map((atributo) => {
+    const propios = leidos.filter((m) => m.atributo === atributo);
+    const total = (t) => propios.reduce((n, m) => m.tipo === void 0 || m.tipo === t ? n + m.valor : n, 0);
+    return { atributo, valor: Math.min(ATRIBUTOS[atributo].max, Math.max(...TIPOS.map(total))) };
+  });
+  return [...leidos.filter((m) => !esOrden(m.atributo)), ...ordenes.filter((m) => m.valor > 0)];
 }
 
 // src/rutas.ts
@@ -909,9 +945,32 @@ function calcularFlujo(terreno2, tipo, metas, dominio = 0) {
   }
   return { dx, dy, costo, siguiente };
 }
+function regiones(terreno2, tipo) {
+  const { columnas, filas } = terreno2;
+  const region = new Int32Array(columnas * filas).fill(-1);
+  let cuantas = 0;
+  for (let i = 0; i < region.length; i++) {
+    if (region[i] >= 0) continue;
+    region[i] = cuantas;
+    const cola = [i];
+    for (const j of cola) {
+      const c = j % columnas;
+      const f = (j - c) / columnas;
+      for (const [vx, vy] of VECINOS) {
+        if (c + vx < 0 || f + vy < 0 || c + vx >= columnas || f + vy >= filas) continue;
+        const k = j + vy * columnas + vx;
+        if (region[k] >= 0 || !terreno2.comunica(j, k, tipo)) continue;
+        region[k] = cuantas;
+        cola.push(k);
+      }
+    }
+    cuantas++;
+  }
+  return region;
+}
 
 // src/motor.ts
-var VERSION_MOTOR = 6;
+var VERSION_MOTOR = 7;
 var CONFIG = {
   ancho: 200,
   alto: 112,
@@ -941,6 +1000,10 @@ var EMPATE_POR_TIEMPO = 600;
 var DESCANSO = 3;
 var REACCION = 10;
 var RADIO_PUESTO = 1;
+var RADIO_PASO = 4;
+var CERCA_DEL_PUNTO = 8;
+var CONFORME = 3;
+var ALERTA = 15;
 var PASOS_FLUJO = 15;
 var DESVIO_POR_RECARGO = 20;
 var DERECHO = 6;
@@ -983,11 +1046,22 @@ var Batalla = class {
   batallon;
   /** Por batallon: hasta que paso persigue sin limite de zona, porque le estan disparando desde afuera. */
   provocado;
+  /** Camino a cada punto de la ruta, por batallon y tramo. */
   marchas = /* @__PURE__ */ new Map();
+  /** Adonde va o que lugar defiende: el punto del tramo actual o, terminada la ruta, el ultimo. */
   puestoX;
   puestoY;
-  /** Solo durante la marcha inicial de Tomar posicion. No se reinicia al salir a defender. */
-  enMarcha;
+  /** Ruta de cada batallon, y el lugar de cada soldado en cada punto: conserva su lugar en la formacion. */
+  rutas = [];
+  puntosX;
+  puntosY;
+  /** Tramo que esta recorriendo cada soldado. Igual al largo de la ruta cuando ya la termino. */
+  tramo;
+  /** Lo mas cerca que estuvo del punto actual, y en que paso fue. */
+  masCerca;
+  pasoMasCerca;
+  /** Segundos que puede llevar la ruta mas larga. Se suman a los plazos de una batalla sin golpes. */
+  demoraRutas = 0;
   /** 1 si esta firme en su puesto: los aliados que avanzan pasan entre medio. Se decide para el paso siguiente. */
   firme;
   firmeLuego;
@@ -1004,9 +1078,13 @@ var Batalla = class {
   llano;
   /** Altura bajo cada soldado en este paso. */
   nivel;
+  regiones = [];
   flujos = /* @__PURE__ */ new Map();
-  /** `azar` solo interviene en el despliegue. Pasar un PRNG con semilla alcanza para repetir una batalla. */
-  constructor(despliegue2, cfg = CONFIG, azar = Math.random, terreno2 = new Terreno(cfg.ancho, cfg.alto), modificadores = [[], []]) {
+  /**
+   * Con `modificadores`, cada batallon obedece solo las ordenes que su bando tiene desbloqueadas.
+   * `azar` solo interviene en el despliegue. Pasar un PRNG con semilla alcanza para repetir una batalla.
+   */
+  constructor(despliegue2, cfg = CONFIG, azar = Math.random, terreno2 = new Terreno(cfg.ancho, cfg.alto), modificadores = [TODO_DESBLOQUEADO, TODO_DESBLOQUEADO]) {
     this.cfg = cfg;
     const aDistancia = (a) => a.alcance > A_DISTANCIA;
     this.atributos = [aplicarModificadores(cfg.atributos, modificadores[AZUL], aDistancia), aplicarModificadores(cfg.atributos, modificadores[ROJO], aDistancia)];
@@ -1037,7 +1115,11 @@ var Batalla = class {
     this.provocado = new Float64Array(despliegue2[AZUL].length + despliegue2[ROJO].length);
     this.puestoX = new Float64Array(n);
     this.puestoY = new Float64Array(n);
-    this.enMarcha = new Uint8Array(n);
+    this.puntosX = new Float64Array(n * TRAMOS_MAXIMOS);
+    this.puntosY = new Float64Array(n * TRAMOS_MAXIMOS);
+    this.tramo = new Uint8Array(n);
+    this.masCerca = new Float64Array(n).fill(Infinity);
+    this.pasoMasCerca = new Uint32Array(n);
     this.desplegar(despliegue2, azar);
   }
   get tiempo() {
@@ -1046,12 +1128,14 @@ var Batalla = class {
   /** Cada bloque es un rectangulo que mira al rival, con un leve desorden para que no choquen en filas perfectas. */
   desplegar(despliegue2, azar) {
     const { filasPorBloque, espaciado } = this.cfg;
-    const { ancho, alto } = this.cfg;
     let i = 0;
     let batallon2 = 0;
     for (const bando of [AZUL, ROJO]) {
       const haciaAtras = bando === AZUL ? -1 : 1;
       for (const bloque of despliegue2[bando]) {
+        const { tramos, marcha, conductas } = this.atributos[bando][bloque.tipo];
+        const ruta = (bloque.ruta ?? []).slice(0, tramos).map((t) => marcha ? t : { ...t, modo: "pelear" });
+        this.rutas.push(ruta);
         const filas = filasPorBloque[bloque.tipo];
         const columnas = Math.ceil(bloque.soldados / filas);
         for (let k = 0; k < bloque.soldados; k++, i++) {
@@ -1059,21 +1143,85 @@ var Batalla = class {
           const fila = k % filas - (filas - 1) / 2;
           this.bando[i] = bando;
           this.tipo[i] = bloque.tipo;
-          this.comportamiento.push(COMPORTAMIENTOS[bloque.comportamiento]);
+          this.comportamiento.push(COMPORTAMIENTOS[conductas[bloque.comportamiento] ? bloque.comportamiento : "asalto"]);
           this.vida[i] = this.atributos[bando][bloque.tipo].vida;
           this.x[i] = bloque.x + haciaAtras * columna * espaciado + (azar() - 0.5) * 0.5;
           this.y[i] = bloque.y + fila * espaciado + (azar() - 0.5) * 0.5;
-          const { puesto } = bloque;
-          if (puesto && this.comportamiento[i].esperarPuesto) this.enMarcha[i] = 1;
-          this.puestoX[i] = puesto ? Math.min(ancho - 1, Math.max(1, this.x[i] + puesto.x - bloque.x)) : this.x[i];
-          this.puestoY[i] = puesto ? Math.min(alto - 1, Math.max(1, this.y[i] + puesto.y - bloque.y)) : this.y[i];
+          this.puestoX[i] = this.x[i];
+          this.puestoY[i] = this.y[i];
+          ruta.forEach((t, k2) => {
+            [this.puntosX[i * TRAMOS_MAXIMOS + k2], this.puntosY[i * TRAMOS_MAXIMOS + k2]] = this.accesible(i, this.x[i] + t.x - bloque.x, this.y[i] + t.y - bloque.y);
+          });
+          if (ruta.length) this.irAlPunto(i);
           this.batallon[i] = batallon2;
           this.espera[i] = azar() * enPasos(this.atributos[bando][bloque.tipo].cadencia);
           this.activos.push(i);
         }
+        let metros = 0;
+        ruta.forEach((t, k) => {
+          const desde = k ? ruta[k - 1] : bloque;
+          metros += largo(t.x - desde.x, t.y - desde.y);
+        });
+        this.demoraRutas = Math.max(this.demoraRutas, 2 * metros / this.atributos[bando][bloque.tipo].velocidad);
         batallon2++;
       }
     }
+  }
+  /** El lugar mas cercano a (x, y) al que el soldado `i` puede llegar caminando. */
+  accesible(i, x, y) {
+    const { terreno: terreno2, cfg } = this;
+    const px = Math.min(cfg.ancho - 1, Math.max(1, x));
+    const py = Math.min(cfg.alto - 1, Math.max(1, y));
+    if (this.llano) return [px, py];
+    const tipo = this.tipo[i];
+    const region = this.regiones[tipo] ??= regiones(terreno2, tipo);
+    const propia = region[terreno2.indice(this.x[i], this.y[i])];
+    if (region[terreno2.indice(px, py)] === propia) return [px, py];
+    let mejor = Infinity;
+    let lugar2 = [this.x[i], this.y[i]];
+    region.forEach((r, c) => {
+      if (r !== propia) return;
+      const cx = (c % terreno2.columnas + 0.5) * CASILLA;
+      const cy = (Math.floor(c / terreno2.columnas) + 0.5) * CASILLA;
+      const d = largo(cx - px, cy - py);
+      if (d < mejor) {
+        mejor = d;
+        lugar2 = [cx, cy];
+      }
+    });
+    return lugar2;
+  }
+  /** Le queda ruta por delante? */
+  enRuta(i) {
+    return this.tramo[i] < this.rutas[this.batallon[i]].length;
+  }
+  marcha(i) {
+    return this.enRuta(i) && this.rutas[this.batallon[i]][this.tramo[i]].modo === "marchar";
+  }
+  irAlPunto(i) {
+    const k = i * TRAMOS_MAXIMOS + this.tramo[i];
+    this.puestoX[i] = this.puntosX[k];
+    this.puestoY[i] = this.puntosY[k];
+    this.masCerca[i] = Infinity;
+    this.pasoMasCerca[i] = this.paso;
+  }
+  /** Si llego al punto del tramo pasa al siguiente. Cada soldado avanza por su cuenta, sin esperar al resto. */
+  revisarRuta(i) {
+    const { x, y, puestoX, puestoY, masCerca, pasoMasCerca } = this;
+    const ruta = this.rutas[this.batallon[i]];
+    const d = largo(puestoX[i] - x[i], puestoY[i] - y[i]);
+    if (d < masCerca[i] - 0.3) {
+      masCerca[i] = d;
+      pasoMasCerca[i] = this.paso;
+    }
+    const ultimo2 = this.tramo[i] === ruta.length - 1;
+    const radio2 = ultimo2 && this.comportamiento[i].zona !== void 0 ? RADIO_PUESTO : RADIO_PASO;
+    const llego = d < radio2 && (this.llano || this.terreno.pasable(x[i], y[i], puestoX[i], puestoY[i], this.tipo[i]));
+    const conforme = d < CERCA_DEL_PUNTO && (this.paso - pasoMasCerca[i]) * DT >= CONFORME;
+    if (!llego && !conforme) return;
+    this.tramo[i]++;
+    this.objetivo[i] = -1;
+    if (!ultimo2) this.irAlPunto(i);
   }
   /** Avanza un paso. Todos deciden mirando el mismo estado y los cambios se aplican juntos al final. */
   avanzar() {
@@ -1107,16 +1255,12 @@ var Batalla = class {
     const n = activos.length;
     for (let a = 0; a < n; a++) {
       const i = activos[a];
-      if (this.enMarcha[i]) {
-        const px = this.puestoX[i], py = this.puestoY[i];
-        if (largo(px - x[i], py - y[i]) >= RADIO_PUESTO) continue;
-        if (!this.llano && !this.terreno.pasable(x[i], y[i], px, py, tipo[i])) continue;
-        this.enMarcha[i] = 0;
-      }
+      if (this.enRuta(i)) this.revisarRuta(i);
+      if (this.marcha(i)) continue;
       const actual = objetivo[i];
       const vigente = actual >= 0 && vida[actual] > 0;
       if (vigente && (this.paso + i) % PASOS_REBUSQUEDA !== 0) continue;
-      const conducta = this.comportamiento[i];
+      const conducta = this.enRuta(i) ? COMPORTAMIENTOS.asalto : this.comportamiento[i];
       const cuerpoACuerpo = this.atributos[bando[i]][tipo[i]].alcance <= A_DISTANCIA;
       let mejor = -1;
       let mejorD = Infinity;
@@ -1154,7 +1298,7 @@ var Batalla = class {
   otroATiro(a, preferido) {
     const { activos, bando, tipo, x, y } = this;
     const i = activos[a];
-    const { recargo } = this.comportamiento[i];
+    const { recargo } = this.enRuta(i) ? COMPORTAMIENTOS.asalto : this.comportamiento[i];
     const interes = recargo(tipo[preferido]);
     const tope = alcanceDesde(this.atributos[bando[i]][tipo[i]].alcance, ALTURA_MAXIMA, 0);
     const candidatos = [];
@@ -1181,8 +1325,9 @@ var Batalla = class {
       const { velocidad: velocidad2, alcance, danio, cadencia, embestida, dominio } = atributos[bando[i]][tipo[i]];
       if (espera[i] > 0) espera[i] -= 1;
       const suelo2 = this.llano ? 1 : this.terreno.velocidad(x[i], y[i], tipo[i], dominio);
-      if (this.enMarcha[i]) {
-        if (this.volver(a, velocidad2 * suelo2 * DT)) hayAccion = true;
+      const enRuta = this.enRuta(i);
+      if (this.marcha(i)) {
+        if (this.volver(a, velocidad2 * suelo2 * DT, suelo2)) hayAccion = true;
         continue;
       }
       const j = objetivo[i];
@@ -1194,9 +1339,13 @@ var Batalla = class {
       const llega = aDistancia ? alcanceDesde(alcance, nivel[i], nivel[j]) : alcance;
       const impedido = !this.llano && d <= llega && (aDistancia ? tipo[i] === ARQUERO && d > DERECHO && !this.terreno.tiroLibre(x[i], y[i], x[j], y[j]) : !this.terreno.sinPared(this.terreno.indice(x[i], y[i]), this.terreno.indice(x[j], y[j]), DESNIVEL_QUE_GOLPEA));
       if (d > llega || impedido) {
-        const zona = this.sinGuardias || this.provocado[this.batallon[i]] > this.paso ? void 0 : this.comportamiento[i].zona;
+        if (enRuta && (d > ALERTA || !this.llano && !this.terreno.pasable(x[i], y[i], x[j], y[j], tipo[i]))) {
+          if (this.volver(a, velocidad2 * suelo2 * DT, suelo2)) hayAccion = true;
+          continue;
+        }
+        const zona = enRuta || this.sinGuardias || this.provocado[this.batallon[i]] > this.paso ? void 0 : this.comportamiento[i].zona;
         if (zona !== void 0 && largo(x[j] - puestoX[i], y[j] - puestoY[i]) > zona) {
-          if (this.volver(a, velocidad2 * suelo2 * DT)) hayAccion = true;
+          if (this.volver(a, velocidad2 * suelo2 * DT, suelo2)) hayAccion = true;
           continue;
         }
         let ux = ex / d;
@@ -1225,7 +1374,7 @@ var Batalla = class {
         if (alcance > A_DISTANCIA) {
           this.disparos.push([i, j]);
           const defiende = this.comportamiento[j].zona;
-          if (!this.enMarcha[j] && defiende !== void 0 && largo(x[i] - puestoX[j], y[i] - puestoY[j]) > defiende) {
+          if (!this.enRuta(j) && defiende !== void 0 && largo(x[i] - puestoX[j], y[i] - puestoY[j]) > defiende) {
             this.provocado[this.batallon[j]] = this.paso + REACCION / DT;
           }
         }
@@ -1235,8 +1384,8 @@ var Batalla = class {
     }
     this.quietud = hayAccion ? 0 : this.quietud + 1;
     this.sinGolpes = hayGolpe ? 0 : this.sinGolpes + 1;
-    if (this.quietud * DT >= PACIENCIA || this.sinGolpes * DT >= PACIENCIA_SIN_GOLPES * this.calma) this.sinGuardias = true;
-    if (this.quietud * DT >= EMPATE_QUIETOS || this.sinGolpes * DT >= EMPATE_SIN_GOLPES * this.calma || this.tiempo >= EMPATE_POR_TIEMPO) this.resultado = "empate";
+    if (this.quietud * DT >= PACIENCIA || this.sinGolpes * DT >= PACIENCIA_SIN_GOLPES * this.calma + this.demoraRutas) this.sinGuardias = true;
+    if (this.quietud * DT >= EMPATE_QUIETOS || this.sinGolpes * DT >= EMPATE_SIN_GOLPES * this.calma + this.demoraRutas || this.tiempo >= EMPATE_POR_TIEMPO) this.resultado = "empate";
     [this.firme, this.firmeLuego] = [this.firmeLuego, this.firme];
   }
   /** Puede ir derecho del soldado `i` al `j`? De lejos, solo si nada lo demora; de cerca, alcanza con que pueda pasar. */
@@ -1270,40 +1419,53 @@ var Batalla = class {
     return nuevo;
   }
   /** Lleva al soldado `activos[a]` a su puesto, rodeando si hace falta. Devuelve si todavia esta en camino. */
-  volver(a, paso) {
+  volver(a, paso, suelo2) {
     const { puestoX, puestoY, x, y, terreno: terreno2 } = this;
     const i = this.activos[a];
     const ex = puestoX[i] - x[i];
     const ey = puestoY[i] - y[i];
     const d = largo(ex, ey);
-    this.corrido[i] = 0;
-    if (d < RADIO_PUESTO) this.firmeLuego[i] = 1;
+    const enRuta = this.enRuta(i);
+    if (!enRuta) {
+      this.corrido[i] = 0;
+      if (d < RADIO_PUESTO) this.firmeLuego[i] = 1;
+    }
     if (d < 0.1) return false;
     let ux = ex / d;
     let uy = ey / d;
-    if (!this.llano && d > DERECHO && !terreno2.caminoLibre(x[i], y[i], puestoX[i], puestoY[i], this.tipo[i], this.atributos[this.bando[i]][this.tipo[i]].dominio)) {
-      const flujo = this.marcha(i);
+    const tipo = this.tipo[i];
+    const recto = this.llano || (d > DERECHO ? terreno2.caminoLibre(x[i], y[i], puestoX[i], puestoY[i], tipo, this.atributos[this.bando[i]][tipo].dominio) : terreno2.pasable(x[i], y[i], puestoX[i], puestoY[i], tipo));
+    if (!recto) {
+      const flujo = this.caminoAlPuesto(i);
       const c = terreno2.indice(x[i], y[i]);
       if (flujo.dx[c] !== 0 || flujo.dy[c] !== 0) [ux, uy] = [flujo.dx[c], flujo.dy[c]];
       else if (flujo.costo[c] === Infinity) return false;
     }
-    paso *= this.cuesta(i, ux, uy);
-    const avance = Math.min(d > DERECHO && this.tapado(a, ux, uy) ? paso * this.cfg.estorbo : paso, d);
+    const cuesta = this.cuesta(i, ux, uy);
+    paso *= cuesta;
+    const frenado = d > DERECHO && this.tapado(a, ux, uy);
+    const avance = Math.min(frenado ? paso * this.cfg.estorbo : paso, d);
+    if (enRuta) this.corrido[i] = frenado || suelo2 * cuesta < 1 ? 0 : this.corrido[i] + avance;
     this.dx[i] += ux * avance;
     this.dy[i] += uy * avance;
     return d >= RADIO_PUESTO;
   }
-  /** Camino del batallon del soldado `i` a su puesto. No cambia durante la batalla. */
-  marcha(i) {
+  /** Camino del batallon del soldado `i` a su puesto o al punto de su tramo. No cambia durante la batalla. */
+  caminoAlPuesto(i) {
     const id = this.batallon[i];
-    let flujo = this.marchas.get(id);
+    const cuantos = this.rutas[id].length;
+    const k = Math.min(this.tramo[i], cuantos - 1);
+    const clave = id * TRAMOS_MAXIMOS + Math.max(0, k);
+    let flujo = this.marchas.get(clave);
     if (!flujo) {
       const metas = /* @__PURE__ */ new Map();
-      for (let k = 0; k < this.total; k++) {
-        if (this.batallon[k] === id) metas.set(this.terreno.indice(this.puestoX[k], this.puestoY[k]), 0);
+      for (let j = 0; j < this.total; j++) {
+        if (this.batallon[j] !== id) continue;
+        const [px, py] = cuantos ? [this.puntosX[j * TRAMOS_MAXIMOS + k], this.puntosY[j * TRAMOS_MAXIMOS + k]] : [this.puestoX[j], this.puestoY[j]];
+        metas.set(this.terreno.indice(px, py), 0);
       }
       flujo = calcularFlujo(this.terreno, this.tipo[i], metas, this.atributos[this.bando[i]][this.tipo[i]].dominio);
-      this.marchas.set(id, flujo);
+      this.marchas.set(clave, flujo);
     }
     return flujo;
   }
@@ -1501,6 +1663,14 @@ function aislados(d, terreno2) {
     return metas.size ? d[bando].filter((b) => calcularFlujo(terreno2, b.tipo, metas).costo[terreno2.indice(b.x, b.y)] === Infinity) : [];
   });
 }
+function sinLlegada(d, terreno2) {
+  if (terreno2.llano) return [];
+  return d.flat().filter((b) => {
+    if (!b.ruta?.length) return false;
+    const region = regiones(terreno2, b.tipo);
+    return b.ruta.some((t) => region[terreno2.indice(t.x, t.y)] !== region[terreno2.indice(b.x, b.y)]);
+  });
+}
 function lugarSugerido(bando, tropa, cfg) {
   const { mx } = medidas(tropa, cfg);
   const x = cfg.ancho * 0.25 - mx - (tropa.tipo === ARQUERO || tropa.tipo === MAGO ? 16.8 : 0);
@@ -1684,7 +1854,7 @@ function juntoAlPuente(t, x, y) {
 // src/paisaje.ts
 function forma(t, dentro, nivel = 0) {
   const caras = [];
-  const punto = ([x, y]) => elevar(x, y, nivel);
+  const punto2 = ([x, y]) => elevar(x, y, nivel);
   const area = new Path2D(), borde = new Path2D();
   const tramos = [];
   const azar = crearAzar("contornos");
@@ -1698,7 +1868,7 @@ function forma(t, dentro, nivel = 0) {
     const medios = [[x, y - 0.5], [x + 0.5, y], [x, y + 0.5], [x - 0.5, y]];
     const inicio = v.indexOf(false);
     if (inicio === -1) {
-      const [x0, y0] = punto(esquinas[0]), [x1, y1] = punto(esquinas[2]);
+      const [x0, y0] = punto2(esquinas[0]), [x1, y1] = punto2(esquinas[2]);
       area.rect(x0, y0, x1 - x0, y1 - y0);
       continue;
     }
@@ -1707,13 +1877,13 @@ function forma(t, dentro, nivel = 0) {
       const k = (inicio + j) % 4;
       if (!v[k] && v[(k + 1) % 4]) {
         entrada = medios[k];
-        area.moveTo(...punto(entrada));
+        area.moveTo(...punto2(entrada));
       }
       if (v[k]) {
-        area.lineTo(...punto(esquinas[k]));
+        area.lineTo(...punto2(esquinas[k]));
         if (!v[(k + 1) % 4]) {
           const salida = medios[k];
-          borde.moveTo(...punto(entrada));
+          borde.moveTo(...punto2(entrada));
           const perfil = [entrada];
           const dx = salida[0] - entrada[0], dy = salida[1] - entrada[1];
           for (let n = 1; n <= 6; n++) {
@@ -1722,7 +1892,7 @@ function forma(t, dentro, nivel = 0) {
             const x2 = entrada[0] + n * dx / 6 - dy * ruido2;
             const y2 = entrada[1] + n * dy / 6 + dx * ruido2;
             perfil.push([x2, y2]);
-            const p = punto([x2, y2]);
+            const p = punto2([x2, y2]);
             borde.lineTo(...p);
           }
           if (nivel && dx * DY - dy * DX > 0) {
@@ -1734,7 +1904,7 @@ function forma(t, dentro, nivel = 0) {
             }
             caras.push({ perfil, luz: dx + dy * 0.45, base, cima });
           }
-          for (let n = perfil.length - 1; n >= 0; n--) area.lineTo(...punto(perfil[n]));
+          for (let n = perfil.length - 1; n >= 0; n--) area.lineTo(...punto2(perfil[n]));
           area.closePath();
           tramos.push([entrada, salida]);
         }
@@ -2132,8 +2302,7 @@ var COLORES = [
 var ICONOS = {
   asalto: "M4 12H19M13 6L19 12L13 18",
   caceria: "M12 5A7 7 0 1 0 12 19A7 7 0 1 0 12 5M12 2V8M12 16V22M2 12H8M16 12H22",
-  guardia: "M12 3L19 6V12C19 16.5 16 19.5 12 21C8 19.5 5 16.5 5 12V6Z",
-  tomarPosicion: "M12 22C10 19 4 14 4 10A8 8 0 1 1 20 10C20 14 14 19 12 22ZM9 10A3 3 0 1 0 15 10A3 3 0 1 0 9 10"
+  guardia: "M12 3L19 6V12C19 16.5 16 19.5 12 21C8 19.5 5 16.5 5 12V6Z"
 };
 var VISTA_TERRENO = {
   0: { nombre: "Suelo", efecto: "Tierra firme. Si la pintás sobre el río, queda un paso de tierra.", color: "#859b27", detalle: "#a5b843" },
@@ -2141,7 +2310,7 @@ var VISTA_TERRENO = {
   3: { nombre: "Puente", efecto: "Arrastrá de una esquina a la opuesta para trazar el puente. La calzada es seca. El agua bajo el arco frena a las tropas.", color: "#957354", detalle: "#e8c79a" },
   2: { nombre: "Bosque", efecto: "Frena un poco a pie y casi detiene a la caballería. Las flechas no atraviesan más de dos casillas.", color: "#1f3018", detalle: "#3a5a2b" }
 };
-var BANDERA = "M7 21V4H18L15 8L18 12H7";
+var RUTA = "M5 20A2 2 0 1 0 5 16A2 2 0 1 0 5 20M7 18H15A3.5 3.5 0 0 0 15 11H9A3.5 3.5 0 0 1 9 4H19M16 1L19 4L16 7";
 var tonoAltura = (h) => ["#667f1f", "#91af2c", "#bdbe36", "#dcb23a", "#d18b29", "#c56621"][h];
 
 // src/dibujo.ts
@@ -2385,37 +2554,69 @@ var Dibujo = class {
         const ancho = 5.8 * e;
         const xBandera = Math.max(0, Math.min(this.lienzo.width - ancho, caja[0] - 0.6 * e));
         ctx.drawImage(sprites[8 + bando], xBandera, Math.max(0.25 * e, caja[1] - 5.4 * e), ancho, 7.4 * e);
+        const final = b.ruta?.at(-1);
         const zona = COMPORTAMIENTOS[b.comportamiento].zona;
         if (b === elegido2 && zona !== void 0) {
           ctx.setLineDash([6 * this.densidad, 5 * this.densidad]);
           ctx.beginPath();
-          const punto = b.puesto ?? b;
-          const [x, y] = proyectar(this.relieve, punto.x, punto.y);
+          const punto2 = final ?? b;
+          const [x, y] = proyectar(this.relieve, punto2.x, punto2.y);
           ctx.roundRect((x - mx - zona) * e, (y - my - zona) * e, (mx + zona) * 2 * e, (my + zona) * 2 * e, zona * e);
           ctx.stroke();
           ctx.setLineDash([]);
         }
-        this.icono(ICONOS[b.comportamiento], bx * e, by * e, Math.min(32 * this.densidad, mx * 1.7 * e), bando, b.comportamiento === "asalto", "#fff3ca");
+        this.icono(final ? RUTA : ICONOS[b.comportamiento], bx * e, by * e, Math.min(32 * this.densidad, mx * 1.7 * e), bando, final !== void 0 || b.comportamiento === "asalto", "#fff3ca");
       }
     }
     for (const bando of [AZUL, ROJO]) {
-      for (const b of d[bando]) {
-        if (!b.puesto) continue;
-        ctx.strokeStyle = COLORES[bando][b.tipo];
-        ctx.globalAlpha = b === elegido2 ? 1 : 0.55;
-        ctx.lineWidth = 1.5 * this.densidad;
-        ctx.setLineDash([3 * this.densidad, 4 * this.densidad]);
-        ctx.beginPath();
-        const [bx, by] = proyectar(this.relieve, b.x, b.y);
-        const [px, py] = proyectar(this.relieve, b.puesto.x, b.puesto.y);
-        ctx.moveTo(bx * e, by * e);
-        ctx.lineTo(px * e, py * e);
-        ctx.stroke();
-        ctx.setLineDash([]);
-        this.icono(BANDERA, px * e, py * e, 28 * this.densidad, bando, false, COLORES[bando][b.tipo]);
-      }
+      for (const b of d[bando]) if (b.ruta?.length) this.pintarRuta(b, b.ruta, bando, b === elegido2);
     }
     ctx.globalAlpha = 1;
+  }
+  /** Punteado: marcha sin pelear. Continuo: pelea en el camino. El ultimo punto muestra que hace al llegar. */
+  pintarRuta(b, ruta, bando, elegida) {
+    const { ctx, densidad } = this;
+    const e = this.lienzo.width / CONFIG.ancho;
+    const color2 = COLORES[bando][b.tipo];
+    const alfa = elegida ? 1 : 0.7;
+    ctx.lineCap = "round";
+    let [ax, ay] = proyectar(this.relieve, b.x, b.y);
+    for (const t of ruta) {
+      const [px, py] = proyectar(this.relieve, t.x, t.y);
+      for (const [tinta2, grosor] of [["#0b0f14", 6], [color2, 3]]) {
+        ctx.globalAlpha = alfa;
+        ctx.strokeStyle = tinta2;
+        ctx.lineWidth = grosor * densidad;
+        ctx.setLineDash(t.modo === "marchar" ? [1 * densidad, 9 * densidad] : []);
+        ctx.beginPath();
+        ctx.moveTo(ax * e, ay * e);
+        ctx.lineTo(px * e, py * e);
+        ctx.stroke();
+      }
+      [ax, ay] = [px, py];
+    }
+    ctx.setLineDash([]);
+    ctx.lineCap = "butt";
+    ruta.forEach((t, k) => {
+      const [px, py] = proyectar(this.relieve, t.x, t.y);
+      if (k === ruta.length - 1) {
+        this.icono(ICONOS[b.comportamiento], px * e, py * e, 30 * densidad, bando, b.comportamiento === "asalto", color2);
+        return;
+      }
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = bando === AZUL ? "#061522" : "#220e0a";
+      ctx.strokeStyle = color2;
+      ctx.lineWidth = 2 * densidad;
+      ctx.beginPath();
+      ctx.arc(px * e, py * e, 11 * densidad, 0, 7);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = "#fff";
+      ctx.font = `700 ${13 * densidad}px system-ui, sans-serif`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(String(k + 1), px * e, py * e);
+    });
   }
   icono(trazo3, x, y, tam, bando, orientar, borde) {
     const { ctx } = this;
@@ -2849,6 +3050,8 @@ function generarBase(ancho, alto, pedido2) {
 }
 
 // src/encuentro.ts
+var MEJORAS_JUGADOR = TODO_DESBLOQUEADO;
+var MEJORAS_IA = [{ atributo: "caceria", valor: 1 }, { atributo: "guardia", valor: 1 }];
 function desplegarIA(t, semilla) {
   const azar = crearAzar(semilla, "despliegue");
   const meta = /* @__PURE__ */ new Map([[t.indice(CONFIG.ancho * 0.875, CONFIG.alto / 2), 0]]);
@@ -2953,7 +3156,8 @@ var GUARDADO_MARCAS = "valdepuente-marcas";
 var GUARDADO_EFECTOS = "valdepuente-efectos";
 var GUARDADO_ENCUENTRO = "valdepuente-encuentro";
 var IDS_EDIFICIOS = Object.keys(EDIFICIOS);
-var despliegue = recuperar() ?? despliegueInicial(CONFIG);
+var guardado = recuperar();
+var despliegue = guardado ?? despliegueInicial(CONFIG);
 var terreno = recuperarTerreno() ?? new Terreno(CONFIG.ancho, CONFIG.alto);
 var pedido = recuperarPedido() ?? { zona: "Valdepuente", semilla: "1", exigencias: {}, simetrico: false };
 var semillaCombate = semillaNueva();
@@ -2961,6 +3165,39 @@ var creativo = false;
 var modo = "tropas";
 var antesDelEspejo = null;
 var efectos = recuperarEfectos();
+var pendientes = /* @__PURE__ */ new WeakMap();
+var puntosDeRuta = (bando) => nivelOrden(efectos[bando], "ruta");
+var puedeMarchar = (bando) => nivelOrden(efectos[bando], "marcha") > 0;
+var puede = (bando, id) => id === "asalto" || nivelOrden(efectos[bando], id) > 0;
+function habilitarOrdenes() {
+  for (const bando of [AZUL, ROJO]) for (const b of despliegue[bando]) {
+    const dar = (atributo, valor) => {
+      if (valor > 0) efectos[bando] = agrupar([...efectos[bando], { atributo, valor }]);
+    };
+    dar("ruta", (b.ruta?.length ?? 0) - puntosDeRuta(bando));
+    if (b.ruta?.some((t) => t.modo === "marchar") && !puedeMarchar(bando)) dar("marcha", 1);
+    if (b.comportamiento !== "asalto" && !puede(bando, b.comportamiento)) dar(b.comportamiento, 1);
+  }
+}
+function ajustarOrdenes() {
+  for (const bando of [AZUL, ROJO]) for (const b of despliegue[bando]) {
+    const orden = pendientes.get(b) ?? { comportamiento: b.comportamiento, ruta: b.ruta?.map((t) => ({ ...t })) };
+    const marcha = puedeMarchar(bando);
+    const ruta = orden.ruta?.slice(0, puntosDeRuta(bando)).map((t) => marcha ? { ...t } : { ...t, modo: "pelear" });
+    b.comportamiento = puede(bando, orden.comportamiento) ? orden.comportamiento : "asalto";
+    if (ruta?.length) b.ruta = ruta;
+    else delete b.ruta;
+    const entera = b.comportamiento === orden.comportamiento && (orden.ruta ?? []).every((t, k) => ruta[k]?.modo === t.modo);
+    if (entera) pendientes.delete(b);
+    else pendientes.set(b, orden);
+  }
+}
+function ordenar(b) {
+  pendientes.delete(b);
+  guardar();
+}
+if (guardado) habilitarOrdenes();
+ajustarOrdenes();
 var escenario = () => ({ despliegue, pedido, terreno, efectos });
 var otraVista = escenario();
 var semillaEncuentro = "";
@@ -2980,8 +3217,8 @@ var acumulado = 0;
 var ultimo = 0;
 var agarre = null;
 var elegido = null;
-var marcando = null;
-var bandera = null;
+var trazando = null;
+var punto = null;
 var informado = false;
 function batallon(tipo) {
   return { tipo, soldados: CONFIG.soldadosPorBloque[tipo], x: 0, y: 0, comportamiento: HABITUAL[tipo] };
@@ -2997,11 +3234,19 @@ function leerDespliegue(leido) {
   try {
     const d = [[], []];
     for (const bando of [AZUL, ROJO]) {
-      for (const { tipo, x, y, comportamiento, puesto } of leido[bando]) {
+      for (const { tipo, x, y, comportamiento, ruta, puesto } of leido[bando]) {
         if (!TIPOS.includes(tipo) || !Number.isFinite(x) || !Number.isFinite(y)) return null;
         const b = batallon(tipo);
         if (Object.hasOwn(COMPORTAMIENTOS, comportamiento ?? "")) b.comportamiento = comportamiento;
-        if ("zona" in COMPORTAMIENTOS[b.comportamiento] && Number.isFinite(puesto?.x) && Number.isFinite(puesto?.y)) b.puesto = { x: puesto.x, y: puesto.y };
+        const valido = (p) => Number.isFinite(p?.x) && Number.isFinite(p?.y);
+        if (Array.isArray(ruta)) {
+          const tramos = ruta.filter(valido).slice(0, TRAMOS_MAXIMOS).map(({ x: x2, y: y2, modo: modo2 }) => ({ x: x2, y: y2, modo: modo2 === "pelear" ? "pelear" : "marchar" }));
+          if (tramos.length) b.ruta = tramos;
+        } else {
+          const marchaba = comportamiento === "tomarPosicion";
+          if (marchaba) b.comportamiento = "guardia";
+          if (b.comportamiento === "guardia" && valido(puesto)) b.ruta = [{ x: puesto.x, y: puesto.y, modo: marchaba ? "marchar" : "pelear" }];
+        }
         ubicar(d[bando], bando, b, x, y, CONFIG);
       }
     }
@@ -3086,7 +3331,8 @@ function abrirEncuentro(semilla, rojos = []) {
   pedido = encuentro.pedido;
   terreno = encuentro.terreno;
   despliegue = [encuentro.azules, rojos];
-  efectos = [[], []];
+  efectos = [[...MEJORAS_IA], [...MEJORAS_JUGADOR]];
+  ajustarOrdenes();
   $("paisaje").replaceChildren(panorama(pedido.zona));
   $("lugar").textContent = pedido.zona;
   $("semilla-encuentro").textContent = `Semilla ${pedido.semilla}`;
@@ -3136,7 +3382,8 @@ function preparar(azar) {
 function ayudar() {
   const sinCamino = aislados(despliegue, terreno);
   const nombres = [...new Set(sinCamino.map((b) => NOMBRES[b.tipo].toLowerCase()))].join(", ");
-  $("estado").textContent = sinCamino.length ? `Atención: ${sinCamino.length === 1 ? "un batallón no tiene" : `${sinCamino.length} batallones no tienen`} camino hasta el rival (${nombres}).` : !creativo && !despliegue[ROJO].length ? `La IA ya desplegó. Tenés ${PRESUPUESTO} PR para armar el ejército rojo a la derecha.` : modo === "tropas" ? AYUDA : "Pintá sobre la grilla. Los bordes gruesos son barrancos. Elegí «Mover tropas» para ver el relieve.";
+  const cortadas = sinLlegada(despliegue, terreno).length;
+  $("estado").textContent = cortadas ? `Atención: ${cortadas === 1 ? "una ruta tiene" : `${cortadas} rutas tienen`} un punto inaccesible. El batallón va a ir hasta el lugar más cercano al que pueda llegar.` : sinCamino.length ? `Atención: ${sinCamino.length === 1 ? "un batallón no tiene" : `${sinCamino.length} batallones no tienen`} camino hasta el rival (${nombres}).` : !creativo && !despliegue[ROJO].length ? `La IA ya desplegó. Tenés ${PRESUPUESTO} PR para armar el ejército rojo a la derecha.` : modo === "tropas" ? AYUDA : "Pintá sobre la grilla. Los bordes gruesos son barrancos. Elegí «Mover tropas» para ver el relieve.";
 }
 function desplegar() {
   if (antesDelEspejo) {
@@ -3145,7 +3392,8 @@ function desplegar() {
     mostrarEfectos();
   }
   desplegando = true;
-  marcando = bandera = null;
+  trazando = punto = null;
+  mostrarTrazado();
   cerrarMenu();
   preparar(() => 0.5);
   ayudar();
@@ -3155,7 +3403,8 @@ function empezar(semilla = semillaNueva()) {
   semillaCombate = semilla;
   desplegando = false;
   corriendo = true;
-  marcando = bandera = null;
+  trazando = punto = null;
+  mostrarTrazado();
   informado = false;
   cerrarMenu();
   agarre = null;
@@ -3281,7 +3530,7 @@ function cuadro(ahora) {
   dibujo.pintar(batalla, batalla.resultado === null ? acumulado / DT : 1, desplegando && modo === "terreno");
   if (desplegando && modo === "terreno") dibujo.pintarGrilla(terreno, CONFIG, pincel);
   if (desplegando) dibujo.pintarMarcas(terreno, CONFIG);
-  if (desplegando) dibujo.pintarDespliegue(despliegue, CONFIG, (marcando ?? bandera ?? agarre ?? elegido)?.bloque ?? null);
+  if (desplegando) dibujo.pintarDespliegue(despliegue, CONFIG, (trazando ?? punto ?? agarre ?? elegido)?.bloque ?? null);
 }
 function enPantalla(e) {
   const r = campo.getBoundingClientRect();
@@ -3295,7 +3544,7 @@ function enMapa(e) {
 }
 var indicador = $("cota");
 campo.addEventListener("pointermove", (e) => {
-  if (e.pointerType === "touch" || e.buttons || agarre || marcando || bandera) {
+  if (e.pointerType === "touch" || e.buttons || agarre || trazando || punto) {
     indicador.hidden = true;
     return;
   }
@@ -3318,26 +3567,66 @@ function cerrarMenu() {
   elegido = null;
   $("menu").hidden = true;
 }
+var MODOS_TRAMO = {
+  marchar: { nombre: "Marcha", detalle: "ignora enemigos hasta llegar" },
+  pelear: { nombre: "Avanza peleando", detalle: "ataca a quien se cruce y sigue" }
+};
+function cambiarModo(bloque, t) {
+  t.modo = t.modo === "marchar" ? "pelear" : "marchar";
+  ordenar(bloque);
+}
 function abrirMenu(bando, bloque) {
   elegido = { bando, bloque };
   const menu = $("menu");
-  const titulo = document.createElement("p");
-  titulo.textContent = `${NOMBRES[bloque.tipo]}, ${bloque.soldados} soldados`;
+  const { ruta } = bloque;
+  const parrafo = (texto) => {
+    const p = document.createElement("p");
+    p.textContent = texto;
+    return p;
+  };
+  const titulo = parrafo(`${NOMBRES[bloque.tipo]}, ${bloque.soldados} soldados`);
   titulo.style.color = COLORES[bando][bloque.tipo];
-  const opciones = Object.keys(COMPORTAMIENTOS).map((id) => {
+  const boton = (icono, nombre, detalle, alTocar) => {
     const b = document.createElement("button");
+    b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${icono}"/></svg><span>${nombre}</span><small>${detalle}</small>`;
+    b.addEventListener("click", alTocar);
+    return b;
+  };
+  const tramos = (ruta ?? []).map((t, k) => {
+    const { nombre, detalle } = MODOS_TRAMO[t.modo];
+    const fila = document.createElement("div");
+    fila.className = "tramo";
+    const modo2 = document.createElement("button");
+    modo2.innerHTML = `<b>${k + 1}</b><span>${nombre}</span><small>${detalle}</small>`;
+    modo2.disabled = !puedeMarchar(bando);
+    modo2.setAttribute("aria-label", `Tramo ${k + 1}: ${nombre}, ${detalle}.${modo2.disabled ? "" : " Tocar para cambiar"}`);
+    modo2.addEventListener("click", () => {
+      cambiarModo(bloque, t);
+      abrirMenu(bando, bloque);
+    });
+    const borrar = document.createElement("button");
+    borrar.textContent = "×";
+    borrar.setAttribute("aria-label", `Borrar el punto ${k + 1}`);
+    borrar.addEventListener("click", () => {
+      ruta.splice(k, 1);
+      if (!ruta.length) delete bloque.ruta;
+      ordenar(bloque);
+      ayudar();
+      abrirMenu(bando, bloque);
+    });
+    fila.append(modo2, borrar);
+    return fila;
+  });
+  const puntos = puntosDeRuta(bando);
+  const trazar = boton(RUTA, ruta ? "Trazar otra ruta" : "Trazar ruta", puntos === 1 ? "Un punto antes de actuar" : `Hasta ${puntos} puntos antes de actuar`, () => trazarRuta(bando, bloque));
+  const opciones = Object.keys(COMPORTAMIENTOS).filter((id) => puede(bando, id)).map((id) => {
     const { nombre, descripcion } = COMPORTAMIENTOS[id];
-    b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONOS[id]}"/></svg><span>${nombre}</span><small>${descripcion}</small>`;
-    b.setAttribute("aria-pressed", String(bloque.comportamiento === id));
-    b.addEventListener("click", () => {
+    const b = boton(ICONOS[id], nombre, descripcion, () => {
       bloque.comportamiento = id;
       cerrarMenu();
-      if ("zona" in COMPORTAMIENTOS[id]) {
-        marcando = { bloque, previo: bloque.puesto };
-        $("estado").textContent = id === "tomarPosicion" ? "Marcá el destino. Cada soldado empezará a defender su puesto cuando llegue." : "Tocá en el mapa el punto a defender, o el mismo batallón para que defienda donde está.";
-      } else delete bloque.puesto;
-      guardar();
+      ordenar(bloque);
     });
+    b.setAttribute("aria-pressed", String(bloque.comportamiento === id));
     return b;
   });
   const quitar = document.createElement("button");
@@ -3348,7 +3637,7 @@ function abrirMenu(bando, bloque) {
     guardar();
     desplegar();
   });
-  menu.replaceChildren(titulo, ...opciones, quitar);
+  menu.replaceChildren(titulo, ...tramos, ...puntos ? [trazar] : [], parrafo(ruta ? "Al llegar" : "Desde el principio"), ...opciones, quitar);
   menu.hidden = false;
   const r = campo.getBoundingClientRect();
   const e = r.width / CONFIG.ancho;
@@ -3363,16 +3652,58 @@ function abrirMenu(bando, bloque) {
 addEventListener("keydown", (e) => {
   if (e.key !== "Escape") return;
   cerrarMenu();
-  if (marcando) {
-    marcando.bloque.puesto = marcando.previo;
-    marcando = null;
-    ayudar();
-  }
+  if (trazando) terminarRuta(false);
 });
 addEventListener("pointerdown", (e) => {
   if (e.target !== campo && !$("menu").contains(e.target)) cerrarMenu();
 });
 addEventListener("resize", cerrarMenu);
+function trazarRuta(bando, bloque) {
+  cerrarMenu();
+  trazando = { bando, bloque, previa: bloque.ruta, previo: bloque.comportamiento };
+  delete bloque.ruta;
+  mostrarTrazado();
+}
+function mostrarTrazado() {
+  $("trazado").hidden = !trazando;
+  $("debajo").classList.toggle("trazando", trazando !== null);
+  if (!trazando) return;
+  const n = trazando.bloque.ruta?.length ?? 0;
+  $("trazado-listo").toggleAttribute("disabled", n === 0);
+  $("trazado-deshacer").toggleAttribute("disabled", n === 0);
+  $("trazado-ayuda").textContent = n === 0 ? "Tocá en el mapa por dónde tiene que pasar." : `Punto ${n} de ${puntosDeRuta(trazando.bando)}. Tocá otro lugar para seguir, o Listo.`;
+}
+function terminarRuta(guardarla) {
+  if (!trazando) return;
+  const { bando, bloque, previa, previo } = trazando;
+  trazando = null;
+  mostrarTrazado();
+  if (!guardarla || !bloque.ruta?.length) {
+    bloque.comportamiento = previo;
+    if (previa) bloque.ruta = previa;
+    else delete bloque.ruta;
+    return ayudar();
+  }
+  ordenar(bloque);
+  ayudar();
+  abrirMenu(bando, bloque);
+}
+$("trazado-listo").addEventListener("click", (e) => {
+  e.stopPropagation();
+  terminarRuta(true);
+});
+$("trazado-cancelar").addEventListener("click", () => terminarRuta(false));
+$("trazado-deshacer").addEventListener("click", () => {
+  trazando?.bloque.ruta?.pop();
+  if (trazando && !trazando.bloque.ruta?.length) delete trazando.bloque.ruta;
+  mostrarTrazado();
+});
+var dentroDelMapa = (x, y) => ({ x: Math.min(CONFIG.ancho, Math.max(0, x)), y: Math.min(CONFIG.alto, Math.max(0, y)) });
+function aSegmento(u, v, [ax, ay], [bx, by]) {
+  const largo2 = (bx - ax) ** 2 + (by - ay) ** 2;
+  const t = largo2 ? Math.min(1, Math.max(0, ((u - ax) * (bx - ax) + (v - ay) * (by - ay)) / largo2)) : 0;
+  return Math.hypot(ax + (bx - ax) * t - u, ay + (by - ay) * t - v);
+}
 function arrastrar(e) {
   if (!agarre) return;
   if (agarre.desde) {
@@ -3387,6 +3718,7 @@ function arrastrar(e) {
   const [x, y] = enMapa(e);
   const bloques = despliegue[bando];
   const puesto = adentro && ubicar(bloques, bando, bloque, x + ox, y + oy, CONFIG, costos());
+  if (puesto) ajustarOrdenes();
   if (!puesto && bloques.includes(bloque)) bloques.splice(bloques.indexOf(bloque), 1);
   fantasma.hidden = puesto;
   fantasma.textContent = !adentro ? NOMBRES[bloque.tipo] : alcanza(bando, bloque.tipo) ? "No entra más" : "No alcanzan los PR";
@@ -3401,6 +3733,7 @@ function soltar() {
   agarre = null;
   if (desde) return elegido?.bloque === bloque ? cerrarMenu() : abrirMenu(bando, bloque);
   fantasma.hidden = true;
+  ajustarOrdenes();
   guardar();
   ayudar();
   actualizar();
@@ -3414,20 +3747,26 @@ campo.addEventListener("pointerdown", (e) => {
     pintar(e);
     return;
   }
+  if (trazando) {
+    const { bando, bloque } = trazando;
+    if ((bloque.ruta?.length ?? 0) >= puntosDeRuta(bando)) return;
+    (bloque.ruta ??= []).push({ ...dentroDelMapa(x, y), modo: puedeMarchar(bando) ? "marchar" : "pelear" });
+    mostrarTrazado();
+    return;
+  }
   const alcance = 20 / campo.clientWidth * CONFIG.ancho;
-  const editables = creativo ? despliegue.flat() : despliegue[ROJO];
   const [u, v] = enPantalla(e);
-  const tocada = marcando?.bloque ?? editables.find((b) => {
-    if (!b.puesto) return false;
-    const [px, py] = proyectar(terreno, b.puesto.x, b.puesto.y);
-    return Math.hypot(px - u, py - v) <= alcance;
+  const editables = (creativo ? [AZUL, ROJO] : [ROJO]).flatMap((bando) => despliegue[bando].map((bloque) => ({ bando, bloque })));
+  let cercano = alcance;
+  for (const { bando, bloque } of editables) bloque.ruta?.forEach((t, k) => {
+    const [px, py] = proyectar(terreno, t.x, t.y);
+    const d = Math.hypot(px - u, py - v);
+    if (d > cercano) return;
+    cercano = d;
+    punto = { bando, bloque, k, puntero: e.pointerId, desde: [e.clientX, e.clientY] };
   });
-  if (tocada) {
-    marcando = null;
-    cerrarMenu();
-    bandera = { bloque: tocada, puntero: e.pointerId };
+  if (punto) {
     campo.setPointerCapture(e.pointerId);
-    plantar(tocada, x, y);
     return;
   }
   let mejor = Infinity;
@@ -3446,7 +3785,26 @@ campo.addEventListener("pointerdown", (e) => {
       }
     }
   }
-  if (!agarre) return cerrarMenu();
+  if (!agarre) {
+    cerrarMenu();
+    for (const { bando, bloque } of editables) {
+      let desde = proyectar(terreno, bloque.x, bloque.y);
+      for (const t of bloque.ruta ?? []) {
+        const hasta = proyectar(terreno, t.x, t.y);
+        if (aSegmento(u, v, desde, hasta) <= alcance * 0.6) {
+          if (!puedeMarchar(bando)) {
+            $("estado").textContent = "Este tramo es peleando. Para marchar sin pelear hace falta desbloquear Marcha.";
+            return;
+          }
+          cambiarModo(bloque, t);
+          $("estado").textContent = `${MODOS_TRAMO[t.modo].nombre}: ${MODOS_TRAMO[t.modo].detalle}.`;
+          return;
+        }
+        desde = hasta;
+      }
+    }
+    return;
+  }
   campo.setPointerCapture(e.pointerId);
   actualizar();
 });
@@ -3492,6 +3850,7 @@ for (const bando of [AZUL, ROJO]) for (const tipo of TIPOS) {
     const bloque = batallon(tipo);
     const hayPR = alcanza(bando, tipo);
     const entro = ubicar(despliegue[bando], bando, bloque, ...lugarSugerido(bando, bloque, CONFIG), CONFIG, costos());
+    ajustarOrdenes();
     guardar();
     desplegar();
     if (!entro) $("estado").textContent = `${hayPR ? "Ese sector está lleno" : "No alcanzan los PR"}: quitá un bloque para sumar otro.`;
@@ -3500,15 +3859,14 @@ for (const bando of [AZUL, ROJO]) for (const tipo of TIPOS) {
 addEventListener("pointermove", (e) => {
   if (e.pointerId === agarre?.puntero) arrastrar(e);
 });
-function plantar(b, x, y) {
-  const { mx, my } = medidas(b, CONFIG);
-  const encima = Math.abs(b.x - x) <= mx && Math.abs(b.y - y) <= my;
-  if (encima) delete b.puesto;
-  else b.puesto = { x: Math.min(CONFIG.ancho, Math.max(0, x)), y: Math.min(CONFIG.alto, Math.max(0, y)) };
-}
 campo.addEventListener("pointermove", (e) => {
-  const enMano = marcando ?? (bandera?.puntero === e.pointerId ? bandera : null);
-  if (enMano) return plantar(enMano.bloque, ...enMapa(e));
+  if (punto?.puntero === e.pointerId) {
+    if (punto.desde && Math.hypot(e.clientX - punto.desde[0], e.clientY - punto.desde[1]) < 6) return;
+    punto.desde = void 0;
+    cerrarMenu();
+    Object.assign(punto.bloque.ruta[punto.k], dentroDelMapa(...enMapa(e)));
+    return;
+  }
   if (!desplegando || modo !== "terreno") return;
   const [x, y] = enMapa(e);
   pincel = { x, y, radio: "tipo" in tinta && tinta.tipo === PUENTE ? 0 : radio };
@@ -3663,14 +4021,21 @@ function mostrarPedido() {
   }
 }
 mostrarPedido();
-var conSigno = (v, id) => `${v > 0 ? "+" : v < 0 ? "−" : ""}${Math.abs(v).toLocaleString("es")} ${ATRIBUTOS[id].unidad}`;
+var conSigno = (v, id) => {
+  const { unidad } = ATRIBUTOS[id];
+  if (unidad === "permiso") return v >= 1 ? "Sí" : "No";
+  return `${v > 0 ? "+" : v < 0 ? "−" : ""}${Math.abs(v).toLocaleString("es")}${unidad === "puntos" ? "" : ` ${unidad}`}`;
+};
 function cambiarEfecto(bando, atributo, cambio) {
+  terminarRuta(false);
   efectos[bando] = agrupar(efectos[bando]);
-  const mismo = (m) => m.atributo === atributo && m.tipo === destino;
+  const tipo = esOrden(atributo) ? void 0 : destino;
+  const mismo = (m) => m.atributo === atributo && m.tipo === tipo;
   const { min, max } = ATRIBUTOS[atributo];
-  const valor = Math.min(max, Math.max(min, (efectos[bando].find(mismo)?.valor ?? 0) + cambio));
+  const valor = Math.min(max, Math.max(min, Math.min(max, efectos[bando].find(mismo)?.valor ?? 0) + cambio));
   efectos[bando] = efectos[bando].filter((m) => !mismo(m));
-  if (valor !== 0) efectos[bando].push({ atributo, valor, ...destino === void 0 ? {} : { tipo: destino } });
+  if (valor !== 0) efectos[bando].push({ atributo, valor, ...tipo === void 0 ? {} : { tipo } });
+  ajustarOrdenes();
   guardar();
   mostrarEfectos();
 }
@@ -3698,7 +4063,7 @@ var filasEfectos = IDS_ATRIBUTOS.map((id) => {
     return valor;
   });
   fila.prepend(texto);
-  $("efectos").append(fila);
+  $(esOrden(id) ? "ordenes" : "efectos").append(fila);
   return { id, valores };
 });
 var destinos = [void 0, ...TIPOS].map((t) => {
@@ -3713,14 +4078,16 @@ var destinos = [void 0, ...TIPOS].map((t) => {
 });
 $("destinos").append(...destinos);
 $("sin-efectos").addEventListener("click", () => {
+  terminarRuta(false);
   efectos = [[], []];
+  ajustarOrdenes();
   guardar();
   mostrarEfectos();
 });
 function mostrarEfectos() {
   for (const { id, valores } of filasEfectos) {
     valores.forEach((salida, bando) => {
-      const v = efectos[bando].find((m) => m.atributo === id && m.tipo === destino)?.valor ?? 0;
+      const v = esOrden(id) ? nivelOrden(efectos[bando], id) : efectos[bando].find((m) => m.atributo === id && m.tipo === destino)?.valor ?? 0;
       salida.textContent = conSigno(v, id).replace(" por s", "/s");
       salida.classList.toggle("cero", v === 0);
     });
@@ -3731,7 +4098,7 @@ function mostrarEfectos() {
       ...lista.map((m) => {
         const li = document.createElement("li");
         li.className = m.valor > 0 ? "bien" : "mal";
-        li.textContent = `${ATRIBUTOS[m.atributo].nombre} ${conSigno(m.valor, m.atributo)}${m.tipo === void 0 ? "" : `, ${NOMBRES[m.tipo].toLowerCase()}`}`;
+        li.textContent = `${ATRIBUTOS[m.atributo].nombre}${ATRIBUTOS[m.atributo].unidad === "permiso" ? "" : ` ${conSigno(m.valor, m.atributo)}`}${m.tipo === void 0 ? "" : `, ${NOMBRES[m.tipo].toLowerCase()}`}`;
         return li;
       })
     );
@@ -3749,7 +4116,7 @@ function seleccionarModo(nuevo) {
 for (const b of modos) b.addEventListener("click", () => seleccionarModo(b.dataset.modo));
 for (const vista of vistas2) vista.addEventListener("click", () => {
   const siguiente = vista.id === "creador";
-  if (siguiente === creativo || agarre || bandera || trazo2) return;
+  if (siguiente === creativo || agarre || punto || trazo2) return;
   const anterior = escenario();
   ({ despliegue, pedido, terreno, efectos } = otraVista);
   otraVista = anterior;
@@ -3765,10 +4132,17 @@ for (const vista of vistas2) vista.addEventListener("click", () => {
 });
 for (const fin of ["pointerup", "pointercancel"]) {
   addEventListener(fin, (e) => {
-    if (e.pointerId === bandera?.puntero) {
-      bandera = null;
-      guardar();
-      ayudar();
+    if (trazando && e.target === campo && (trazando.bloque.ruta?.length ?? 0) >= puntosDeRuta(trazando.bando)) terminarRuta(true);
+    if (e.pointerId === punto?.puntero) {
+      const { desde, bando, bloque } = punto;
+      punto = null;
+      if (desde) {
+        if (elegido?.bloque === bloque) cerrarMenu();
+        else abrirMenu(bando, bloque);
+      } else {
+        ordenar(bloque);
+        ayudar();
+      }
     }
     if (e.pointerId === trazo2?.puntero) {
       if (fin === "pointerup" && trazo2.base) pintar(e);
@@ -3785,7 +4159,7 @@ for (const fin of ["pointerup", "pointercancel"]) {
 }
 principal.addEventListener("click", () => desplegando ? empezar() : desplegar());
 $("generar").addEventListener("click", () => {
-  if (agarre || bandera) return;
+  if (agarre || punto || trazando) return;
   const nueva = semillaNueva();
   abrirEncuentro(nueva === semillaEncuentro ? String((Number(nueva) + 1) % 1e6) : nueva);
 });
@@ -3795,7 +4169,7 @@ espejo.addEventListener("click", () => {
   const reflejo = original.map((b) => ({
     ...b,
     x: CONFIG.ancho - b.x,
-    puesto: b.puesto && { x: CONFIG.ancho - b.puesto.x, y: b.puesto.y }
+    ruta: b.ruta?.map((t) => ({ ...t, x: CONFIG.ancho - t.x }))
   }));
   antesDelEspejo = { despliegue, efectos };
   despliegue = lado === AZUL ? [original, reflejo] : [reflejo, original];
@@ -3816,6 +4190,7 @@ async function repetirCodigo() {
     terreno = t;
     pedido = leerPedido(foto.pedido) ?? pedido;
     efectos = leerEfectos(foto.efectos);
+    habilitarOrdenes();
     mostrarEfectos();
     mostrarPedido();
     guardar();
@@ -3844,6 +4219,7 @@ $("copiar").addEventListener("click", async () => {
 $("repetir").addEventListener("click", () => empezar(semillaCombate));
 parejo.addEventListener("click", () => {
   despliegue = despliegueInicial(CONFIG);
+  ajustarOrdenes();
   guardar();
   desplegar();
 });

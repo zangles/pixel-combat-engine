@@ -4,10 +4,10 @@
  */
 import { largo } from "./azar.ts";
 import { COMPORTAMIENTOS, type Comportamiento, type IdComportamiento } from "./comportamientos.ts";
-import { aplicarModificadores, type AtributosEnBatalla, type Modificador } from "./modificadores.ts";
-import { calcularFlujo, type Flujo } from "./rutas.ts";
+import { aplicarModificadores, TODO_DESBLOQUEADO, type AtributosEnBatalla, type Modificador } from "./modificadores.ts";
+import { calcularFlujo, regiones, type Flujo } from "./rutas.ts";
 import { ALTURA_MAXIMA, alcanceDesde, CASILLA, DESNIVEL_QUE_GOLPEA, ritmoCuesta, Terreno } from "./terreno.ts";
-import { ARQUERO, type PorTipo, type Tipo } from "./tipos.ts";
+import { ARQUERO, TRAMOS_MAXIMOS, type PorTipo, type Tipo } from "./tipos.ts";
 
 export * from "./tipos.ts";
 
@@ -37,19 +37,27 @@ export interface Tropa {
   soldados: number;
 }
 
+/** Un punto de la ruta y como se llega hasta el. */
+export interface Tramo {
+  x: number;
+  y: number;
+  /** marchar: ignora a todos hasta llegar. pelear: ataca a quien se cruce y despues sigue. */
+  modo: "marchar" | "pelear";
+}
+
 /** Un grupo de soldados que se coloca junto. Solo existe en el despliegue: al empezar, cada soldado actua por su cuenta. */
 export interface Bloque extends Tropa {
   x: number; // centro
   y: number;
   comportamiento: IdComportamiento;
-  /** Centro del punto a defender, en cualquier lugar del mapa. Sin definir, defiende donde lo desplegaron. */
-  puesto?: { x: number; y: number };
+  /** Por donde va antes de actuar segun su comportamiento. Valen tantos puntos como permita el modificador `ruta`: sin el, ninguno. */
+  ruta?: Tramo[];
 }
 /** Bloques de cada bando, indexado por Bando. */
 export type Despliegue = [Bloque[], Bloque[]];
 
 /** Subirla cuando un cambio de reglas o de atributos haga que las batallas viejas ya no salgan iguales. */
-export const VERSION_MOTOR = 6;
+export const VERSION_MOTOR = 7;
 
 export const CONFIG: Config = {
   ancho: 200,
@@ -95,6 +103,13 @@ const DESCANSO = 3;
 const REACCION = 10;
 /** A menos de un metro del puesto se considera que el soldado ya esta en posicion. */
 const RADIO_PUESTO = 1;
+/** Alcanza con pasar a esta distancia de un punto de la ruta, salvo del ultimo si es para montar guardia. */
+const RADIO_PASO = 4;
+/** Si a menos de estos metros del punto no logra acercarse mas en CONFORME segundos, da el tramo por cumplido. */
+const CERCA_DEL_PUNTO = 8;
+const CONFORME = 3;
+/** En un tramo peleando, a que distancia se desvia hacia un enemigo que todavia no puede atacar. */
+const ALERTA = 15;
 /** Cada cuantos pasos se recalculan los caminos. */
 const PASOS_FLUJO = 15;
 /** Metros que se suman al camino hacia un enemigo por cada punto de recargo de su comportamiento. */
@@ -145,11 +160,22 @@ export class Batalla {
   private readonly batallon: Uint16Array;
   /** Por batallon: hasta que paso persigue sin limite de zona, porque le estan disparando desde afuera. */
   private readonly provocado: Float64Array;
+  /** Camino a cada punto de la ruta, por batallon y tramo. */
   private readonly marchas = new Map<number, Flujo>();
+  /** Adonde va o que lugar defiende: el punto del tramo actual o, terminada la ruta, el ultimo. */
   private readonly puestoX: Float64Array;
   private readonly puestoY: Float64Array;
-  /** Solo durante la marcha inicial de Tomar posicion. No se reinicia al salir a defender. */
-  private readonly enMarcha: Uint8Array;
+  /** Ruta de cada batallon, y el lugar de cada soldado en cada punto: conserva su lugar en la formacion. */
+  private readonly rutas: Tramo[][] = [];
+  private readonly puntosX: Float64Array;
+  private readonly puntosY: Float64Array;
+  /** Tramo que esta recorriendo cada soldado. Igual al largo de la ruta cuando ya la termino. */
+  private readonly tramo: Uint8Array;
+  /** Lo mas cerca que estuvo del punto actual, y en que paso fue. */
+  private readonly masCerca: Float64Array;
+  private readonly pasoMasCerca: Uint32Array;
+  /** Segundos que puede llevar la ruta mas larga. Se suman a los plazos de una batalla sin golpes. */
+  private demoraRutas = 0;
   /** 1 si esta firme en su puesto: los aliados que avanzan pasan entre medio. Se decide para el paso siguiente. */
   private firme: Uint8Array;
   private firmeLuego: Uint8Array;
@@ -166,10 +192,14 @@ export class Batalla {
   private readonly llano: boolean;
   /** Altura bajo cada soldado en este paso. */
   private readonly nivel: Uint8Array;
+  private readonly regiones: (Int32Array | undefined)[] = [];
   private readonly flujos = new Map<string, Flujo & { paso: number }>();
 
-  /** `azar` solo interviene en el despliegue. Pasar un PRNG con semilla alcanza para repetir una batalla. */
-  constructor(despliegue: Despliegue, cfg: Config = CONFIG, azar: () => number = Math.random, terreno = new Terreno(cfg.ancho, cfg.alto), modificadores: [Modificador[], Modificador[]] = [[], []]) {
+  /**
+   * Con `modificadores`, cada batallon obedece solo las ordenes que su bando tiene desbloqueadas.
+   * `azar` solo interviene en el despliegue. Pasar un PRNG con semilla alcanza para repetir una batalla.
+   */
+  constructor(despliegue: Despliegue, cfg: Config = CONFIG, azar: () => number = Math.random, terreno = new Terreno(cfg.ancho, cfg.alto), modificadores: [Modificador[], Modificador[]] = [TODO_DESBLOQUEADO, TODO_DESBLOQUEADO]) {
     this.cfg = cfg;
     const aDistancia = (a: Atributos) => a.alcance > A_DISTANCIA;
     this.atributos = [aplicarModificadores(cfg.atributos, modificadores[AZUL], aDistancia), aplicarModificadores(cfg.atributos, modificadores[ROJO], aDistancia)];
@@ -200,7 +230,11 @@ export class Batalla {
     this.provocado = new Float64Array(despliegue[AZUL].length + despliegue[ROJO].length);
     this.puestoX = new Float64Array(n);
     this.puestoY = new Float64Array(n);
-    this.enMarcha = new Uint8Array(n);
+    this.puntosX = new Float64Array(n * TRAMOS_MAXIMOS);
+    this.puntosY = new Float64Array(n * TRAMOS_MAXIMOS);
+    this.tramo = new Uint8Array(n);
+    this.masCerca = new Float64Array(n).fill(Infinity);
+    this.pasoMasCerca = new Uint32Array(n);
     this.desplegar(despliegue, azar);
   }
 
@@ -211,12 +245,14 @@ export class Batalla {
   /** Cada bloque es un rectangulo que mira al rival, con un leve desorden para que no choquen en filas perfectas. */
   private desplegar(despliegue: Despliegue, azar: () => number): void {
     const { filasPorBloque, espaciado } = this.cfg;
-    const { ancho, alto } = this.cfg;
     let i = 0;
     let batallon = 0;
     for (const bando of [AZUL, ROJO] as const) {
       const haciaAtras = bando === AZUL ? -1 : 1;
       for (const bloque of despliegue[bando]) {
+        const { tramos, marcha, conductas } = this.atributos[bando][bloque.tipo];
+        const ruta = (bloque.ruta ?? []).slice(0, tramos).map((t): Tramo => (marcha ? t : { ...t, modo: "pelear" }));
+        this.rutas.push(ruta);
         const filas = filasPorBloque[bloque.tipo];
         const columnas = Math.ceil(bloque.soldados / filas);
         for (let k = 0; k < bloque.soldados; k++, i++) {
@@ -224,22 +260,93 @@ export class Batalla {
           const fila = (k % filas) - (filas - 1) / 2;
           this.bando[i] = bando;
           this.tipo[i] = bloque.tipo;
-          this.comportamiento.push(COMPORTAMIENTOS[bloque.comportamiento]);
+          this.comportamiento.push(COMPORTAMIENTOS[conductas[bloque.comportamiento] ? bloque.comportamiento : "asalto"]);
           this.vida[i] = this.atributos[bando][bloque.tipo].vida;
           this.x[i] = bloque.x + haciaAtras * columna * espaciado + (azar() - 0.5) * 0.5;
           this.y[i] = bloque.y + fila * espaciado + (azar() - 0.5) * 0.5;
-          // En el puesto conserva su lugar dentro de la formacion.
-          const { puesto } = bloque;
-          if (puesto && this.comportamiento[i].esperarPuesto) this.enMarcha[i] = 1;
-          this.puestoX[i] = puesto ? Math.min(ancho - 1, Math.max(1, this.x[i] + puesto.x - bloque.x)) : this.x[i];
-          this.puestoY[i] = puesto ? Math.min(alto - 1, Math.max(1, this.y[i] + puesto.y - bloque.y)) : this.y[i];
+          this.puestoX[i] = this.x[i];
+          this.puestoY[i] = this.y[i];
+          ruta.forEach((t, k) => {
+            [this.puntosX[i * TRAMOS_MAXIMOS + k], this.puntosY[i * TRAMOS_MAXIMOS + k]] =
+              this.accesible(i, this.x[i] + t.x - bloque.x, this.y[i] + t.y - bloque.y);
+          });
+          if (ruta.length) this.irAlPunto(i);
           this.batallon[i] = batallon;
           this.espera[i] = azar() * enPasos(this.atributos[bando][bloque.tipo].cadencia); // que no golpeen todos en el mismo paso
           this.activos.push(i);
         }
+        let metros = 0;
+        ruta.forEach((t, k) => {
+          const desde = k ? ruta[k - 1] : bloque;
+          metros += largo(t.x - desde.x, t.y - desde.y);
+        });
+        // El doble de la linea recta, por los rodeos y el terreno.
+        this.demoraRutas = Math.max(this.demoraRutas, (2 * metros) / this.atributos[bando][bloque.tipo].velocidad);
         batallon++;
       }
     }
+  }
+
+  /** El lugar mas cercano a (x, y) al que el soldado `i` puede llegar caminando. */
+  private accesible(i: number, x: number, y: number): [number, number] {
+    const { terreno, cfg } = this;
+    const px = Math.min(cfg.ancho - 1, Math.max(1, x));
+    const py = Math.min(cfg.alto - 1, Math.max(1, y));
+    if (this.llano) return [px, py];
+    const tipo = this.tipo[i] as Tipo;
+    const region = this.regiones[tipo] ??= regiones(terreno, tipo);
+    const propia = region[terreno.indice(this.x[i], this.y[i])];
+    if (region[terreno.indice(px, py)] === propia) return [px, py];
+    let mejor = Infinity;
+    let lugar: [number, number] = [this.x[i], this.y[i]];
+    region.forEach((r, c) => {
+      if (r !== propia) return;
+      const cx = ((c % terreno.columnas) + 0.5) * CASILLA;
+      const cy = (Math.floor(c / terreno.columnas) + 0.5) * CASILLA;
+      const d = largo(cx - px, cy - py);
+      if (d < mejor) {
+        mejor = d;
+        lugar = [cx, cy];
+      }
+    });
+    return lugar;
+  }
+
+  /** Le queda ruta por delante? */
+  private enRuta(i: number): boolean {
+    return this.tramo[i] < this.rutas[this.batallon[i]].length;
+  }
+
+  private marcha(i: number): boolean {
+    return this.enRuta(i) && this.rutas[this.batallon[i]][this.tramo[i]].modo === "marchar";
+  }
+
+  private irAlPunto(i: number): void {
+    const k = i * TRAMOS_MAXIMOS + this.tramo[i];
+    this.puestoX[i] = this.puntosX[k];
+    this.puestoY[i] = this.puntosY[k];
+    this.masCerca[i] = Infinity;
+    this.pasoMasCerca[i] = this.paso;
+  }
+
+  /** Si llego al punto del tramo pasa al siguiente. Cada soldado avanza por su cuenta, sin esperar al resto. */
+  private revisarRuta(i: number): void {
+    const { x, y, puestoX, puestoY, masCerca, pasoMasCerca } = this;
+    const ruta = this.rutas[this.batallon[i]];
+    const d = largo(puestoX[i] - x[i], puestoY[i] - y[i]);
+    if (d < masCerca[i] - 0.3) {
+      masCerca[i] = d;
+      pasoMasCerca[i] = this.paso;
+    }
+    const ultimo = this.tramo[i] === ruta.length - 1;
+    const radio = ultimo && this.comportamiento[i].zona !== undefined ? RADIO_PUESTO : RADIO_PASO;
+    const llego = d < radio && (this.llano || this.terreno.pasable(x[i], y[i], puestoX[i], puestoY[i], this.tipo[i] as Tipo));
+    // Por ejemplo, si un enemigo ocupa justo su lugar.
+    const conforme = d < CERCA_DEL_PUNTO && (this.paso - pasoMasCerca[i]) * DT >= CONFORME;
+    if (!llego && !conforme) return;
+    this.tramo[i]++;
+    this.objetivo[i] = -1; // vuelve a elegir, ahora con lo que toca hacer
+    if (!ultimo) this.irAlPunto(i);
   }
 
   /** Avanza un paso. Todos deciden mirando el mismo estado y los cambios se aplican juntos al final. */
@@ -276,16 +383,13 @@ export class Batalla {
     const n = activos.length;
     for (let a = 0; a < n; a++) {
       const i = activos[a];
-      if (this.enMarcha[i]) {
-        const px = this.puestoX[i], py = this.puestoY[i];
-        if (largo(px - x[i], py - y[i]) >= RADIO_PUESTO) continue;
-        if (!this.llano && !this.terreno.pasable(x[i], y[i], px, py, tipo[i] as Tipo)) continue;
-        this.enMarcha[i] = 0;
-      }
+      if (this.enRuta(i)) this.revisarRuta(i);
+      if (this.marcha(i)) continue;
       const actual = objetivo[i];
       const vigente = actual >= 0 && vida[actual] > 0;
       if (vigente && (this.paso + i) % PASOS_REBUSQUEDA !== 0) continue;
-      const conducta = this.comportamiento[i];
+      // De camino le da igual quien sea; las preferencias son para cuando termine la ruta.
+      const conducta = this.enRuta(i) ? COMPORTAMIENTOS.asalto : this.comportamiento[i];
       const cuerpoACuerpo = this.atributos[bando[i]][tipo[i]].alcance <= A_DISTANCIA;
       let mejor = -1;
       let mejorD = Infinity;
@@ -328,7 +432,7 @@ export class Batalla {
   private otroATiro(a: number, preferido: number): number {
     const { activos, bando, tipo, x, y } = this;
     const i = activos[a];
-    const { recargo } = this.comportamiento[i];
+    const { recargo } = this.enRuta(i) ? COMPORTAMIENTOS.asalto : this.comportamiento[i];
     const interes = recargo(tipo[preferido] as Tipo);
     // Lo mas lejos que podria llegar, tirando desde la altura maxima al suelo.
     const tope = alcanceDesde(this.atributos[bando[i]][tipo[i]].alcance, ALTURA_MAXIMA, 0);
@@ -357,8 +461,9 @@ export class Batalla {
       const { velocidad, alcance, danio, cadencia, embestida, dominio } = atributos[bando[i]][tipo[i]];
       if (espera[i] > 0) espera[i] -= 1;
       const suelo = this.llano ? 1 : this.terreno.velocidad(x[i], y[i], tipo[i] as Tipo, dominio);
-      if (this.enMarcha[i]) {
-        if (this.volver(a, velocidad * suelo * DT)) hayAccion = true;
+      const enRuta = this.enRuta(i);
+      if (this.marcha(i)) {
+        if (this.volver(a, velocidad * suelo * DT, suelo)) hayAccion = true;
         continue;
       }
       const j = objetivo[i];
@@ -375,9 +480,14 @@ export class Batalla {
           ? tipo[i] === ARQUERO && d > DERECHO && !this.terreno.tiroLibre(x[i], y[i], x[j], y[j])
           : !this.terreno.sinPared(this.terreno.indice(x[i], y[i]), this.terreno.indice(x[j], y[j]), DESNIVEL_QUE_GOLPEA));
       if (d > llega || impedido) {
-        const zona = this.sinGuardias || this.provocado[this.batallon[i]] > this.paso ? undefined : this.comportamiento[i].zona;
+        // En un tramo peleando solo se desvia si lo tiene cerca y sin una pared en el medio.
+        if (enRuta && (d > ALERTA || (!this.llano && !this.terreno.pasable(x[i], y[i], x[j], y[j], tipo[i] as Tipo)))) {
+          if (this.volver(a, velocidad * suelo * DT, suelo)) hayAccion = true;
+          continue;
+        }
+        const zona = enRuta || this.sinGuardias || this.provocado[this.batallon[i]] > this.paso ? undefined : this.comportamiento[i].zona;
         if (zona !== undefined && largo(x[j] - puestoX[i], y[j] - puestoY[i]) > zona) {
-          if (this.volver(a, velocidad * suelo * DT)) hayAccion = true;
+          if (this.volver(a, velocidad * suelo * DT, suelo)) hayAccion = true;
           continue;
         }
         let ux = ex / d;
@@ -408,7 +518,7 @@ export class Batalla {
         if (alcance > A_DISTANCIA) {
           this.disparos.push([i, j]);
           const defiende = this.comportamiento[j].zona;
-          if (!this.enMarcha[j] && defiende !== undefined && largo(x[i] - puestoX[j], y[i] - puestoY[j]) > defiende) {
+          if (!this.enRuta(j) && defiende !== undefined && largo(x[i] - puestoX[j], y[i] - puestoY[j]) > defiende) {
             this.provocado[this.batallon[j]] = this.paso + REACCION / DT;
           }
         }
@@ -418,8 +528,8 @@ export class Batalla {
     }
     this.quietud = hayAccion ? 0 : this.quietud + 1;
     this.sinGolpes = hayGolpe ? 0 : this.sinGolpes + 1;
-    if (this.quietud * DT >= PACIENCIA || this.sinGolpes * DT >= PACIENCIA_SIN_GOLPES * this.calma) this.sinGuardias = true;
-    if (this.quietud * DT >= EMPATE_QUIETOS || this.sinGolpes * DT >= EMPATE_SIN_GOLPES * this.calma || this.tiempo >= EMPATE_POR_TIEMPO) this.resultado = "empate";
+    if (this.quietud * DT >= PACIENCIA || this.sinGolpes * DT >= PACIENCIA_SIN_GOLPES * this.calma + this.demoraRutas) this.sinGuardias = true;
+    if (this.quietud * DT >= EMPATE_QUIETOS || this.sinGolpes * DT >= EMPATE_SIN_GOLPES * this.calma + this.demoraRutas || this.tiempo >= EMPATE_POR_TIEMPO) this.resultado = "empate";
     [this.firme, this.firmeLuego] = [this.firmeLuego, this.firme];
   }
 
@@ -457,42 +567,59 @@ export class Batalla {
   }
 
   /** Lleva al soldado `activos[a]` a su puesto, rodeando si hace falta. Devuelve si todavia esta en camino. */
-  private volver(a: number, paso: number): boolean {
+  private volver(a: number, paso: number, suelo: number): boolean {
     const { puestoX, puestoY, x, y, terreno } = this;
     const i = this.activos[a];
     const ex = puestoX[i] - x[i];
     const ey = puestoY[i] - y[i];
     const d = largo(ex, ey);
-    this.corrido[i] = 0;
-    if (d < RADIO_PUESTO) this.firmeLuego[i] = 1;
+    const enRuta = this.enRuta(i);
+    if (!enRuta) {
+      this.corrido[i] = 0;
+      if (d < RADIO_PUESTO) this.firmeLuego[i] = 1;
+    }
     if (d < 0.1) return false;
     let ux = ex / d;
     let uy = ey / d;
-    if (!this.llano && d > DERECHO && !terreno.caminoLibre(x[i], y[i], puestoX[i], puestoY[i], this.tipo[i] as Tipo, this.atributos[this.bando[i]][this.tipo[i]].dominio)) {
-      const flujo = this.marcha(i);
+    const tipo = this.tipo[i] as Tipo;
+    const recto = this.llano || (d > DERECHO
+      ? terreno.caminoLibre(x[i], y[i], puestoX[i], puestoY[i], tipo, this.atributos[this.bando[i]][tipo].dominio)
+      : terreno.pasable(x[i], y[i], puestoX[i], puestoY[i], tipo));
+    if (!recto) {
+      const flujo = this.caminoAlPuesto(i);
       const c = terreno.indice(x[i], y[i]);
       if (flujo.dx[c] !== 0 || flujo.dy[c] !== 0) [ux, uy] = [flujo.dx[c], flujo.dy[c]];
       else if (flujo.costo[c] === Infinity) return false;
     }
-    paso *= this.cuesta(i, ux, uy);
+    const cuesta = this.cuesta(i, ux, uy);
+    paso *= cuesta;
     // Cerca del puesto se acomoda sin esperar a los de adelante.
-    const avance = Math.min(d > DERECHO && this.tapado(a, ux, uy) ? paso * this.cfg.estorbo : paso, d);
+    const frenado = d > DERECHO && this.tapado(a, ux, uy);
+    const avance = Math.min(frenado ? paso * this.cfg.estorbo : paso, d);
+    // En ruta va tomando carrera: la caballeria llega lista para embestir.
+    if (enRuta) this.corrido[i] = frenado || suelo * cuesta < 1 ? 0 : this.corrido[i] + avance;
     this.dx[i] += ux * avance;
     this.dy[i] += uy * avance;
     return d >= RADIO_PUESTO;
   }
 
-  /** Camino del batallon del soldado `i` a su puesto. No cambia durante la batalla. */
-  private marcha(i: number): Flujo {
+  /** Camino del batallon del soldado `i` a su puesto o al punto de su tramo. No cambia durante la batalla. */
+  private caminoAlPuesto(i: number): Flujo {
     const id = this.batallon[i];
-    let flujo = this.marchas.get(id);
+    const cuantos = this.rutas[id].length;
+    const k = Math.min(this.tramo[i], cuantos - 1);
+    const clave = id * TRAMOS_MAXIMOS + Math.max(0, k);
+    let flujo = this.marchas.get(clave);
     if (!flujo) {
       const metas = new Map<number, number>();
-      for (let k = 0; k < this.total; k++) {
-        if (this.batallon[k] === id) metas.set(this.terreno.indice(this.puestoX[k], this.puestoY[k]), 0);
+      for (let j = 0; j < this.total; j++) {
+        if (this.batallon[j] !== id) continue;
+        // Sin ruta, el puesto es donde lo desplegaron.
+        const [px, py] = cuantos ? [this.puntosX[j * TRAMOS_MAXIMOS + k], this.puntosY[j * TRAMOS_MAXIMOS + k]] : [this.puestoX[j], this.puestoY[j]];
+        metas.set(this.terreno.indice(px, py), 0);
       }
       flujo = calcularFlujo(this.terreno, this.tipo[i] as Tipo, metas, this.atributos[this.bando[i]][this.tipo[i]].dominio);
-      this.marchas.set(id, flujo);
+      this.marchas.set(clave, flujo);
     }
     return flujo;
   }

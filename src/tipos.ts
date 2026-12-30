@@ -7,3 +7,6 @@ export type Tipo = typeof INFANTERIA | typeof ARQUERO | typeof CABALLERIA | type
 export const TIPOS = [INFANTERIA, ARQUERO, CABALLERIA, MAGO] as const;
 /** Un valor por cada Tipo. */
 export type PorTipo<T> = [infanteria: T, arquero: T, caballeria: T, mago: T];
+
+/** Puntos que puede tener una ruta con todas las mejoras. */
+export const TRAMOS_MAXIMOS = 3;

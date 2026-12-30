@@ -13,7 +13,7 @@
     "composiciones": "node test/composiciones.ts",
     "alturas": "node test/alturas.ts",
     "esquinas": "node test/esquinas.ts",
-    "posicion": "node test/posicion.ts",
+    "rutas": "node test/rutas.ts",
     "encuentros": "node test/encuentros.ts",
     "precios": "node test/precios.ts",
     "semillas": "node test/semillas.ts",

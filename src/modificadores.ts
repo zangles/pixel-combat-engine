@@ -3,21 +3,23 @@
  * El motor recibe una lista por bando y no sabe de donde sale cada una: edificios, equipo o lo que sea se traducen
  * a esta lista antes de empezar.
  */
+import type { IdComportamiento } from "./comportamientos.ts";
 import type { Atributos } from "./motor.ts";
-import { TIPOS, type PorTipo, type Tipo } from "./tipos.ts";
+import { TIPOS, TRAMOS_MAXIMOS, type PorTipo, type Tipo } from "./tipos.ts";
 
 export interface Modificador {
   atributo: IdAtributo;
   /** Positivo es ventaja y negativo, desventaja. En la unidad del atributo. */
   valor: number;
-  /** A que tropa afecta. Sin definir, a todas. */
+  /** A que tropa afecta. Sin definir, a todas. Las ordenes son siempre de todo el bando. */
   tipo?: Tipo;
 }
 
 export interface FichaAtributo {
   nombre: string;
   descripcion: string;
-  unidad: "%" | "% por s";
+  /** "permiso": se tiene o no se tiene. */
+  unidad: "%" | "% por s" | "puntos" | "permiso";
   /** Limites de la suma, para que ninguna combinacion rompa el combate. */
   min: number;
   max: number;
@@ -38,9 +40,26 @@ export const ATRIBUTOS = {
   regeneracion: { nombre: "Regeneración", descripcion: "Vida que recupera sin recibir daño; en negativo, veneno constante", unidad: "% por s", min: -10, max: 10, paso: 0.5 },
   vampirismo: { nombre: "Robo de vida", descripcion: "Recupera parte de la vida que quita", unidad: "%", min: 0, max: 100, paso: 10 },
   espinas: { nombre: "Espinas", descripcion: "Devuelve parte del daño cuerpo a cuerpo", unidad: "%", min: 0, max: 100, paso: 10 },
+  ruta: { nombre: "Puntos de ruta", descripcion: "Cuántos puntos se le pueden marcar antes de actuar. Con 0 no hay rutas", unidad: "puntos", min: 0, max: TRAMOS_MAXIMOS, paso: 1 },
+  marcha: { nombre: "Marcha", descripcion: "Permite recorrer un tramo ignorando enemigos. Sin esto, todos avanzan peleando", unidad: "permiso", min: 0, max: 1, paso: 1 },
+  caceria: { nombre: "Cacería", descripcion: "Permite ordenar que busquen arqueros y magos", unidad: "permiso", min: 0, max: 1, paso: 1 },
+  guardia: { nombre: "Guardia", descripcion: "Permite ordenar que defiendan su lugar", unidad: "permiso", min: 0, max: 1, paso: 1 },
 } satisfies Record<string, FichaAtributo>;
 export type IdAtributo = keyof typeof ATRIBUTOS;
 export const IDS_ATRIBUTOS = Object.keys(ATRIBUTOS) as IdAtributo[];
+
+/** Todas las ordenes disponibles. Es lo que usa el motor si no se le pasan modificadores. */
+export const TODO_DESBLOQUEADO: Modificador[] = [
+  { atributo: "ruta", valor: TRAMOS_MAXIMOS },
+  { atributo: "marcha", valor: 1 },
+  { atributo: "caceria", valor: 1 },
+  { atributo: "guardia", valor: 1 },
+];
+
+/** Los que habilitan ordenes en lugar de cambiar la fuerza. Los tiene todo el bando o no los tiene nadie. */
+export const IDS_ORDENES = ["ruta", "marcha", "caceria", "guardia"] as const satisfies readonly IdAtributo[];
+export type IdOrden = (typeof IDS_ORDENES)[number];
+export const esOrden = (id: IdAtributo): id is IdOrden => (IDS_ORDENES as readonly string[]).includes(id);
 
 /** Los atributos de una tropa con todo lo de su bando ya aplicado. */
 export interface AtributosEnBatalla extends Atributos {
@@ -53,14 +72,23 @@ export interface AtributosEnBatalla extends Atributos {
   /** Fraccion del danio hecho que recupera, y del recibido que devuelve. */
   vampirismo: number;
   espinas: number;
+  /** Puntos de ruta que puede usar. Los que sobren se ignoran. */
+  tramos: number;
+  /** Puede marchar sin pelear? Si no, sus tramos son todos peleando. */
+  marcha: boolean;
+  /** Que comportamientos puede tener. En lugar de uno bloqueado usa Asalto. */
+  conductas: Record<IdComportamiento, boolean>;
 }
 
 /** Los modificadores del mismo atributo se suman entre si y se aplican una sola vez, asi que el orden no importa. */
 export function suma(modificadores: Modificador[], atributo: IdAtributo, tipo: Tipo): number {
-  const total = modificadores.reduce((s, m) => (m.atributo === atributo && (m.tipo === undefined || m.tipo === tipo) ? s + m.valor : s), 0);
+  const total = modificadores.reduce((s, m) => (m.atributo === atributo && (m.tipo === undefined || m.tipo === tipo || esOrden(atributo)) ? s + m.valor : s), 0);
   const { min, max }: FichaAtributo = ATRIBUTOS[atributo];
   return Math.min(max, Math.max(min, total));
 }
+
+/** Cuanto tiene un bando de una orden: puntos de ruta, o 1 y 0 en las demas. */
+export const nivelOrden = (modificadores: Modificador[], id: IdOrden): number => Math.floor(suma(modificadores, id, 0));
 
 export function aplicarModificadores(base: PorTipo<Atributos>, modificadores: Modificador[], esADistancia: (a: Atributos) => boolean): PorTipo<AtributosEnBatalla> {
   return TIPOS.map((tipo): AtributosEnBatalla => {
@@ -81,6 +109,9 @@ export function aplicarModificadores(base: PorTipo<Atributos>, modificadores: Mo
       regeneracion: vida * de("regeneracion"),
       vampirismo: de("vampirismo"),
       espinas: de("espinas"),
+      tramos: nivelOrden(modificadores, "ruta"),
+      marcha: nivelOrden(modificadores, "marcha") > 0,
+      conductas: { asalto: true, caceria: nivelOrden(modificadores, "caceria") > 0, guardia: nivelOrden(modificadores, "guardia") > 0 },
     };
   }) as PorTipo<AtributosEnBatalla>;
 }
@@ -98,7 +129,14 @@ export function agrupar(lista: Modificador[]): Modificador[] {
 /** Valida una lista que viene de afuera; descarta lo que no reconoce. */
 export function leerModificadores(lista: unknown): Modificador[] {
   if (!Array.isArray(lista)) return [];
-  return lista
+  const leidos = lista
     .filter((m) => m && Object.hasOwn(ATRIBUTOS, m.atributo) && Number.isFinite(m.valor) && (m.tipo === undefined || TIPOS.includes(m.tipo)))
     .map(({ atributo, valor, tipo }) => ({ atributo, valor, ...(tipo === undefined ? {} : { tipo }) }));
+  // Las ordenes pudieron guardarse por tropa: vale para todos lo que tenia la mejor dotada.
+  const ordenes = IDS_ORDENES.map((atributo) => {
+    const propios = leidos.filter((m) => m.atributo === atributo);
+    const total = (t: Tipo) => propios.reduce((n, m) => (m.tipo === undefined || m.tipo === t ? n + m.valor : n), 0);
+    return { atributo, valor: Math.min(ATRIBUTOS[atributo].max, Math.max(...TIPOS.map(total))) };
+  });
+  return [...leidos.filter((m) => !esOrden(m.atributo)), ...ordenes.filter((m) => m.valor > 0)];
 }

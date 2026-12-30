@@ -118,3 +118,31 @@ export function calcularFlujo(terreno: Terreno, tipo: Tipo, metas: Map<number, n
   }
   return { dx, dy, costo, siguiente };
 }
+
+/**
+ * Region a la que pertenece cada casilla para un tipo de tropa: entre dos casillas de la misma region siempre hay
+ * camino, y entre dos de regiones distintas, nunca.
+ */
+export function regiones(terreno: Terreno, tipo: Tipo): Int32Array {
+  const { columnas, filas } = terreno;
+  const region = new Int32Array(columnas * filas).fill(-1);
+  let cuantas = 0;
+  for (let i = 0; i < region.length; i++) {
+    if (region[i] >= 0) continue;
+    region[i] = cuantas;
+    const cola = [i];
+    for (const j of cola) {
+      const c = j % columnas;
+      const f = (j - c) / columnas;
+      for (const [vx, vy] of VECINOS) {
+        if (c + vx < 0 || f + vy < 0 || c + vx >= columnas || f + vy >= filas) continue;
+        const k = j + vy * columnas + vx;
+        if (region[k] >= 0 || !terreno.comunica(j, k, tipo)) continue;
+        region[k] = cuantas;
+        cola.push(k);
+      }
+    }
+    cuantas++;
+  }
+  return region;
+}

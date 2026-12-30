@@ -30,6 +30,31 @@ En **Mover tropas** y en combate, las mesetas tienen paredes proporcionales al d
 
 [Ejemplo con una cresta de nivel 5 y dos terrazas de niveles 2 y 3](capturas/relieve.png)
 
+## Rutas
+
+Tocá un batallón y elegí **Trazar ruta**. Cada toque en el mapa suma un punto, hasta tres. **Listo**, o el tercer punto, abre el menú para elegir qué hace al llegar: Asalto, Cacería o Guardia.
+
+- **Línea punteada:** marcha e ignora a todos hasta llegar. Así empieza cada tramo.
+- **Línea continua:** avanza peleando. Ataca a quien se cruce y después sigue.
+
+Tocá una línea para cambiar el modo y arrastrá un punto para moverlo. En el menú también se cambian y se borran. Sin ruta, el batallón actúa desde el principio. Cada soldado avanza por su cuenta, sin esperar al resto. Si un punto es inaccesible, el juego avisa y el batallón va hasta el lugar más cercano al que pueda llegar.
+
+## Órdenes desbloqueables
+
+Cada orden depende de un modificador. Vale para todo el bando o para nadie: no se puede dar a una sola tropa.
+
+| Modificador | Qué habilita |
+|---|---|
+| (ninguno) | Asalto |
+| `ruta`, de 0 a 3 | Esa cantidad de puntos, con tramos que avanzan peleando |
+| `marcha` | Tramos que ignoran a los enemigos |
+| `caceria` | El comportamiento Cacería |
+| `guardia` | El comportamiento Guardia |
+
+Lo que no está habilitado no aparece en el menú, y el motor lo reemplaza por Asalto o por avanzar peleando. En **Modo creativo** se cambian en Efectos. En **Modo jugador** salen de `MEJORAS_JUGADOR` y `MEJORAS_IA` (`src/encuentro.ts`). Por ahora el jugador tiene todo. Si a `new Batalla` no se le pasan modificadores, está todo habilitado, como en las pruebas.
+
+La orden vive en `Bloque.ruta` (`src/motor.ts`). Reemplaza a Tomar posición y a la bandera de Guardia. Los despliegues y códigos anteriores se convierten al cargarlos.
+
 ## Compilar y probar
 
     npm install
@@ -46,7 +71,7 @@ En **Mover tropas** y en combate, las mesetas tienen paredes proporcionales al d
     node test/relieve.ts # proyección y lectura de cotas en pantalla
     npm run alturas    # comprueba las reglas de altura
     npm run esquinas   # comprueba los pasos diagonales, empujones y golpes entre barrancos
-    npm run posicion   # comprueba que las tropas esperen a llegar al puesto antes de atacar
+    npm run rutas      # marcha, pelea en camino, llegada, embestida y puntos inaccesibles
     npm run encuentros # comprueba el despliegue de la IA y el límite de PR en modo jugador
     npm run semillas   # misma semilla, mismo mapa y misma batalla; cada zona cumple su receta
     npm run zonas      # batallas completas en mapas generados

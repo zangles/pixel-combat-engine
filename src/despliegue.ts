@@ -1,7 +1,7 @@
 /** Reglas de colocacion previas al combate. Puro, igual que el motor. */
 import { HABITUAL } from "./comportamientos.ts";
 import { ARQUERO, AZUL, CABALLERIA, INFANTERIA, MAGO, ROJO, type Bando, type Bloque, type Config, type Despliegue, type PorTipo, type Tipo, type Tropa } from "./motor.ts";
-import { calcularFlujo } from "./rutas.ts";
+import { calcularFlujo, regiones } from "./rutas.ts";
 import type { Terreno } from "./terreno.ts";
 
 /** Ambos modos usan 100 PR. El laboratorio conserva el costo uniforme para probar formaciones. */
@@ -102,6 +102,16 @@ export function aislados(d: Despliegue, terreno: Terreno): Bloque[] {
   return ([AZUL, ROJO] as const).flatMap((bando) => {
     const metas = new Map(d[bando === AZUL ? ROJO : AZUL].map((b) => [terreno.indice(b.x, b.y), 0]));
     return metas.size ? d[bando].filter((b) => calcularFlujo(terreno, b.tipo, metas).costo[terreno.indice(b.x, b.y)] === Infinity) : [];
+  });
+}
+
+/** Batallones con algun punto de la ruta al que no se puede llegar. Van a ir hasta el lugar accesible mas cercano. */
+export function sinLlegada(d: Despliegue, terreno: Terreno): Bloque[] {
+  if (terreno.llano) return [];
+  return d.flat().filter((b) => {
+    if (!b.ruta?.length) return false;
+    const region = regiones(terreno, b.tipo);
+    return b.ruta.some((t) => region[terreno.indice(t.x, t.y)] !== region[terreno.indice(b.x, b.y)]);
   });
 }
 

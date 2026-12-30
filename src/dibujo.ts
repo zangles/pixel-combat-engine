@@ -5,9 +5,9 @@ import { paisaje, type Brillo } from "./paisaje.ts";
 import { Tropas } from "./tropas.ts";
 import { COMPORTAMIENTOS, type Comportamiento } from "./comportamientos.ts";
 import { medidas, sector } from "./despliegue.ts";
-import { AZUL, INFANTERIA, MAGO, ROJO, type Batalla, type Config, type Despliegue } from "./motor.ts";
+import { AZUL, CONFIG, INFANTERIA, MAGO, ROJO, type Batalla, type Bloque, type Config, type Despliegue, type Tramo } from "./motor.ts";
 import { CASILLA, DESNIVEL_QUE_GOLPEA, PUENTE, type Terreno } from "./terreno.ts";
-import { BANDERA, COLORES, ICONOS } from "./unidades.ts";
+import { COLORES, ICONOS, RUTA } from "./unidades.ts";
 
 /** Pasos que tarda en verse volar una flecha. Es solo visual: el danio ya se aplico. */
 const VUELO = 7;
@@ -270,38 +270,72 @@ export class Dibujo {
         const ancho = 5.8*e;
         const xBandera=Math.max(0, Math.min(this.lienzo.width-ancho, caja[0]-.6*e));
         ctx.drawImage(sprites[8+bando],xBandera,Math.max(.25*e,caja[1]-5.4*e),ancho,7.4*e);
+        const final = b.ruta?.at(-1);
         const zona = (COMPORTAMIENTOS[b.comportamiento] as Comportamiento).zona;
         if (b === elegido && zona !== undefined) {
           ctx.setLineDash([6 * this.densidad, 5 * this.densidad]);
           ctx.beginPath();
-          const punto = b.puesto ?? b;
+          const punto = final ?? b;
           const [x,y]=proyectar(this.relieve,punto.x,punto.y);
           ctx.roundRect((x - mx - zona) * e, (y - my - zona) * e, (mx + zona) * 2 * e, (my + zona) * 2 * e, zona * e);
           ctx.stroke();
           ctx.setLineDash([]);
         }
-        this.icono(ICONOS[b.comportamiento], bx * e, by * e, Math.min(32 * this.densidad, mx * 1.7 * e), bando, b.comportamiento === "asalto", "#fff3ca");
+        this.icono(final ? RUTA : ICONOS[b.comportamiento], bx * e, by * e, Math.min(32 * this.densidad, mx * 1.7 * e), bando, final !== undefined || b.comportamiento === "asalto", "#fff3ca");
       }
     }
-    // Las banderas van al final para que ningun batallon las tape.
+    // Las rutas van al final para que ningun batallon las tape.
     for (const bando of [AZUL, ROJO] as const) {
-      for (const b of d[bando]) {
-        if (!b.puesto) continue;
-        ctx.strokeStyle = COLORES[bando][b.tipo];
-        ctx.globalAlpha = b === elegido ? 1 : 0.55;
-        ctx.lineWidth = 1.5 * this.densidad;
-        ctx.setLineDash([3 * this.densidad, 4 * this.densidad]);
-        ctx.beginPath();
-        const [bx,by]=proyectar(this.relieve,b.x,b.y);
-        const [px,py]=proyectar(this.relieve,b.puesto.x,b.puesto.y);
-        ctx.moveTo(bx * e, by * e);
-        ctx.lineTo(px * e, py * e);
-        ctx.stroke();
-        ctx.setLineDash([]);
-        this.icono(BANDERA, px * e, py * e, 28 * this.densidad, bando, false, COLORES[bando][b.tipo]);
-      }
+      for (const b of d[bando]) if (b.ruta?.length) this.pintarRuta(b, b.ruta, bando, b === elegido);
     }
     ctx.globalAlpha = 1;
+  }
+
+  /** Punteado: marcha sin pelear. Continuo: pelea en el camino. El ultimo punto muestra que hace al llegar. */
+  private pintarRuta(b: Bloque, ruta: Tramo[], bando: 0 | 1, elegida: boolean): void {
+    const { ctx, densidad } = this;
+    const e = this.lienzo.width / CONFIG.ancho;
+    const color = COLORES[bando][b.tipo];
+    const alfa = elegida ? 1 : 0.7;
+    ctx.lineCap = "round";
+    let [ax, ay] = proyectar(this.relieve, b.x, b.y);
+    for (const t of ruta) {
+      const [px, py] = proyectar(this.relieve, t.x, t.y);
+      // Un borde oscuro debajo, para que se lea sobre el pasto y sobre el agua.
+      for (const [tinta, grosor] of [["#0b0f14", 6], [color, 3]] as const) {
+        ctx.globalAlpha = alfa;
+        ctx.strokeStyle = tinta;
+        ctx.lineWidth = grosor * densidad;
+        ctx.setLineDash(t.modo === "marchar" ? [1 * densidad, 9 * densidad] : []);
+        ctx.beginPath();
+        ctx.moveTo(ax * e, ay * e);
+        ctx.lineTo(px * e, py * e);
+        ctx.stroke();
+      }
+      [ax, ay] = [px, py];
+    }
+    ctx.setLineDash([]);
+    ctx.lineCap = "butt";
+    ruta.forEach((t, k) => {
+      const [px, py] = proyectar(this.relieve, t.x, t.y);
+      if (k === ruta.length - 1) {
+        this.icono(ICONOS[b.comportamiento], px * e, py * e, 30 * densidad, bando, b.comportamiento === "asalto", color);
+        return;
+      }
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = bando === AZUL ? "#061522" : "#220e0a";
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 2 * densidad;
+      ctx.beginPath();
+      ctx.arc(px * e, py * e, 11 * densidad, 0, 7);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = "#fff";
+      ctx.font = `700 ${13 * densidad}px system-ui, sans-serif`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(String(k + 1), px * e, py * e);
+    });
   }
 
   private icono(trazo: string, x: number, y: number, tam: number, bando: 0 | 1, orientar: boolean, borde?: string): void {

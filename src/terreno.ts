@@ -168,13 +168,13 @@ export class Terreno {
     this.version++;
   }
 
-  /** Sólo se agrupan celdas marcadas explícitamente. Nunca se infiere un puente por la forma del río. */
-  private gruposPuente() {
+  /** Componentes conexas del terreno indicado dentro de una franja de filas. */
+  private grupos(tipo: TipoTerreno, desde = 0, hasta = this.filas) {
     const vistos = new Uint8Array(this.casillas.length);
     const plantas: { planta: Puente; indices: number[] }[] = [];
     const w = this.columnas;
-    for (let i=0; i<this.casillas.length; i++) {
-      if (this.casillas[i]!==PUENTE || vistos[i]) continue;
+    for (let i=desde*w; i<hasta*w; i++) {
+      if (this.casillas[i]!==tipo || vistos[i]) continue;
       let x=i%w, fin=x, y=Math.floor(i/w), sur=y;
       const cola = [i];
       vistos[i]=1;
@@ -184,7 +184,7 @@ export class Terreno {
         fin=Math.max(fin,c);
         sur=Math.max(sur,f);
         for (const k of [j-w,j+w,c>0 ? j-1 : -1,c<w-1 ? j+1 : -1]) {
-          if (this.casillas[k]!==PUENTE || vistos[k]) continue;
+          if (k<desde*w || k>=hasta*w || this.casillas[k]!==tipo || vistos[k]) continue;
           vistos[k]=1;
           cola.push(k);
         }
@@ -194,8 +194,14 @@ export class Terreno {
     return plantas;
   }
 
+  /** Límites de cada tramo de río para emplazar el edificio Puente. */
+  cauces(y: number, ancho: number): Puente[] {
+    return this.grupos(RIO, y, y + ancho).map(({planta}) => planta);
+  }
+
+  /** Sólo se dibujan rectángulos marcados explícitamente como puente. */
   puentes(): Puente[] {
-    return this.gruposPuente()
+    return this.grupos(PUENTE)
       .filter(({planta,indices})=>planta.largo*planta.ancho===indices.length)
       .map(({planta})=>planta);
   }
@@ -207,7 +213,7 @@ export class Terreno {
     if (!this.casillas.includes(PUENTE)) return;
     const w=this.columnas;
     let extendido = false;
-    for (const {planta:p,indices} of this.gruposPuente()) {
+    for (const {planta:p,indices} of this.grupos(PUENTE)) {
       if (indices.length===p.largo*p.ancho) continue;
       const grupo=new Set(indices);
       const fin=p.x+p.largo, sur=p.y+p.ancho;

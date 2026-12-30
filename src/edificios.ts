@@ -5,7 +5,7 @@
  */
 import { crearAzar, largo, type Azar } from "./azar.ts";
 import { calcularFlujo } from "./rutas.ts";
-import { ALTURA_MAXIMA, BOSQUE, CASILLA, PUENTE, RIO, SUELO, Terreno, type TipoTerreno } from "./terreno.ts";
+import { ALTURA_MAXIMA, BOSQUE, CASILLA, PUENTE, RIO, SUELO, Terreno, type Puente, type TipoTerreno } from "./terreno.ts";
 import { CABALLERIA } from "./tipos.ts";
 
 export const NIVEL_MAXIMO = 3;
@@ -73,6 +73,89 @@ const cada = (t: Terreno, ver: (i: number, c: number, f: number) => void) => {
 };
 const poner = (t: Terreno, i: number, altura: number) => (t.alturas[i] = Math.max(0, Math.min(ALTURA_MAXIMA, altura)));
 const enNivel = (v: PorNivel, nivel: number) => (typeof v === "number" ? v : v[nivel - 1]);
+
+// Comprobar la franja completa antes de tocar las casillas. El edificio no
+// puede recortar un bosque, unirse a otro puente ni ocupar un paso de tierra.
+function evaluarCruce(t: Terreno, y: number, ancho: number) {
+  if (y < 0 || y + ancho > t.filas) return null;
+  const tramos = t.cauces(y, ancho);
+  if (!tramos.length) return null;
+  let costo = 0;
+  let ultimo = -2;
+  for (const p of tramos.sort((a, b) => a.x - b.x)) {
+    if (p.ancho !== ancho || p.x <= ultimo + 1) return null;
+    ultimo = p.x + p.largo - 1;
+    const centro = p.x + p.largo / 2;
+    const altura = t.alturas[y * t.columnas + Math.floor(centro)];
+    let tierra = 0;
+    for (let f = y; f < y + ancho; f++) {
+      for (let c = Math.max(0, p.x - 1); c <= Math.min(ultimo + 1, t.columnas - 1); c++) {
+        const i = f * t.columnas + c;
+        if (t.casillas[i] === PUENTE) return null;
+        if (c < p.x || c > ultimo) continue;
+        if (t.casillas[i] === SUELO) tierra++;
+        else if (t.casillas[i] !== RIO) return null;
+        if (t.alturas[i] !== altura) costo += 2;
+      }
+    }
+    // Preferir cauces rectos con la entrada y la salida del agua centradas.
+    costo += tierra / ancho;
+    for (const f of [y - 1, y + ancho, y + ancho + 1]) {
+      let agua = 0, suma = 0;
+      for (let c = p.x; c <= ultimo; c++) {
+        const tipo = t.casillas[f * t.columnas + c];
+        if (tipo === PUENTE && f !== y + ancho + 1) return null;
+        if (tipo === RIO) {
+          agua++;
+          suma += c + .5;
+        }
+      }
+      if (!agua) {
+        costo += f === y + ancho ? t.filas * 2 : 6;
+        continue;
+      }
+      const desvio = Math.abs(suma / agua - centro);
+      const margen = agua / 2 - desvio;
+      costo += desvio + 3 * Math.max(0, Math.min(1, p.largo / 2) - margen);
+    }
+  }
+  return { tramos, costo };
+}
+
+// Un mismo emplazamiento para las ampliaciones del edificio. Si no cabe
+// el nivel mayor, todavía se puede construir un nivel menor en ese río.
+function emplazarPuente(t: Terreno, anchos: PorNivel, nivel: number, f0: number) {
+  if (!t.casillas.includes(RIO)) return null;
+  const medidas = typeof anchos === "number" ? [anchos] : anchos;
+  const ancho = enNivel(anchos, nivel);
+  let mejor: Puente[] = [];
+  let minimo = Infinity;
+  for (let fila = 0; fila < t.filas; fila++) {
+    let costo = Math.abs(fila - f0);
+    let elegido: Puente[] = [];
+    let peor = 0;
+    for (const n of medidas) {
+      const sitio = evaluarCruce(t, fila - Math.floor(n / 2), n);
+      if (sitio && n === ancho) elegido = sitio.tramos;
+      if (sitio) peor = Math.max(peor, sitio.costo);
+      else costo += t.filas * 2;
+    }
+    costo += 1.5 * peor;
+    if (elegido.length && costo < minimo) {
+      mejor = elegido;
+      minimo = costo;
+    }
+  }
+  if (!mejor.length) return null;
+  for (const p of mejor) {
+    for (let f = p.y; f < p.y + p.ancho; f++) {
+      const inicio = f * t.columnas + p.x;
+      t.casillas.fill(PUENTE, inicio, inicio + p.largo);
+    }
+  }
+  const p = mejor[0];
+  return { c: p.x + p.largo / 2, f: p.y + p.ancho / 2 };
+}
 
 /** Aplica un efecto sobre `t`. Devuelve donde quedo, o null si en este mapa no tiene sobre que actuar. */
 function aplicar(t: Terreno, e: Efecto, nivel: number, rojo: boolean, azar: Azar): Lugar | null {
@@ -169,22 +252,8 @@ function aplicar(t: Terreno, e: Efecto, nivel: number, rojo: boolean, azar: Azar
       }
       break;
     }
-    case "puente": {
-      const medio = enNivel(e.ancho, nivel) / 2;
-      let suma = 0;
-      let casillas = 0;
-      cada(t, (i, c, f) => {
-        if (t.casillas[i] !== RIO || Math.abs(f + 0.5 - f0) > medio) return;
-        t.casillas[i] = PUENTE;
-        suma += c + 0.5;
-        casillas++;
-      });
-      if (casillas) {
-        t.rectificarPuentes(true);
-        lugar.c = suma / casillas;
-      }
-      break;
-    }
+    case "puente":
+      return emplazarPuente(t, e.ancho, nivel, f0);
   }
   return t.casillas.join("") + t.alturas.join("") === antes ? null : lugar;
 }

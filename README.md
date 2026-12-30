@@ -1,12 +1,18 @@
 # Anverso · Valdepuente
 
-Edición gráfica experimental basada en `1ab4cea`. Abrí **dist/index.html** en el navegador. El HTML contiene todas las imágenes y se puede usar sin conexión.
+Abrí **dist/index.html** en el navegador. El HTML contiene todas las imágenes y se puede usar sin conexión.
 
-La primera vez aparece Valdepuente (semilla 418404) con una formación roja editable de 96 PR. Usá **Empezar** para probarla o **Vaciar rojos** para crear la tuya. **Generar encuentro** mantiene el comportamiento habitual y deja libre el sector rojo. La copia usa sus propias claves de guardado en el navegador.
+La primera vez aparece Valdepuente (semilla 418404) con una formación roja editable de 96 PR. Usá **Empezar** para probarla o **Vaciar rojos** para crear la tuya. **Generar encuentro** mantiene el comportamiento habitual y deja libre el sector rojo. Los guardados de esta edición usan el prefijo `valdepuente-` en el navegador.
 
 [Despliegue](capturas/despliegue.png) · [Combate](capturas/combate.png)
 
 La simulación conserva sus reglas. El paisaje se genera a partir de las casillas. Las copas pueden sobresalir de los bosques y los adornos del borde no frenan a los soldados. El generador, el edificio **Puente** y el pincel **Puente** crean calzadas rectangulares. El pincel **Suelo** y los caminos dejan tierra al cruzar un río. Tanto la tierra como los puentes permiten avanzar a velocidad normal.
+
+## Puentes
+
+El edificio **Puente** abre una calzada de 3 filas en nivel 1, de 4 en nivel 2 y de 6 en nivel 3. Al generar el mapa, busca un tramo cercano donde el río cruce de frente y haya espacio para ampliar la obra sin unirla a otro puente. Si el río dobla, el arco sigue la salida del agua y los muros completan el frente. Los puentes rectangulares guardados conservan su posición.
+
+[Comparar los tres niveles en el mismo mapa](capturas/niveles-puente.png) · [Ver un cruce guardado y el mapa regenerado](capturas/curvas-puente.png)
 
 En **Modo creativo**, elegí **Pintar terreno** y **Puente**. Arrastrá desde una esquina hasta la opuesta para definir la calzada. Al volver a **Mover tropas** aparece el arco de piedra sobre el agua que tiene delante. Esas casillas siguen siendo río y frenan a las tropas. La piedra se vuelve translúcida alrededor de los soldados que pasan por debajo.
 

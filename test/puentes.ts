@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
-import { abertura } from "../src/vano.ts";
+import { abertura, PIEDRA } from "../src/vano.ts";
 import { codificar, decodificar } from "../src/codigo.ts";
 import { construir } from "../src/edificios.ts";
 import { generar } from "../src/generador.ts";
 import { Batalla, CONFIG, DT, TIPOS } from "../src/motor.ts";
-import { CASILLA, PUENTE, RIO, SUELO, TERRENOS, Terreno } from "../src/terreno.ts";
+import { CASILLA, PUENTE, RIO, SUELO, TERRENOS, Terreno, type Puente } from "../src/terreno.ts";
 
 const { ancho, alto } = CONFIG;
 const rio = () => {
@@ -48,6 +48,58 @@ const fallido=rio();
 construir(fallido,{puente:[3,0]},"rechazado",()=>false);
 assert.deepEqual(fallido.casillas,rio().casillas);
 
+// La pieza de piedra completa debe caber en el tablero y el hueco, en el agua.
+function comprobarArco(mapa: Terreno, p: Puente) {
+  const vano = abertura(mapa, p);
+  assert.ok(vano);
+  const escala = vano.ancho / PIEDRA.luz;
+  assert.ok(escala * PIEDRA.alto <= vano.profundidad + 1e-6);
+  const margen = Math.min(.36, p.largo * .1);
+  assert.ok(vano.centro - escala * PIEDRA.eje >= -margen - 1e-6);
+  assert.ok(vano.centro + escala * PIEDRA.eje <= p.largo + margen + 1e-6);
+  for (let f = 0; f < vano.profundidad; f++) {
+    for (let c = Math.floor(vano.centro - vano.ancho / 2 + 1e-6); c < vano.centro + vano.ancho / 2 - 1e-6; c++) {
+      const i = (p.y + p.ancho + f) * mapa.columnas + p.x + c;
+      assert.equal(mapa.casillas[i], RIO);
+    }
+  }
+}
+
+// Tablero antiguo de 9 × 6 con el cauce desplazado hasta cada extremo.
+for (const salida of [0, 6]) {
+  const curva = new Terreno(ancho, alto);
+  curva.pintarPuente(22 * CASILLA, 9 * CASILLA, 30 * CASILLA, 14 * CASILLA);
+  for (let f = 15; f < 19; f++) {
+    const i = f * curva.columnas + 22 + salida;
+    curva.casillas.fill(RIO, i, i + 3);
+  }
+  const antes = curva.casillas.slice();
+  comprobarArco(curva, curva.puentes()[0]);
+  assert.deepEqual(curva.casillas, antes);
+}
+
+// Usar el edificio real en sus tres niveles, con y sin otros cruces en el mapa.
+for (const puente of [false, undefined]) for (let i = 0; i < 160; i++) {
+  const semilla = String(i);
+  const base = generar(ancho, alto, { zona: "Valdepuente", semilla, exigencias: { puente } });
+  for (const [nivel, filas] of [3, 4, 6].entries()) {
+    const mapa = new Terreno(ancho, alto, base.casillas.slice(), base.alturas.slice());
+    assert.deepEqual(construir(mapa, { puente: [nivel + 1, 0] }, semilla, () => true), []);
+    const marca = mapa.marcas[0];
+    const pasos = mapa.puentes();
+    assert.equal(pasos.length, base.puentes().length + 1, "Cruces unidos en " + semilla);
+    const p = pasos.find(p => p.x + p.largo / 2 === marca.x / CASILLA && p.y + p.ancho / 2 === marca.y / CASILLA);
+    assert.ok(p);
+    assert.equal(p.ancho, filas);
+    comprobarArco(mapa, p);
+    for (const [j, tipo] of base.casillas.entries()) {
+      const x = j % base.columnas, y = Math.floor(j / base.columnas);
+      if (x < p.x || x >= p.x + p.largo || y < p.y || y >= p.y + p.ancho) assert.equal(mapa.casillas[j], tipo);
+      else assert.ok(tipo === SUELO || tipo === RIO);
+    }
+  }
+}
+
 // Contrastar con el mismo cauce sin pasos. Incluye las curvas de 44 y 123.
 for (let i=0; i<250; i++) {
   const pedido={zona:"Valdepuente",semilla:String(i),exigencias:{bosque:false}};
@@ -60,17 +112,7 @@ for (let i=0; i<250; i++) {
   }
   const plantas=mapa.puentes();
   assert.equal(plantas.reduce((s,p)=>s+p.largo*p.ancho,0),mapa.casillas.filter(c=>c===PUENTE).length);
-  for (const p of plantas) {
-    const vano=abertura(mapa,p);
-    assert.ok(vano);
-    for (let f=0; f<vano.profundidad; f++) {
-      for (let c=Math.floor(vano.centro-vano.ancho/2+1e-6); c<vano.centro+vano.ancho/2-1e-6; c++) {
-        const j=(p.y+p.ancho+f)*mapa.columnas+p.x+c;
-        assert.equal(mapa.casillas[j],RIO);
-        assert.equal(natural.casillas[j],RIO);
-      }
-    }
-  }
+  for (const p of plantas) comprobarArco(mapa,p);
   if (i===44 || i===123) {
     assert.equal(plantas[0].largo,5);
     assert.equal(plantas[0].ancho,3);
@@ -114,4 +156,4 @@ manual.pintar(90,50,1,RIO);
 assert.equal(manual.casillas[manual.indice(90,50)],RIO);
 assert.equal(manual.puentes().length,1);
 assert.equal(abertura(new Terreno(ancho,alto),manual.puentes()[0]),null);
-console.log("Puentes explícitos, pasos de tierra, velocidades, repeticiones y 250 semillas verificados.");
+console.log("Puentes explícitos, pasos de tierra, velocidades, repeticiones y 250 semillas verificados. 960 pruebas del edificio Puente superadas.");

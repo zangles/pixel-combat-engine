@@ -55,6 +55,20 @@ Lo que no está habilitado no aparece en el menú, y el motor lo reemplaza por A
 
 La orden vive en `Bloque.ruta` (`src/motor.ts`). Reemplaza a Tomar posición y a la bandera de Guardia. Los despliegues y códigos anteriores se convierten al cargarlos.
 
+## Gestión
+
+La campaña está en `src/gestion/`, todavía sin interfaz. Usa el simulador para pelear, pero el simulador no sabe que existe: nada fuera de esa carpeta la importa.
+
+- `partida.ts`: las reglas. `crearPartida` y `aplicar(estado, accion, config)`, que devuelve el estado nuevo y lo que pasó, o un error sin cambiar nada. Una partida es su semilla y sus acciones.
+- `config.ts`: todos los números, provisorios.
+- `pelea.ts`: arma la batalla de campaña y la juega sin dibujar. `armar` devuelve la misma batalla lista para mostrarla.
+- `estrategia.ts`: un jugador automático simple.
+
+Cinco zonas con cinco lugares cada una, repartidos entre azules, rojos y goblins. Viajar o esperar cierra el turno; atacar, construir y comprar, no. Cada lugar se gana con una batalla de hasta seis batallones. Los PR que se mandan se gastan enteros, gane o pierda. Los batallones tienen cinco niveles y el quinto es el completo del simulador.
+
+    npm run gestion            # reglas de la campaña
+    npm run gestion-lotes -- 3 1   # campañas enteras jugadas solas: semillas y vueltas
+
 ## Cómo decide la IA
 
 1. **Lee el mapa** (`src/lectura.ts`): pasos obligados, alturas que dominan lo que tienen adelante y flancos por donde puede pasar la caballería.

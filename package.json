@@ -22,6 +22,8 @@
     "modificadores": "node test/modificadores.ts",
     "espionaje": "node test/espionaje.ts",
     "ia": "node test/ia.ts",
+    "gestion": "node test/gestion.ts",
+    "gestion-lotes": "node test/gestion-lotes.ts",
     "precision": "node test/precision.ts",
     "objetivos": "node test/objetivos.ts"
   },

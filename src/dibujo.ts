@@ -1,3 +1,4 @@
+import { proyectar } from "./relieve.ts";
 import { sprites } from "./arte.ts";
 import { paisaje, type Brillo } from "./paisaje.ts";
 import { Tropas } from "./tropas.ts";
@@ -19,7 +20,9 @@ export class Dibujo {
   private readonly tropas = new Tropas();
   private brillos: Brillo[] = [];
   private flechas: { x: number; y: number; hx: number; hy: number; bando: number; tipo: number; paso: number }[] = [];
-  private readonly fondo = { lienzo: document.createElement("canvas"), terreno: null as Terreno | null, version: -1 };
+  private relieve: Terreno|null = null;
+  private readonly plano = document.createElement("canvas");
+  private readonly fondo = { editor:false, lienzo: document.createElement("canvas"), terreno: null as Terreno | null, version: -1 };
   private antesX = new Float64Array(0);
   private antesY = new Float64Array(0);
 
@@ -56,12 +59,14 @@ export class Dibujo {
       return;
     }
     for (const [i, j] of b.disparos) {
-      this.flechas.push({ x: b.x[i], y: b.y[i], hx: b.x[j], hy: b.y[j], bando: b.bando[i], tipo: b.tipo[i], paso: b.paso });
+      const [x,y]=proyectar(b.terreno,b.x[i],b.y[i]);
+      const [hx,hy]=proyectar(b.terreno,b.x[j],b.y[j]);
+      this.flechas.push({ x,y,hx,hy, bando: b.bando[i], tipo: b.tipo[i], paso: b.paso });
     }
   }
 
   /** `alfa` va de 0 (paso anterior) a 1 (paso actual). */
-  pintar(b: Batalla, alfa: number): void {
+  pintar(b: Batalla, alfa: number, editor:boolean): void {
     const { lienzo, ctx } = this;
     const w = Math.max(1, Math.round(lienzo.clientWidth * this.densidad));
     const h = Math.round((w * b.cfg.alto) / b.cfg.ancho);
@@ -70,7 +75,7 @@ export class Dibujo {
       lienzo.height = h;
     }
     const escala = w / b.cfg.ancho;
-    this.pintarTerreno(b.terreno, escala);
+    this.pintarTerreno(b.terreno, escala, editor);
     const l = escala * CASILLA;
     ctx.fillStyle="#e6ffff";
     for (const {x,y,fase} of this.brillos) {
@@ -81,7 +86,7 @@ export class Dibujo {
       if (brillo>.92) ctx.fillRect((x+.1)*l,(y-.07)*l,.055*l,.2*l);
     }
     ctx.globalAlpha=1;
-    this.tropas.pintar(ctx,b,escala,alfa,this.antesX,this.antesY);
+    this.tropas.pintar(ctx,b,escala,alfa,this.antesX,this.antesY,this.relieve,this.plano);
     // Una flecha es un trazo corto que recorre el camino entre el tirador y el blanco.
     ctx.lineWidth = Math.max(1, 0.3 * escala);
     for (const f of this.flechas) {
@@ -127,15 +132,17 @@ export class Dibujo {
   }
 
   /** El terreno se dibuja una vez y se reutiliza hasta que cambia el mapa o el tamanio. */
-  private pintarTerreno(t: Terreno, e: number): void {
+  private pintarTerreno(t: Terreno, e: number, editor:boolean): void {
     const { width, height } = this.lienzo;
     const f = this.fondo;
-    if (f.terreno !== t || f.version !== t.version || f.lienzo.width !== width || f.lienzo.height !== height) {
+    if (f.editor !== editor || f.terreno !== t || f.version !== t.version || f.lienzo.width !== width || f.lienzo.height !== height) {
       f.lienzo.width = width;
       f.lienzo.height = height;
       f.terreno = t;
       f.version = t.version;
-      this.brillos = paisaje(f.lienzo.getContext("2d")!, t, e);
+      f.editor = editor;
+      this.relieve = !editor && t.alturas.some(h=>h>0) ? t : null;
+      this.brillos = paisaje(f.lienzo.getContext("2d")!, t, e, this.plano, editor);
     }
     this.ctx.drawImage(f.lienzo, 0, 0);
   }
@@ -203,9 +210,10 @@ export class Dibujo {
     ctx.textBaseline = "middle";
     const puestas: [number, number, number][] = [];
     for (const m of t.marcas) {
+      const [mx,my]=proyectar(this.relieve,m.x,m.y);
       const w = ctx.measureText(m.nombre).width + 12 * this.densidad;
-      const x = Math.min(lienzo.width - w / 2, Math.max(w / 2, m.x * e));
-      let y = Math.min(lienzo.height - alto / 2, Math.max(alto / 2, m.y * e));
+      const x = Math.min(lienzo.width - w / 2, Math.max(w / 2, mx * e));
+      let y = Math.min(lienzo.height - alto / 2, Math.max(alto / 2, my * e));
       // Si cae sobre otra etiqueta, baja una linea.
       while (puestas.some(([ox, oy, ow]) => Math.abs(ox - x) < (ow + w) / 2 && Math.abs(oy - y) < alto)) y += alto;
       puestas.push([x, y, w]);
@@ -230,14 +238,18 @@ export class Dibujo {
       ctx.lineWidth = e * .57;
       ctx.setLineDash([e*2.15,e*1.12]);
       ctx.beginPath();
-      ctx.moveTo(limite,0);
-      ctx.lineTo(limite,cfg.alto*e);
+      // El límite también sube por el terreno, como los soldados del sector.
+      for (let y=0;y<=cfg.alto;y++) {
+        const [u,v]=proyectar(this.relieve,limite/e,y);
+        ctx.lineTo(u*e,v*e);
+      }
       ctx.stroke();
       ctx.setLineDash([]);
       for (const b of d[bando]) {
         ctx.fillStyle = ctx.strokeStyle = COLORES[bando][b.tipo];
         const { mx, my } = medidas(b, cfg);
-        const caja = [(b.x - mx) * e, (b.y - my) * e, mx * 2 * e, my * 2 * e] as const;
+        const [bx,by]=proyectar(this.relieve,b.x,b.y);
+        const caja = [(bx - mx) * e, (by - my) * e, mx * 2 * e, my * 2 * e] as const;
         ctx.globalAlpha = 1;
         if (b === elegido) {
           ctx.fillStyle="#fff6cb44";
@@ -253,12 +265,13 @@ export class Dibujo {
         if (b === elegido && zona !== undefined) {
           ctx.setLineDash([6 * this.densidad, 5 * this.densidad]);
           ctx.beginPath();
-          const { x, y } = b.puesto ?? b;
+          const punto = b.puesto ?? b;
+          const [x,y]=proyectar(this.relieve,punto.x,punto.y);
           ctx.roundRect((x - mx - zona) * e, (y - my - zona) * e, (mx + zona) * 2 * e, (my + zona) * 2 * e, zona * e);
           ctx.stroke();
           ctx.setLineDash([]);
         }
-        this.icono(ICONOS[b.comportamiento], b.x * e, b.y * e, Math.min(32 * this.densidad, mx * 1.7 * e), bando, b.comportamiento === "asalto", "#fff3ca");
+        this.icono(ICONOS[b.comportamiento], bx * e, by * e, Math.min(32 * this.densidad, mx * 1.7 * e), bando, b.comportamiento === "asalto", "#fff3ca");
       }
     }
     // Las banderas van al final para que ningun batallon las tape.
@@ -270,11 +283,13 @@ export class Dibujo {
         ctx.lineWidth = 1.5 * this.densidad;
         ctx.setLineDash([3 * this.densidad, 4 * this.densidad]);
         ctx.beginPath();
-        ctx.moveTo(b.x * e, b.y * e);
-        ctx.lineTo(b.puesto.x * e, b.puesto.y * e);
+        const [bx,by]=proyectar(this.relieve,b.x,b.y);
+        const [px,py]=proyectar(this.relieve,b.puesto.x,b.puesto.y);
+        ctx.moveTo(bx * e, by * e);
+        ctx.lineTo(px * e, py * e);
         ctx.stroke();
         ctx.setLineDash([]);
-        this.icono(BANDERA, b.puesto.x * e, b.puesto.y * e, 28 * this.densidad, bando, false, COLORES[bando][b.tipo]);
+        this.icono(BANDERA, px * e, py * e, 28 * this.densidad, bando, false, COLORES[bando][b.tipo]);
       }
     }
     ctx.globalAlpha = 1;

@@ -1,3 +1,4 @@
+import { suelo, proyectar } from "./relieve.ts";
 import { panorama, retrato } from "./arte.ts";
 import { crearAzar, semillaNueva } from "./azar.ts";
 import { codificar, decodificar } from "./codigo.ts";
@@ -256,7 +257,7 @@ function ayudar(): void {
   $("estado").textContent = sinCamino.length
     ? `Atención: ${sinCamino.length === 1 ? "un batallón no tiene" : `${sinCamino.length} batallones no tienen`} camino hasta el rival (${nombres}).`
     : !creativo && !despliegue[ROJO].length ? `La IA ya desplegó. Tenés ${PRESUPUESTO} PR para armar el ejército rojo a la derecha.`
-    : modo === "tropas" ? AYUDA : "Pintá sobre el campo. Los bordes gruesos son barrancos: por ahí no se pasa.";
+    : modo === "tropas" ? AYUDA : "Pintá sobre la grilla. Los bordes gruesos son barrancos. Elegí «Mover tropas» para ver el relieve.";
 }
 
 function desplegar(): void {
@@ -405,15 +406,44 @@ function cuadro(ahora: number): void {
     }
   } else if (!repintar) return;
   repintar = false;
-  dibujo.pintar(batalla, batalla.resultado === null ? acumulado / DT : 1);
+  dibujo.pintar(batalla, batalla.resultado === null ? acumulado / DT : 1, desplegando && modo==="terreno");
   if (desplegando && modo === "terreno") dibujo.pintarGrilla(terreno, CONFIG, pincel);
   if (desplegando) dibujo.pintarMarcas(terreno, CONFIG);
   if (desplegando) dibujo.pintarDespliegue(despliegue, CONFIG, (marcando ?? bandera ?? agarre ?? elegido)?.bloque ?? null);
 }
 
-function enMapa(e: PointerEvent): [number, number] {
+function enPantalla(e: PointerEvent): [number, number] {
   const r = campo.getBoundingClientRect();
-  return [((e.clientX - r.left) / r.width) * CONFIG.ancho, ((e.clientY - r.top) / r.height) * CONFIG.alto];
+  const x=((e.clientX-r.left)/r.width)*CONFIG.ancho;
+  const y=((e.clientY-r.top)/r.height)*CONFIG.alto;
+  return [x,y];
+}
+
+function enMapa(e: PointerEvent): [number, number] {
+  const [x,y]=enPantalla(e);
+  return desplegando && modo==="terreno" ? [x,y] : suelo(terreno,x,y);
+}
+
+// La lectura exacta acompaña al puntero sin tapar la casilla ni las órdenes.
+const indicador=$("cota");
+campo.addEventListener("pointermove",e=>{
+  if (e.pointerType==="touch" || e.buttons || agarre || marcando || bandera) {
+    indicador.hidden=true;
+    return;
+  }
+  const [x,y]=enMapa(e);
+  const h=terreno.altura(x,y);
+  indicador.hidden=!h && !(desplegando && modo==="terreno");
+  if (indicador.hidden) return;
+  const texto="Altura "+h;
+  if (indicador.textContent!==texto) indicador.textContent=texto;
+  const r=campo.getBoundingClientRect();
+  const u=e.clientX-r.left, v=e.clientY-r.top;
+  indicador.style.left=(u+(u+114>r.width ? -97 : 16))+"px";
+  indicador.style.top=(v+(v>40 ? -32 : 20))+"px";
+});
+for (const evento of ["pointerdown","pointerleave","pointercancel"]) {
+  campo.addEventListener(evento,()=>indicador.hidden=true);
 }
 
 function cerrarMenu(): void {
@@ -459,8 +489,9 @@ function abrirMenu(bando: Bando, bloque: Bloque): void {
   const r = campo.getBoundingClientRect();
   const e = r.width / CONFIG.ancho;
   const { mx, my } = medidas(bloque, CONFIG);
-  const x = r.left + (bloque.x + (bando === AZUL ? mx : -mx)) * e + (bando === AZUL ? 10 : -10 - menu.offsetWidth);
-  const y = r.top + (bloque.y - my) * e;
+  const [bx,by]=proyectar(terreno,bloque.x,bloque.y);
+  const x = r.left + (bx + (bando === AZUL ? mx : -mx)) * e + (bando === AZUL ? 10 : -10 - menu.offsetWidth);
+  const y = r.top + (by - my) * e;
   const ancho = document.documentElement.clientWidth;
   menu.style.left = `${scrollX + Math.max(8, Math.min(x, ancho - menu.offsetWidth - 8))}px`;
   menu.style.top = `${scrollY + Math.max(8, Math.min(y, innerHeight - menu.offsetHeight - 8))}px`;
@@ -528,7 +559,12 @@ campo.addEventListener("pointerdown", (e) => {
   // Una bandera se agarra con un margen comodo para el dedo.
   const alcance = (20 / campo.clientWidth) * CONFIG.ancho;
   const editables = creativo ? despliegue.flat() : despliegue[ROJO];
-  const tocada = marcando?.bloque ?? editables.find((b) => b.puesto && Math.hypot(b.puesto.x - x, b.puesto.y - y) <= alcance);
+  const [u,v]=enPantalla(e);
+  const tocada = marcando?.bloque ?? editables.find((b) => {
+    if (!b.puesto) return false;
+    const [px,py]=proyectar(terreno,b.puesto.x,b.puesto.y);
+    return Math.hypot(px-u,py-v)<=alcance;
+  });
   if (tocada) {
     marcando = null;
     cerrarMenu();
@@ -537,11 +573,19 @@ campo.addEventListener("pointerdown", (e) => {
     plantar(tocada, x, y);
     return;
   }
+  // Priorizar la insignia visible incluso si la tapa de una meseta cubre el bloque.
+  let mejor = Infinity;
   for (const bando of [AZUL, ROJO] as const) {
     if (!creativo && bando === AZUL) continue;
     for (const bloque of despliegue[bando]) {
       const { mx, my } = medidas(bloque, CONFIG);
-      if (Math.abs(bloque.x - x) <= mx && Math.abs(bloque.y - y) <= my) {
+      const [bx,by]=proyectar(terreno,bloque.x,bloque.y);
+      const distancia=Math.hypot(bx-u,by-v);
+      const icono=distancia<=Math.min(mx*.85,16*CONFIG.ancho/campo.clientWidth);
+      const dentro=Math.abs(bloque.x-x)<=mx && Math.abs(bloque.y-y)<=my;
+      const prioridad=icono ? distancia : dentro ? 100+distancia : Infinity;
+      if (prioridad<mejor) {
+        mejor=prioridad;
         agarre = { bando, bloque, ox: bloque.x - x, oy: bloque.y - y, puntero: e.pointerId, desde: [e.clientX, e.clientY] };
       }
     }
@@ -647,7 +691,7 @@ const niveles = Array.from({ length: ALTURA_MAXIMA + 1 }, (_, h) => {
   const b = document.createElement("button");
   b.textContent = String(h);
   b.setAttribute("aria-label", `Altura ${h}`);
-  b.style.setProperty("--c", tonoAltura(h * 1.6));
+  b.style.setProperty("--c", tonoAltura(h));
   b.addEventListener("click", () => {
     seleccionarModo("terreno");
     tinta = { altura: h };

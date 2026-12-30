@@ -154,3 +154,11 @@ button:active:not(:disabled){transform:translateY(1px)}
   .paleta button,#tropas-rojo button,.parte>div{font-size:13px;grid-template-columns:32px 1fr;column-gap:4px}
   #fuerzas canvas{width:17px}
 }
+
+#cota{
+  position:absolute;z-index:2;pointer-events:none;white-space:nowrap;
+  font:600 13px/1.25 system-ui,sans-serif;color:#fff8da;
+  background:#061522ed;border:1px solid #ffd569;border-radius:4px;
+  padding:4px 8px;box-shadow:0 2px 5px #0008;
+}
+#cota::before{content:"▲";color:#ffda67;margin-right:5px;font-size:11px}

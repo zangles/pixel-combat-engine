@@ -1,9 +1,10 @@
 import { crearAzar } from "./azar.ts";
 import { materiales, sprites, lienzo } from "./arte.ts";
-import { BOSQUE, CASILLA, RIO, SUELO, type Terreno } from "./terreno.ts";
+import { elevar, DX, DY, type Punto } from "./relieve.ts";
+import { ALTURA_MAXIMA, BOSQUE, CASILLA, RIO, SUELO, type Terreno } from "./terreno.ts";
 
 type Contexto = CanvasRenderingContext2D;
-type Punto = [number, number];
+type Frente = { perfil: Punto[]; luz: number; base: number; cima: number };
 type Paso = { x: number; y: number; ancho: number; alto: number };
 
 // Busca cada corte en un cauce vertical, incluso con dos ríos en un mapa simétrico.
@@ -38,11 +39,13 @@ function puentes(t: Terreno): Paso[] {
 
 // Interpola el contorno entre centros de casilla. Devuelve una máscara continua
 // y los segmentos de orilla por separado para aplicar relieve sin marcar la grilla.
-function forma(t: Terreno, dentro: (i:number)=>boolean) {
+function forma(t: Terreno, dentro: (i:number)=>boolean, nivel=0) {
+  const caras:Frente[] = [];
+  const punto = ([x,y]:Punto) => elevar(x,y,nivel);
   const area = new Path2D(), borde = new Path2D();
   const tramos: [Punto,Punto][] = [];
   const azar=crearAzar("contornos");
-  const valor = (x:number,y:number) => dentro(
+  const valor = (x:number,y:number) => !(nivel && (x>=t.columnas || y>=t.filas)) && dentro(
     Math.max(0,Math.min(t.filas-1,y))*t.columnas + Math.max(0,Math.min(t.columnas-1,x)));
   for (let y=0;y<=t.filas;y++) for (let x=0;x<=t.columnas;x++) {
     const v = [valor(x-1,y-1),valor(x,y-1),valor(x,y),valor(x-1,y)];
@@ -52,7 +55,8 @@ function forma(t: Terreno, dentro: (i:number)=>boolean) {
     // En diagonales se mantienen las dos islas separadas.
     const inicio = v.indexOf(false);
     if (inicio === -1) {
-      area.rect(x-.5,y-.5,1,1);
+      const [x0,y0]=punto(esquinas[0]), [x1,y1]=punto(esquinas[2]);
+      area.rect(x0,y0,x1-x0,y1-y0);
       continue;
     }
     let entrada:Punto = [0,0];
@@ -60,33 +64,48 @@ function forma(t: Terreno, dentro: (i:number)=>boolean) {
       const k = (inicio+j)%4;
       if (!v[k] && v[(k+1)%4]) {
         entrada = medios[k];
-        area.moveTo(...entrada);
+        area.moveTo(...punto(entrada));
       }
       if (v[k]) {
-        area.lineTo(...esquinas[k]);
+        area.lineTo(...punto(esquinas[k]));
         if (!v[(k+1)%4]) {
           const salida=medios[k];
-          borde.moveTo(...entrada);
+          borde.moveTo(...punto(entrada));
+          const perfil:Punto[]=[entrada];
           const dx=salida[0]-entrada[0], dy=salida[1]-entrada[1];
           for (let n=1;n<=6;n++) {
-            const ruido=n===6 ? 0 : (azar()-.5)*.26;
+            // Misma grieta entre dos cornisas de un mismo barranco.
+            const semilla=Math.imul(92821*entrada[0]+743*entrada[1]+97*n,1597334677)>>>0;
+            const ruido=n===6 ? 0 : nivel ? (semilla/2**32-.5)*.14 : (azar()-.5)*.26;
             const x=entrada[0]+n*dx/6-dy*ruido;
             const y=entrada[1]+n*dy/6+dx*ruido;
-            area.lineTo(x,y);
-            borde.lineTo(x,y);
+            perfil.push([x,y]);
+            const p=punto([x,y]);
+            borde.lineTo(...p);
           }
+          if (nivel && dx*DY-dy*DX>0) {
+            // Si varias cotas comparten arista, es una sola pared de roca.
+            let base=0, cima=ALTURA_MAXIMA;
+            for (const [u,v] of esquinas) {
+              const altura=u>=t.columnas || v>=t.filas ? 0 : t.altura(u*CASILLA,v*CASILLA);
+              if (altura<nivel) base=Math.max(base,altura);
+              else cima=Math.min(cima,altura);
+            }
+            caras.push({perfil,luz:dx+dy*.45,base,cima});
+          }
+          for (let n=perfil.length-1;n>=0;n--) area.lineTo(...punto(perfil[n]));
           area.closePath();
           tramos.push([entrada,salida]);
         }
       }
     }
   }
-  return {area,borde,tramos};
+  return {area,borde,tramos,caras};
 }
 
 export type Brillo = { x:number; y:number; fase:number };
 
-export function paisaje(ctx:Contexto, t:Terreno, e:number): Brillo[] {
+export function paisaje(ctx:Contexto, t:Terreno, e:number, plano:HTMLCanvasElement, editor:boolean): Brillo[] {
   const l = CASILLA * e;
   const azar = crearAzar("Valdepuente","ornamentos");
   const w = t.columnas, h = t.filas;
@@ -135,24 +154,6 @@ export function paisaje(ctx:Contexto, t:Terreno, e:number): Brillo[] {
     ctx.fillStyle = luz;
     ctx.fillRect(x-r,y-r,r*2,r*2);
   }
-  for (let nivel=1;nivel<=5;nivel++) {
-    if (!t.alturas.some(a=>a>=nivel)) break;
-    const {area,borde,tramos} = forma(t,i=>t.alturas[i]>=nivel);
-    trazar(borde,"#23300730",.82,.21);
-    trazar(borde,"#2e250c80",.36,.19);
-    trazar(borde,piedra,.32,.09);
-    ctx.fillStyle = "#ffdb5426";
-    ctx.fill(area);
-    trazar(borde,"#eef976bd",.09,-.05);
-    for (const [[x,y],[u,v]] of tramos) {
-      const i=t.indice((x+u)*2,(y+v)*2);
-      if (t.casillas[i]===RIO) continue;
-      const fuerte = [[0,1],[0,-1],[1,0],[-1,0]].some(([dx,dy]) =>
-        Math.abs(t.alturas[i]-t.altura((x+u)*2+dx*4,(y+v)*2+dy*4))>2);
-      if (fuerte || azar()<.41) poner(13,x,y+.04,fuerte ? 1.55 : .47+azar()*.8);
-    }
-  }
-
   for (const p of pasos) {
     const ruta = new Path2D();
     for (let j=0;j<=w*4;j++) {
@@ -176,11 +177,107 @@ export function paisaje(ctx:Contexto, t:Terreno, e:number): Brillo[] {
     if (k<.77) poner(13,x,y,.62+azar()*.98);
     else if (k<.98) poner(14,(x+u)/2,(y+v)/2,.45+azar()*.55);
   }
-  const bosque = forma(t,i=>t.casillas[i]===BOSQUE);
+  for (const p of pasos) {
+    // Bajo el arco continúa el agua. La calzada coincide con las filas transitables.
+    const ancho = p.ancho+2.25, alto = p.alto+1.05;
+    ctx.fillStyle=agua;
+    ctx.fillRect(p.x-p.ancho*.42,p.y-p.alto/2-.12,p.ancho*.84,p.alto+.24);
+    sombra(p.x,p.y+.36,ancho*.53,alto*.44,"#03192370");
+    poner(15,p.x,p.y,ancho,alto);
+    if (p.alto>=2) for (const lado of [-1,1]) {
+      poner(lado<0?8:9,p.x+lado*ancho*.425,p.y+.12,1.07);
+    }
+  }
+
+  // El llano se conserva para ver el paso por detrás de las cimas.
+  const niveles = Math.min(ALTURA_MAXIMA, t.alturas.reduce((a,b)=>Math.max(a,b),0));
+  if (niveles && !editor) {
+    plano.width=ctx.canvas.width;
+    plano.height=ctx.canvas.height;
+    plano.getContext("2d")!.drawImage(ctx.canvas,0,0);
+  }
+  const tonos = ["transparent","#aad84538","#d7e94c57","#ffdb4980","#ffbc4488","#ff9d388a"];
+  for (let z=1;z<=niveles;z++) {
+    if (editor && !t.alturas.includes(z)) continue;
+    if (editor) {
+      ctx.fillStyle=tonos[z];
+      ctx.fill(forma(t,i=>t.alturas[i]===z).area);
+      continue;
+    }
+    const {area,borde,caras} = forma(t,i=>t.alturas[i]>=z,z);
+    // La sombra cae al pie de cada escalón, sobre el nivel anterior.
+    ctx.save();
+    ctx.translate(DX+.11,DY+.14);
+    trazar(borde,"#12180c28",.69);
+    trazar(borde,"#12120655",.34);
+    ctx.fillStyle="#14170357";
+    ctx.fill(area);
+    ctx.restore();
+
+    // La pared une ambas cotas siguiendo el mismo perfil irregular. Dibujarla
+    // en un solo trazado evita juntas claras entre dos segmentos contiguos.
+    const roca = new Path2D();
+    const sombras = new Path2D();
+    const grietas = new Path2D();
+    const pies = new Path2D();
+    const hierba = new Path2D();
+    const detritos:Punto[]=[];
+    const musgo=crearAzar("cornisa",String(z));
+    for (const {perfil,luz,base,cima} of caras) {
+      const cara = new Path2D();
+      const alto = perfil.map(([x,y])=>elevar(x,y,z));
+      const bajo = perfil.map(([x,y])=>elevar(x,y,base));
+      if (z===cima && cima-base>1 && musgo()<.28) detritos.push(bajo[3]);
+      cara.moveTo(...alto[0]);
+      for (const p of alto) cara.lineTo(...p);
+      pies.moveTo(...bajo[0]);
+      for (const p of bajo) pies.lineTo(...p);
+      for (let k=bajo.length-1;k>=0;k--) cara.lineTo(...bajo[k]);
+      cara.closePath();
+      roca.addPath(cara);
+      if (luz<.5) sombras.addPath(cara);
+      if (cima-base===1) hierba.addPath(cara);
+      grietas.moveTo(...alto[0]);
+      grietas.lineTo(...bajo[0]);
+    }
+    trazar(pies,"#241c14",.08);
+    ctx.fillStyle=piedra;
+    ctx.fill(roca);
+    ctx.fillStyle="#75801c85";
+    ctx.fill(hierba);
+    ctx.fillStyle="#2b19315c";
+    ctx.fill(sombras);
+    trazar(grietas,"#231317a0",.065);
+    trazar(pies,"#2e202071",.08);
+    // Tapa de césped y delgado borde de tierra bajo el pasto.
+    trazar(borde,"#37260e",.14,.045);
+    trazar(borde,"#6f7212",.1,.015);
+    ctx.save();
+    ctx.clip(area);
+    ctx.drawImage(plano,-DX*z,-DY*z,w,h);
+    ctx.fillStyle=tonos[z];
+    ctx.fillRect(0,0,w,h);
+    trazar(borde,"#a0b928a3",.35);
+    trazar(borde,"#fff993de",.135);
+    ctx.restore();
+    for (const [x,y] of detritos) poner(13,x,y,.47+musgo()*.45);
+    // Motas de pasto que rompen el filo uniforme de la cornisa.
+    for (const {perfil,cima} of caras) {
+      if (cima!==z) continue;
+      for (let k=0;k<5;k++) {
+        const [x,y]=elevar(...perfil[k],z);
+        ctx.fillStyle=["#698517","#acb92b","#e4e657","#faff9c"][Math.floor(musgo()*4)];
+        ctx.fillRect(x-.075,y-musgo()*.12,.08+musgo()*.14,.08+musgo()*.14);
+      }
+    }
+  }
+  const nivelDe = (i:number) => editor ? 0 : t.alturas[i];
   ctx.fillStyle="#1b4209a8";
-  ctx.fill(bosque.area);
+  for (let z=0;z<=(editor ? 0 : niveles);z++) {
+    ctx.fill(forma(t,i=>t.casillas[i]===BOSQUE && nivelDe(i)===z,z).area);
+  }
   for (let i=0;i<t.casillas.length;i++) {
-    const x=i%w+.18+azar()*.64, y=Math.floor(i/w)+.18+azar()*.64;
+    const [x,y]=elevar(i%w+.18+azar()*.64,Math.floor(i/w)+.18+azar()*.64,nivelDe(i));
     if (t.casillas[i]===RIO) {
       destellos.push({x,y,fase:azar()*7});
       if (azar()<.055) {
@@ -197,22 +294,10 @@ export function paisaje(ctx:Contexto, t:Terreno, e:number): Brillo[] {
       } else if (k<.056) poner(13,x,y,.61+azar()*.94);
     }
   }
-  for (const p of pasos) {
-    // Bajo el arco continúa el agua. La calzada coincide con las filas transitables.
-    const ancho = p.ancho+2.25, alto = p.alto+1.05;
-    ctx.fillStyle=agua;
-    ctx.fillRect(p.x-p.ancho*.42,p.y-p.alto/2-.12,p.ancho*.84,p.alto+.24);
-    sombra(p.x,p.y+.36,ancho*.53,alto*.44,"#03192370");
-    poner(15,p.x,p.y,ancho,alto);
-    if (p.alto>=2) for (const lado of [-1,1]) {
-      poner(lado<0?8:9,p.x+lado*ancho*.425,p.y+.12,1.07);
-    }
-  }
-
   // Copas a distintas escalas, en orden de profundidad. El sotobosque delimita la zona lenta.
   for (let i=0;i<t.casillas.length;i++) {
     if (t.casillas[i]!==BOSQUE) continue;
-    const x=i%w+.5+(azar()-.5)*.48, y=Math.floor(i/w)+.52+azar()*.35;
+    const [x,y]=elevar(i%w+.5+(azar()-.5)*.48,Math.floor(i/w)+.52+azar()*.35,nivelDe(i));
     const tam=1.74+azar()*1.55;
     sombra(x+.17,y,tam*.52,tam*.2);
     poner(12,x,y-tam*.37,tam);

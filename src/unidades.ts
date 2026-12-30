@@ -25,5 +25,5 @@ export const VISTA_TERRENO: Record<TipoTerreno, { nombre: string; efecto: string
 };
 export const BANDERA = "M7 21V4H18L15 8L18 12H7";
 
-/** Velo claro que se suma sobre el color de la casilla segun su altura. */
-export const tonoAltura = (h: number): string => `rgba(226, 200, 160, ${h * 0.085})`;
+/** Colores de las seis cotas en el selector de altura. */
+export const tonoAltura = (h:number):string => ["#667f1f","#91af2c","#bdbe36","#dcb23a","#d18b29","#c56621"][h];

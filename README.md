@@ -12,6 +12,12 @@ La simulación conserva sus reglas. El paisaje se genera a partir de las casilla
 - `src/paisaje.ts` crea el fondo de cada mapa y `src/tropas.ts` dibuja las miniaturas durante la batalla.
 - `src/corte.css` define los paneles y controles. `build.mjs` integra estilos, motor e imágenes en el archivo final.
 
+## Relieve
+
+En **Mover tropas** y en combate, las mesetas tienen paredes proporcionales al desnivel. La pared se vuelve translúcida cerca de soldados que pasan por detrás. Pasá el cursor por la cima para leer su altura. En **Pintar terreno** se muestra la proyección plana con colores y números para que el pincel coincida con las casillas. La lógica del combate usa las alturas originales.
+
+[Ejemplo con una cresta de nivel 5 y dos terrazas de niveles 2 y 3](capturas/relieve.png)
+
 ## Compilar y probar
 
     npm install
@@ -24,6 +30,7 @@ La simulación conserva sus reglas. El paisaje se genera a partir de las casilla
     npm run terreno-arqueros -- --codigos curva4   # códigos para repetir el paso con curva en el navegador
     npm run composiciones -- ejercitos 6   # seis batallones por bando en creativo (o "conductas")
     npm run precios -- final 2   # torneo de ocho ejércitos con hasta 100 PR, dos semillas por mapa
+    node test/relieve.ts # proyección y lectura de cotas en pantalla
     npm run alturas    # comprueba las reglas de altura
     npm run esquinas   # comprueba los pasos diagonales, empujones y golpes entre barrancos
     npm run posicion   # comprueba que las tropas esperen a llegar al puesto antes de atacar

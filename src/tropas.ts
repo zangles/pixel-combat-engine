@@ -1,3 +1,4 @@
+import type { Arco } from "./puentes.ts";
 import { cota, elevar, proyectar, tapado } from "./relieve.ts";
 import { CASILLA, type Terreno } from "./terreno.ts";
 import { lienzo, sprites } from "./arte.ts";
@@ -107,6 +108,32 @@ export class Tropas {
       return true;
     });
     this.orden.sort((i,j)=>b.y[i]-b.y[j]);
+  }
+
+  /** El frente se pinta por delante del río. Cada soldado que pasa detrás
+   * abre una ventana suave, sin borrar la piedra del resto del puente. */
+  pintarArcos(ctx:Contexto, arcos:Arco[], e:number) {
+    const radio=e*3;
+    for (const {x,y,frente,velo} of arcos) {
+      let g:Contexto|null=null;
+      for (const i of this.orden) {
+        const u=this.px[i]*e-x, v=this.py[i]*e-y;
+        if (u< -e || u>frente.width+e || v< -e || v>frente.height+e*2) continue;
+        if (!g) {
+          g=velo.getContext("2d")!;
+          g.globalCompositeOperation="copy";
+          g.drawImage(frente,0,0);
+          g.globalCompositeOperation="destination-out";
+        }
+        g.drawImage(this.mascara,u-radio,v-radio-e*.35,radio*2,radio*2);
+      }
+      if (g) {
+        ctx.globalAlpha=.21;
+        ctx.drawImage(frente,x,y);
+        ctx.globalAlpha=1;
+        ctx.drawImage(velo,x,y);
+      } else ctx.drawImage(frente,x,y);
+    }
   }
 
   pintar(ctx:Contexto, b:Batalla, e:number, alfa:number, anteriorX:Float64Array, anteriorY:Float64Array, t:Terreno|null, plano:HTMLCanvasElement) {

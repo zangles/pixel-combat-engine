@@ -179,7 +179,10 @@ function aplicar(t: Terreno, e: Efecto, nivel: number, rojo: boolean, azar: Azar
         suma += c + 0.5;
         casillas++;
       });
-      if (casillas) lugar.c = suma / casillas;
+      if (casillas) {
+        t.rectificarPuentes(true);
+        lugar.c = suma / casillas;
+      }
       break;
     }
   }

@@ -6,13 +6,17 @@ La primera vez aparece Valdepuente (semilla 418404) con una formación roja edit
 
 [Despliegue](capturas/despliegue.png) · [Combate](capturas/combate.png)
 
-La simulación conserva sus reglas. El paisaje se genera a partir de las casillas. Las copas pueden sobresalir de los bosques y los adornos del borde no frenan a los soldados. Los puentes ocupan solo las casillas que el generador, el edificio Puente o el pincel Puente marcan como tales. Su ancho es el del mapa. El pincel Suelo y los caminos dejan tierra al cruzar un río. Tanto la tierra como los puentes permiten avanzar a velocidad normal. En mapas y códigos antiguos, los pasos guardados como tierra siguen siendo tierra. Para ver la grilla exacta elegí **Modo creativo** y **Pintar terreno**.
+La simulación conserva sus reglas. El paisaje se genera a partir de las casillas. Las copas pueden sobresalir de los bosques y los adornos del borde no frenan a los soldados. El generador, el edificio **Puente** y el pincel **Puente** crean calzadas rectangulares. El pincel **Suelo** y los caminos dejan tierra al cruzar un río. Tanto la tierra como los puentes permiten avanzar a velocidad normal.
+
+En **Modo creativo**, elegí **Pintar terreno** y **Puente**. Arrastrá desde una esquina hasta la opuesta para definir la calzada. Al volver a **Mover tropas** aparece el arco de piedra sobre el agua que tiene delante. Esas casillas siguen siendo río y frenan a las tropas. La piedra se vuelve translúcida alrededor de los soldados que pasan por debajo.
+
+Al cargar un puente antiguo con escalones, se completan las esquinas si son de tierra. Si hay agua o bosque en el medio, se conserva el mayor rectángulo de piedra y el resto de las losas pasa a tierra. Los pasos guardados como tierra siguen siendo tierra.
 
 - `src/arte/` contiene las láminas de figuras, paisajes y texturas. `src/arte.ts` define los recortes.
 - `src/paisaje.ts` crea el fondo de cada mapa y `src/tropas.ts` dibuja las miniaturas durante la batalla.
 - `src/corte.css` define los paneles y controles. `build.mjs` integra estilos, motor e imágenes en el archivo final.
 
-[Prueba visual de cruces](capturas/puentes.png). De arriba abajo se ven un estrechamiento del río, un paso de tierra y tres puentes de 1, 3 y 5 filas. Es un escenario de prueba armado a mano.
+[Prueba visual de cruces](capturas/puentes.png). De arriba abajo se ven un estrechamiento del río, un paso de tierra y tres puentes de 1, 3 y 5 filas. En el puente del medio hay una fila de infantería sobre la calzada y otra en el río. Es un escenario de prueba armado a mano.
 
 ## Relieve
 

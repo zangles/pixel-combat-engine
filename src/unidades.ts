@@ -21,7 +21,7 @@ export const ICONOS: Record<IdComportamiento, string> = {
 export const VISTA_TERRENO: Record<TipoTerreno, { nombre: string; efecto: string; color: string; detalle: string }> = {
   0: { nombre: "Suelo", efecto: "Tierra firme. Si la pintás sobre el río, queda un paso de tierra.", color: "#859b27", detalle: "#a5b843" },
   1: { nombre: "Río", efecto: "Frena mucho a todos, menos a los magos.", color: "#007887", detalle: "#25c8d3" },
-  3: { nombre: "Puente", efecto: "Cruce de piedra a velocidad normal. Pintá su ancho exacto y usá Suelo para quitarlo.", color: "#957354", detalle: "#e8c79a" },
+  3: { nombre: "Puente", efecto: "Arrastrá de una esquina a la opuesta para trazar el puente. La calzada es seca. El agua bajo el arco frena a las tropas.", color: "#957354", detalle: "#e8c79a" },
   2: { nombre: "Bosque", efecto: "Frena un poco a pie y casi detiene a la caballería. Las flechas no atraviesan más de dos casillas.", color: "#1f3018", detalle: "#3a5a2b" },
 };
 export const BANDERA = "M7 21V4H18L15 8L18 12H7";

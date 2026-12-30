@@ -166,6 +166,7 @@ const PASOS: Record<string, Paso> = {
         if (t.casillas[i] === RIO && Math.abs(f + 0.5 - p) < 1.6) t.casillas[i] = PUENTE;
       });
     }
+    t.rectificarPuentes(true);
   },
   bosques: (t, r, azar) => {
     const cuantas = Math.round((entre(azar, r.bosque) / 100) * t.casillas.length);
@@ -233,6 +234,7 @@ function generarBase(ancho: number, alto: number, pedido: Pedido): Terreno {
         }
       });
     }
+    t.rectificarPuentes(true);
     if (esJugable(t)) return t;
     if (k === INTENTOS) {
       // Ultimo recurso: limar los desniveles hasta que se pueda pasar.

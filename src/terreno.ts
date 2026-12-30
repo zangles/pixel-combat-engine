@@ -51,6 +51,14 @@ export interface Marca {
 export const ritmoEn = (t: TipoTerreno, tipo: Tipo, dominio = 0): number =>
   dominio === 0 ? VELOCIDAD[t][tipo] : Math.max(0.05, 1 - (1 - VELOCIDAD[t][tipo]) * (1 - dominio));
 
+/** Planta transitable, en casillas. El arco no forma parte de esta superficie. */
+export interface Puente {
+  x: number;
+  y: number;
+  largo: number;
+  ancho: number;
+}
+
 export class Terreno {
   readonly columnas: number;
   readonly filas: number;
@@ -160,12 +168,100 @@ export class Terreno {
     this.version++;
   }
 
+  /** Sólo se agrupan celdas marcadas explícitamente. Nunca se infiere un puente por la forma del río. */
+  private gruposPuente() {
+    const vistos = new Uint8Array(this.casillas.length);
+    const plantas: { planta: Puente; indices: number[] }[] = [];
+    const w = this.columnas;
+    for (let i=0; i<this.casillas.length; i++) {
+      if (this.casillas[i]!==PUENTE || vistos[i]) continue;
+      let x=i%w, fin=x, y=Math.floor(i/w), sur=y;
+      const cola = [i];
+      vistos[i]=1;
+      for (const j of cola) {
+        const c=j%w, f=Math.floor(j/w);
+        x=Math.min(x,c);
+        fin=Math.max(fin,c);
+        sur=Math.max(sur,f);
+        for (const k of [j-w,j+w,c>0 ? j-1 : -1,c<w-1 ? j+1 : -1]) {
+          if (this.casillas[k]!==PUENTE || vistos[k]) continue;
+          vistos[k]=1;
+          cola.push(k);
+        }
+      }
+      plantas.push({planta:{x,y,largo:fin-x+1,ancho:sur-y+1}, indices:cola});
+    }
+    return plantas;
+  }
+
+  puentes(): Puente[] {
+    return this.gruposPuente()
+      .filter(({planta,indices})=>planta.largo*planta.ancho===indices.length)
+      .map(({planta})=>planta);
+  }
+
+  /** Al generar, completar las esquinas sobre tierra firme. Si el jugador recorta
+   * un puente o hay agua intermedia, conservar sólo el mayor rectángulo intacto.
+   * Las losas sobrantes pasan a tierra, sin alterar su velocidad. */
+  rectificarPuentes(completar: boolean): void {
+    if (!this.casillas.includes(PUENTE)) return;
+    const w=this.columnas;
+    let extendido = false;
+    for (const {planta:p,indices} of this.gruposPuente()) {
+      if (indices.length===p.largo*p.ancho) continue;
+      const grupo=new Set(indices);
+      const fin=p.x+p.largo, sur=p.y+p.ancho;
+      let firme=true;
+      for (let f=p.y; f<sur; f++) for (let c=p.x; c<fin; c++) {
+        const tipo=this.casillas[f*w+c];
+        if (!grupo.has(f*w+c) && tipo!==SUELO) firme=false;
+      }
+      this.version++;
+      if (completar && firme) {
+        extendido = true;
+        for (let f=p.y; f<sur; f++) this.casillas.fill(PUENTE,f*w+p.x,f*w+fin);
+        continue;
+      }
+      let mejor:Puente={x:0,y:0,largo:0,ancho:0};
+      for (let y=p.y; y<sur; y++) {
+        const libres=new Uint8Array(p.largo).fill(1);
+        for (let f=y; f<sur; f++) {
+          let inicio=p.x;
+          for (let c=p.x; c<fin; c++) {
+            if (!grupo.has(f*w+c)) libres[c-p.x]=0;
+            if (!libres[c-p.x]) inicio=c+1;
+            const largo=c-inicio+1, ancho=f-y+1;
+            if (largo*ancho>mejor.largo*mejor.ancho) mejor={x:inicio,y,largo,ancho};
+          }
+        }
+      }
+      for (let f=p.y; f<sur; f++) for (let c=p.x; c<fin; c++) {
+        if (c>=mejor.x && c<mejor.x+mejor.largo && f>=mejor.y && f<mejor.y+mejor.ancho) continue;
+        if (grupo.has(f*w+c)) this.casillas[f*w+c]=SUELO;
+      }
+    }
+    // Al completar esquinas se pueden tocar dos puentes antes separados.
+    if (extendido) this.rectificarPuentes(false);
+  }
+
+  /** El pincel de puente se arrastra de una esquina a la opuesta. */
+  pintarPuente(x0:number,y0:number,x1:number,y1:number):void {
+    const w=this.columnas;
+    const a=this.indice(Math.min(x0,x1),Math.min(y0,y1));
+    const b=this.indice(Math.max(x0,x1),Math.max(y0,y1));
+    for (let f=Math.floor(a/w);f<=Math.floor(b/w);f++) this.casillas.fill(PUENTE,f*w+a%w,f*w+b%w+1);
+    this.rectificarPuentes(false);
+    this.version++;
+  }
+
   /** Pinta un circulo de casillas alrededor de un punto del mapa. */
   pintar(x: number, y: number, radio: number, t: TipoTerreno): void {
+    if (t===PUENTE) return this.pintarPuente(x,y,x,y);
     for (let f = 0; f < this.filas; f++) for (let c = 0; c < this.columnas; c++) {
       if (largo((c + 0.5) * CASILLA - x, (f + 0.5) * CASILLA - y) <= radio) this.casillas[f * this.columnas + c] = t;
     }
     if (x >= 0 && y >= 0 && x < this.columnas * CASILLA && y < this.filas * CASILLA) this.casillas[this.indice(x, y)] = t;
+    this.rectificarPuentes(false);
     this.version++;
   }
 }
@@ -178,8 +274,9 @@ export const MAPAS: Record<string, (ancho: number, alto: number) => Terreno> = {
     for (let f = 0; f < t.filas; f++) {
       const puente = Math.abs(f + 0.5 - t.filas / 2) < 2;
       const medioAncho = 2.2 + 0.9 * Math.sin(f * 0.9);
-      for (let c = 0; c < t.columnas; c++) if (!puente && Math.abs(c + 0.5 - t.columnas / 2) < medioAncho) t.casillas[f * t.columnas + c] = RIO;
+      for (let c = 0; c < t.columnas; c++) if (Math.abs(c + 0.5 - t.columnas / 2) < medioAncho) t.casillas[f * t.columnas + c] = puente ? PUENTE : RIO;
     }
+    t.rectificarPuentes(true);
     for (const g of [0, 1]) t.pintar(g ? ancho - 70 : 70, 20, 12, BOSQUE);
     return t;
   },

@@ -1,3 +1,4 @@
+import type { Arco } from "./puentes.ts";
 import { proyectar } from "./relieve.ts";
 import { sprites } from "./arte.ts";
 import { paisaje, type Brillo } from "./paisaje.ts";
@@ -18,6 +19,7 @@ export class Dibujo {
   private readonly ctx: CanvasRenderingContext2D;
   private readonly lienzo: HTMLCanvasElement;
   private readonly tropas = new Tropas();
+  private arcos: Arco[] = [];
   private brillos: Brillo[] = [];
   private flechas: { x: number; y: number; hx: number; hy: number; bando: number; tipo: number; paso: number }[] = [];
   private relieve: Terreno|null = null;
@@ -87,6 +89,7 @@ export class Dibujo {
     }
     ctx.globalAlpha=1;
     this.tropas.pintar(ctx,b,escala,alfa,this.antesX,this.antesY,this.relieve,this.plano);
+    this.tropas.pintarArcos(ctx,this.arcos,escala);
     // Una flecha es un trazo corto que recorre el camino entre el tirador y el blanco.
     ctx.lineWidth = Math.max(1, 0.3 * escala);
     for (const f of this.flechas) {
@@ -142,7 +145,9 @@ export class Dibujo {
       f.version = t.version;
       f.editor = editor;
       this.relieve = !editor && t.alturas.some(h=>h>0) ? t : null;
-      this.brillos = paisaje(f.lienzo.getContext("2d")!, t, e, this.plano, editor);
+      const mapa = paisaje(f.lienzo.getContext("2d")!, t, e, this.plano, editor);
+      this.brillos=mapa.destellos;
+      this.arcos=mapa.arcos;
     }
     this.ctx.drawImage(f.lienzo, 0, 0);
   }
@@ -196,7 +201,10 @@ export class Dibujo {
     ctx.strokeStyle = "#fff";
     ctx.lineWidth = 1.5 * this.densidad;
     ctx.beginPath();
-    ctx.arc(pincel.x * e, pincel.y * e, pincel.radio * e, 0, 7);
+    if (pincel.radio === 0) {
+      const i = t.indice(pincel.x, pincel.y);
+      ctx.rect((i % t.columnas) * l, Math.floor(i / t.columnas) * l, l, l);
+    } else ctx.arc(pincel.x * e, pincel.y * e, pincel.radio * e, 0, 7);
     ctx.stroke();
   }
 

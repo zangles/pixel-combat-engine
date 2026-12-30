@@ -10,7 +10,7 @@ import { generarEncuentro } from "./encuentro.ts";
 import { generarConEdificios, RASGOS, recetaDe, ZONAS, type Pedido, type Rasgo } from "./generador.ts";
 import { AZUL, Batalla, CONFIG, DT, ROJO, type Bando, TIPOS, VERSION_MOTOR, type Bloque, type Despliegue, type Tipo } from "./motor.ts";
 import { agrupar, ATRIBUTOS, IDS_ATRIBUTOS, leerModificadores, type FichaAtributo, type IdAtributo, type Modificador } from "./modificadores.ts";
-import { ALTURA_MAXIMA, SUELO, Terreno, TERRENOS, type TipoTerreno } from "./terreno.ts";
+import { ALTURA_MAXIMA, PUENTE, SUELO, Terreno, TERRENOS, type TipoTerreno } from "./terreno.ts";
 import { COLORES, ICONOS, NOMBRES, tonoAltura, VISTA_TERRENO } from "./unidades.ts";
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -59,8 +59,8 @@ let tinta: { tipo: TipoTerreno } | { altura: number } = { tipo: 1 };
 let suave = true;
 let radio = 6;
 let espejar = false;
-/** Ultimo punto pintado, mientras se arrastra el pincel. */
-let trazo: { puntero: number; x: number; y: number } | null = null;
+/** Para el puente se conserva la primera esquina y el mapa al iniciar el trazo. */
+let trazo: { puntero: number; x: number; y: number; base?: Uint8Array } | null = null;
 let pincel: { x: number; y: number; radio: number } | null = null;
 let batalla: Batalla;
 let desplegando = true;
@@ -126,6 +126,7 @@ function leerTerreno(tipos: string, guardadas: string | null, marcas: unknown): 
     const alturas = guardadas ? Uint8Array.from(guardadas, Number) : undefined;
     if (!casillas.every((c) => (TERRENOS as readonly number[]).includes(c)) || alturas?.some((h) => h > ALTURA_MAXIMA)) return null;
     const t = new Terreno(CONFIG.ancho, CONFIG.alto, casillas, alturas);
+    t.rectificarPuentes(true);
     if (Array.isArray(marcas)) t.marcas = marcas.filter((m) => (m.bando === 0 || m.bando === 1) && Number.isFinite(m.x) && Number.isFinite(m.y));
     return t;
   } catch {
@@ -552,7 +553,7 @@ campo.addEventListener("pointerdown", (e) => {
   if (!desplegando || agarre) return;
   const [x, y] = enMapa(e);
   if (modo === "terreno") {
-    trazo ??= { puntero: e.pointerId, x, y };
+    trazo ??= { puntero: e.pointerId, x, y, base: "tipo" in tinta && tinta.tipo===PUENTE ? terreno.casillas.slice() : undefined };
     campo.setPointerCapture(e.pointerId);
     pintar(e);
     return;
@@ -662,7 +663,7 @@ campo.addEventListener("pointermove", (e) => {
   if (enMano) return plantar(enMano.bloque, ...enMapa(e));
   if (!desplegando || modo !== "terreno") return;
   const [x, y] = enMapa(e);
-  pincel = { x, y, radio };
+  pincel = { x, y, radio: "tipo" in tinta && tinta.tipo === PUENTE ? 0 : radio };
   pintar(e);
 });
 campo.addEventListener("pointerleave", () => (pincel = null));
@@ -671,6 +672,12 @@ campo.addEventListener("pointerleave", () => (pincel = null));
 function pintar(e: PointerEvent): void {
   if (trazo?.puntero !== e.pointerId) return;
   const [x, y] = enMapa(e);
+  if (trazo.base) {
+    terreno.casillas.set(trazo.base);
+    terreno.pintarPuente(trazo.x,trazo.y,x,y);
+    if (espejar) terreno.pintarPuente(CONFIG.ancho-trazo.x,trazo.y,CONFIG.ancho-x,y);
+    return;
+  }
   const n = Math.max(1, Math.ceil(Math.hypot(x - trazo.x, y - trazo.y) / 2));
   for (let k = 1; k <= n; k++) {
     const px = trazo.x + ((x - trazo.x) * k) / n;
@@ -688,6 +695,7 @@ function elegirUno(botones: Iterable<HTMLElement>, elegido: HTMLElement): void {
   for (const b of botones) b.setAttribute("aria-pressed", String(b === elegido));
 }
 
+const radios = [...document.querySelectorAll<HTMLButtonElement>("[data-radio]")];
 const niveles = Array.from({ length: ALTURA_MAXIMA + 1 }, (_, h) => {
   const b = document.createElement("button");
   b.textContent = String(h);
@@ -696,6 +704,7 @@ const niveles = Array.from({ length: ALTURA_MAXIMA + 1 }, (_, h) => {
   b.addEventListener("click", () => {
     seleccionarModo("terreno");
     tinta = { altura: h };
+    for (const r of radios) r.disabled = false;
     elegirUno([...pinceles, ...niveles], b);
     $("efecto").textContent = "Cada nivel sobre el objetivo suma 10 % de alcance. Nadie pasa ni golpea con más de 2 de desnivel; la caballería sube de a 1.";
   });
@@ -709,6 +718,7 @@ const pinceles = TERRENOS.map((t) => {
   b.addEventListener("click", () => {
     seleccionarModo("terreno");
     tinta = { tipo: t };
+    for (const r of radios) r.disabled = t === PUENTE;
     elegirUno([...pinceles, ...niveles], b);
     $("efecto").textContent = VISTA_TERRENO[t].efecto;
   });
@@ -716,7 +726,6 @@ const pinceles = TERRENOS.map((t) => {
 });
 $("pinceles").append(...pinceles);
 pinceles[1].click();
-const radios = [...document.querySelectorAll<HTMLButtonElement>("[data-radio]")];
 for (const b of radios) b.addEventListener("click", () => {
   radio = Number(b.dataset.radio);
   elegirUno(radios, b);
@@ -932,6 +941,11 @@ for (const fin of ["pointerup", "pointercancel"] as const) {
       ayudar();
     }
     if (e.pointerId === trazo?.puntero) {
+      if (fin === "pointerup" && trazo.base) pintar(e);
+      if (fin === "pointercancel" && trazo.base) {
+        terreno.casillas.set(trazo.base);
+        terreno.version++;
+      }
       trazo = null;
       guardarTerreno();
       ayudar();

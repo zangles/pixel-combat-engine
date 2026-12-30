@@ -1,7 +1,8 @@
+import { panorama, retrato } from "./arte.ts";
 import { crearAzar, semillaNueva } from "./azar.ts";
 import { codificar, decodificar } from "./codigo.ts";
 import { COMPORTAMIENTOS, HABITUAL, type IdComportamiento } from "./comportamientos.ts";
-import { aislados, COSTOS, COSTOS_CREATIVO, despliegueInicial, disponible, lugarSugerido, medidas, PRESUPUESTO, ubicar } from "./despliegue.ts";
+import { aislados, COSTOS, COSTOS_CREATIVO, despliegueInicial, disponible, formar, lugarSugerido, medidas, PRESUPUESTO, ubicar } from "./despliegue.ts";
 import { Dibujo } from "./dibujo.ts";
 import { EDIFICIOS, NIVEL_MAXIMO, type Edificio, type IdEdificio } from "./edificios.ts";
 import { generarEncuentro } from "./encuentro.ts";
@@ -25,13 +26,13 @@ const vaciar = $<HTMLButtonElement>("vaciar");
 const paleta = $("paleta");
 const fantasma = $("fantasma");
 const AYUDA = "Tocá o arrastrá una tropa para sumarla. Tocá un batallón para darle órdenes o arrastralo fuera del campo para quitarlo.";
-const GUARDADO = "anverso-despliegue";
-const GUARDADO_TERRENO = "anverso-terreno";
-const GUARDADO_ALTURA = "anverso-altura";
-const GUARDADO_PEDIDO = "anverso-pedido";
-const GUARDADO_MARCAS = "anverso-marcas";
-const GUARDADO_EFECTOS = "anverso-efectos";
-const GUARDADO_ENCUENTRO = "anverso-encuentro";
+const GUARDADO = "valdepuente-despliegue";
+const GUARDADO_TERRENO = "valdepuente-terreno";
+const GUARDADO_ALTURA = "valdepuente-altura";
+const GUARDADO_PEDIDO = "valdepuente-pedido";
+const GUARDADO_MARCAS = "valdepuente-marcas";
+const GUARDADO_EFECTOS = "valdepuente-efectos";
+const GUARDADO_ENCUENTRO = "valdepuente-encuentro";
 const IDS_EDIFICIOS = Object.keys(EDIFICIOS) as IdEdificio[];
 
 let despliegue = recuperar() ?? despliegueInicial(CONFIG);
@@ -196,6 +197,7 @@ function abrirEncuentro(semilla: string, rojos: Bloque[] = []): void {
   terreno = encuentro.terreno;
   despliegue = [encuentro.azules, rojos];
   efectos = [[], []];
+  $("paisaje").replaceChildren(panorama(pedido.zona));
   $("lugar").textContent = pedido.zona;
   $("semilla-encuentro").textContent = `Semilla ${pedido.semilla}`;
   $("plan").textContent = encuentro.plan;
@@ -206,8 +208,7 @@ function abrirEncuentro(semilla: string, rojos: Bloque[] = []): void {
     const fila = document.createElement("div");
     const numero = document.createElement("b");
     numero.textContent = `×${cantidad}`;
-    fila.style.color = COLORES[AZUL][tipo];
-    fila.append(NOMBRES[tipo], numero);
+    fila.append(retrato(tipo), NOMBRES[tipo], numero);
     return [fila];
   }));
   guardar();
@@ -235,14 +236,16 @@ function retomarEncuentro(): void {
   } catch {
     // Sin partida recuperable se genera una nueva.
   }
-  abrirEncuentro(semillaNueva());
+  // Primera visita a la edición ilustrada. La formación de ejemplo usa 96 de los 100 PR.
+  abrirEncuentro("418404", formar(ROJO, [[0,41,33],[0,41,76],[1,24,53],[3,10,54]],CONFIG));
 }
 
 /** Rehace la batalla con los bloques actuales. Sin azar es solo una vista previa estable. */
 function preparar(azar?: () => number): void {
+  repintar = true;
   batalla = new Batalla(despliegue, CONFIG, azar, terreno, efectos);
   dibujo.recordar(batalla);
-  dibujo.olvidarFlechas();
+  dibujo.reiniciar(batalla);
   acumulado = 0;
 }
 
@@ -291,7 +294,23 @@ function empezar(semilla = semillaNueva()): void {
 
 const alcanza = (bando: Bando, tipo: Tipo) => costos()[tipo] <= disponible(despliegue[bando], costos());
 
+const partes = [AZUL,ROJO].map(bando=>{
+  const cabecera = $(bando===AZUL ? "sol" : "luna");
+  cabecera.append(retrato(8+bando), retrato(10+bando));
+  const panel = $(bando===AZUL ? "parte-azul" : "parte-rojo");
+  return TIPOS.map(t=>{
+    const fila=document.createElement("div");
+    const nombre=document.createElement("span");
+    nombre.textContent=NOMBRES[t];
+    fila.append(retrato(t+4*bando),nombre,document.createElement("b"));
+    fila.style.setProperty("--tinta",COLORES[bando][t]);
+    panel.append(fila);
+    return fila;
+  });
+});
+
 function actualizar(): void {
+  repintar = true;
   const n = Math.max(1, ...despliegue.map((bs) => bs.reduce((s, b) => s + b.soldados, 0))); // las barras comparan ambos ejercitos
   const [azules, rojos] = batalla.vivos;
   const quedan = [[0, 0, 0, 0], [0, 0, 0, 0]];
@@ -299,14 +318,18 @@ function actualizar(): void {
     if (batalla.vida[i] > 0) quedan[batalla.bando[i]][batalla.tipo[i]]++;
   }
   for (const bando of [AZUL, ROJO] as const) {
-    // Se listan los tipos desplegados, aunque ya no quede ninguno en pie.
-    const lista = TIPOS.filter((t) => despliegue[bando].some((b) => b.tipo === t)).map((t) => {
-      const span = document.createElement("span");
-      span.style.color = COLORES[bando][t];
-      span.textContent = `${NOMBRES[t]} ${quedan[bando][t]}`;
-      return span;
-    });
-    $(bando === AZUL ? "detalle-azul" : "detalle-rojo").replaceChildren(...lista);
+    if (desplegando) continue;
+    for (const t of TIPOS) {
+      const fila = partes[bando][t];
+      const inicial = despliegue[bando].filter(b=>b.tipo===t).reduce((n,b)=>n+b.soldados,0);
+      fila.hidden = !inicial;
+      if (!inicial) continue;
+      const n = quedan[bando][t];
+      fila.classList.toggle("agotada",!n);
+      const cuenta = fila.querySelector("b")!;
+      if (cuenta.textContent !== String(n)) cuenta.textContent = String(n);
+      fila.style.setProperty("--resto", (100*n/inicial)+"%");
+    }
   }
   $("azules").textContent = String(azules);
   $("rojos").textContent = String(rojos);
@@ -322,7 +345,9 @@ function actualizar(): void {
   for (const b of paleta.querySelectorAll("button")) {
     b.setAttribute("aria-disabled", String(!alcanza(Number(b.dataset.bando) as Bando, Number(b.dataset.tipo) as Tipo)));
   }
-  $("debajo").hidden = paleta.hidden = !desplegando;
+  paleta.hidden = !desplegando;
+  $("partes").hidden = desplegando;
+  $("formacion").hidden = $("vistas").hidden = !desplegando;
   $("generar").hidden = creativo || !desplegando;
   espejo.hidden = !desplegando || !creativo;
   parejo.hidden = $("tropas-azul").hidden = !creativo;
@@ -353,9 +378,19 @@ function actualizar(): void {
   }
 }
 
+// En pausa o durante el despliegue no hace falta redibujar cientos de soldados
+// si no hubo interacción, cambios de mapa ni cambios de tamaño.
+let repintar = true;
+let ultimoPanel = 0;
+for (const evento of ["pointermove", "pointerdown", "pointerup", "pointercancel", "keydown", "click", "resize"]) {
+  window.addEventListener(evento, () => { repintar = true; }, {capture:true, passive:true});
+}
+new ResizeObserver(()=>{repintar=true;}).observe(campo);
+
 function cuadro(ahora: number): void {
   const pasado = Math.min(0.1, Math.max(0, (ahora - ultimo) / 1000)); // al volver de otra pestaña no recupera todo de golpe
   ultimo = ahora;
+  requestAnimationFrame(cuadro);
   if (!desplegando && corriendo && batalla.resultado === null) {
     acumulado += pasado * velocidad;
     while (acumulado >= DT) {
@@ -364,13 +399,16 @@ function cuadro(ahora: number): void {
       dibujo.anotarFlechas(batalla);
       acumulado -= DT;
     }
-    actualizar();
-  }
+    if (batalla.resultado!==null || ahora-ultimoPanel>=80) {
+      actualizar();
+      ultimoPanel=ahora;
+    }
+  } else if (!repintar) return;
+  repintar = false;
   dibujo.pintar(batalla, batalla.resultado === null ? acumulado / DT : 1);
   if (desplegando && modo === "terreno") dibujo.pintarGrilla(terreno, CONFIG, pincel);
   if (desplegando) dibujo.pintarMarcas(terreno, CONFIG);
   if (desplegando) dibujo.pintarDespliegue(despliegue, CONFIG, (marcando ?? bandera ?? agarre ?? elegido)?.bloque ?? null);
-  requestAnimationFrame(cuadro);
 }
 
 function enMapa(e: PointerEvent): [number, number] {
@@ -529,7 +567,7 @@ for (const bando of [AZUL, ROJO] as const) for (const tipo of TIPOS) {
   boton.dataset.bando = String(bando);
   boton.dataset.tipo = String(tipo);
   boton.style.setProperty("--c", COLORES[bando][tipo]);
-  boton.append(NOMBRES[tipo], costo);
+  boton.append(retrato(tipo+bando*4), NOMBRES[tipo], costo);
   boton.title = `${CONFIG.soldadosPorBloque[tipo]} soldados`;
   $(bando === AZUL ? "tropas-azul" : "tropas-rojo").append(boton);
   let inicio: PointerEvent | null = null;

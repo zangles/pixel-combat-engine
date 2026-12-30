@@ -1,6 +1,18 @@
-# Anverso · Motor de combate
+# Anverso · Valdepuente
 
-Terreno plano: cada bando se arma arrastrando bloques de infantería, arqueros, caballería o magos. Combaten hasta la eliminación.
+Edición gráfica experimental basada en `1ab4cea`. Abrí **dist/index.html** en el navegador. El HTML contiene todas las imágenes y se puede usar sin conexión.
+
+La primera vez aparece Valdepuente (semilla 418404) con una formación roja editable de 96 PR. Usá **Empezar** para probarla o **Vaciar rojos** para crear la tuya. **Generar encuentro** mantiene el comportamiento habitual y deja libre el sector rojo. La copia usa sus propias claves de guardado en el navegador.
+
+[Despliegue](capturas/despliegue.png) · [Combate](capturas/combate.png)
+
+La simulación conserva sus reglas. El paisaje se genera a partir de las casillas. Las copas pueden sobresalir de los bosques y los adornos del borde no frenan a los soldados. La calzada es decorativa. El dibujo de puente identifica interrupciones cortas en ríos verticales y puede no coincidir con cauces irregulares pintados a mano. Para ver la grilla exacta elegí **Modo creativo** y **Pintar terreno**.
+
+- `src/arte/` contiene las láminas de figuras, paisajes y texturas. `src/arte.ts` define los recortes.
+- `src/paisaje.ts` crea el fondo de cada mapa y `src/tropas.ts` dibuja las miniaturas durante la batalla.
+- `src/corte.css` define los paneles y controles. `build.mjs` integra estilos, motor e imágenes en el archivo final.
+
+## Compilar y probar
 
     npm install
     npm run build      # genera dist/index.html, se abre directo en el navegador

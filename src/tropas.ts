@@ -1,0 +1,121 @@
+import { lienzo, sprites } from "./arte.ts";
+import { type Batalla, MAGO, CABALLERIA, INFANTERIA } from "./motor.ts";
+
+type Contexto = CanvasRenderingContext2D;
+
+// Prepara las miniaturas una vez por escala. El orden de dibujo no afecta a la simulación.
+function miniatura(id:number, e:number) {
+  const tipo=id%4;
+  const w = [1.98,2.18,2.82,2.52][tipo]*e;
+  const h = [2.64,2.65,3.32,3.04][tipo]*e;
+  const c=lienzo(w+2,h+2);
+  const ctx=c.getContext("2d")!;
+  ctx.imageSmoothingQuality="high";
+  ctx.fillStyle="#100b04ad";
+  ctx.beginPath();
+  ctx.ellipse(c.width/2,c.height*.85,w*.48,h*.15,0,0,7);
+  ctx.fill();
+  if (id>=4) ctx.setTransform(-1,0,0,1,c.width,0);
+  // A escala táctica se ven sobre todo los cascos. Una paleta por facción mantiene
+  // el frente legible incluso cuando la primera fila tapa los escudos de la siguiente.
+  if (tipo===INFANTERIA) {
+    const [base,luz,oscuro] = id<4 ? ["#075ae8","#67c9ff","#092f87"] : ["#e10d16","#ff8e66","#910316"];
+    const colores:Record<string,string>={
+      ...{"#":"#100f19","B":base,"L":luz,"S":oscuro,"P":"#f9d099","O":"#ffa521"},
+      "H":"#fff9dc","A":"#a4acba","N":"#35334a"
+    };
+    const filas=[
+      "....###....",
+      "...#HAH#...",
+      "..#HLLBB#.#",
+      "..#LBBBB#HA",
+      ".#HBBBBBS#A",
+      ".#LBBSSSS##",
+      ".#HAAAAHH#O",
+      ".#AN###PN#O",
+      "..#APP#P##O",
+      ".#B###HHH#O",
+      "#LLBOOBBB#O",
+      "#BB#A#BOB#O",
+      "#SNA##BOB##",
+      ".#BBBS#B##.",
+      ".##NNN###..",
+      ".#AN##AN#..",
+      ".###..###.."
+    ];
+    const ficha=lienzo(11,filas.length);
+    const g=ficha.getContext("2d")!;
+    filas.forEach((fila,y)=>[...fila].forEach((p,x)=>{
+      if (p!==".") {
+        g.fillStyle=colores[p];
+        g.fillRect(x,y,1,1);
+      }
+    }));
+    ctx.drawImage(ficha,1,0,w,h);
+    return c;
+  }
+  ctx.filter="saturate(155%) contrast(115%)";
+  ctx.drawImage(sprites[id],1,0,w,h);
+  return c;
+}
+
+export class Tropas {
+  private escala = 0;
+  private fichas: HTMLCanvasElement[] = [];
+  private ataque = new Int32Array(0);
+  private impactos = new Uint32Array(0);
+  private bajas: {x:number; y:number; paso:number}[] = [];
+  private orden:number[] = [];
+
+  preparar(b:Batalla) {
+    this.ataque = new Int32Array(b.total).fill(-100);
+    this.impactos = b.golpes.slice();
+    this.bajas = [];
+    this.orden = Array.from({length:b.total},(_,i)=>i).sort((i,j)=>b.y[i]-b.y[j]);
+  }
+
+  avanzar(b:Batalla) {
+    this.bajas = this.bajas.filter(m=>b.paso-m.paso<12);
+    this.orden = this.orden.filter(i=>{
+      if (b.vida[i]<=0) {
+        this.bajas.push({x:b.x[i],y:b.y[i],paso:b.paso});
+        return false;
+      }
+      if (this.impactos[i]!==b.golpes[i]) {
+        this.ataque[i]=b.paso;
+        this.impactos[i]=b.golpes[i];
+      }
+      return true;
+    });
+    this.orden.sort((i,j)=>b.y[i]-b.y[j]);
+  }
+
+  pintar(ctx:Contexto, b:Batalla, e:number, alfa:number, anteriorX:Float64Array, anteriorY:Float64Array) {
+    if (this.escala!==e) {
+      this.escala=e;
+      this.fichas=Array.from({length:8},(_,i)=>miniatura(i,e));
+    }
+    for (const i of this.orden) {
+      const dx = b.x[i]-anteriorX[i], dy = b.y[i]-anteriorY[i];
+      const tipo=b.tipo[i], sentido=b.bando[i] ? -1 : 1;
+      const imagen=this.fichas[b.bando[i]*4+tipo];
+      const fase=(b.paso+alfa)*(tipo===CABALLERIA?.48:.32)+i*2.4;
+      const paso=Math.abs(dx)+Math.abs(dy)>.018 ? Math.abs(Math.sin(fase))*.29 : 0;
+      const golpe=Math.max(0,1-(b.paso+alfa-this.ataque[i])/6);
+      const x=(anteriorX[i]+dx*alfa+sentido*golpe*.42)*e;
+      const y=(anteriorY[i]+dy*alfa-paso)*e;
+      ctx.drawImage(imagen,Math.round(x-imagen.width/2),Math.round(y-imagen.height*.61));
+      if (golpe>.6 && tipo!==MAGO && tipo!==1) {
+        ctx.fillStyle="#fff6b7";
+        ctx.fillRect(x+sentido*e,y-e*.66,.23*e,e*.78);
+      }
+    }
+    for (const m of this.bajas) {
+      const t=(b.paso-m.paso+alfa)/12;
+      ctx.globalAlpha=Math.max(0,1-t);
+      ctx.fillStyle="#ffe196";
+      for (let k=-1;k<=1;k++) ctx.fillRect((m.x+k*t)*e,(m.y-t*(k?1.5:2.4))*e,.32*e,.32*e);
+    }
+    ctx.globalAlpha=1;
+  }
+}

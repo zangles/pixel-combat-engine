@@ -6,11 +6,13 @@ La primera vez aparece Valdepuente (semilla 418404) con una formación roja edit
 
 [Despliegue](capturas/despliegue.png) · [Combate](capturas/combate.png)
 
-La simulación conserva sus reglas. El paisaje se genera a partir de las casillas. Las copas pueden sobresalir de los bosques y los adornos del borde no frenan a los soldados. La calzada es decorativa. El dibujo de puente identifica interrupciones cortas en ríos verticales y puede no coincidir con cauces irregulares pintados a mano. Para ver la grilla exacta elegí **Modo creativo** y **Pintar terreno**.
+La simulación conserva sus reglas. El paisaje se genera a partir de las casillas. Las copas pueden sobresalir de los bosques y los adornos del borde no frenan a los soldados. Los puentes ocupan solo las casillas que el generador, el edificio Puente o el pincel Puente marcan como tales. Su ancho es el del mapa. El pincel Suelo y los caminos dejan tierra al cruzar un río. Tanto la tierra como los puentes permiten avanzar a velocidad normal. En mapas y códigos antiguos, los pasos guardados como tierra siguen siendo tierra. Para ver la grilla exacta elegí **Modo creativo** y **Pintar terreno**.
 
 - `src/arte/` contiene las láminas de figuras, paisajes y texturas. `src/arte.ts` define los recortes.
 - `src/paisaje.ts` crea el fondo de cada mapa y `src/tropas.ts` dibuja las miniaturas durante la batalla.
 - `src/corte.css` define los paneles y controles. `build.mjs` integra estilos, motor e imágenes en el archivo final.
+
+[Prueba visual de cruces](capturas/puentes.png). De arriba abajo se ven un estrechamiento del río, un paso de tierra y tres puentes de 1, 3 y 5 filas. Es un escenario de prueba armado a mano.
 
 ## Relieve
 
@@ -30,6 +32,7 @@ En **Mover tropas** y en combate, las mesetas tienen paredes proporcionales al d
     npm run terreno-arqueros -- --codigos curva4   # códigos para repetir el paso con curva en el navegador
     npm run composiciones -- ejercitos 6   # seis batallones por bando en creativo (o "conductas")
     npm run precios -- final 2   # torneo de ocho ejércitos con hasta 100 PR, dos semillas por mapa
+    node test/puentes.ts # puentes, tierra y agua en mapas y repeticiones
     node test/relieve.ts # proyección y lectura de cotas en pantalla
     npm run alturas    # comprueba las reglas de altura
     npm run esquinas   # comprueba los pasos diagonales, empujones y golpes entre barrancos

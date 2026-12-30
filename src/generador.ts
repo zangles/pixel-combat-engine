@@ -6,7 +6,7 @@
 import { crearAzar, largo, type Azar } from "./azar.ts";
 import { construir, type Construido } from "./edificios.ts";
 import { calcularFlujo } from "./rutas.ts";
-import { ALTURA_MAXIMA, BOSQUE, CASILLA, RIO, SUELO, Terreno } from "./terreno.ts";
+import { ALTURA_MAXIMA, BOSQUE, CASILLA, PUENTE, RIO, Terreno } from "./terreno.ts";
 import { CABALLERIA, INFANTERIA } from "./tipos.ts";
 
 type Rango = [min: number, max: number];
@@ -163,7 +163,7 @@ const PASOS: Record<string, Paso> = {
     if (!cantidad) return;
     for (const p of filasSeparadas(azar, t, entero(azar, r.puente), 8)) {
       cada(t, (i, _c, f) => {
-        if (Math.abs(f + 0.5 - p) < 1.6) t.casillas[i] = SUELO;
+        if (t.casillas[i] === RIO && Math.abs(f + 0.5 - p) < 1.6) t.casillas[i] = PUENTE;
       });
     }
   },
@@ -179,7 +179,9 @@ const PASOS: Record<string, Paso> = {
       if (!agua) libres.push([manchas(c, f) * 0.75 + detalle(c, f) * 0.25, i]);
     });
     libres.sort((a, b) => b[0] - a[0] || a[1] - b[1]);
-    for (const [, i] of libres.slice(0, cuantas)) t.casillas[i] = BOSQUE;
+    for (const [, i] of libres.slice(0, cuantas)) {
+      if (t.casillas[i] !== PUENTE) t.casillas[i] = BOSQUE;
+    }
   },
 };
 

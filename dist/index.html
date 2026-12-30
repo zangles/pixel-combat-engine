@@ -368,12 +368,14 @@ var largo = (x, y) => Math.sqrt(x * x + y * y);
 var SUELO = 0;
 var RIO = 1;
 var BOSQUE = 2;
-var TERRENOS = [SUELO, RIO, BOSQUE];
+var PUENTE = 3;
+var TERRENOS = [SUELO, RIO, BOSQUE, PUENTE];
 var CASILLA = 4;
 var VELOCIDAD = [
   [1, 1, 1, 1],
   [0.35, 0.35, 0.4, 1],
-  [0.7, 0.8, 0.25, 0.7]
+  [0.7, 0.8, 0.25, 0.7],
+  [1, 1, 1, 1]
 ];
 var BOSQUE_QUE_CRUZA_UNA_FLECHA = 8;
 var ALTURA_MAXIMA = 5;
@@ -400,7 +402,7 @@ var Terreno = class {
     if (this.casillas.length !== this.columnas * this.filas || this.alturas.length !== this.casillas.length) throw new Error("La grilla no coincide con el mapa");
   }
   get llano() {
-    return this.casillas.every((c) => c === SUELO) && this.alturas.every((h) => h === this.alturas[0]);
+    return this.casillas.every((c) => c === SUELO || c === PUENTE) && this.alturas.every((h) => h === this.alturas[0]);
   }
   indice(x, y) {
     const c = Math.min(this.columnas - 1, Math.max(0, Math.floor(x / CASILLA)));
@@ -1420,33 +1422,50 @@ function lugarSugerido(bando, tropa, cfg) {
 }
 
 // src/paisaje.ts
-function puentes(t) {
-  const pasos = [];
-  const tramos = Array.from({ length: t.filas }, (_, y) => {
-    const fila = [];
-    for (let x = 0; x < t.columnas; x++) {
-      if (t.casillas[y * t.columnas + x] !== RIO) continue;
-      const inicio = x;
-      while (x + 1 < t.columnas && t.casillas[y * t.columnas + x + 1] === RIO) x++;
-      if (x > inicio) fila.push([inicio, x + 1]);
+function pintarPuentes(ctx, t, calzada) {
+  const ancho = t.columnas;
+  const piso = new Path2D();
+  const pretiles = [];
+  for (let i = 0; i < t.casillas.length; i++) {
+    if (t.casillas[i] !== PUENTE) continue;
+    const x = i % ancho, y = Math.floor(i / ancho);
+    piso.rect(x, y, 1, 1);
+    for (const lado of [-1, 1]) {
+      const exterior = i + lado * ancho;
+      if (t.casillas[exterior] === PUENTE) continue;
+      const fino = t.casillas[i - lado * ancho] !== PUENTE;
+      if (x > 0 && t.casillas[i - 1] === PUENTE && t.casillas[exterior - 1] !== PUENTE && t.casillas[i - 1 - lado * ancho] !== PUENTE === fino) continue;
+      let largo2 = 1;
+      while (x + largo2 < ancho && t.casillas[i + largo2] === PUENTE && t.casillas[exterior + largo2] !== PUENTE && t.casillas[i + largo2 - lado * ancho] !== PUENTE === fino) largo2++;
+      pretiles.push({ x, y, largo: largo2, sur: lado > 0, fino });
     }
-    return fila;
-  });
-  tramos.forEach((fila, f) => {
-    for (const [a, b] of fila) {
-      for (let h = 0; h <= 5 && f + 1 + h < t.filas; h++) {
-        const otro = tramos[f + 1 + h].find(([c2, d2]) => c2 < b && d2 > a);
-        if (!otro) continue;
-        const [c, d] = otro;
-        const izq = Math.min(a, c), der = Math.max(b, d);
-        if (h && Math.abs(a - c) <= 3 && Math.abs(d - b) <= 3) {
-          pasos.push({ x: (izq + der) / 2, y: f + 1 + h / 2, ancho: der - izq, alto: h });
-        }
-        break;
-      }
+  }
+  if (!pretiles.length) return;
+  ctx.save();
+  ctx.clip(piso);
+  ctx.fillStyle = calzada;
+  ctx.fill(piso);
+  ctx.fillStyle = "#ffdfad57";
+  ctx.fill(piso);
+  const piedra = sprites[15];
+  for (const { x, y, largo: largo2, sur, fino } of pretiles) {
+    const alto = fino ? 0.26 : sur ? 0.74 : 0.43;
+    const arriba = sur ? y + 1 - alto : y;
+    ctx.fillStyle = "#41271db3";
+    ctx.fillRect(x, arriba + 0.06, largo2, alto - 0.06);
+    if (sur && !fino && largo2 >= 2) {
+      ctx.drawImage(piedra, 11, 69, 292, 100, x, arriba, largo2, alto);
+    } else {
+      for (let k = 0; k < largo2; k++) ctx.drawImage(piedra, 114, 21, 86, 30, x + k, arriba + 0.03, 1, alto - 0.04);
     }
-  });
-  return pasos;
+    ctx.fillStyle = "#ffefc6";
+    ctx.fillRect(x, arriba + 0.025, largo2, 0.035);
+    const pilar = fino ? 0.27 : 0.45;
+    for (const u of [x, x + largo2 - pilar]) {
+      ctx.drawImage(piedra, 13, 13, 41, 55, u, sur ? y + 1 - pilar * 1.24 : y, pilar, pilar * 1.24);
+    }
+  }
+  ctx.restore();
 }
 function forma(t, dentro, nivel = 0) {
   const caras = [];
@@ -1514,7 +1533,6 @@ function paisaje(ctx, t, e, plano, editor) {
   const azar = crearAzar("Valdepuente", "ornamentos");
   const w = t.columnas, h = t.filas;
   const destellos = [];
-  const pasos = puentes(t);
   ctx.save();
   ctx.scale(l, l);
   ctx.lineJoin = ctx.lineCap = "round";
@@ -1556,16 +1574,6 @@ function paisaje(ctx, t, e, plano, editor) {
     ctx.fillStyle = luz;
     ctx.fillRect(x - r, y - r, r * 2, r * 2);
   }
-  for (const p of pasos) {
-    const ruta = new Path2D();
-    for (let j = 0; j <= w * 4; j++) {
-      const x = j / 4;
-      ruta.lineTo(x, p.y - 0.42 + (azar() - 0.5) * 0.1 + 0.06 * Math.sin(x * 2));
-    }
-    trazar(ruta, "#50340f77", 1.18, 0.05);
-    trazar(ruta, "#cbb25b", 1.08);
-    trazar(ruta, camino, 0.94);
-  }
   const rio = forma(t, (i) => t.casillas[i] === RIO);
   trazar(rio.borde, "#f9dc61aa", 0.76);
   trazar(rio.borde, "#524426", 0.57);
@@ -1576,19 +1584,14 @@ function paisaje(ctx, t, e, plano, editor) {
   trazar(rio.borde, "#edffffa6", 0.056);
   for (const [[x, y], [u, v]] of rio.tramos) {
     const k = azar();
-    if (k < 0.77) poner2(13, x, y, 0.62 + azar() * 0.98);
-    else if (k < 0.98) poner2(14, (x + u) / 2, (y + v) / 2, 0.45 + azar() * 0.55);
+    const f = Math.floor((y + v) / 2), c = Math.round((x + u) / 2);
+    const rioEn = (col) => col >= 0 && col < w && t.casillas[f * w + col] === RIO;
+    const angosto = rioEn(c) && !rioEn(c - 1) && !rioEn(c + 1) || rioEn(c - 1) && !rioEn(c - 2) && !rioEn(c);
+    const escala = angosto ? 0.42 : 1;
+    if (k < 0.77) poner2(13, x, y, (0.62 + azar() * 0.98) * escala);
+    else if (k < 0.98) poner2(14, (x + u) / 2, (y + v) / 2, (0.45 + azar() * 0.55) * escala);
   }
-  for (const p of pasos) {
-    const ancho = p.ancho + 2.25, alto = p.alto + 1.05;
-    ctx.fillStyle = agua;
-    ctx.fillRect(p.x - p.ancho * 0.42, p.y - p.alto / 2 - 0.12, p.ancho * 0.84, p.alto + 0.24);
-    sombra(p.x, p.y + 0.36, ancho * 0.53, alto * 0.44, "#03192370");
-    poner2(15, p.x, p.y, ancho, alto);
-    if (p.alto >= 2) for (const lado of [-1, 1]) {
-      poner2(lado < 0 ? 8 : 9, p.x + lado * ancho * 0.425, p.y + 0.12, 1.07);
-    }
-  }
+  pintarPuentes(ctx, t, camino);
   const niveles2 = Math.min(ALTURA_MAXIMA, t.alturas.reduce((a, b) => Math.max(a, b), 0));
   if (niveles2 && !editor) {
     plano.width = ctx.canvas.width;
@@ -1673,11 +1676,11 @@ function paisaje(ctx, t, e, plano, editor) {
     const [x, y] = elevar(i % w + 0.18 + azar() * 0.64, Math.floor(i / w) + 0.18 + azar() * 0.64, nivelDe(i));
     if (t.casillas[i] === RIO) {
       destellos.push({ x, y, fase: azar() * 7 });
-      if (azar() < 0.055) {
+      if (azar() < 0.055 && i % w > 0 && i % w < w - 1 && t.casillas[i - 1] === RIO && t.casillas[i + 1] === RIO) {
         sombra(x, y + 0.14, 0.55, 0.19, "#d1ffffcc");
         poner2(13, x, y, 1);
       }
-    } else if (t.casillas[i] === SUELO && pasos.every((p) => Math.abs(p.y - 0.42 - y) > 0.84)) {
+    } else if (t.casillas[i] === SUELO) {
       const k = azar();
       if (k < 0.049) {
         const tam = 0.72 + azar() * 0.97;
@@ -1892,8 +1895,9 @@ var ICONOS = {
   tomarPosicion: "M12 22C10 19 4 14 4 10A8 8 0 1 1 20 10C20 14 14 19 12 22ZM9 10A3 3 0 1 0 15 10A3 3 0 1 0 9 10"
 };
 var VISTA_TERRENO = {
-  0: { nombre: "Suelo", efecto: "Sin efectos. También sirve para abrir un puente sobre el río.", color: "#859b27", detalle: "#a5b843" },
+  0: { nombre: "Suelo", efecto: "Tierra firme. Si la pintás sobre el río, queda un paso de tierra.", color: "#859b27", detalle: "#a5b843" },
   1: { nombre: "Río", efecto: "Frena mucho a todos, menos a los magos.", color: "#007887", detalle: "#25c8d3" },
+  3: { nombre: "Puente", efecto: "Cruce de piedra a velocidad normal. Pintá su ancho exacto y usá Suelo para quitarlo.", color: "#957354", detalle: "#e8c79a" },
   2: { nombre: "Bosque", efecto: "Frena un poco a pie y casi detiene a la caballería. Las flechas no atraviesan más de dos casillas.", color: "#1f3018", detalle: "#3a5a2b" }
 };
 var BANDERA = "M7 21V4H18L15 8L18 12H7";
@@ -2039,7 +2043,7 @@ var Dibujo = class {
     ctx.beginPath();
     for (let i = 0; i < t.casillas.length; i++) {
       const c = i % t.columnas, x = c * l, y = Math.floor(i / t.columnas) * l;
-      ctx.fillStyle = ["#fffcdd12", "#14dfff60", "#043f1b88"][t.casillas[i]];
+      ctx.fillStyle = ["#fffcdd12", "#14dfff60", "#043f1b88", "#ffd88244"][t.casillas[i]];
       ctx.fillRect(x, y, l, l);
       if (c + 1 < t.columnas && Math.abs(t.alturas[i] - t.alturas[i + 1]) > DESNIVEL_QUE_GOLPEA) {
         ctx.moveTo(x + l, y);
@@ -2084,6 +2088,7 @@ var Dibujo = class {
     ctx.textBaseline = "middle";
     const puestas = [];
     for (const m of t.marcas) {
+      if (m.nombre === "Puente" && t.casillas[t.indice(m.x, m.y)] !== PUENTE) continue;
       const [mx, my] = proyectar(this.relieve, m.x, m.y);
       const w = ctx.measureText(m.nombre).width + 12 * this.densidad;
       const x = Math.min(lienzo2.width - w / 2, Math.max(w / 2, mx * e));
@@ -2276,7 +2281,7 @@ function aplicar(t, e, nivel, rojo, azar) {
     }
     case "cubrir":
       cada(t, (i, c, f) => {
-        if (lejos(c, f) <= enNivel(e.radio, nivel) && t.casillas[i] !== RIO) t.casillas[i] = e.con;
+        if (lejos(c, f) <= enNivel(e.radio, nivel) && t.casillas[i] !== RIO && t.casillas[i] !== PUENTE) t.casillas[i] = e.con;
       });
       break;
     case "talar": {
@@ -2299,7 +2304,7 @@ function aplicar(t, e, nivel, rojo, azar) {
         const pc = i % t.columnas;
         const pf = Math.floor(i / t.columnas);
         cada(t, (j, c, f) => {
-          if (Math.abs(c - pc) <= radio2 && Math.abs(f - pf) <= radio2) t.casillas[j] = SUELO;
+          if (t.casillas[j] !== PUENTE && Math.abs(c - pc) <= radio2 && Math.abs(f - pf) <= radio2) t.casillas[j] = SUELO;
         });
         if (pc <= t.columnas / 2) [lugar2.c, lugar2.f] = [pc + 0.5, pf + 0.5];
         if (siguiente[i] === i) break;
@@ -2313,7 +2318,7 @@ function aplicar(t, e, nivel, rojo, azar) {
       let casillas = 0;
       cada(t, (i, c, f) => {
         if (t.casillas[i] !== RIO || Math.abs(f + 0.5 - f0) > medio) return;
-        t.casillas[i] = SUELO;
+        t.casillas[i] = PUENTE;
         suma2 += c + 0.5;
         casillas++;
       });
@@ -2462,7 +2467,7 @@ var PASOS = {
     if (!cantidad) return;
     for (const p of filasSeparadas(azar, t, entero(azar, r.puente), 8)) {
       cada2(t, (i, _c, f) => {
-        if (Math.abs(f + 0.5 - p) < 1.6) t.casillas[i] = SUELO;
+        if (t.casillas[i] === RIO && Math.abs(f + 0.5 - p) < 1.6) t.casillas[i] = PUENTE;
       });
     }
   },
@@ -2477,7 +2482,9 @@ var PASOS = {
       if (!agua) libres.push([manchas(c, f) * 0.75 + detalle(c, f) * 0.25, i]);
     });
     libres.sort((a, b) => b[0] - a[0] || a[1] - b[1]);
-    for (const [, i] of libres.slice(0, cuantas)) t.casillas[i] = BOSQUE;
+    for (const [, i] of libres.slice(0, cuantas)) {
+      if (t.casillas[i] !== PUENTE) t.casillas[i] = BOSQUE;
+    }
   }
 };
 function esJugable(t, sector2 = 0.25) {
@@ -2542,7 +2549,7 @@ function desplegarIA(t, semilla) {
       const costo = (b.tipo === CABALLERIA ? aCaballo : aPie).costo[i];
       if (!Number.isFinite(costo)) return;
       puntos -= (costo - (CONFIG.ancho * 0.875 - b.x)) / (6 * filas.length);
-      if (b.tipo === CABALLERIA && t.casillas[i] !== 0) puntos -= 3;
+      if (b.tipo === CABALLERIA && (t.casillas[i] === RIO || t.casillas[i] === BOSQUE)) puntos -= 3;
       if (b.tipo === ARQUERO && !t.tiroLibre(b.x, b.y, b.x + CONFIG.atributos[ARQUERO].alcance, b.y)) puntos -= 2;
       if (defender) b.comportamiento = "guardia";
       azules.push(b);
@@ -2978,13 +2985,14 @@ campo.addEventListener("pointermove", (e) => {
   }
   const [x, y] = enMapa(e);
   const h = terreno.altura(x, y);
-  indicador.hidden = !h && !(desplegando && modo === "terreno");
-  if (indicador.hidden) return;
-  const texto = "Altura " + h;
+  const tipo = terreno.casillas[terreno.indice(x, y)];
+  indicador.hidden = false;
+  const texto = VISTA_TERRENO[tipo].nombre + " · Altura " + h;
   if (indicador.textContent !== texto) indicador.textContent = texto;
   const r = campo.getBoundingClientRect();
   const u = e.clientX - r.left, v = e.clientY - r.top;
-  indicador.style.left = u + (u + 114 > r.width ? -97 : 16) + "px";
+  const ancho = indicador.offsetWidth;
+  indicador.style.left = Math.max(0, u + (u + ancho + 20 > r.width ? -ancho - 12 : 16)) + "px";
   indicador.style.top = v + (v > 40 ? -32 : 20) + "px";
 });
 for (const evento of ["pointerdown", "pointerleave", "pointercancel"]) {

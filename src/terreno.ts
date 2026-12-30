@@ -5,17 +5,21 @@ import type { PorTipo, Tipo } from "./tipos.ts";
 export const SUELO = 0;
 export const RIO = 1;
 export const BOSQUE = 2;
-export type TipoTerreno = typeof SUELO | typeof RIO | typeof BOSQUE;
-export const TERRENOS = [SUELO, RIO, BOSQUE] as const;
+// El código del terreno se guarda en los mapas y en las repeticiones.
+// Un puente se pisa como suelo, pero no se deduce de una interrupción del río.
+export const PUENTE = 3;
+export const TERRENOS = [SUELO, RIO, BOSQUE, PUENTE] as const;
+export type TipoTerreno = typeof TERRENOS[number];
 
 /** Lado de una casilla, en metros. */
 export const CASILLA = 4;
 
 /** Fraccion de la velocidad normal: [infanteria, arqueros, caballeria, magos]. Provisorios. */
-export const VELOCIDAD: [suelo: PorTipo<number>, rio: PorTipo<number>, bosque: PorTipo<number>] = [
+export const VELOCIDAD: [suelo: PorTipo<number>, rio: PorTipo<number>, bosque: PorTipo<number>, puente: PorTipo<number>] = [
   [1, 1, 1, 1],
   [0.35, 0.35, 0.4, 1],
   [0.7, 0.8, 0.25, 0.7],
+  [1, 1, 1, 1],
 ];
 /** Metros de bosque que una flecha atraviesa como mucho. Los hechizos no se frenan. */
 export const BOSQUE_QUE_CRUZA_UNA_FLECHA = 8;
@@ -65,7 +69,7 @@ export class Terreno {
   }
 
   get llano(): boolean {
-    return this.casillas.every((c) => c === SUELO) && this.alturas.every((h) => h === this.alturas[0]);
+    return this.casillas.every((c) => c === SUELO || c === PUENTE) && this.alturas.every((h) => h === this.alturas[0]);
   }
 
   indice(x: number, y: number): number {

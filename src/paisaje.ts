@@ -1,40 +1,61 @@
 import { crearAzar } from "./azar.ts";
 import { materiales, sprites, lienzo } from "./arte.ts";
 import { elevar, DX, DY, type Punto } from "./relieve.ts";
-import { ALTURA_MAXIMA, BOSQUE, CASILLA, RIO, SUELO, type Terreno } from "./terreno.ts";
+import { ALTURA_MAXIMA, BOSQUE, CASILLA, PUENTE, RIO, SUELO, type Terreno } from "./terreno.ts";
 
 type Contexto = CanvasRenderingContext2D;
 type Frente = { perfil: Punto[]; luz: number; base: number; cima: number };
-type Paso = { x: number; y: number; ancho: number; alto: number };
 
-// Busca cada corte en un cauce vertical, incluso con dos ríos en un mapa simétrico.
-function puentes(t: Terreno): Paso[] {
-  const pasos: Paso[] = [];
-  const tramos = Array.from({length:t.filas}, (_,y) => {
-    const fila: [number,number][] = [];
-    for (let x=0; x<t.columnas; x++) {
-      if (t.casillas[y*t.columnas+x] !== RIO) continue;
-      const inicio = x;
-      while (x+1<t.columnas && t.casillas[y*t.columnas+x+1] === RIO) x++;
-      if (x>inicio) fila.push([inicio,x+1]);
+// La planta del puente es exactamente la unión de sus casillas. Los pretiles
+// quedan dentro de la superficie transitable, incluso en curvas o pasos de una fila.
+function pintarPuentes(ctx:Contexto, t:Terreno, calzada:CanvasPattern) {
+  const ancho=t.columnas;
+  const piso=new Path2D();
+  const pretiles: { x:number; y:number; largo:number; sur:boolean; fino:boolean }[]=[];
+  for (let i=0; i<t.casillas.length; i++) {
+    if (t.casillas[i]!==PUENTE) continue;
+    const x=i%ancho, y=Math.floor(i/ancho);
+    piso.rect(x,y,1,1);
+    for (const lado of [-1,1]) {
+      const exterior=i+lado*ancho;
+      if (t.casillas[exterior]===PUENTE) continue;
+      const fino=t.casillas[i-lado*ancho]!==PUENTE;
+      if (x>0 && t.casillas[i-1]===PUENTE && t.casillas[exterior-1]!==PUENTE &&
+          (t.casillas[i-1-lado*ancho]!==PUENTE)===fino) continue;
+      let largo=1;
+      while (x+largo<ancho && t.casillas[i+largo]===PUENTE && t.casillas[exterior+largo]!==PUENTE &&
+             (t.casillas[i+largo-lado*ancho]!==PUENTE)===fino) largo++;
+      pretiles.push({x,y,largo,sur:lado>0,fino});
     }
-    return fila;
-  });
-  tramos.forEach((fila,f) => {
-    for (const [a,b] of fila) {
-      for (let h=0; h<=5 && f+1+h<t.filas; h++) {
-        const otro = tramos[f+1+h].find(([c,d])=> c<b && d>a);
-        if (!otro) continue;
-        const [c,d] = otro;
-        const izq = Math.min(a,c), der = Math.max(b,d);
-        if (h && Math.abs(a-c)<=3 && Math.abs(d-b)<=3) {
-          pasos.push({x:(izq+der)/2, y:f+1+h/2, ancho:der-izq, alto:h});
-        }
-        break;
-      }
+  }
+  if (!pretiles.length) return;
+  ctx.save();
+  ctx.clip(piso);
+  ctx.fillStyle=calzada;
+  ctx.fill(piso);
+  // Losas claras en el tablero y bloques de piedra en los bordes.
+  ctx.fillStyle="#ffdfad57";
+  ctx.fill(piso);
+  const piedra=sprites[15];
+  for (const {x,y,largo,sur,fino} of pretiles) {
+    const alto=fino ? .26 : sur ? .74 : .43;
+    const arriba=sur ? y+1-alto : y;
+    ctx.fillStyle="#41271db3";
+    ctx.fillRect(x,arriba+.06,largo,alto-.06);
+    if (sur && !fino && largo>=2) {
+      // Frente de piedra bajo el tablero. Nunca se extiende sobre el río.
+      ctx.drawImage(piedra,11,69,292,100,x,arriba,largo,alto);
+    } else {
+      for (let k=0;k<largo;k++) ctx.drawImage(piedra,114,21,86,30,x+k,arriba+.03,1,alto-.04);
     }
-  });
-  return pasos;
+    ctx.fillStyle="#ffefc6";
+    ctx.fillRect(x,arriba+.025,largo,.035);
+    const pilar=fino ? .27 : .45;
+    for (const u of [x,x+largo-pilar]) {
+      ctx.drawImage(piedra,13,13,41,55,u,sur ? y+1-pilar*1.24 : y,pilar,pilar*1.24);
+    }
+  }
+  ctx.restore();
 }
 
 // Interpola el contorno entre centros de casilla. Devuelve una máscara continua
@@ -110,7 +131,6 @@ export function paisaje(ctx:Contexto, t:Terreno, e:number, plano:HTMLCanvasEleme
   const azar = crearAzar("Valdepuente","ornamentos");
   const w = t.columnas, h = t.filas;
   const destellos:Brillo[] = [];
-  const pasos = puentes(t);
   ctx.save();
   ctx.scale(l,l);
   ctx.lineJoin = ctx.lineCap = "round";
@@ -154,16 +174,6 @@ export function paisaje(ctx:Contexto, t:Terreno, e:number, plano:HTMLCanvasEleme
     ctx.fillStyle = luz;
     ctx.fillRect(x-r,y-r,r*2,r*2);
   }
-  for (const p of pasos) {
-    const ruta = new Path2D();
-    for (let j=0;j<=w*4;j++) {
-      const x = j/4;
-      ruta.lineTo(x,p.y-.42+(azar()-.5)*.1+.06*Math.sin(x*2));
-    }
-    trazar(ruta,"#50340f77",1.18,.05);
-    trazar(ruta,"#cbb25b",1.08);
-    trazar(ruta,camino,.94);
-  }
   const rio = forma(t,i=>t.casillas[i]===RIO);
   trazar(rio.borde,"#f9dc61aa",.76);
   trazar(rio.borde,"#524426",.57);
@@ -174,20 +184,16 @@ export function paisaje(ctx:Contexto, t:Terreno, e:number, plano:HTMLCanvasEleme
   trazar(rio.borde,"#edffffa6",.056);
   for (const [[x,y],[u,v]] of rio.tramos) {
     const k=azar();
-    if (k<.77) poner(13,x,y,.62+azar()*.98);
-    else if (k<.98) poner(14,(x+u)/2,(y+v)/2,.45+azar()*.55);
+    // Dejar el agua visible en los cauces de una sola casilla.
+    const f=Math.floor((y+v)/2), c=Math.round((x+u)/2);
+    const rioEn=(col:number)=>col>=0 && col<w && t.casillas[f*w+col]===RIO;
+    const angosto=(rioEn(c) && !rioEn(c-1) && !rioEn(c+1)) ||
+                  (rioEn(c-1) && !rioEn(c-2) && !rioEn(c));
+    const escala=angosto ? .42 : 1;
+    if (k<.77) poner(13,x,y,(.62+azar()*.98)*escala);
+    else if (k<.98) poner(14,(x+u)/2,(y+v)/2,(.45+azar()*.55)*escala);
   }
-  for (const p of pasos) {
-    // Bajo el arco continúa el agua. La calzada coincide con las filas transitables.
-    const ancho = p.ancho+2.25, alto = p.alto+1.05;
-    ctx.fillStyle=agua;
-    ctx.fillRect(p.x-p.ancho*.42,p.y-p.alto/2-.12,p.ancho*.84,p.alto+.24);
-    sombra(p.x,p.y+.36,ancho*.53,alto*.44,"#03192370");
-    poner(15,p.x,p.y,ancho,alto);
-    if (p.alto>=2) for (const lado of [-1,1]) {
-      poner(lado<0?8:9,p.x+lado*ancho*.425,p.y+.12,1.07);
-    }
-  }
+  pintarPuentes(ctx,t,camino);
 
   // El llano se conserva para ver el paso por detrás de las cimas.
   const niveles = Math.min(ALTURA_MAXIMA, t.alturas.reduce((a,b)=>Math.max(a,b),0));
@@ -280,11 +286,11 @@ export function paisaje(ctx:Contexto, t:Terreno, e:number, plano:HTMLCanvasEleme
     const [x,y]=elevar(i%w+.18+azar()*.64,Math.floor(i/w)+.18+azar()*.64,nivelDe(i));
     if (t.casillas[i]===RIO) {
       destellos.push({x,y,fase:azar()*7});
-      if (azar()<.055) {
+      if (azar()<.055 && i%w>0 && i%w<w-1 && t.casillas[i-1]===RIO && t.casillas[i+1]===RIO) {
         sombra(x,y+.14,.55,.19,"#d1ffffcc");
         poner(13,x,y,1);
       }
-    } else if (t.casillas[i]===SUELO && pasos.every(p=>Math.abs(p.y-.42-y)>.84)) {
+    } else if (t.casillas[i]===SUELO) {
       const k=azar();
       if (k<.049) {
         const tam=.72+azar()*.97;

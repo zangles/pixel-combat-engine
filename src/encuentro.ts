@@ -25,7 +25,7 @@ function desplegarIA(t: Terreno, semilla: string) {
       if (!Number.isFinite(costo)) return;
       // Penalizar rodeos y terreno lento, sobre todo en las cargas de caballeria.
       puntos -= (costo - (CONFIG.ancho * 0.875 - b.x)) / (6 * filas.length);
-      if (b.tipo === C && t.casillas[i] !== 0) puntos -= 3;
+      if (b.tipo === C && (t.casillas[i] === RIO || t.casillas[i] === BOSQUE)) puntos -= 3;
       if (b.tipo === A && !t.tiroLibre(b.x, b.y, b.x + CONFIG.atributos[A].alcance, b.y)) puntos -= 2;
       if (defender) b.comportamiento = "guardia";
       azules.push(b);

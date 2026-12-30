@@ -5,7 +5,7 @@ import { Tropas } from "./tropas.ts";
 import { COMPORTAMIENTOS, type Comportamiento } from "./comportamientos.ts";
 import { medidas, sector } from "./despliegue.ts";
 import { AZUL, INFANTERIA, MAGO, ROJO, type Batalla, type Config, type Despliegue } from "./motor.ts";
-import { CASILLA, DESNIVEL_QUE_GOLPEA, type Terreno } from "./terreno.ts";
+import { CASILLA, DESNIVEL_QUE_GOLPEA, PUENTE, type Terreno } from "./terreno.ts";
 import { BANDERA, COLORES, ICONOS } from "./unidades.ts";
 
 /** Pasos que tarda en verse volar una flecha. Es solo visual: el danio ya se aplico. */
@@ -163,7 +163,7 @@ export class Dibujo {
     ctx.beginPath();
     for (let i=0; i<t.casillas.length; i++) {
       const c=i%t.columnas, x=c*l, y=Math.floor(i/t.columnas)*l;
-      ctx.fillStyle=["#fffcdd12","#14dfff60","#043f1b88"][t.casillas[i]];
+      ctx.fillStyle=["#fffcdd12","#14dfff60","#043f1b88","#ffd88244"][t.casillas[i]];
       ctx.fillRect(x,y,l,l);
       if (c+1<t.columnas && Math.abs(t.alturas[i]-t.alturas[i+1])>DESNIVEL_QUE_GOLPEA) {
         ctx.moveTo(x+l,y);
@@ -210,6 +210,7 @@ export class Dibujo {
     ctx.textBaseline = "middle";
     const puestas: [number, number, number][] = [];
     for (const m of t.marcas) {
+      if (m.nombre === "Puente" && t.casillas[t.indice(m.x,m.y)] !== PUENTE) continue;
       const [mx,my]=proyectar(this.relieve,m.x,m.y);
       const w = ctx.measureText(m.nombre).width + 12 * this.densidad;
       const x = Math.min(lienzo.width - w / 2, Math.max(w / 2, mx * e));

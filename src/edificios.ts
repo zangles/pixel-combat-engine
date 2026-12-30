@@ -5,7 +5,7 @@
  */
 import { crearAzar, largo, type Azar } from "./azar.ts";
 import { calcularFlujo } from "./rutas.ts";
-import { ALTURA_MAXIMA, BOSQUE, CASILLA, RIO, SUELO, Terreno, type TipoTerreno } from "./terreno.ts";
+import { ALTURA_MAXIMA, BOSQUE, CASILLA, PUENTE, RIO, SUELO, Terreno, type TipoTerreno } from "./terreno.ts";
 import { CABALLERIA } from "./tipos.ts";
 
 export const NIVEL_MAXIMO = 3;
@@ -137,7 +137,7 @@ function aplicar(t: Terreno, e: Efecto, nivel: number, rojo: boolean, azar: Azar
     }
     case "cubrir":
       cada(t, (i, c, f) => {
-        if (lejos(c, f) <= enNivel(e.radio, nivel) && t.casillas[i] !== RIO) t.casillas[i] = e.con;
+        if (lejos(c, f) <= enNivel(e.radio, nivel) && t.casillas[i] !== RIO && t.casillas[i] !== PUENTE) t.casillas[i] = e.con;
       });
       break;
     case "talar": {
@@ -161,7 +161,7 @@ function aplicar(t: Terreno, e: Efecto, nivel: number, rojo: boolean, azar: Azar
         const pc = i % t.columnas;
         const pf = Math.floor(i / t.columnas);
         cada(t, (j, c, f) => {
-          if (Math.abs(c - pc) <= radio && Math.abs(f - pf) <= radio) t.casillas[j] = SUELO;
+          if (t.casillas[j] !== PUENTE && Math.abs(c - pc) <= radio && Math.abs(f - pf) <= radio) t.casillas[j] = SUELO;
         });
         if (pc <= t.columnas / 2) [lugar.c, lugar.f] = [pc + 0.5, pf + 0.5];
         if (siguiente[i] === i) break;
@@ -175,7 +175,7 @@ function aplicar(t: Terreno, e: Efecto, nivel: number, rojo: boolean, azar: Azar
       let casillas = 0;
       cada(t, (i, c, f) => {
         if (t.casillas[i] !== RIO || Math.abs(f + 0.5 - f0) > medio) return;
-        t.casillas[i] = SUELO;
+        t.casillas[i] = PUENTE;
         suma += c + 0.5;
         casillas++;
       });

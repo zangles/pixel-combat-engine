@@ -433,13 +433,14 @@ campo.addEventListener("pointermove",e=>{
   }
   const [x,y]=enMapa(e);
   const h=terreno.altura(x,y);
-  indicador.hidden=!h && !(desplegando && modo==="terreno");
-  if (indicador.hidden) return;
-  const texto="Altura "+h;
+  const tipo=terreno.casillas[terreno.indice(x,y)] as TipoTerreno;
+  indicador.hidden=false;
+  const texto=VISTA_TERRENO[tipo].nombre+" · Altura "+h;
   if (indicador.textContent!==texto) indicador.textContent=texto;
   const r=campo.getBoundingClientRect();
   const u=e.clientX-r.left, v=e.clientY-r.top;
-  indicador.style.left=(u+(u+114>r.width ? -97 : 16))+"px";
+  const ancho=indicador.offsetWidth;
+  indicador.style.left=Math.max(0,u+(u+ancho+20>r.width ? -ancho-12 : 16))+"px";
   indicador.style.top=(v+(v>40 ? -32 : 20))+"px";
 });
 for (const evento of ["pointerdown","pointerleave","pointercancel"]) {

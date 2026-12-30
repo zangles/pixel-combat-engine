@@ -170,3 +170,8 @@ button:active:not(:disabled){transform:translateY(1px)}
 #trazado button:disabled{opacity:.45}
 #menu{max-height:calc(100vh - 16px);overflow-y:auto}
 @media(max-width:700px){#trazado{width:100%;gap:7px}#trazado p{flex-basis:100%;margin:0;text-align:center;font-size:14px}}
+
+/* Lo que se sabe del rival. */
+#espionaje b{display:block;font-size:calc(1.15*var(--u));color:var(--oro);margin:.15em 0}
+#fuerzas .incognita{width:calc(2.1*var(--u));text-align:center;color:var(--oro);font-weight:700}
+@media(max-width:800px){#espionaje b,#informe #espionaje small{font-size:12px}#fuerzas .incognita{width:20px}}

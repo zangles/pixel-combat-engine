@@ -20,6 +20,7 @@
     "zonas": "node test/zonas.ts",
     "edificios": "node test/edificios.ts",
     "modificadores": "node test/modificadores.ts",
+    "espionaje": "node test/espionaje.ts",
     "precision": "node test/precision.ts",
     "objetivos": "node test/objetivos.ts"
   },

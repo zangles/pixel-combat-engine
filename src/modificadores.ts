@@ -44,6 +44,7 @@ export const ATRIBUTOS = {
   marcha: { nombre: "Marcha", descripcion: "Permite recorrer un tramo ignorando enemigos. Sin esto, todos avanzan peleando", unidad: "permiso", min: 0, max: 1, paso: 1 },
   caceria: { nombre: "Cacería", descripcion: "Permite ordenar que busquen arqueros y magos", unidad: "permiso", min: 0, max: 1, paso: 1 },
   guardia: { nombre: "Guardia", descripcion: "Permite ordenar que defiendan su lugar", unidad: "permiso", min: 0, max: 1, paso: 1 },
+  espionaje: { nombre: "Espionaje", descripcion: "Revela el plan del rival antes de empezar; cada dos niveles del rival tapan uno", unidad: "puntos", min: 0, max: 4, paso: 1 },
 } satisfies Record<string, FichaAtributo>;
 export type IdAtributo = keyof typeof ATRIBUTOS;
 export const IDS_ATRIBUTOS = Object.keys(ATRIBUTOS) as IdAtributo[];
@@ -56,8 +57,8 @@ export const TODO_DESBLOQUEADO: Modificador[] = [
   { atributo: "guardia", valor: 1 },
 ];
 
-/** Los que habilitan ordenes en lugar de cambiar la fuerza. Los tiene todo el bando o no los tiene nadie. */
-export const IDS_ORDENES = ["ruta", "marcha", "caceria", "guardia"] as const satisfies readonly IdAtributo[];
+/** Los que habilitan ordenes o informacion en lugar de cambiar la fuerza. Los tiene todo el bando o no los tiene nadie. */
+export const IDS_ORDENES = ["ruta", "marcha", "caceria", "guardia", "espionaje"] as const satisfies readonly IdAtributo[];
 export type IdOrden = (typeof IDS_ORDENES)[number];
 export const esOrden = (id: IdAtributo): id is IdOrden => (IDS_ORDENES as readonly string[]).includes(id);
 
@@ -87,7 +88,7 @@ export function suma(modificadores: Modificador[], atributo: IdAtributo, tipo: T
   return Math.min(max, Math.max(min, total));
 }
 
-/** Cuanto tiene un bando de una orden: puntos de ruta, o 1 y 0 en las demas. */
+/** Cuanto tiene un bando de una orden: puntos de ruta, nivel de espionaje, o 1 y 0 en las demas. */
 export const nivelOrden = (modificadores: Modificador[], id: IdOrden): number => Math.floor(suma(modificadores, id, 0));
 
 export function aplicarModificadores(base: PorTipo<Atributos>, modificadores: Modificador[], esADistancia: (a: Atributos) => boolean): PorTipo<AtributosEnBatalla> {

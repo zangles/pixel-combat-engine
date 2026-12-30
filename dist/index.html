@@ -263,6 +263,11 @@ button:active:not(:disabled){transform:translateY(1px)}
 #menu{max-height:calc(100vh - 16px);overflow-y:auto}
 @media(max-width:700px){#trazado{width:100%;gap:7px}#trazado p{flex-basis:100%;margin:0;text-align:center;font-size:14px}}
 
+/* Lo que se sabe del rival. */
+#espionaje b{display:block;font-size:calc(1.15*var(--u));color:var(--oro);margin:.15em 0}
+#fuerzas .incognita{width:calc(2.1*var(--u));text-align:center;color:var(--oro);font-weight:700}
+@media(max-width:800px){#espionaje b,#informe #espionaje small{font-size:12px}#fuerzas .incognita{width:20px}}
+
 </style>
 </head>
 <body>
@@ -289,6 +294,7 @@ button:active:not(:disabled){transform:translateY(1px)}
 <div id="paisaje"></div>
 <div><strong id="lugar"></strong><small id="semilla-encuentro"></small></div>
 <div class="plan"><small>Formación de la IA</small><strong id="plan" class="azul"></strong><small id="gasto-ia"></small></div>
+<div id="espionaje"><small>Espionaje</small><b id="niveles-espionaje"></b><small id="sabido"></small></div>
 <div id="fuerzas"></div>
 </section>
 <section class="paleta" id="tropas-azul" aria-label="Tropas azules"><h2>Reclutamiento</h2><strong class="azul" id="pr-azul"></strong></section>
@@ -324,6 +330,7 @@ button:active:not(:disabled){transform:translateY(1px)}
 <div class="modos" id="modos" role="group" aria-label="Acción en el campo">
 <button data-modo="tropas" aria-pressed="true">Mover tropas</button><button data-modo="terreno" aria-pressed="false">Pintar terreno</button>
 </div>
+<button id="mirada" aria-pressed="false">Ver lo que saben los rojos</button>
 <div class="fila" id="combate"><label for="codigo">Combate</label><input id="codigo" placeholder="Pegá un código o número" autocomplete="off" spellcheck="false"><button id="copiar">Copiar</button><button id="cargar">Repetir este</button></div>
 </div>
 <section id="editor" aria-label="Terreno">
@@ -343,7 +350,7 @@ button:active:not(:disabled){transform:translateY(1px)}
 </section>
 <section id="panel-efectos" aria-label="Ventajas y desventajas">
 <h2>Efectos</h2>
-<h3>Órdenes desbloqueadas</h3>
+<h3>Órdenes y espionaje</h3>
 <p>Valen para todo el bando.</p>
 <div id="ordenes"></div>
 <h3>Ventajas y desventajas</h3>
@@ -505,22 +512,22 @@ var Terreno = class {
   }
   /** Componentes conexas del terreno indicado dentro de una franja de filas. */
   grupos(tipo, desde = 0, hasta = this.filas) {
-    const vistos = new Uint8Array(this.casillas.length);
+    const vistos2 = new Uint8Array(this.casillas.length);
     const plantas = [];
     const w = this.columnas;
     for (let i = desde * w; i < hasta * w; i++) {
-      if (this.casillas[i] !== tipo || vistos[i]) continue;
+      if (this.casillas[i] !== tipo || vistos2[i]) continue;
       let x = i % w, fin = x, y = Math.floor(i / w), sur = y;
       const cola = [i];
-      vistos[i] = 1;
+      vistos2[i] = 1;
       for (const j of cola) {
         const c = j % w, f = Math.floor(j / w);
         x = Math.min(x, c);
         fin = Math.max(fin, c);
         sur = Math.max(sur, f);
         for (const k of [j - w, j + w, c > 0 ? j - 1 : -1, c < w - 1 ? j + 1 : -1]) {
-          if (k < desde * w || k >= hasta * w || this.casillas[k] !== tipo || vistos[k]) continue;
-          vistos[k] = 1;
+          if (k < desde * w || k >= hasta * w || this.casillas[k] !== tipo || vistos2[k]) continue;
+          vistos2[k] = 1;
           cola.push(k);
         }
       }
@@ -784,7 +791,8 @@ var ATRIBUTOS = {
   ruta: { nombre: "Puntos de ruta", descripcion: "Cuántos puntos se le pueden marcar antes de actuar. Con 0 no hay rutas", unidad: "puntos", min: 0, max: TRAMOS_MAXIMOS, paso: 1 },
   marcha: { nombre: "Marcha", descripcion: "Permite recorrer un tramo ignorando enemigos. Sin esto, todos avanzan peleando", unidad: "permiso", min: 0, max: 1, paso: 1 },
   caceria: { nombre: "Cacería", descripcion: "Permite ordenar que busquen arqueros y magos", unidad: "permiso", min: 0, max: 1, paso: 1 },
-  guardia: { nombre: "Guardia", descripcion: "Permite ordenar que defiendan su lugar", unidad: "permiso", min: 0, max: 1, paso: 1 }
+  guardia: { nombre: "Guardia", descripcion: "Permite ordenar que defiendan su lugar", unidad: "permiso", min: 0, max: 1, paso: 1 },
+  espionaje: { nombre: "Espionaje", descripcion: "Revela el plan del rival antes de empezar; cada dos niveles del rival tapan uno", unidad: "puntos", min: 0, max: 4, paso: 1 }
 };
 var IDS_ATRIBUTOS = Object.keys(ATRIBUTOS);
 var TODO_DESBLOQUEADO = [
@@ -793,7 +801,7 @@ var TODO_DESBLOQUEADO = [
   { atributo: "caceria", valor: 1 },
   { atributo: "guardia", valor: 1 }
 ];
-var IDS_ORDENES = ["ruta", "marcha", "caceria", "guardia"];
+var IDS_ORDENES = ["ruta", "marcha", "caceria", "guardia", "espionaje"];
 var esOrden = (id) => IDS_ORDENES.includes(id);
 function suma(modificadores, atributo, tipo) {
   const total = modificadores.reduce((s, m) => m.atributo === atributo && (m.tipo === void 0 || m.tipo === tipo || esOrden(atributo)) ? s + m.valor : s, 0);
@@ -2179,14 +2187,15 @@ var Tropas = class {
   impactos = new Uint32Array(0);
   bajas = [];
   orden = [];
-  preparar(b) {
+  /** `ocultos`: soldados que no se muestran, porque el jugador todavía no sabe qué son. */
+  preparar(b, ocultos) {
     this.px = new Float64Array(b.total);
     this.py = new Float64Array(b.total);
     this.detras = new Uint8Array(b.total);
     this.ataque = new Int32Array(b.total).fill(-100);
     this.impactos = b.golpes.slice();
     this.bajas = [];
-    this.orden = Array.from({ length: b.total }, (_, i) => i).sort((i, j) => b.y[i] - b.y[j]);
+    this.orden = Array.from({ length: b.total }, (_, i) => i).filter((i) => !ocultos?.has(i)).sort((i, j) => b.y[i] - b.y[j]);
   }
   avanzar(b) {
     this.bajas = this.bajas.filter((m) => b.paso - m.paso < 12);
@@ -2344,8 +2353,8 @@ var Dibujo = class {
     this.antesX.set(b.x);
     this.antesY.set(b.y);
   }
-  reiniciar(b) {
-    this.tropas.preparar(b);
+  reiniciar(b, ocultos) {
+    this.tropas.preparar(b, ocultos);
     this.flechas = [];
   }
   /** Suma las flechas del ultimo paso. Llamar despues de cada avanzar(). */
@@ -2520,8 +2529,8 @@ var Dibujo = class {
       ctx.fillText(m.nombre, x, y);
     }
   }
-  /** Sectores y contornos de los bloques, encima de lo ya pintado. */
-  pintarDespliegue(d, cfg, elegido2) {
+  /** Sectores y contornos de los bloques, encima de lo ya pintado. `vistos`: lo que se conoce de los azules, si no es todo. */
+  pintarDespliegue(d, cfg, elegido2, vistos2) {
     const { ctx } = this;
     const e = this.lienzo.width / cfg.ancho;
     for (const bando of [AZUL, ROJO]) {
@@ -2538,7 +2547,12 @@ var Dibujo = class {
       }
       ctx.stroke();
       ctx.setLineDash([]);
-      for (const b of d[bando]) {
+      for (const [k, b] of d[bando].entries()) {
+        const visto = bando === AZUL ? vistos2?.[k] : void 0;
+        if (visto && !visto.tipo) {
+          this.sinIdentificar(b, bando);
+          continue;
+        }
         ctx.fillStyle = ctx.strokeStyle = COLORES[bando][b.tipo];
         const { mx, my } = medidas(b, cfg);
         const [bx, by] = proyectar(this.relieve, b.x, b.y);
@@ -2554,6 +2568,12 @@ var Dibujo = class {
         const ancho = 5.8 * e;
         const xBandera = Math.max(0, Math.min(this.lienzo.width - ancho, caja[0] - 0.6 * e));
         ctx.drawImage(sprites[8 + bando], xBandera, Math.max(0.25 * e, caja[1] - 5.4 * e), ancho, 7.4 * e);
+        if (visto && !(visto.rutaCompleta && visto.comportamiento)) {
+          const tam = Math.min(32 * this.densidad, mx * 1.7 * e);
+          if (visto.comportamiento) this.icono(ICONOS[b.comportamiento], bx * e, by * e, tam, bando, b.comportamiento === "asalto", "#fff3ca");
+          else this.letra("?", bx * e, by * e, tam, bando, "#fff3ca");
+          continue;
+        }
         const final = b.ruta?.at(-1);
         const zona = COMPORTAMIENTOS[b.comportamiento].zona;
         if (b === elegido2 && zona !== void 0) {
@@ -2569,12 +2589,27 @@ var Dibujo = class {
       }
     }
     for (const bando of [AZUL, ROJO]) {
-      for (const b of d[bando]) if (b.ruta?.length) this.pintarRuta(b, b.ruta, bando, b === elegido2);
+      for (const [k, b] of d[bando].entries()) {
+        const visto = bando === AZUL ? vistos2?.[k] : void 0;
+        if (!visto) {
+          if (b.ruta?.length) this.pintarRuta(b, b.ruta, bando, b === elegido2);
+        } else if (visto.comportamiento && (visto.ruta.length || !visto.rutaCompleta)) this.pintarRuta(b, visto.ruta, bando, true, !visto.rutaCompleta);
+      }
     }
     ctx.globalAlpha = 1;
   }
-  /** Punteado: marcha sin pelear. Continuo: pelea en el camino. El ultimo punto muestra que hace al llegar. */
-  pintarRuta(b, ruta, bando, elegida) {
+  /** Un estandarte igual para todos: el tamanio del batallon delataria que tropa es. */
+  sinIdentificar(b, bando) {
+    const e = this.lienzo.width / CONFIG.ancho;
+    const [x, y] = proyectar(this.relieve, b.x, b.y);
+    const ancho = 11 * e;
+    const alto = ancho * 7.4 / 5.8;
+    this.ctx.globalAlpha = 1;
+    this.ctx.drawImage(sprites[8 + bando], x * e - ancho / 2, Math.max(0, y * e - alto * 0.75), ancho, alto);
+    this.letra("?", x * e, y * e, Math.max(7 * e, 24 * this.densidad), bando, "#fff3ca");
+  }
+  /** Punteado: marcha sin pelear. Continuo: pelea en el camino. El ultimo punto muestra que hace al llegar, o "?" si `sigue` y no se sabe. */
+  pintarRuta(b, ruta, bando, elegida, sigue = false) {
     const { ctx, densidad } = this;
     const e = this.lienzo.width / CONFIG.ancho;
     const color2 = COLORES[bando][b.tipo];
@@ -2595,28 +2630,53 @@ var Dibujo = class {
       }
       [ax, ay] = [px, py];
     }
+    if (sigue && !ruta.length) {
+      const lado = Math.min(32 * densidad, medidas(b, CONFIG).mx * 1.7 * e) * 0.55;
+      this.letra("?", ax * e + lado, ay * e - lado, 18 * densidad, bando, "#fff3ca");
+    } else if (sigue) {
+      const hasta = Math.min(CONFIG.ancho - 4, Math.max(4, ax + (bando === AZUL ? 15 : -15)));
+      ctx.setLineDash([5 * densidad, 5 * densidad]);
+      for (const [tinta2, grosor] of [["#0b0f14", 5], ["#fff3ca", 2]]) {
+        ctx.globalAlpha = 0.8;
+        ctx.strokeStyle = tinta2;
+        ctx.lineWidth = grosor * densidad;
+        ctx.beginPath();
+        ctx.moveTo(ax * e, ay * e);
+        ctx.lineTo(hasta * e, ay * e);
+        ctx.stroke();
+      }
+      this.letra("?", hasta * e, ay * e, 22 * densidad, bando, "#fff3ca");
+    }
     ctx.setLineDash([]);
     ctx.lineCap = "butt";
     ruta.forEach((t, k) => {
       const [px, py] = proyectar(this.relieve, t.x, t.y);
-      if (k === ruta.length - 1) {
+      if (k === ruta.length - 1 && !sigue) {
         this.icono(ICONOS[b.comportamiento], px * e, py * e, 30 * densidad, bando, b.comportamiento === "asalto", color2);
         return;
       }
-      ctx.globalAlpha = 1;
-      ctx.fillStyle = bando === AZUL ? "#061522" : "#220e0a";
-      ctx.strokeStyle = color2;
-      ctx.lineWidth = 2 * densidad;
-      ctx.beginPath();
-      ctx.arc(px * e, py * e, 11 * densidad, 0, 7);
-      ctx.fill();
-      ctx.stroke();
-      ctx.fillStyle = "#fff";
-      ctx.font = `700 ${13 * densidad}px system-ui, sans-serif`;
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.fillText(String(k + 1), px * e, py * e);
+      this.letra(String(k + 1), px * e, py * e, 22 * densidad, bando, color2);
     });
+  }
+  /** Un numero o un "?" dentro de un circulo. */
+  letra(texto, x, y, tam, bando, borde) {
+    const { ctx, densidad } = this;
+    ctx.save();
+    ctx.setLineDash([]);
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = bando === AZUL ? "#061522" : "#220e0a";
+    ctx.strokeStyle = borde;
+    ctx.lineWidth = 2 * densidad;
+    ctx.beginPath();
+    ctx.arc(x, y, tam / 2, 0, 7);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = "#fff";
+    ctx.font = `700 ${tam * 0.6}px system-ui, sans-serif`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(texto, x, y);
+    ctx.restore();
   }
   icono(trazo3, x, y, tam, bando, orientar, borde) {
     const { ctx } = this;
@@ -3050,8 +3110,8 @@ function generarBase(ancho, alto, pedido2) {
 }
 
 // src/encuentro.ts
-var MEJORAS_JUGADOR = TODO_DESBLOQUEADO;
-var MEJORAS_IA = [{ atributo: "caceria", valor: 1 }, { atributo: "guardia", valor: 1 }];
+var MEJORAS_JUGADOR = [...TODO_DESBLOQUEADO, { atributo: "espionaje", valor: 4 }];
+var MEJORAS_IA = [{ atributo: "caceria", valor: 1 }, { atributo: "guardia", valor: 1 }, { atributo: "espionaje", valor: 3 }];
 function desplegarIA(t, semilla) {
   const azar = crearAzar(semilla, "despliegue");
   const meta = /* @__PURE__ */ new Map([[t.indice(CONFIG.ancho * 0.875, CONFIG.alto / 2), 0]]);
@@ -3133,6 +3193,52 @@ function generarEncuentro(semilla) {
   throw new Error("No se encontró una formación con acceso al sector rojo");
 }
 
+// src/espionaje.ts
+var NIVELES = {
+  [-2]: "solo posiciones",
+  [-1]: "tropas",
+  0: "tropas y efectos",
+  1: "comportamiento",
+  2: "primer movimiento",
+  3: "dos movimientos",
+  4: "planificación completa"
+};
+var espionajeEfectivo = (propios, rivales) => nivelOrden(propios, "espionaje") - nivelOrden(rivales, "espionaje") / 2;
+function mirar({ ruta = [] }, nivel, efectos2) {
+  const conoceEfectos = nivel >= 0;
+  const soloAsalto = nivelOrden(efectos2, "caceria") === 0 && nivelOrden(efectos2, "guardia") === 0;
+  const alcanza2 = nivel === 4 ? Infinity : Math.max(0, nivel - 1);
+  const conocida2 = ruta.slice(0, alcanza2);
+  return {
+    tipo: nivel >= -1,
+    comportamiento: nivel >= 1 || conoceEfectos && soloAsalto,
+    ruta: conocida2,
+    rutaCompleta: ruta.length < alcanza2 || conoceEfectos && conocida2.length >= nivelOrden(efectos2, "ruta")
+  };
+}
+function mitad(cuantos, semilla) {
+  const orden = Array.from({ length: cuantos }, (_, i) => ({ i, suerte: crearAzar(`${semilla}/${i}`, "espionaje")() }));
+  orden.sort((a, b) => a.suerte - b.suerte || a.i - b.i);
+  return new Set(orden.slice(0, Math.ceil(cuantos / 2)).map(({ i }) => i));
+}
+function espiar(rivales, efectos2, efectivo2, semilla) {
+  const bajo = Math.floor(efectivo2);
+  const alto = Math.ceil(efectivo2);
+  const mejores = mitad(rivales.length, semilla);
+  return rivales.map((b, i) => mirar(b, mejores.has(i) ? alto : bajo, efectos2));
+}
+function espiarEfectos(rivales, efectivo2, semilla) {
+  if (efectivo2 <= -1) return [];
+  if (efectivo2 >= 0) return rivales;
+  const mejores = mitad(rivales.length, `${semilla}/efectos`);
+  return rivales.filter((_, i) => mejores.has(i));
+}
+function describir(efectivo2) {
+  const bajo = NIVELES[Math.floor(efectivo2)];
+  const alto = NIVELES[Math.ceil(efectivo2)];
+  return bajo === alto ? bajo : `${bajo}; de la mitad, ${alto}`;
+}
+
 // src/main.ts
 var $ = (id) => document.getElementById(id);
 var campo = $("campo");
@@ -3201,6 +3307,13 @@ ajustarOrdenes();
 var escenario = () => ({ despliegue, pedido, terreno, efectos });
 var otraVista = escenario();
 var semillaEncuentro = "";
+var planIA = "";
+var conocida = false;
+var mirada = false;
+var efectivo = () => espionajeEfectivo(efectos[ROJO], efectos[AZUL]);
+var ramaEspionaje = () => creativo ? "creativo" : semillaEncuentro;
+var seEspia = () => desplegando && (creativo ? mirada : !conocida);
+var vistos = () => seEspia() ? espiar(despliegue[AZUL], efectos[AZUL], efectivo(), ramaEspionaje()) : null;
 var costos = () => creativo ? COSTOS_CREATIVO : COSTOS;
 var destino;
 var tinta = { tipo: 1 };
@@ -3317,7 +3430,7 @@ function guardarTerreno() {
 function guardar() {
   try {
     if (!creativo) {
-      localStorage.setItem(GUARDADO_ENCUENTRO, JSON.stringify({ semilla: semillaEncuentro, rojos: despliegue[ROJO] }));
+      localStorage.setItem(GUARDADO_ENCUENTRO, JSON.stringify({ semilla: semillaEncuentro, rojos: despliegue[ROJO], conocida }));
       return;
     }
     localStorage.setItem(GUARDADO, JSON.stringify(despliegue));
@@ -3325,30 +3438,51 @@ function guardar() {
   } catch {
   }
 }
-function abrirEncuentro(semilla, rojos = []) {
+function abrirEncuentro(semilla, rojos = [], yaPeleada = false) {
   const encuentro = generarEncuentro(semilla);
   semillaEncuentro = semilla;
+  conocida = yaPeleada;
+  planIA = encuentro.plan;
   pedido = encuentro.pedido;
   terreno = encuentro.terreno;
   despliegue = [encuentro.azules, rojos];
   efectos = [[...MEJORAS_IA], [...MEJORAS_JUGADOR]];
   ajustarOrdenes();
-  $("paisaje").replaceChildren(panorama(pedido.zona));
-  $("lugar").textContent = pedido.zona;
-  $("semilla-encuentro").textContent = `Semilla ${pedido.semilla}`;
-  $("plan").textContent = encuentro.plan;
-  $("gasto-ia").textContent = `${PRESUPUESTO - disponible(encuentro.azules, COSTOS)} / ${PRESUPUESTO} PR usados`;
-  $("fuerzas").replaceChildren(...TIPOS.flatMap((tipo) => {
-    const cantidad = encuentro.azules.filter((b) => b.tipo === tipo).length;
-    if (!cantidad) return [];
-    const fila = document.createElement("div");
-    const numero = document.createElement("b");
-    numero.textContent = `×${cantidad}`;
-    fila.append(retrato(tipo), NOMBRES[tipo], numero);
-    return [fila];
-  }));
   guardar();
   desplegar();
+}
+function mostrarInforme() {
+  if (creativo && !mirada) return;
+  const conocido = vistos();
+  const nivel = conocido ? efectivo() : 4;
+  if ($("lugar").textContent !== pedido.zona) $("paisaje").replaceChildren(panorama(pedido.zona));
+  $("lugar").textContent = pedido.zona;
+  $("semilla-encuentro").textContent = `Semilla ${pedido.semilla}`;
+  $("plan").textContent = creativo ? "—" : nivel >= 1 ? planIA : "Sin identificar";
+  $("gasto-ia").textContent = conocido?.some((v) => !v.tipo) ? "" : `${PRESUPUESTO - disponible(despliegue[AZUL], costos())} / ${PRESUPUESTO} PR usados`;
+  const fila = (icono, nombre, cantidad) => {
+    const div = document.createElement("div");
+    const numero = document.createElement("b");
+    numero.textContent = `×${cantidad}`;
+    div.append(icono, nombre, numero);
+    return div;
+  };
+  const fuerzas = TIPOS.flatMap((tipo) => {
+    const cantidad = despliegue[AZUL].filter((b, k) => b.tipo === tipo && (conocido?.[k].tipo ?? true)).length;
+    return cantidad ? [fila(retrato(tipo), NOMBRES[tipo], cantidad)] : [];
+  });
+  const ocultos = conocido?.filter((v) => !v.tipo).length ?? 0;
+  if (ocultos) {
+    const signo = document.createElement("span");
+    signo.className = "incognita";
+    signo.textContent = "?";
+    fuerzas.push(fila(signo, "Sin identificar", ocultos));
+  }
+  $("fuerzas").replaceChildren(...fuerzas);
+  $("niveles-espionaje").textContent = `${nivelOrden(efectos[ROJO], "espionaje")} contra ${nivelOrden(efectos[AZUL], "espionaje")}`;
+  const lista = espiarEfectos(efectos[AZUL], nivel, ramaEspionaje()).filter((m) => m.atributo !== "espionaje").map((m) => `${ATRIBUTOS[m.atributo].nombre}${ATRIBUTOS[m.atributo].unidad === "permiso" ? "" : ` ${conSigno(m.valor, m.atributo)}`}`);
+  const texto = conocido ? describir(nivel) : "ya peleaste contra esta formación";
+  $("sabido").textContent = `${texto[0].toUpperCase()}${texto.slice(1)}. Efectos: ${[...lista, ...nivel < 0 ? ["?"] : []].join(", ") || "ninguno"}.`;
 }
 function retomarEncuentro() {
   try {
@@ -3363,7 +3497,7 @@ function retomarEncuentro() {
         if (rojos.length < d[ROJO].length) {
           localStorage.setItem(`${GUARDADO_ENCUENTRO}-anterior`, JSON.stringify(datos));
         }
-        abrirEncuentro(datos.semilla, rojos);
+        abrirEncuentro(datos.semilla, rojos, datos.conocida === true);
         if (rojos.length < d[ROJO].length) $("estado").textContent = "Se ajustó tu formación guardada al nuevo presupuesto de PR.";
         return;
       }
@@ -3376,13 +3510,24 @@ function preparar(azar) {
   repintar = true;
   batalla = new Batalla(despliegue, CONFIG, azar, terreno, efectos);
   dibujo.recordar(batalla);
-  dibujo.reiniciar(batalla);
+  dibujo.reiniciar(batalla, sinIdentificar());
   acumulado = 0;
 }
+function sinIdentificar() {
+  const conocido = vistos();
+  if (!conocido) return;
+  const ocultos = /* @__PURE__ */ new Set();
+  let i = 0;
+  despliegue[AZUL].forEach((b, k) => {
+    for (const fin = i + b.soldados; i < fin; i++) if (!conocido[k].tipo) ocultos.add(i);
+  });
+  return ocultos;
+}
 function ayudar() {
-  const sinCamino = aislados(despliegue, terreno);
+  const avisable = (b) => !seEspia() || despliegue[ROJO].includes(b);
+  const sinCamino = aislados(despliegue, terreno).filter(avisable);
   const nombres = [...new Set(sinCamino.map((b) => NOMBRES[b.tipo].toLowerCase()))].join(", ");
-  const cortadas = sinLlegada(despliegue, terreno).length;
+  const cortadas = sinLlegada(despliegue, terreno).filter(avisable).length;
   $("estado").textContent = cortadas ? `Atención: ${cortadas === 1 ? "una ruta tiene" : `${cortadas} rutas tienen`} un punto inaccesible. El batallón va a ir hasta el lugar más cercano al que pueda llegar.` : sinCamino.length ? `Atención: ${sinCamino.length === 1 ? "un batallón no tiene" : `${sinCamino.length} batallones no tienen`} camino hasta el rival (${nombres}).` : !creativo && !despliegue[ROJO].length ? `La IA ya desplegó. Tenés ${PRESUPUESTO} PR para armar el ejército rojo a la derecha.` : modo === "tropas" ? AYUDA : "Pintá sobre la grilla. Los bordes gruesos son barrancos. Elegí «Mover tropas» para ver el relieve.";
 }
 function desplegar() {
@@ -3396,11 +3541,16 @@ function desplegar() {
   mostrarTrazado();
   cerrarMenu();
   preparar(() => 0.5);
+  mostrarInforme();
   ayudar();
   actualizar();
 }
 function empezar(semilla = semillaNueva()) {
   semillaCombate = semilla;
+  if (!creativo && !conocida) {
+    conocida = true;
+    guardar();
+  }
   desplegando = false;
   corriendo = true;
   trazando = punto = null;
@@ -3454,10 +3604,13 @@ function actualizar() {
       fila.style.setProperty("--resto", 100 * n2 / inicial + "%");
     }
   }
-  $("azules").textContent = String(azules);
+  const conocido = vistos();
+  const identificados = conocido ? despliegue[AZUL].reduce((s, b, k) => conocido[k].tipo ? s + b.soldados : s, 0) : azules;
+  const faltan = conocido?.some((v) => !v.tipo) ?? false;
+  $("azules").textContent = faltan ? identificados ? `${identificados} + ?` : "?" : String(azules);
   $("rojos").textContent = String(rojos);
-  $("barra-azul").style.width = `${azules / n * 100}%`;
-  $("barra-roja").style.width = `${rojos / n * 100}%`;
+  $("barra-azul").style.width = `${faltan ? 100 : azules / n * 100}%`;
+  $("barra-roja").style.width = `${faltan ? 100 : rojos / n * 100}%`;
   $("tiempo").textContent = `${batalla.tiempo.toFixed(0)} s`;
   const terminada = batalla.resultado !== null;
   principal.textContent = desplegando ? "Empezar" : "Volver a desplegar";
@@ -3473,15 +3626,16 @@ function actualizar() {
   $("formacion").hidden = $("vistas").hidden = !desplegando;
   $("generar").hidden = creativo || !desplegando;
   espejo.hidden = !desplegando || !creativo;
-  parejo.hidden = $("tropas-azul").hidden = !creativo;
-  $("informe").hidden = creativo;
+  parejo.hidden = !creativo;
+  $("tropas-azul").hidden = !creativo || mirada;
+  $("informe").hidden = creativo && !mirada;
   $("nombre-azul").textContent = creativo ? "Azules" : "Azules · IA";
   $("nombre-rojo").textContent = creativo ? "Rojos" : "Rojos · Vos";
   vaciar.textContent = creativo ? "Vaciar" : "Vaciar rojos";
   espejo.disabled = despliegue.every((bs) => bs.length === 0);
   espejo.title = despliegue[AZUL].length ? "Enfrentar a los azules contra su reflejo" : "Enfrentar a los rojos contra su reflejo";
   $("creativo").hidden = !creativo;
-  $("modos").hidden = !desplegando;
+  $("modos").hidden = $("mirada").hidden = !desplegando;
   $("editor").hidden = $("panel-efectos").hidden = !desplegando;
   pausa.hidden = $("repetir").hidden = desplegando;
   pausa.disabled = terminada;
@@ -3530,7 +3684,7 @@ function cuadro(ahora) {
   dibujo.pintar(batalla, batalla.resultado === null ? acumulado / DT : 1, desplegando && modo === "terreno");
   if (desplegando && modo === "terreno") dibujo.pintarGrilla(terreno, CONFIG, pincel);
   if (desplegando) dibujo.pintarMarcas(terreno, CONFIG);
-  if (desplegando) dibujo.pintarDespliegue(despliegue, CONFIG, (trazando ?? punto ?? agarre ?? elegido)?.bloque ?? null);
+  if (desplegando) dibujo.pintarDespliegue(despliegue, CONFIG, (trazando ?? punto ?? agarre ?? elegido)?.bloque ?? null, vistos());
 }
 function enPantalla(e) {
   const r = campo.getBoundingClientRect();
@@ -3756,7 +3910,7 @@ campo.addEventListener("pointerdown", (e) => {
   }
   const alcance = 20 / campo.clientWidth * CONFIG.ancho;
   const [u, v] = enPantalla(e);
-  const editables = (creativo ? [AZUL, ROJO] : [ROJO]).flatMap((bando) => despliegue[bando].map((bloque) => ({ bando, bloque })));
+  const editables = (creativo && !mirada ? [AZUL, ROJO] : [ROJO]).flatMap((bando) => despliegue[bando].map((bloque) => ({ bando, bloque })));
   let cercano = alcance;
   for (const { bando, bloque } of editables) bloque.ruta?.forEach((t, k) => {
     const [px, py] = proyectar(terreno, t.x, t.y);
@@ -3771,7 +3925,7 @@ campo.addEventListener("pointerdown", (e) => {
   }
   let mejor = Infinity;
   for (const bando of [AZUL, ROJO]) {
-    if (!creativo && bando === AZUL) continue;
+    if ((!creativo || mirada) && bando === AZUL) continue;
     for (const bloque of despliegue[bando]) {
       const { mx, my } = medidas(bloque, CONFIG);
       const [bx, by] = proyectar(terreno, bloque.x, bloque.y);
@@ -3803,11 +3957,22 @@ campo.addEventListener("pointerdown", (e) => {
         desde = hasta;
       }
     }
+    contarAzul(x, y);
     return;
   }
   campo.setPointerCapture(e.pointerId);
   actualizar();
 });
+function contarAzul(x, y) {
+  if (creativo && !mirada) return;
+  const conocido = vistos();
+  const cerca = despliegue[AZUL].map((b2, k2) => ({ b: b2, k: k2, d: Math.hypot(b2.x - x, b2.y - y) })).sort((p, q) => p.d - q.d)[0];
+  if (!cerca || cerca.d > 11) return;
+  const { b, k } = cerca;
+  const v = conocido?.[k] ?? { tipo: true, comportamiento: true, ruta: b.ruta ?? [], rutaCompleta: true };
+  const pasos = v.ruta.map((t, i) => `${i + 1}. ${MODOS_TRAMO[t.modo].nombre.toLowerCase()}`).join(", ");
+  $("estado").textContent = !v.tipo ? "Batallón enemigo sin identificar." : `${NOMBRES[b.tipo]}, ${b.soldados} soldados. ${v.comportamiento ? COMPORTAMIENTOS[b.comportamiento].nombre : "Comportamiento desconocido"}. ${pasos ? `Movimientos: ${pasos}${v.rutaCompleta ? "" : ", y puede haber más"}.` : v.rutaCompleta ? "Sin movimientos previos." : "Movimientos desconocidos."}`;
+}
 function mostrarPrecios() {
   for (const boton of paleta.querySelectorAll("button")) {
     const tipo = Number(boton.dataset.tipo);
@@ -4038,6 +4203,7 @@ function cambiarEfecto(bando, atributo, cambio) {
   ajustarOrdenes();
   guardar();
   mostrarEfectos();
+  if (mirada) desplegar();
 }
 var filasEfectos = IDS_ATRIBUTOS.map((id) => {
   const ficha = ATRIBUTOS[id];
@@ -4093,7 +4259,8 @@ function mostrarEfectos() {
     });
   }
   const listas = [...$("resumen").children];
-  efectos.forEach((lista, bando) => {
+  efectos.forEach((todos, bando) => {
+    const lista = bando === AZUL && seEspia() ? espiarEfectos(todos, efectivo(), ramaEspionaje()) : todos;
     listas[bando].replaceChildren(
       ...lista.map((m) => {
         const li = document.createElement("li");
@@ -4158,6 +4325,13 @@ for (const fin of ["pointerup", "pointercancel"]) {
   });
 }
 principal.addEventListener("click", () => desplegando ? empezar() : desplegar());
+$("mirada").addEventListener("click", () => {
+  terminarRuta(false);
+  mirada = !mirada;
+  $("mirada").setAttribute("aria-pressed", String(mirada));
+  desplegar();
+  mostrarEfectos();
+});
 $("generar").addEventListener("click", () => {
   if (agarre || punto || trazando) return;
   const nueva = semillaNueva();

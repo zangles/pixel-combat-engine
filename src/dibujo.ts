@@ -5,6 +5,7 @@ import { paisaje, type Brillo } from "./paisaje.ts";
 import { Tropas } from "./tropas.ts";
 import { COMPORTAMIENTOS, type Comportamiento } from "./comportamientos.ts";
 import { medidas, sector } from "./despliegue.ts";
+import type { Visto } from "./espionaje.ts";
 import { AZUL, CONFIG, INFANTERIA, MAGO, ROJO, type Batalla, type Bloque, type Config, type Despliegue, type Tramo } from "./motor.ts";
 import { CASILLA, DESNIVEL_QUE_GOLPEA, PUENTE, type Terreno } from "./terreno.ts";
 import { COLORES, ICONOS, RUTA } from "./unidades.ts";
@@ -47,8 +48,8 @@ export class Dibujo {
     this.antesY.set(b.y);
   }
 
-  reiniciar(b: Batalla): void {
-    this.tropas.preparar(b);
+  reiniciar(b: Batalla, ocultos?: Set<number>): void {
+    this.tropas.preparar(b, ocultos);
     this.flechas = [];
   }
 
@@ -235,8 +236,8 @@ export class Dibujo {
     }
   }
 
-  /** Sectores y contornos de los bloques, encima de lo ya pintado. */
-  pintarDespliegue(d: Despliegue, cfg: Config, elegido: object | null): void {
+  /** Sectores y contornos de los bloques, encima de lo ya pintado. `vistos`: lo que se conoce de los azules, si no es todo. */
+  pintarDespliegue(d: Despliegue, cfg: Config, elegido: object | null, vistos: Visto[] | null): void {
     const { ctx } = this;
     const e = this.lienzo.width / cfg.ancho;
     for (const bando of [AZUL, ROJO] as const) {
@@ -254,7 +255,12 @@ export class Dibujo {
       }
       ctx.stroke();
       ctx.setLineDash([]);
-      for (const b of d[bando]) {
+      for (const [k, b] of d[bando].entries()) {
+        const visto = bando === AZUL ? vistos?.[k] : undefined;
+        if (visto && !visto.tipo) {
+          this.sinIdentificar(b, bando);
+          continue;
+        }
         ctx.fillStyle = ctx.strokeStyle = COLORES[bando][b.tipo];
         const { mx, my } = medidas(b, cfg);
         const [bx,by]=proyectar(this.relieve,b.x,b.y);
@@ -270,6 +276,13 @@ export class Dibujo {
         const ancho = 5.8*e;
         const xBandera=Math.max(0, Math.min(this.lienzo.width-ancho, caja[0]-.6*e));
         ctx.drawImage(sprites[8+bando],xBandera,Math.max(.25*e,caja[1]-5.4*e),ancho,7.4*e);
+        if (visto && !(visto.rutaCompleta && visto.comportamiento)) {
+          // La marca del batallon dice lo que se sabe: que va a hacer, o nada.
+          const tam = Math.min(32 * this.densidad, mx * 1.7 * e);
+          if (visto.comportamiento) this.icono(ICONOS[b.comportamiento], bx * e, by * e, tam, bando, b.comportamiento === "asalto", "#fff3ca");
+          else this.letra("?", bx * e, by * e, tam, bando, "#fff3ca");
+          continue;
+        }
         const final = b.ruta?.at(-1);
         const zona = (COMPORTAMIENTOS[b.comportamiento] as Comportamiento).zona;
         if (b === elegido && zona !== undefined) {
@@ -286,13 +299,29 @@ export class Dibujo {
     }
     // Las rutas van al final para que ningun batallon las tape.
     for (const bando of [AZUL, ROJO] as const) {
-      for (const b of d[bando]) if (b.ruta?.length) this.pintarRuta(b, b.ruta, bando, b === elegido);
+      for (const [k, b] of d[bando].entries()) {
+        const visto = bando === AZUL ? vistos?.[k] : undefined;
+        if (!visto) {
+          if (b.ruta?.length) this.pintarRuta(b, b.ruta, bando, b === elegido);
+        } else if (visto.comportamiento && (visto.ruta.length || !visto.rutaCompleta)) this.pintarRuta(b, visto.ruta, bando, true, !visto.rutaCompleta);
+      }
     }
     ctx.globalAlpha = 1;
   }
 
-  /** Punteado: marcha sin pelear. Continuo: pelea en el camino. El ultimo punto muestra que hace al llegar. */
-  private pintarRuta(b: Bloque, ruta: Tramo[], bando: 0 | 1, elegida: boolean): void {
+  /** Un estandarte igual para todos: el tamanio del batallon delataria que tropa es. */
+  private sinIdentificar(b: Bloque, bando: 0 | 1): void {
+    const e = this.lienzo.width / CONFIG.ancho;
+    const [x, y] = proyectar(this.relieve, b.x, b.y);
+    const ancho = 11 * e;
+    const alto = ancho * 7.4 / 5.8;
+    this.ctx.globalAlpha = 1;
+    this.ctx.drawImage(sprites[8 + bando], x * e - ancho / 2, Math.max(0, y * e - alto * .75), ancho, alto);
+    this.letra("?", x * e, y * e, Math.max(7 * e, 24 * this.densidad), bando, "#fff3ca");
+  }
+
+  /** Punteado: marcha sin pelear. Continuo: pelea en el camino. El ultimo punto muestra que hace al llegar, o "?" si `sigue` y no se sabe. */
+  private pintarRuta(b: Bloque, ruta: Tramo[], bando: 0 | 1, elegida: boolean, sigue = false): void {
     const { ctx, densidad } = this;
     const e = this.lienzo.width / CONFIG.ancho;
     const color = COLORES[bando][b.tipo];
@@ -314,28 +343,56 @@ export class Dibujo {
       }
       [ax, ay] = [px, py];
     }
+    if (sigue && !ruta.length) {
+      // Todavia no se conoce ningun movimiento: el "?" va pegado a la marca del batallon.
+      const lado = Math.min(32 * densidad, medidas(b, CONFIG).mx * 1.7 * e) * .55;
+      this.letra("?", ax * e + lado, ay * e - lado, 18 * densidad, bando, "#fff3ca");
+    } else if (sigue) {
+      // Apunta siempre hacia el rival y mide lo mismo: no dice nada de lo que falta.
+      const hasta = Math.min(CONFIG.ancho - 4, Math.max(4, ax + (bando === AZUL ? 15 : -15)));
+      ctx.setLineDash([5 * densidad, 5 * densidad]);
+      for (const [tinta, grosor] of [["#0b0f14", 5], ["#fff3ca", 2]] as const) {
+        ctx.globalAlpha = 0.8;
+        ctx.strokeStyle = tinta;
+        ctx.lineWidth = grosor * densidad;
+        ctx.beginPath();
+        ctx.moveTo(ax * e, ay * e);
+        ctx.lineTo(hasta * e, ay * e);
+        ctx.stroke();
+      }
+      this.letra("?", hasta * e, ay * e, 22 * densidad, bando, "#fff3ca");
+    }
     ctx.setLineDash([]);
     ctx.lineCap = "butt";
     ruta.forEach((t, k) => {
       const [px, py] = proyectar(this.relieve, t.x, t.y);
-      if (k === ruta.length - 1) {
+      if (k === ruta.length - 1 && !sigue) {
         this.icono(ICONOS[b.comportamiento], px * e, py * e, 30 * densidad, bando, b.comportamiento === "asalto", color);
         return;
       }
-      ctx.globalAlpha = 1;
-      ctx.fillStyle = bando === AZUL ? "#061522" : "#220e0a";
-      ctx.strokeStyle = color;
-      ctx.lineWidth = 2 * densidad;
-      ctx.beginPath();
-      ctx.arc(px * e, py * e, 11 * densidad, 0, 7);
-      ctx.fill();
-      ctx.stroke();
-      ctx.fillStyle = "#fff";
-      ctx.font = `700 ${13 * densidad}px system-ui, sans-serif`;
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.fillText(String(k + 1), px * e, py * e);
+      this.letra(String(k + 1), px * e, py * e, 22 * densidad, bando, color);
     });
+  }
+
+  /** Un numero o un "?" dentro de un circulo. */
+  private letra(texto: string, x: number, y: number, tam: number, bando: 0 | 1, borde: string): void {
+    const { ctx, densidad } = this;
+    ctx.save();
+    ctx.setLineDash([]);
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = bando === AZUL ? "#061522" : "#220e0a";
+    ctx.strokeStyle = borde;
+    ctx.lineWidth = 2 * densidad;
+    ctx.beginPath();
+    ctx.arc(x, y, tam / 2, 0, 7);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = "#fff";
+    ctx.font = `700 ${tam * .6}px system-ui, sans-serif`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(texto, x, y);
+    ctx.restore();
   }
 
   private icono(trazo: string, x: number, y: number, tam: number, bando: 0 | 1, orientar: boolean, borde?: string): void {

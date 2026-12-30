@@ -84,14 +84,15 @@ export class Tropas {
   private bajas: {x:number; y:number; paso:number}[] = [];
   private orden:number[] = [];
 
-  preparar(b:Batalla) {
+  /** `ocultos`: soldados que no se muestran, porque el jugador todavía no sabe qué son. */
+  preparar(b:Batalla, ocultos?:Set<number>) {
     this.px = new Float64Array(b.total);
     this.py = new Float64Array(b.total);
     this.detras = new Uint8Array(b.total);
     this.ataque = new Int32Array(b.total).fill(-100);
     this.impactos = b.golpes.slice();
     this.bajas = [];
-    this.orden = Array.from({length:b.total},(_,i)=>i).sort((i,j)=>b.y[i]-b.y[j]);
+    this.orden = Array.from({length:b.total},(_,i)=>i).filter(i=>!ocultos?.has(i)).sort((i,j)=>b.y[i]-b.y[j]);
   }
 
   avanzar(b:Batalla) {

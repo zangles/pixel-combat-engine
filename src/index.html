@@ -117,6 +117,7 @@ button:focus-visible{outline:3px solid #ffc44d;outline-offset:2px}
 <div id="paisaje"></div>
 <div><strong id="lugar"></strong><small id="semilla-encuentro"></small></div>
 <div class="plan"><small>Formación de la IA</small><strong id="plan" class="azul"></strong><small id="gasto-ia"></small></div>
+<div id="espionaje"><small>Espionaje</small><b id="niveles-espionaje"></b><small id="sabido"></small></div>
 <div id="fuerzas"></div>
 </section>
 <section class="paleta" id="tropas-azul" aria-label="Tropas azules"><h2>Reclutamiento</h2><strong class="azul" id="pr-azul"></strong></section>
@@ -152,6 +153,7 @@ button:focus-visible{outline:3px solid #ffc44d;outline-offset:2px}
 <div class="modos" id="modos" role="group" aria-label="Acción en el campo">
 <button data-modo="tropas" aria-pressed="true">Mover tropas</button><button data-modo="terreno" aria-pressed="false">Pintar terreno</button>
 </div>
+<button id="mirada" aria-pressed="false">Ver lo que saben los rojos</button>
 <div class="fila" id="combate"><label for="codigo">Combate</label><input id="codigo" placeholder="Pegá un código o número" autocomplete="off" spellcheck="false"><button id="copiar">Copiar</button><button id="cargar">Repetir este</button></div>
 </div>
 <section id="editor" aria-label="Terreno">
@@ -171,7 +173,7 @@ button:focus-visible{outline:3px solid #ffc44d;outline-offset:2px}
 </section>
 <section id="panel-efectos" aria-label="Ventajas y desventajas">
 <h2>Efectos</h2>
-<h3>Órdenes desbloqueadas</h3>
+<h3>Órdenes y espionaje</h3>
 <p>Valen para todo el bando.</p>
 <div id="ordenes"></div>
 <h3>Ventajas y desventajas</h3>

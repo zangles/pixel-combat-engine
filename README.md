@@ -55,6 +55,24 @@ Lo que no está habilitado no aparece en el menú, y el motor lo reemplaza por A
 
 La orden vive en `Bloque.ruta` (`src/motor.ts`). Reemplaza a Tomar posición y a la bandera de Guardia. Los despliegues y códigos anteriores se convierten al cargarlos.
 
+## Espionaje
+
+Antes de empezar, cada bando ve del rival según su nivel de `espionaje` (0 a 4) y el del otro: `propio − rival / 2`. Está en `src/espionaje.ts` y solo decide qué se muestra: el motor no lo usa.
+
+| Nivel efectivo | Suma |
+| --- | --- |
+| −2 | Posiciones, con estandartes iguales |
+| −1 | Tipo de tropa |
+| 0 | Efectos del rival, incluidas sus órdenes desbloqueadas |
+| 1 | Comportamiento |
+| 2 | Primer movimiento |
+| 3 | Segundo movimiento |
+| 4 | Planificación completa |
+
+Con medio nivel, la mitad de los batallones se ve con el de arriba y el resto con el de abajo. La semilla del encuentro decide cuáles. Lo que no se sabe se marca con «?», también cuando no hay nada más que esconder, salvo que los efectos conocidos lo descarten.
+
+Después de pelear un encuentro, su formación queda revelada. Los niveles del modo jugador son provisorios y están en `src/encuentro.ts`. En modo creativo, **Ver lo que saben los rojos** muestra el mapa con los niveles del panel.
+
 ## Compilar y probar
 
     npm install
@@ -79,6 +97,7 @@ La orden vive en `Bloque.ruta` (`src/motor.ts`). Reemplaza a Tomar posición y a
     npm run modificadores  # cada ventaja ayuda y cada desventaja perjudica
     npm run precision  # golpes para matar y ritmo de ataque contra la cuenta exacta
     npm run objetivos  # elección de objetivo y robo de vida, en situaciones armadas
+    npm run espionaje  # qué se conoce del rival en cada nivel
     npm run check      # tipos
 
 Requiere Node 22.18 o superior.
@@ -97,6 +116,7 @@ En **Modo jugador**, usá **Generar encuentro** para cambiar el terreno y el ej�
 - `src/edificios.ts`: qué le hace cada edificio al mapa. Se configura en la tabla `EDIFICIOS`.
 - `src/codigo.ts`: código para copiar y repetir un combate completo.
 - `src/azar.ts`: azar con semilla.
+- `src/espionaje.ts`: qué se conoce del despliegue rival.
 - `src/rutas.ts`: camino más rápido hacia el enemigo según la unidad.
 - `src/unidades.ts`: nombre, color y tamaño de cada unidad.
 - `src/dibujo.ts`: pinta el estado en Canvas 2D.

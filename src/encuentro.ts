@@ -10,9 +10,9 @@ import { BOSQUE, CASILLA, RIO, type Terreno } from "./terreno.ts";
  * Lo que tiene desbloqueado cada uno en modo jugador. Provisorio: el jugador, todo, para poder probarlo.
  * Cuando exista el arbol de tecnologia, reemplazar por lo que haya investigado.
  */
-export const MEJORAS_JUGADOR: Modificador[] = TODO_DESBLOQUEADO;
-/** Las ordenes que usa la IA al desplegar. Sin ellas, toda su tropa iria en Asalto. */
-export const MEJORAS_IA: Modificador[] = [{ atributo: "caceria", valor: 1 }, { atributo: "guardia", valor: 1 }];
+export const MEJORAS_JUGADOR: Modificador[] = [...TODO_DESBLOQUEADO, { atributo: "espionaje", valor: 4 }];
+/** Las ordenes que usa la IA al desplegar y cuanto oculta. Sin ordenes, toda su tropa iria en Asalto. */
+export const MEJORAS_IA: Modificador[] = [{ atributo: "caceria", valor: 1 }, { atributo: "guardia", valor: 1 }, { atributo: "espionaje", valor: 3 }];
 
 type Fila = [Tipo, number, number];
 

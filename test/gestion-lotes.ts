@@ -7,9 +7,9 @@ import { AZUL, ROJO, type Bando } from "../src/motor.ts";
 const semillas = Number(process.argv[2] ?? 3);
 const vueltas = Number(process.argv[3] ?? 1);
 const POLITICAS: Record<string, Politica> = {
-  equilibrada: { bendicion: "supremacia", obras: ["mercado", "cuartel", "granero", "herreria", "arqueria"], reserva: 30, cierre: 5 },
-  militar: { bendicion: "supremacia", obras: ["cuartel", "granero", "herreria", "arqueria", "mercado"], reserva: 60, cierre: 10 },
-  economica: { bendicion: "prosperidad", obras: ["mercado", "granero", "cuartel", "herreria", "arqueria"], reserva: 15, cierre: 3 },
+  equilibrada: { bendicion: "supremacia", obras: ["mercado", "cuartel", "granero", "herreria", "arqueria"], reserva: 30, ahorro: 0, cierre: 5 },
+  militar: { bendicion: "supremacia", obras: ["cuartel", "granero", "herreria", "arqueria", "mercado"], reserva: 60, ahorro: 0, cierre: 10 },
+  economica: { bendicion: "prosperidad", obras: ["mercado", "granero", "cuartel", "herreria", "arqueria"], reserva: 15, ahorro: 0, cierre: 3 },
 };
 const lugares = (e: Estado, f: number) => Object.values(e.zonas).flat().filter((l) => l.duenio === f).length;
 const media = (xs: number[]) => (xs.reduce((a, b) => a + b, 0) / Math.max(1, xs.length)).toFixed(2);

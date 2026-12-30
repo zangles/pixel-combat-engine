@@ -10,6 +10,8 @@ export interface Politica {
   obras: IdEdificio[];
   /** Construye en cada lugar que limpia, y solo amplia si sobran PR para seguir atacando. */
   reserva: number;
+  /** Turnos finales de la cara en los que ya no ataca: guarda los PR para el duelo. */
+  ahorro: number;
   /** Deja de invertir en obras y pasa el oro a PR cuando faltan estos turnos. */
   cierre: number;
 }
@@ -55,7 +57,7 @@ export function jugarCara(inicio: Estado, cfg: Config, politica: Politica): { es
     const reino = () => estado.reinos[yo];
     // Conquistar lo que se pueda en la zona, de lo mas facil a lo mas dificil.
     const sinPoder = new Set<number>();
-    for (let sigue = reino().zona !== null; sigue; ) {
+    for (let sigue = reino().zona !== null && faltan >= politica.ahorro; sigue; ) {
       const opciones = estado.zonas[reino().zona!].flatMap((l, lugar) => {
         if (l.duenio === yo || sinPoder.has(lugar)) return [];
         if (l.duenio === null) return [];
@@ -81,7 +83,7 @@ export function jugarCara(inicio: Estado, cfg: Config, politica: Politica): { es
       const pr = Math.floor(reino().oro / precio(estado, cfg.precioPR));
       if (pr) hacer({ tipo: "comprarPR", cantidad: pr });
     }
-    const destino = buscar();
+    const destino = faltan > politica.ahorro ? buscar() : null;
     if (!(destino && faltan > 0 && hacer({ tipo: "viajar", zona: destino }))) hacer({ tipo: "esperar" });
   }
   return { estado, eventos, acciones };
@@ -94,9 +96,9 @@ export function jugarCara(inicio: Estado, cfg: Config, politica: Politica): { es
     for (const edificio of politica.obras) {
       const k = lugares().findIndex((l) => l.duenio === yo && l.edificio?.tipo === edificio);
       if (k < 0) continue;
-      const nivel = lugares()[k].edificio!.nivel;
+      const nivel = lugares()[k].edificio!.niveles.length;
       const pide = (nivel < cfg.nivelMaximoEdificio ? guarnicion(cfg, zona, k, nivel + 1) : Infinity) - lugares()[k].guarnicion;
-      if (estado.reinos[yo].pr - pide >= politica.reserva && precioObra(estado, edificio, nivel + 1) <= estado.reinos[yo].oro && hacer({ tipo: "ampliar", zona, lugar: k })) return;
+      if (estado.reinos[yo].pr - pide >= politica.reserva && precioObra(estado, edificio, nivel + 1) <= estado.reinos[yo].oro && hacer({ tipo: "ampliar", zona, lugar: k, mejora: nivel % 2 ? "propia" : "base" })) return;
     }
   }
   /** La zona con el objetivo mas barato que ya podria pagar al llegar, si no queda ninguno donde esta. */

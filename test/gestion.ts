@@ -1,7 +1,7 @@
 /** Reglas de la campania. node test/gestion.ts */
 import assert from "node:assert/strict";
 import { CONFIG_GESTION as cfg } from "../src/gestion/config.ts";
-import { aplicar, crearPartida, duenioDeZona, encargo, guarnicion, ingresos, mejoras, precio, restaurar, serializar, VERDE, type Accion, type Estado } from "../src/gestion/partida.ts";
+import { aplicar, claseDe, crearPartida, duenioDeZona, encargo, guarnicion, ingresos, mejoras, precio, restaurar, serializar, VERDE, type Accion, type Estado } from "../src/gestion/partida.ts";
 import { armar, costo, costoEjercito, guarnecer, soldados, type Batallon, type Resolver } from "../src/gestion/pelea.ts";
 import { ARQUERO, AZUL, CONFIG, INFANTERIA, MAGO, ROJO, TIPOS } from "../src/motor.ts";
 
@@ -84,13 +84,21 @@ rechaza(sinPR, { tipo: "construir", zona: "Albor", lugar: 0, edificio: "mercado"
 // Terminan al abrir el turno y ya rinden ese turno.
 const t3 = hacer(obra, esperar(1));
 const t4 = hacer(t3, esperar(1));
-assert.deepEqual([t3.zonas.Albor[0].edificio, t4.zonas.Albor[0].edificio], [null, { tipo: "mercado", nivel: 1 }]);
+assert.deepEqual([t3.zonas.Albor[0].edificio, t4.zonas.Albor[0].edificio], [null, { tipo: "mercado", niveles: [{ por: AZUL, mejora: "base" }] }]);
 assert.equal(t4.reinos[AZUL].oro - t3.reinos[AZUL].oro, 15);
 rechaza(t4, { tipo: "construir", zona: "Albor", lugar: 1, edificio: "mercado" }, /uno igual/);
 // Ampliar paga la diferencia de guarnicion. Mientras tanto rinde el nivel anterior.
-const ampliando = hacer(t4, [{ tipo: "ampliar", zona: "Albor", lugar: 0 }]);
+const ampliando = hacer(t4, [{ tipo: "ampliar", zona: "Albor", lugar: 0, mejora: "base" }]);
 assert.deepEqual([t4.reinos[AZUL].pr - ampliando.reinos[AZUL].pr, ampliando.zonas.Albor[0].guarnicion, ingresos(ampliando, AZUL, cfg).oro], [g2 - g1, g2, 15]);
 assert.equal(ingresos(hacer(ampliando, esperar(2)), AZUL, cfg).oro, 20);
+
+// Influencia: dos niveles del heroe, el villano lo toma y suma el suyo. Las tres mejoras siguen, sea de quien sea.
+let puente = hacer(t4, [{ tipo: "ampliar", zona: "Albor", lugar: 0, mejora: "propia" }, ...esperar(17), { tipo: "bendecir", bendicion: "prosperidad" }, { tipo: "viajar", zona: "Albor" }]);
+puente = hacer(puente, [{ tipo: "atacar", lugar: 0, ejercito: uno }, { tipo: "ampliar", zona: "Albor", lugar: 0, mejora: "propia" }, ...esperar(2)]);
+assert.deepEqual(puente.zonas.Albor[0].edificio!.niveles.map((n) => [n.por, claseDe(n)]), [[AZUL, "base"], [AZUL, "astral"], [ROJO, "umbral"]]);
+assert.deepEqual(mejoras(puente, ROJO).map((m) => [m.atributo, m.valor]), [["defensa", 3], ["velocidad", 3]]);
+assert.equal(ingresos(puente, ROJO, cfg).oro, 15);
+rechaza(puente, { tipo: "ampliar", zona: "Albor", lugar: 0, mejora: "umbral" as never }, /base o la propia/);
 
 // Una obra empezada en el 20 espera la cara rival y termina en el 42.
 let tarde = hacer(dos, esperar(18));
@@ -122,6 +130,12 @@ const jugar = (cortar: boolean) => guion.reduce((e, a, k) => {
   return paso.estado;
 }, crearPartida(cfg, "7", AZUL).estado);
 assert.equal(serializar(jugar(false)), serializar(jugar(true)));
+
+// Lo que se despliega a mano pelea igual por las acciones que en la pantalla, sin reordenar a nadie.
+const aMano: Batallon[] = [{ tipo: MAGO, x: 20, y: 40 }, { tipo: I, x: 45, y: 40, comportamiento: "asalto" }];
+const desplegada = armar({ ...encargo(albor, cfg, 0, aMano) })!;
+assert.deepEqual([desplegada.tipo[0], desplegada.vivos[AZUL]], [MAGO, soldados(MAGO, 1) + soldados(I, 1)]);
+assert.equal(armar({ ...encargo(albor, cfg, 0, [{ tipo: I, x: 120, y: 40 }]) }), null);
 
 // Cualquier presupuesto arma una guarnicion que entra, gasta casi todo y es siempre la misma en cada lugar.
 for (const bando of [AZUL, ROJO] as const) for (const pr of [1, ...Object.values(cfg.goblins).flat()]) for (const nivel of [1, 5]) {

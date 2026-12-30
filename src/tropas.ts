@@ -2,12 +2,15 @@ import type { Arco } from "./puentes.ts";
 import { cota, elevar, proyectar, tapado } from "./relieve.ts";
 import { CASILLA, type Terreno } from "./terreno.ts";
 import { lienzo, sprites } from "./arte.ts";
-import { type Batalla, MAGO, CABALLERIA, INFANTERIA } from "./motor.ts";
+import { type Bando, type Batalla, MAGO, CABALLERIA, INFANTERIA } from "./motor.ts";
 
 type Contexto = CanvasRenderingContext2D;
 
+/** Lleva al verde goblin los colores del bando azul y del rojo. */
+export const TENIR = ["hue-rotate(-105deg)","hue-rotate(95deg)"] as const;
+
 // Prepara las miniaturas una vez por escala. El orden de dibujo no afecta a la simulación.
-function miniatura(id:number, e:number) {
+function miniatura(id:number, e:number, goblin:boolean) {
   const tipo=id%4;
   const w = [1.98,2.18,2.82,2.52][tipo]*e;
   const h = [2.64,2.65,3.32,3.04][tipo]*e;
@@ -23,8 +26,9 @@ function miniatura(id:number, e:number) {
   // el frente legible incluso cuando la primera fila tapa los escudos de la siguiente.
   if (tipo===INFANTERIA) {
     const [base,luz,oscuro] = id<4 ? ["#075ae8","#67c9ff","#092f87"] : ["#e10d16","#ff8e66","#910316"];
+    const [tela,brillo,sombra,piel] = goblin ? ["#4c8f1d","#b5e04a","#24520f","#7fb83a"] : [base,luz,oscuro,"#f9d099"];
     const colores:Record<string,string>={
-      ...{"#":"#100f19","B":base,"L":luz,"S":oscuro,"P":"#f9d099","O":"#ffa521"},
+      ...{"#":"#100f19","B":tela,"L":brillo,"S":sombra,"P":piel,"O":"#ffa521"},
       "H":"#fff9dc","A":"#a4acba","N":"#35334a"
     };
     const filas=[
@@ -57,13 +61,16 @@ function miniatura(id:number, e:number) {
     ctx.drawImage(ficha,1,0,w,h);
     return c;
   }
-  ctx.filter="saturate(155%) contrast(115%)";
+  ctx.filter=`${goblin ? TENIR[id<4 ? 0 : 1]+" " : ""}saturate(155%) contrast(115%)`;
   ctx.drawImage(sprites[id],1,0,w,h);
   return c;
 }
 
 export class Tropas {
+  /** Bando que se muestra como goblins, si hay alguno. */
+  goblins: Bando|null = null;
   private escala = 0;
+  private goblinsVistos: Bando|null = null;
   private px = new Float64Array(0);
   private py = new Float64Array(0);
   private detras = new Uint8Array(0);
@@ -138,9 +145,10 @@ export class Tropas {
   }
 
   pintar(ctx:Contexto, b:Batalla, e:number, alfa:number, anteriorX:Float64Array, anteriorY:Float64Array, t:Terreno|null, plano:HTMLCanvasElement) {
-    if (this.escala!==e) {
+    if (this.escala!==e || this.goblinsVistos!==this.goblins) {
       this.escala=e;
-      this.fichas=Array.from({length:8},(_,i)=>miniatura(i,e));
+      this.goblinsVistos=this.goblins;
+      this.fichas=Array.from({length:8},(_,i)=>miniatura(i,e,(i>>2)===this.goblins));
     }
     // Se abre una sola ventana suave por grupo oculto. El recorte deja ver
     // el suelo inferior sin que cada soldado acumule más transparencia.

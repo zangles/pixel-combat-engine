@@ -10,8 +10,8 @@ export const COSTOS_CREATIVO: PorTipo<number> = [1, 1, 1, 1];
 export const COSTOS: PorTipo<number> = [16, 22, 15, 42];
 
 /** PR sin gastar. Se calcula de los bloques puestos, asi que quitar uno devuelve su costo solo. */
-export function disponible(bloques: Bloque[], costos = COSTOS_CREATIVO): number {
-  return PRESUPUESTO - bloques.reduce((s, b) => s + costos[b.tipo], 0);
+export function disponible(bloques: Bloque[], costos = COSTOS_CREATIVO, presupuesto = PRESUPUESTO): number {
+  return presupuesto - bloques.reduce((s, b) => s + costos[b.tipo], 0);
 }
 
 /** Medio ancho y medio alto que ocupa un bloque en el mapa. */
@@ -87,8 +87,8 @@ export function lugar(otros: Bloque[], bando: Bando, b: Tropa, x: number, y: num
 }
 
 /** Ubica `b` lo mas cerca posible de (x, y), sumandolo al bando si no estaba. Devuelve false si no hay espacio o PR. */
-export function ubicar(bloques: Bloque[], bando: Bando, b: Bloque, x: number, y: number, cfg: Config, costos = COSTOS_CREATIVO): boolean {
-  if (!bloques.includes(b) && costos[b.tipo] > disponible(bloques, costos)) return false;
+export function ubicar(bloques: Bloque[], bando: Bando, b: Bloque, x: number, y: number, cfg: Config, costos = COSTOS_CREATIVO, presupuesto = PRESUPUESTO): boolean {
+  if (!bloques.includes(b) && costos[b.tipo] > disponible(bloques, costos, presupuesto)) return false;
   const destino = lugar(bloques.filter((o) => o !== b), bando, b, x, y, cfg);
   if (!destino) return false;
   [b.x, b.y] = destino;

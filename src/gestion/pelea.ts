@@ -45,12 +45,22 @@ export function guarnecer(pr: number, nivel: number, semilla: string): Tipo[] {
 
 /** Los de cuerpo a cuerpo adelante y los tiradores detras, repartidos a lo alto. null si no entran. */
 export function ordenar(bando: Bando, ejercito: Batallon[], nivel: number): Bloque[] | null {
+  const crear = (b: Batallon, x: number, y: number): Bloque => ({ tipo: b.tipo, soldados: soldados(b.tipo, nivel), x, y, comportamiento: b.comportamiento ?? "asalto", ...(b.ruta ? { ruta: b.ruta } : {}) });
+  // Los que ya vienen ubicados conservan su lugar y su orden, del que depende el desenlace.
+  if (ejercito.every((b) => b.x !== undefined && b.y !== undefined)) {
+    const bloques = ejercito.map((b) => crear(b, b.x!, b.y!));
+    const entra = bloques.every((b, i) => {
+      const donde = lugar(bloques.slice(0, i), bando, b, b.x, b.y, CONFIG);
+      return donde && Math.abs(donde[0] - b.x) + Math.abs(donde[1] - b.y) < 1e-3;
+    });
+    return entra ? bloques : null;
+  }
   const tirador = (t: Tipo) => t === A || t === M;
   const puestos: Bloque[] = [];
   for (const atras of [false, true]) {
     const fila = ejercito.filter((b) => tirador(b.tipo) === atras);
     for (const [k, b] of fila.entries()) {
-      const bloque: Bloque = { tipo: b.tipo, soldados: soldados(b.tipo, nivel), x: 0, y: 0, comportamiento: b.comportamiento ?? "asalto", ...(b.ruta ? { ruta: b.ruta } : {}) };
+      const bloque = crear(b, 0, 0);
       const [izq, der] = sector(bando, CONFIG);
       const { mx } = medidas(bloque, CONFIG);
       const frente = mx + (atras ? 16 : 0);
@@ -65,16 +75,21 @@ export function ordenar(bando: Bando, ejercito: Batallon[], nivel: number): Bloq
   return puestos;
 }
 
-/** La batalla lista para jugar o para dibujar. */
-export function armar({ zona, mapa, semilla, atacante, defensor }: Encargo): Batalla | null {
-  const propios = ordenar(atacante.bando, atacante.ejercito, atacante.nivelTropa);
+/** Donde y contra quien se pelea, sin las tropas del atacante: es lo que se ve al desplegar. */
+export function escenario({ zona, mapa, atacante, defensor }: Encargo) {
   const otro: Bando = atacante.bando === AZUL ? ROJO : AZUL;
-  const rivales = ordenar(otro, guarnecer(defensor.pr, defensor.nivelTropa, mapa).map((tipo) => ({ tipo })), defensor.nivelTropa);
-  if (!propios || !rivales) return null;
-  const terreno = generar(CONFIG.ancho, CONFIG.alto, { zona, semilla: mapa });
-  const azul = atacante.bando === AZUL;
-  const despliegue: Despliegue = azul ? [propios, rivales] : [rivales, propios];
-  const mejoras: [Modificador[], Modificador[]] = azul ? [atacante.mejoras, defensor.mejoras] : [defensor.mejoras, atacante.mejoras];
+  const rivales = ordenar(otro, guarnecer(defensor.pr, defensor.nivelTropa, mapa).map((tipo) => ({ tipo })), defensor.nivelTropa)!;
+  const mejoras: [Modificador[], Modificador[]] = atacante.bando === AZUL ? [atacante.mejoras, defensor.mejoras] : [defensor.mejoras, atacante.mejoras];
+  return { terreno: generar(CONFIG.ancho, CONFIG.alto, { zona, semilla: mapa }), rivales, mejoras };
+}
+
+/** La batalla lista para jugar o para dibujar. */
+export function armar(encargo: Encargo): Batalla | null {
+  const { semilla, atacante } = encargo;
+  const propios = ordenar(atacante.bando, atacante.ejercito, atacante.nivelTropa);
+  if (!propios) return null;
+  const { terreno, rivales, mejoras } = escenario(encargo);
+  const despliegue: Despliegue = atacante.bando === AZUL ? [propios, rivales] : [rivales, propios];
   return new Batalla(despliegue, CONFIG, crearAzar(semilla, "combate"), terreno, mejoras);
 }
 

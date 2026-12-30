@@ -271,8 +271,86 @@ button:active:not(:disabled){transform:translateY(1px)}
 #espera{position:absolute;inset:0;margin:auto;width:max-content;height:max-content;max-width:90%;z-index:3;padding:.7em 1.3em;border:1px solid var(--oro);border-radius:6px;background:#061522f2;color:var(--marfil);font-size:18px;text-align:center}
 main[inert] #campo,main[inert] #paleta{opacity:.55}
 #desplegar-ia.viejo{outline:2px solid var(--oro);outline-offset:2px}
-@media(min-width:801px){#debajo:has(#desplegar-ia:not([hidden])){grid-template-columns:auto 1fr auto}#debajo:has(#desplegar-ia:not([hidden])) #acciones{justify-content:center}}
+@media(min-width:801px){#debajo{grid-template-columns:auto 1fr auto}#acciones{justify-content:center;flex-wrap:wrap}#debajo button{padding-inline:.8em}#debajo #principal{min-width:calc(11*var(--u))}}
 #informe.derecha #plan{background:#2c0f0c;border-color:#ff8a6b;color:#ffece4}
+
+/* Campania. */
+main.en-mapa>:not(#campania){display:none}
+#campania{position:relative;display:grid;gap:calc(.7*var(--u));font-size:calc(1.25*var(--u))}
+#campania[hidden]{display:none}
+#campania h1{margin:0 auto;padding-bottom:.1em}
+#campania h2,#campania h3,#campania p{margin:0}
+#campania h2{font-size:calc(1.8*var(--u));line-height:1.15}#campania h3{font-size:calc(1.35*var(--u));text-align:left}
+#campania small{font-size:calc(1.05*var(--u));color:#d9e2df;display:block;line-height:1.25}
+#campania button{min-height:calc(2.7*var(--u));font-size:calc(1.2*var(--u));padding:.35em .8em}
+#campania button.oro{background:linear-gradient(#fff58b,#ffce18 40%,#ffb300 90%,#f28500) padding-box,linear-gradient(#fffacb,#ffcb22,#a24a04) border-box;color:#1e1000;text-shadow:0 1px #fff49a}
+#campania button.oro small{color:#4a2c00;text-shadow:none}
+#campania .mapa-cabecera{height:auto;grid-template-columns:auto 1fr auto 1fr auto;align-items:center;margin:0}
+#campania .quien{display:flex;position:static;align-items:center;gap:.5em;font-size:calc(1.6*var(--u));opacity:.6}
+#campania .quien::before{display:none}
+#campania .quien.activo{opacity:1}#campania .quien.r{flex-direction:row-reverse}
+#campania .quien>canvas{height:calc(5*var(--u));width:auto}#campania .quien b{margin:0;font-size:1em}
+.estandarte canvas{height:calc(4*var(--u));width:auto;display:block}
+.goblin canvas,.goblins #fuerzas canvas{filter:hue-rotate(95deg)}
+.goblins:not(.derecha) #fuerzas canvas{filter:hue-rotate(-105deg)}
+.saldos{display:flex;gap:1.6em;justify-content:center}
+.saldos span{display:grid;grid-template-columns:auto auto;column-gap:.4em;align-items:center}
+.saldos b{font-size:calc(1.6*var(--u));margin:0;color:var(--marfil)}.saldos small{grid-column:1/-1}
+.moneda::before{content:"●";color:var(--oro)}.casco::before{content:"⛨";color:#c9d6de}
+#campania .zonas{display:grid;grid-template-columns:repeat(5,1fr);width:auto;gap:calc(.8*var(--u));justify-items:stretch}
+#campania .zona{position:relative;padding:0;overflow:hidden;display:block}
+.zona>canvas{width:100%;height:calc(4.6*var(--u));object-fit:cover;display:block}
+.zona>span{display:flex;align-items:center;justify-content:center;gap:.4em;min-height:calc(2.6*var(--u))}
+.zona .estandarte canvas{height:calc(2.4*var(--u))}
+#campania .zona[aria-pressed=true]{outline:2px solid var(--oro);outline-offset:1px}
+.aca{position:absolute;top:2px;right:4px}.aca.azul{left:4px;right:auto}.aca canvas{height:calc(3*var(--u));width:auto;filter:drop-shadow(0 1px 2px #000)}
+.mapa-cuerpo{display:grid;grid-template-columns:calc(19*var(--u)) minmax(0,1fr) calc(21*var(--u));gap:calc(.7*var(--u))}
+.lado{display:flex;flex-direction:column;gap:.5em;padding:calc(1.1*var(--u));background:var(--panel);text-align:center;box-shadow:0 3px 6px #000a;border:1px solid #a8752e;border-radius:4px}
+.lado hr{width:100%;border:0;height:2px;margin:.1em 0;background:var(--linea)}
+.lado .fila{display:flex;justify-content:space-between;margin:0}
+.lado .abajo{margin-top:auto;display:grid;gap:.5em}
+#campania .opcion{display:grid;grid-template-columns:auto 1fr;gap:0 .6em;text-align:left;padding:.45em .7em}
+.opcion span{text-align:right}.opcion small{grid-column:1/-1}
+#campania button:disabled{opacity:.55}
+.astral{color:#51caff}.umbral{color:#ff704f}.base{color:var(--oro)}
+.beneficio{text-align:left}.beneficio::before{content:"◆";margin-right:.45em;font-size:.8em}
+.influencia{display:flex;gap:.4em;justify-content:center}
+.influencia i{width:1.9em;height:1.9em;display:grid;place-items:center;font-style:normal;border:2px solid #6c6452;border-radius:4px;background:#0a1722}
+.influencia .sol{background:#0f4fae;border-color:var(--oro);color:var(--oro)}.influencia .luna{background:#8e1a1a;border-color:var(--oro);color:var(--oro)}
+.partes{display:flex;justify-content:center;gap:1em}
+.escena{position:relative;aspect-ratio:200/112;overflow:hidden;border:2px solid #a8752e;border-radius:4px;align-self:start}
+.escena>canvas{width:100%;height:100%;display:block}
+#campania .sitio{position:absolute;transform:translate(-50%,-50%);width:17%;min-height:0;padding:0;background:none;border:0;box-shadow:none;display:grid;justify-items:center}
+#campania .sitio:active{transform:translate(-50%,-48%)}
+.edificio{--techo:#2f6fd6;width:72%;filter:drop-shadow(0 4px 3px #0009)}.edificio.rojo{--techo:#c9281c}
+.edificio svg{width:100%;display:block}.sin-terminar{opacity:.6}
+.sitio .estandarte{position:absolute;left:4%;top:-4%}.sitio .estandarte canvas{height:calc(3.4*var(--u))}
+.sitio .rotulo{margin-top:-.2em;padding:.15em .6em;background:#061522e8;border:1px solid #a8752e;border-radius:4px;white-space:nowrap;font-size:calc(1.05*var(--u))}
+.sitio.elegido .rotulo{border-color:#fff3ca;color:var(--oro)}.sitio.elegido .edificio{filter:drop-shadow(0 0 5px #ffe27a) drop-shadow(0 0 2px #fff)}
+#campania .sitio[aria-pressed=true]{color:var(--marfil);text-shadow:1px 1px #000}
+.faltan{position:absolute;right:6%;top:4%;font-style:normal;background:#061522e8;border-radius:4px;padding:.1em .4em}
+.personaje{position:absolute;top:60%;left:40%;transform:translate(-50%,-50%);pointer-events:none}.personaje.rojo{left:60%}
+.personaje canvas{height:calc(4.4*var(--u));width:auto;filter:drop-shadow(0 3px 3px #000a)}
+.mapa-pie{display:grid;grid-template-columns:auto auto 1fr auto;gap:calc(.8*var(--u));align-items:center;padding:calc(.7*var(--u)) calc(1.4*var(--u));background:var(--panel);border:1px solid #a8752e;border-radius:4px}
+.mapa-pie p{text-align:center;font:calc(1.15*var(--u))/1.35 system-ui,sans-serif;color:#d5e2e6}
+.velo{position:absolute;inset:0;z-index:5;display:grid;place-items:center;background:#000a;min-height:60vh}
+.cartel{display:grid;gap:1em;max-width:min(92%,46em);padding:calc(2*var(--u));text-align:center;background:var(--panel);border:2px solid var(--oro);border-radius:6px}
+.opciones{display:flex;flex-wrap:wrap;gap:.8em;justify-content:center}
+.personaje-opcion{display:grid;justify-items:center}.personaje-opcion canvas{height:calc(8*var(--u));width:auto}
+@media(max-width:800px){
+  #campania{font-size:14px}
+  #campania h2{font-size:18px}#campania h3{font-size:15px}#campania small,.sitio .rotulo{font-size:12px}#campania button{font-size:14px;min-height:40px}
+  #campania .mapa-cabecera{display:grid;grid-template-columns:1fr 1fr;gap:6px}#campania .mapa-cabecera h1{display:none}
+  #campania .quien{font-size:15px}#campania .quien>canvas{height:36px}#campania .quien .estandarte{display:none}
+  .saldos{grid-row:2;gap:.8em}.saldos b{font-size:15px}
+  #campania .zonas{display:flex;overflow-x:auto;padding:2px}#campania .zona{flex:0 0 112px}.zona>canvas{height:44px}.aca canvas{height:26px}
+  .mapa-cuerpo{grid-template-columns:1fr}.mapa-cuerpo .escena{order:-1}
+  #campania .sitio{width:26%;min-height:0}.sitio .estandarte canvas{height:24px}.sitio .rotulo{font-size:10px!important;padding:1px 4px}
+  .mapa-pie{grid-template-columns:1fr 1fr}.mapa-pie p{grid-column:1/-1;grid-row:1;font-size:13px}.mapa-pie .oro{grid-column:1/-1}
+  .personaje-opcion canvas{height:80px}
+}
+@media(min-width:801px){.escena{aspect-ratio:auto;align-self:stretch;min-height:calc(33*var(--u))}.escena>canvas{position:absolute;inset:0;object-fit:cover}}
+#semilla-encuentro:empty{display:none}
 
 </style>
 </head>
@@ -293,6 +371,7 @@ main[inert] #campo,main[inert] #paleta{opacity:.55}
 <div class="rojo r"><span id="nombre-rojo">Rojos · Vos</span><b id="rojos">0</b><div class="barra"><i id="barra-roja"></i></div></div>
 <div id="luna" class="casa"></div>
 </header>
+<section id="campania" aria-label="Campaña" hidden></section>
 <div id="arena">
 <div id="marco"><canvas id="campo" role="img" aria-label="Campo de batalla visto desde arriba"></canvas><span id="cota" hidden></span><p id="espera" role="status" hidden>La IA está estudiando el terreno…</p></div>
 <div id="paleta">
@@ -315,12 +394,14 @@ main[inert] #campo,main[inert] #paleta{opacity:.55}
 <div class="modos" id="vistas" role="group" aria-label="Paneles">
 <button id="jugador" aria-pressed="true">Modo jugador</button>
 <button id="creador" aria-pressed="false" aria-controls="creativo">Modo creativo</button>
+<button id="ver-campania">Campaña</button>
 </div>
 <div id="acciones">
 <button id="generar">Generar encuentro</button>
 <button id="desplegar-ia" hidden>Que la IA vuelva a desplegar</button>
 <button id="principal" disabled>Empezar</button>
 <button id="espejo" hidden>Enfrentar espejo</button>
+<button id="retirada" hidden>Volver sin pelear</button>
 <button id="pausa" hidden>Pausar</button>
 <button id="repetir" hidden>Repetir</button>
 </div>
@@ -378,15 +459,15 @@ main[inert] #campo,main[inert] #paleta{opacity:.55}
 // src/azar.ts
 function crearAzar(semilla, rama = "") {
   const texto = `${semilla}|${rama}`;
-  let h = 1779033703 ^ texto.length;
+  let h2 = 1779033703 ^ texto.length;
   for (let i = 0; i < texto.length; i++) {
-    h = Math.imul(h ^ texto.charCodeAt(i), 3432918353);
-    h = h << 13 | h >>> 19;
+    h2 = Math.imul(h2 ^ texto.charCodeAt(i), 3432918353);
+    h2 = h2 << 13 | h2 >>> 19;
   }
   const parte = () => {
-    h = Math.imul(h ^ h >>> 16, 2246822507);
-    h = Math.imul(h ^ h >>> 13, 3266489909);
-    return (h ^= h >>> 16) >>> 0;
+    h2 = Math.imul(h2 ^ h2 >>> 16, 2246822507);
+    h2 = Math.imul(h2 ^ h2 >>> 13, 3266489909);
+    return (h2 ^= h2 >>> 16) >>> 0;
   };
   let [a, b, c, d] = [parte(), parte(), parte(), parte()];
   return () => {
@@ -445,7 +526,7 @@ var Terreno = class _Terreno {
     return new _Terreno(this.columnas * CASILLA, this.filas * CASILLA, girar(this.casillas), girar(this.alturas));
   }
   get llano() {
-    return this.casillas.every((c) => c === SUELO || c === PUENTE) && this.alturas.every((h) => h === this.alturas[0]);
+    return this.casillas.every((c) => c === SUELO || c === PUENTE) && this.alturas.every((h2) => h2 === this.alturas[0]);
   }
   indice(x, y) {
     const c = Math.min(this.columnas - 1, Math.max(0, Math.floor(x / CASILLA)));
@@ -661,10 +742,10 @@ function proyectar(t, x, y) {
   return [u * CASILLA, v * CASILLA];
 }
 function tapado(t, x, y, z) {
-  for (let h = ALTURA_MAXIMA; h > z; h--) {
-    const u = invertir(x, DX * CASILLA * h, 3 * CASILLA);
-    const v = invertir(y, DY * CASILLA * h, 4 * CASILLA);
-    if (t.altura(u, v) >= h) return true;
+  for (let h2 = ALTURA_MAXIMA; h2 > z; h2--) {
+    const u = invertir(x, DX * CASILLA * h2, 3 * CASILLA);
+    const v = invertir(y, DY * CASILLA * h2, 4 * CASILLA);
+    if (t.altura(u, v) >= h2) return true;
   }
   return false;
 }
@@ -685,16 +766,16 @@ async function imagen(url) {
   await img.decode();
   return img;
 }
-function lienzo(w, h) {
+function lienzo(w, h2) {
   const c = document.createElement("canvas");
   c.width = Math.max(1, Math.round(w));
-  c.height = Math.max(1, Math.round(h));
+  c.height = Math.max(1, Math.round(h2));
   return c;
 }
 var [figuras, texturas, vistas] = await Promise.all([imagen(figuras_default), imagen(terreno_default), imagen(zonas_default)]);
-function recorte(img, x, y, w, h) {
-  const c = lienzo(w, h);
-  c.getContext("2d").drawImage(img, x, y, w, h, 0, 0, w, h);
+function recorte(img, x, y, w, h2) {
+  const c = lienzo(w, h2);
+  c.getContext("2d").drawImage(img, x, y, w, h2, 0, 0, w, h2);
   return c;
 }
 var sprites = [
@@ -714,7 +795,7 @@ var sprites = [
   [344, 1034, 254, 175],
   [648, 1034, 245, 175],
   [941, 1014, 313, 196]
-].map(([x, y, w, h]) => recorte(figuras, x, y, w, h));
+].map(([x, y, w, h2]) => recorte(figuras, x, y, w, h2));
 var flores = lienzo(sprites[14].width, sprites[14].height);
 var petalos = flores.getContext("2d");
 petalos.drawImage(sprites[14], 0, 0);
@@ -923,7 +1004,7 @@ function calcularFlujo(terreno2, tipo, metas, dominio = 0) {
   const { columnas, filas } = terreno2;
   const n = columnas * filas;
   const { vecina, ida, vuelta, derecho } = redDe(terreno2, tipo, dominio);
-  const costo = new Float64Array(n).fill(Infinity);
+  const costo2 = new Float64Array(n).fill(Infinity);
   const costos2 = [];
   const quienes = [];
   const meter = (c, i) => {
@@ -939,7 +1020,7 @@ function calcularFlujo(terreno2, tipo, metas, dominio = 0) {
     quienes[k] = i;
   };
   for (const [i, c] of metas) {
-    costo[i] = c;
+    costo2[i] = c;
     meter(c, i);
   }
   while (costos2.length) {
@@ -951,24 +1032,24 @@ function calcularFlujo(terreno2, tipo, metas, dominio = 0) {
     if (m) {
       let k = 0;
       for (; ; ) {
-        let h = 2 * k + 1;
-        if (h >= m) break;
-        if (h + 1 < m && costos2[h + 1] < costos2[h]) h++;
-        if (costos2[h] >= uc) break;
-        costos2[k] = costos2[h];
-        quienes[k] = quienes[h];
-        k = h;
+        let h2 = 2 * k + 1;
+        if (h2 >= m) break;
+        if (h2 + 1 < m && costos2[h2 + 1] < costos2[h2]) h2++;
+        if (costos2[h2] >= uc) break;
+        costos2[k] = costos2[h2];
+        quienes[k] = quienes[h2];
+        k = h2;
       }
       costos2[k] = uc;
       quienes[k] = ui;
     }
-    if (c > costo[i]) continue;
+    if (c > costo2[i]) continue;
     for (let e = i * 8; e < i * 8 + 8; e++) {
       const j = vecina[e];
       if (j < 0) continue;
       const nuevo = c + vuelta[e];
-      if (nuevo < costo[j]) {
-        costo[j] = nuevo;
+      if (nuevo < costo2[j]) {
+        costo2[j] = nuevo;
         meter(nuevo, j);
       }
     }
@@ -976,12 +1057,12 @@ function calcularFlujo(terreno2, tipo, metas, dominio = 0) {
   const siguiente = new Int32Array(n);
   for (let i = 0; i < n; i++) {
     let mejor = i;
-    let menor = costo[i];
+    let menor = costo2[i];
     for (let e = i * 8; e < i * 8 + 8; e++) {
       const j = vecina[e];
       if (j < 0) continue;
-      const total = costo[j] + ida[e];
-      if (costo[j] < costo[i] && total < menor + 1e-6) {
+      const total = costo2[j] + ida[e];
+      if (costo2[j] < costo2[i] && total < menor + 1e-6) {
         menor = total;
         mejor = j;
       }
@@ -1005,7 +1086,7 @@ function calcularFlujo(terreno2, tipo, metas, dominio = 0) {
     dx[i] = vx / d;
     dy[i] = vy / d;
   }
-  return { dx, dy, costo, siguiente };
+  return { dx, dy, costo: costo2, siguiente };
 }
 function regiones(terreno2, tipo) {
   const { columnas, filas } = terreno2;
@@ -1473,8 +1554,8 @@ var Batalla = class {
     for (const j of activos) {
       if (bando[j] === bando[i]) continue;
       const c = this.terreno.indice(x[j], y[j]);
-      const costo = (conducta.recargo(tipo[j]) - 1) * DESVIO_POR_RECARGO;
-      metas.set(c, Math.min(costo, metas.get(c) ?? Infinity));
+      const costo2 = (conducta.recargo(tipo[j]) - 1) * DESVIO_POR_RECARGO;
+      metas.set(c, Math.min(costo2, metas.get(c) ?? Infinity));
     }
     const nuevo = { ...calcularFlujo(this.terreno, tipo[i], metas, this.atributos[bando[i]][tipo[i]].dominio), paso: this.paso };
     this.flujos.set(clave, nuevo);
@@ -1647,8 +1728,8 @@ var Batalla = class {
 var PRESUPUESTO = 100;
 var COSTOS_CREATIVO = [1, 1, 1, 1];
 var COSTOS = [16, 22, 15, 42];
-function disponible(bloques, costos2 = COSTOS_CREATIVO) {
-  return PRESUPUESTO - bloques.reduce((s, b) => s + costos2[b.tipo], 0);
+function disponible(bloques, costos2 = COSTOS_CREATIVO, presupuesto2 = PRESUPUESTO) {
+  return presupuesto2 - bloques.reduce((s, b) => s + costos2[b.tipo], 0);
 }
 function medidas(b, cfg) {
   const filas = cfg.filasPorBloque[b.tipo];
@@ -1710,8 +1791,8 @@ function lugar(otros, bando, b, x, y, cfg) {
   }
   return destino2;
 }
-function ubicar(bloques, bando, b, x, y, cfg, costos2 = COSTOS_CREATIVO) {
-  if (!bloques.includes(b) && costos2[b.tipo] > disponible(bloques, costos2)) return false;
+function ubicar(bloques, bando, b, x, y, cfg, costos2 = COSTOS_CREATIVO, presupuesto2 = PRESUPUESTO) {
+  if (!bloques.includes(b) && costos2[b.tipo] > disponible(bloques, costos2, presupuesto2)) return false;
   const destino2 = lugar(bloques.filter((o) => o !== b), bando, b, x, y, cfg);
   if (!destino2) return false;
   [b.x, b.y] = destino2;
@@ -1784,31 +1865,31 @@ function muro(g, desde, largo2, alto, lado) {
   g.save();
   g.translate(desde, 0);
   g.scale(lado, 1);
-  const h = Math.min(1.7, alto);
-  const unidad = h / 4;
+  const h2 = Math.min(1.7, alto);
+  const unidad = h2 / 4;
   const w = largo2 + unidad * 0.7;
   g.beginPath();
-  g.rect(0, -unidad, w, h + unidad);
+  g.rect(0, -unidad, w, h2 + unidad);
   g.clip();
   g.fillStyle = "#28191a";
-  g.fillRect(0, 0, w, h * 0.87);
+  g.fillRect(0, 0, w, h2 * 0.87);
   for (let fila = 0; fila < 3; fila++) {
     const paso = unidad * 1.75;
     for (let u = -(fila % 2) * paso / 2; u < w; u += paso) {
       g.drawImage(piedra, 20, 108, 29, 20, u, unidad * (0.38 + fila), paso - 0.035, unidad - 0.03);
     }
   }
-  const sombra = g.createLinearGradient(0, 0, 0, h);
+  const sombra = g.createLinearGradient(0, 0, 0, h2);
   sombra.addColorStop(0, "#191025a0");
   sombra.addColorStop(0.55, "#38222b10");
   sombra.addColorStop(1, "#180f0edb");
   g.fillStyle = sombra;
-  g.fillRect(0, 0, w, h * 0.88);
+  g.fillRect(0, 0, w, h2 * 0.88);
   for (let u = 0; u < w; u += unidad * 2) {
     g.drawImage(piedra, 138, 19, 32, 24, u, -unidad, unidad * 2 + 0.01, unidad * 1.53);
   }
   if (largo2 > unidad * 1.8) {
-    g.drawImage(piedra, 6, 70, 52, 120, -0.04, -unidad, unidad * 2.45, h + unidad);
+    g.drawImage(piedra, 6, 70, 52, 120, -0.04, -unidad, unidad * 2.45, h2 + unidad);
   }
   g.restore();
 }
@@ -1824,9 +1905,9 @@ function tablero(ctx, calzada, largo2, ancho, borde) {
     ctx.scale(lado, 1);
     for (let y = inicio; y < ancho; y += 0.26) {
       const x = azar() * limite * 0.42;
-      const h = Math.min(0.275, ancho - y);
+      const h2 = Math.min(0.275, ancho - y);
       ctx.globalAlpha = 0.8 + 0.2 * azar();
-      ctx.fillRect(x, y, limite - x + 0.02, h);
+      ctx.fillRect(x, y, limite - x + 0.02, h2);
     }
     ctx.globalAlpha = 1;
     const paso = Math.min(0.48, ancho / 3);
@@ -1978,7 +2059,7 @@ function forma(t, dentro2, nivel = 0) {
 function paisaje(ctx, t, e, plano, editor) {
   const l = CASILLA * e;
   const azar = crearAzar("Valdepuente", "ornamentos");
-  const w = t.columnas, h = t.filas;
+  const w = t.columnas, h2 = t.filas;
   const destellos = [];
   ctx.save();
   ctx.scale(l, l);
@@ -2012,9 +2093,9 @@ function paisaje(ctx, t, e, plano, editor) {
     ctx.drawImage(sprites[id], x - ancho / 2, y - alto / 2, ancho, alto);
   }
   ctx.fillStyle = pasto;
-  ctx.fillRect(0, 0, w, h);
+  ctx.fillRect(0, 0, w, h2);
   for (let i = 0; i < 50; i++) {
-    const x = azar() * w, y = azar() * h, r = 2 + azar() * 7;
+    const x = azar() * w, y = azar() * h2, r = 2 + azar() * 7;
     const luz = ctx.createRadialGradient(x, y, 0, x, y, r);
     luz.addColorStop(0, i % 3 ? "#183d0634" : "#ffe33955");
     luz.addColorStop(1, "transparent");
@@ -2098,9 +2179,9 @@ function paisaje(ctx, t, e, plano, editor) {
     trazar(borde, "#6f7212", 0.1, 0.015);
     ctx.save();
     ctx.clip(area);
-    ctx.drawImage(plano, -DX * z, -DY * z, w, h);
+    ctx.drawImage(plano, -DX * z, -DY * z, w, h2);
     ctx.fillStyle = tonos[z];
-    ctx.fillRect(0, 0, w, h);
+    ctx.fillRect(0, 0, w, h2);
     trazar(borde, "#a0b928a3", 0.35);
     trazar(borde, "#fff993de", 0.135);
     ctx.restore();
@@ -2144,7 +2225,7 @@ function paisaje(ctx, t, e, plano, editor) {
     sombra(x + 0.17, y, tam * 0.52, tam * 0.2);
     poner2(12, x, y - tam * 0.37, tam);
   }
-  for (const y of [0, h]) {
+  for (const y of [0, h2]) {
     for (const lado of [0, w]) {
       const fondo = 2 + azar() * 8;
       for (let j = 0; j < fondo; j += 0.95 + azar() * 0.93) {
@@ -2156,32 +2237,34 @@ function paisaje(ctx, t, e, plano, editor) {
     }
   }
   const arcos = dibujarPuentes(ctx, t, l, camino, editor);
-  const viñeta = ctx.createRadialGradient(w / 2, h / 2, h * 0.44, w / 2, h / 2, w * 0.57);
+  const viñeta = ctx.createRadialGradient(w / 2, h2 / 2, h2 * 0.44, w / 2, h2 / 2, w * 0.57);
   viñeta.addColorStop(0, "transparent");
   viñeta.addColorStop(1, "#11280745");
   ctx.fillStyle = viñeta;
-  ctx.fillRect(0, 0, w, h);
+  ctx.fillRect(0, 0, w, h2);
   ctx.restore();
   return { destellos, arcos };
 }
 
 // src/tropas.ts
-function miniatura(id, e) {
+var TENIR = ["hue-rotate(-105deg)", "hue-rotate(95deg)"];
+function miniatura(id, e, goblin) {
   const tipo = id % 4;
   const w = [1.98, 2.18, 2.82, 2.52][tipo] * e;
-  const h = [2.64, 2.65, 3.32, 3.04][tipo] * e;
-  const c = lienzo(w + 2, h + 2);
+  const h2 = [2.64, 2.65, 3.32, 3.04][tipo] * e;
+  const c = lienzo(w + 2, h2 + 2);
   const ctx = c.getContext("2d");
   ctx.imageSmoothingQuality = "high";
   ctx.fillStyle = "#100b04ad";
   ctx.beginPath();
-  ctx.ellipse(c.width / 2, c.height * 0.85, w * 0.48, h * 0.15, 0, 0, 7);
+  ctx.ellipse(c.width / 2, c.height * 0.85, w * 0.48, h2 * 0.15, 0, 0, 7);
   ctx.fill();
   if (id >= 4) ctx.setTransform(-1, 0, 0, 1, c.width, 0);
   if (tipo === INFANTERIA) {
     const [base, luz, oscuro] = id < 4 ? ["#075ae8", "#67c9ff", "#092f87"] : ["#e10d16", "#ff8e66", "#910316"];
+    const [tela, brillo, sombra, piel] = goblin ? ["#4c8f1d", "#b5e04a", "#24520f", "#7fb83a"] : [base, luz, oscuro, "#f9d099"];
     const colores = {
-      ...{ "#": "#100f19", "B": base, "L": luz, "S": oscuro, "P": "#f9d099", "O": "#ffa521" },
+      ...{ "#": "#100f19", "B": tela, "L": brillo, "S": sombra, "P": piel, "O": "#ffa521" },
       "H": "#fff9dc",
       "A": "#a4acba",
       "N": "#35334a"
@@ -2213,15 +2296,18 @@ function miniatura(id, e) {
         g.fillRect(x, y, 1, 1);
       }
     }));
-    ctx.drawImage(ficha, 1, 0, w, h);
+    ctx.drawImage(ficha, 1, 0, w, h2);
     return c;
   }
-  ctx.filter = "saturate(155%) contrast(115%)";
-  ctx.drawImage(sprites[id], 1, 0, w, h);
+  ctx.filter = `${goblin ? TENIR[id < 4 ? 0 : 1] + " " : ""}saturate(155%) contrast(115%)`;
+  ctx.drawImage(sprites[id], 1, 0, w, h2);
   return c;
 }
 var Tropas = class {
+  /** Bando que se muestra como goblins, si hay alguno. */
+  goblins = null;
   escala = 0;
+  goblinsVistos = null;
   px = new Float64Array(0);
   py = new Float64Array(0);
   detras = new Uint8Array(0);
@@ -2292,9 +2378,10 @@ var Tropas = class {
     }
   }
   pintar(ctx, b, e, alfa, anteriorX, anteriorY, t, plano) {
-    if (this.escala !== e) {
+    if (this.escala !== e || this.goblinsVistos !== this.goblins) {
       this.escala = e;
-      this.fichas = Array.from({ length: 8 }, (_, i) => miniatura(i, e));
+      this.goblinsVistos = this.goblins;
+      this.fichas = Array.from({ length: 8 }, (_, i) => miniatura(i, e, i >> 2 === this.goblins));
     }
     let g = null;
     const r = CASILLA * e * 1.4;
@@ -2374,7 +2461,7 @@ var VISTA_TERRENO = {
   2: { nombre: "Bosque", efecto: "Frena un poco a pie y casi detiene a la caballería. Las flechas no atraviesan más de dos casillas.", color: "#1f3018", detalle: "#3a5a2b" }
 };
 var RUTA = "M5 20A2 2 0 1 0 5 16A2 2 0 1 0 5 20M7 18H15A3.5 3.5 0 0 0 15 11H9A3.5 3.5 0 0 1 9 4H19M16 1L19 4L16 7";
-var tonoAltura = (h) => ["#667f1f", "#91af2c", "#bdbe36", "#dcb23a", "#d18b29", "#c56621"][h];
+var tonoAltura = (h2) => ["#667f1f", "#91af2c", "#bdbe36", "#dcb23a", "#d18b29", "#c56621"][h2];
 
 // src/dibujo.ts
 var VUELO = 7;
@@ -2393,6 +2480,10 @@ var Dibujo = class {
   antesY = new Float64Array(0);
   get densidad() {
     return Math.min(2, Math.max(window.devicePixelRatio, 1.5));
+  }
+  /** Muestra a un bando como goblins. */
+  set goblins(bando) {
+    this.tropas.goblins = bando;
   }
   constructor(lienzo2) {
     this.lienzo = lienzo2;
@@ -2429,10 +2520,10 @@ var Dibujo = class {
   pintar(b, alfa, editor) {
     const { lienzo: lienzo2, ctx } = this;
     const w = Math.max(1, Math.round(lienzo2.clientWidth * this.densidad));
-    const h = Math.round(w * b.cfg.alto / b.cfg.ancho);
-    if (lienzo2.width !== w || lienzo2.height !== h) {
+    const h2 = Math.round(w * b.cfg.alto / b.cfg.ancho);
+    if (lienzo2.width !== w || lienzo2.height !== h2) {
       lienzo2.width = w;
-      lienzo2.height = h;
+      lienzo2.height = h2;
     }
     const escala = w / b.cfg.ancho;
     this.pintarTerreno(b.terreno, escala, editor);
@@ -2499,10 +2590,10 @@ var Dibujo = class {
       f.terreno = t;
       f.version = t.version;
       f.editor = editor;
-      this.relieve = !editor && t.alturas.some((h) => h > 0) ? t : null;
-      const mapa = paisaje(f.lienzo.getContext("2d"), t, e, this.plano, editor);
-      this.brillos = mapa.destellos;
-      this.arcos = mapa.arcos;
+      this.relieve = !editor && t.alturas.some((h2) => h2 > 0) ? t : null;
+      const mapa2 = paisaje(f.lienzo.getContext("2d"), t, e, this.plano, editor);
+      this.brillos = mapa2.destellos;
+      this.arcos = mapa2.arcos;
     }
     this.ctx.drawImage(f.lienzo, 0, 0);
   }
@@ -2541,11 +2632,11 @@ var Dibujo = class {
       ctx.font = `${Math.round(l * 0.55)}px system-ui, sans-serif`;
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
-      t.alturas.forEach((h, i) => {
-        if (!h) return;
+      t.alturas.forEach((h2, i) => {
+        if (!h2) return;
         const x = (i % t.columnas + 0.5) * l, y = (Math.floor(i / t.columnas) + 0.55) * l;
-        ctx.strokeText(String(h), x, y);
-        ctx.fillText(String(h), x, y);
+        ctx.strokeText(String(h2), x, y);
+        ctx.fillText(String(h2), x, y);
       });
     }
     if (!pincel2) return;
@@ -2656,7 +2747,9 @@ var Dibujo = class {
         }
         const ancho = 5.8 * e;
         const xBandera = Math.max(0, Math.min(this.lienzo.width - ancho, caja[0] - 0.6 * e));
+        if (this.tropas.goblins === bando) ctx.filter = TENIR[bando];
         ctx.drawImage(sprites[8 + bando], xBandera, Math.max(0.25 * e, caja[1] - 5.4 * e), ancho, 7.4 * e);
+        ctx.filter = "none";
         if (visto && !(visto.rutaCompleta && visto.comportamiento)) {
           const tam = Math.min(32 * this.densidad, mx * 1.7 * e);
           if (visto.comportamiento) this.icono(ICONOS[b.comportamiento], bx * e, by * e, tam, bando, b.comportamiento === "asalto", "#fff3ca");
@@ -2824,7 +2917,7 @@ function evaluarCruce(t, y, ancho) {
   if (y < 0 || y + ancho > t.filas) return null;
   const tramos = t.cauces(y, ancho);
   if (!tramos.length) return null;
-  let costo = 0;
+  let costo2 = 0;
   let ultimo2 = -2;
   for (const p of tramos.sort((a, b) => a.x - b.x)) {
     if (p.ancho !== ancho || p.x <= ultimo2 + 1) return null;
@@ -2839,10 +2932,10 @@ function evaluarCruce(t, y, ancho) {
         if (c < p.x || c > ultimo2) continue;
         if (t.casillas[i] === SUELO) tierra++;
         else if (t.casillas[i] !== RIO) return null;
-        if (t.alturas[i] !== altura) costo += 2;
+        if (t.alturas[i] !== altura) costo2 += 2;
       }
     }
-    costo += tierra / ancho;
+    costo2 += tierra / ancho;
     for (const f of [y - 1, y + ancho, y + ancho + 1]) {
       let agua = 0, suma2 = 0;
       for (let c = p.x; c <= ultimo2; c++) {
@@ -2854,15 +2947,15 @@ function evaluarCruce(t, y, ancho) {
         }
       }
       if (!agua) {
-        costo += f === y + ancho ? t.filas * 2 : 6;
+        costo2 += f === y + ancho ? t.filas * 2 : 6;
         continue;
       }
       const desvio = Math.abs(suma2 / agua - centro);
       const margen = agua / 2 - desvio;
-      costo += desvio + 3 * Math.max(0, Math.min(1, p.largo / 2) - margen);
+      costo2 += desvio + 3 * Math.max(0, Math.min(1, p.largo / 2) - margen);
     }
   }
-  return { tramos, costo };
+  return { tramos, costo: costo2 };
 }
 function emplazarPuente(t, anchos, nivel, f0) {
   if (!t.casillas.includes(RIO)) return null;
@@ -2871,19 +2964,19 @@ function emplazarPuente(t, anchos, nivel, f0) {
   let mejor = [];
   let minimo = Infinity;
   for (let fila = 0; fila < t.filas; fila++) {
-    let costo = Math.abs(fila - f0);
+    let costo2 = Math.abs(fila - f0);
     let elegido2 = [];
     let peor = 0;
     for (const n of medidas2) {
       const sitio = evaluarCruce(t, fila - Math.floor(n / 2), n);
       if (sitio && n === ancho) elegido2 = sitio.tramos;
       if (sitio) peor = Math.max(peor, sitio.costo);
-      else costo += t.filas * 2;
+      else costo2 += t.filas * 2;
     }
-    costo += 1.5 * peor;
-    if (elegido2.length && costo < minimo) {
+    costo2 += 1.5 * peor;
+    if (elegido2.length && costo2 < minimo) {
       mejor = elegido2;
-      minimo = costo;
+      minimo = costo2;
     }
   }
   if (!mejor.length) return null;
@@ -3156,14 +3249,14 @@ function esJugable(t, sector2 = 0.25) {
   return [INFANTERIA, CABALLERIA].every((tipo) => {
     return [0.5, 0.25, 0.75].some((y) => {
       const meta = Math.floor(t.filas * y) * t.columnas + Math.floor(limite / 2);
-      const { costo } = calcularFlujo(t, tipo, /* @__PURE__ */ new Map([[meta, 0]]));
+      const { costo: costo2 } = calcularFlujo(t, tipo, /* @__PURE__ */ new Map([[meta, 0]]));
       const llegan = [0, 0];
       const total = [0, 0];
       cada2(t, (i, c) => {
         const lado = c < limite ? 0 : c >= t.columnas - limite ? 1 : -1;
         if (lado < 0) return;
         total[lado]++;
-        if (costo[i] < Infinity) llegan[lado]++;
+        if (costo2[i] < Infinity) llegan[lado]++;
       });
       return llegan.every((n, k) => n >= total[k] * 0.9);
     });
@@ -3192,7 +3285,7 @@ function generarBase(ancho, alto, pedido2) {
     t.rectificarPuentes(true);
     if (esJugable(t)) return t;
     if (k === INTENTOS2) {
-      for (let h = ALTURA_MAXIMA - 1; h >= 0 && !esJugable(t); h--) t.alturas.forEach((a, i) => t.alturas[i] = Math.min(a, h));
+      for (let h2 = ALTURA_MAXIMA - 1; h2 >= 0 && !esJugable(t); h2--) t.alturas.forEach((a, i) => t.alturas[i] = Math.min(a, h2));
       return t;
     }
   }
@@ -3204,11 +3297,11 @@ var dentro = ({ x, y }) => ({
   x: Math.min(CONFIG.ancho - BORDE.x, Math.max(BORDE.x, x)),
   y: Math.min(CONFIG.alto - BORDE.y, Math.max(BORDE.y, y))
 });
-function proponerJugadas(t, { pasos, alturas, flancos }, mejoras) {
-  const puntos = nivelOrden(mejoras, "ruta");
-  const marcha = nivelOrden(mejoras, "marcha") > 0;
-  const guardia = nivelOrden(mejoras, "guardia") > 0;
-  const caceria = nivelOrden(mejoras, "caceria") > 0 ? "caceria" : "asalto";
+function proponerJugadas(t, { pasos, alturas, flancos }, mejoras2) {
+  const puntos = nivelOrden(mejoras2, "ruta");
+  const marcha = nivelOrden(mejoras2, "marcha") > 0;
+  const guardia = nivelOrden(mejoras2, "guardia") > 0;
+  const caceria = nivelOrden(mejoras2, "caceria") > 0 ? "caceria" : "asalto";
   const zonas2 = /* @__PURE__ */ new Map();
   const conectados = (tipo, a, b) => {
     if (!zonas2.has(tipo)) zonas2.set(tipo, regiones(t, tipo));
@@ -3277,12 +3370,12 @@ function leerPasos(t) {
   const { columnas, filas } = t;
   const [desde, hasta] = [Math.round(columnas * 0.25), Math.round(columnas * 0.75)];
   const metas = new Map(Array.from({ length: filas }, (_, f) => [f * columnas + hasta, 0]));
-  const { siguiente, costo } = calcularFlujo(t, INFANTERIA, metas);
+  const { siguiente, costo: costo2 } = calcularFlujo(t, INFANTERIA, metas);
   const transito = new Uint16Array(columnas * filas);
   let caminos = 0;
   for (let f = 0; f < filas; f++) {
     let i = f * columnas + desde;
-    if (!Number.isFinite(costo[i])) continue;
+    if (!Number.isFinite(costo2[i])) continue;
     caminos++;
     for (; ; i = siguiente[i]) {
       transito[i]++;
@@ -3329,7 +3422,7 @@ function leerFlancos(t) {
   const ancho = t.columnas * CASILLA;
   const alto = t.filas * CASILLA;
   const flujos = /* @__PURE__ */ new Map();
-  const costo = (a, b) => {
+  const costo2 = (a, b) => {
     const meta = t.indice(b.x, b.y);
     if (!flujos.has(meta)) flujos.set(meta, calcularFlujo(t, CABALLERIA, /* @__PURE__ */ new Map([[meta, 0]])));
     return flujos.get(meta).costo[t.indice(a.x, a.y)];
@@ -3340,7 +3433,7 @@ function leerFlancos(t) {
     for (const d1 of [8, 14, 20]) for (const d2 of [12, 20]) {
       const [inicio, medio, fondo] = [{ x: 44, y: y(12) }, { x: ancho * 0.56, y: y(d1) }, { x: ancho * 0.87, y: y(d2) }];
       if (region[t.indice(medio.x, medio.y)] !== region[t.indice(fondo.x, fondo.y)]) continue;
-      const demora = (costo(inicio, medio) + costo(medio, fondo)) / (fondo.x - inicio.x);
+      const demora = (costo2(inicio, medio) + costo2(medio, fondo)) / (fondo.x - inicio.x);
       if (demora < (mejor?.demora ?? 1.6)) mejor = { lado, medio, fondo, demora };
     }
     return mejor ? [mejor] : [];
@@ -3374,9 +3467,9 @@ var RIVALES = [
   rival([[INFANTERIA, 43.6, 28.8], [INFANTERIA, 43.6, 83.2], [ARQUERO, 26.8, 28.8], [ARQUERO, 26.8, 56], [ARQUERO, 26.8, 83.2]]),
   rival([[INFANTERIA, 43.6, 28.8], [INFANTERIA, 43.6, 56], [INFANTERIA, 43.6, 83.2], [ARQUERO, 26.8, 56], [CABALLERIA, 44, 98]], { [CABALLERIA]: { ruta: [{ x: 90, y: 104, modo: "marchar" }, { x: 30, y: 90, modo: "marchar" }] } })
 ];
-function probar(azules, rojos, terreno2, mejoras, cfg = MINIATURA, tope = TOPE) {
+function probar(azules, rojos, terreno2, mejoras2, cfg = MINIATURA, tope = TOPE) {
   const chicos = (bs) => bs.map((b) => ({ ...b, soldados: cfg.soldadosPorBloque[b.tipo] }));
-  const batalla2 = new Batalla([chicos(azules), chicos(rojos)], cfg, crearAzar("simulacro", "combate"), terreno2, [mejoras, TODO_DESBLOQUEADO]);
+  const batalla2 = new Batalla([chicos(azules), chicos(rojos)], cfg, crearAzar("simulacro", "combate"), terreno2, [mejoras2, TODO_DESBLOQUEADO]);
   while (batalla2.resultado === null && batalla2.tiempo < tope) batalla2.avanzar();
   const total = [0, 0];
   const queda = [0, 0];
@@ -3412,17 +3505,17 @@ function formaciones(t, semilla, guardia) {
       const pos = lugar(azules, AZUL, b, b.x, b.y, CONFIG);
       if (!pos || Math.abs(pos[0] - b.x) > 1e-6 || Math.abs(pos[1] - b.y) > 1e-6) return;
       const i = t.indice(b.x, b.y);
-      const costo = (b.tipo === CABALLERIA ? aCaballo : aPie).costo[i];
-      if (!Number.isFinite(costo)) return;
-      puntos -= (costo - (CONFIG.ancho * 0.875 - b.x)) / (6 * filas.length);
+      const costo2 = (b.tipo === CABALLERIA ? aCaballo : aPie).costo[i];
+      if (!Number.isFinite(costo2)) return;
+      puntos -= (costo2 - (CONFIG.ancho * 0.875 - b.x)) / (6 * filas.length);
       if (b.tipo === CABALLERIA && (t.casillas[i] === RIO || t.casillas[i] === BOSQUE)) puntos -= 3;
       if (b.tipo === ARQUERO && !t.tiroLibre(b.x, b.y, b.x + CONFIG.atributos[ARQUERO].alcance, b.y)) puntos -= 2;
       if (defender) b.comportamiento = "guardia";
       azules.push(b);
     }
-    const saldo = disponible(azules, COSTOS);
-    if (saldo < 0 || saldo >= Math.min(...COSTOS)) return;
-    puntos += azar() * 3 - saldo / 12;
+    const saldo2 = disponible(azules, COSTOS);
+    if (saldo2 < 0 || saldo2 >= Math.min(...COSTOS)) return;
+    puntos += azar() * 3 - saldo2 / 12;
     if (puntos > (mejores.get(plan)?.puntos ?? -Infinity)) mejores.set(plan, { nombre: plan, azules, puntos });
   }
   evaluar("Frente ancho", [
@@ -3471,13 +3564,13 @@ function formaciones(t, semilla, guardia) {
 }
 var PAREJO = 0.05;
 var FINALISTAS = 5;
-function* pensar(terreno2, semilla, mejoras) {
-  const planes = [...formaciones(terreno2, semilla, nivelOrden(mejoras, "guardia") > 0), ...proponerJugadas(terreno2, leerMapa(terreno2), mejoras)];
+function* pensar(terreno2, semilla, mejoras2) {
+  const planes = [...formaciones(terreno2, semilla, nivelOrden(mejoras2, "guardia") > 0), ...proponerJugadas(terreno2, leerMapa(terreno2), mejoras2)];
   if (!planes.length) return null;
   let candidatos = planes.map((plan) => ({ plan, puntos: 0 }));
   for (const vuelta of [[0, 1], [2, 3]]) {
     const pruebas = candidatos.flatMap(({ plan }) => vuelta.map((rival2) => ({ azules: plan.azules, rival: rival2 })));
-    const puntos = yield { terreno: terreno2, mejoras, pruebas };
+    const puntos = yield { terreno: terreno2, mejoras: mejoras2, pruebas };
     candidatos.forEach((c, i) => vuelta.forEach((_, k) => c.puntos += puntos[i * vuelta.length + k] / RIVALES.length));
     candidatos.sort((x, y) => y.puntos - x.puntos);
     candidatos = candidatos.slice(0, FINALISTAS);
@@ -3490,22 +3583,22 @@ var alOtroLado = (bloques) => bloques.map((b) => ({
   x: CONFIG.ancho - b.x,
   ...b.ruta ? { ruta: b.ruta.map((t) => ({ ...t, x: CONFIG.ancho - t.x })) } : {}
 }));
-function* planear(terreno2, semilla, mejoras, bando = AZUL) {
-  const plan = yield* pensar(bando === AZUL ? terreno2 : terreno2.espejado(), semilla, mejoras);
+function* planear(terreno2, semilla, mejoras2, bando = AZUL) {
+  const plan = yield* pensar(bando === AZUL ? terreno2 : terreno2.espejado(), semilla, mejoras2);
   return plan && { nombre: plan.nombre, tropas: bando === AZUL ? plan.azules : alOtroLado(plan.azules) };
 }
-function* prepararEncuentro(semilla, mejoras = MEJORAS_IA, edificios, bando = AZUL) {
+function* prepararEncuentro(semilla, mejoras2 = MEJORAS_IA, edificios, bando = AZUL) {
   const zonas2 = Object.keys(ZONAS);
   const zona = zonas2[Math.floor(crearAzar(semilla, "zona")() * zonas2.length)];
   for (let intento = 0; intento < 10; intento++) {
     const pedido2 = { zona, semilla: intento ? `${semilla}-${intento}` : semilla, ...edificios ? { edificios } : {} };
     const terreno2 = generar(CONFIG.ancho, CONFIG.alto, pedido2);
-    const plan = yield* planear(terreno2, pedido2.semilla, mejoras, bando);
+    const plan = yield* planear(terreno2, pedido2.semilla, mejoras2, bando);
     if (plan) return { pedido: pedido2, terreno: terreno2, tropas: plan.tropas, plan: plan.nombre };
   }
   throw new Error("No se encontró una formación con acceso al otro sector");
 }
-var jugarPrueba = ({ terreno: terreno2, mejoras }, { azules, rival: rival2 }) => probar(azules, RIVALES[rival2], terreno2, mejoras);
+var jugarPrueba = ({ terreno: terreno2, mejoras: mejoras2 }, { azules, rival: rival2 }) => probar(azules, RIVALES[rival2], terreno2, mejoras2);
 
 // src/cuadrilla.ts
 var obreros = null;
@@ -3559,9 +3652,9 @@ function repartir() {
   if (enPagina || !cola.length) return;
   enPagina = true;
   setTimeout(() => {
-    const { tanda, encargo, listo } = cola.shift();
+    const { tanda, encargo: encargo2, listo } = cola.shift();
     enPagina = false;
-    listo(jugarPrueba(tanda, encargo.prueba));
+    listo(jugarPrueba(tanda, encargo2.prueba));
     repartir();
   });
 }
@@ -3570,15 +3663,778 @@ async function repartirPruebas(proceso) {
   let paso = proceso.next();
   while (!paso.done) {
     const tanda = paso.value;
-    const { terreno: { casillas, alturas }, mejoras } = tanda;
+    const { terreno: { casillas, alturas }, mejoras: mejoras2 } = tanda;
     const numero = tandas++;
     const puntos = tanda.pruebas.map((prueba) => new Promise((listo) => {
-      cola.push({ encargo: { tanda: numero, casillas, alturas, mejoras, prueba }, tanda, listo });
+      cola.push({ encargo: { tanda: numero, casillas, alturas, mejoras: mejoras2, prueba }, tanda, listo });
     }));
     repartir();
     paso = proceso.next(await Promise.all(puntos));
   }
   return paso.value;
+}
+
+// src/gestion/config.ts
+var EDIFICIOS2 = {
+  mercado: {
+    nombre: "Mercado",
+    oro: 20,
+    turnos: 2,
+    base: { oro: 5 },
+    astral: { combate: { atributo: "defensa", valor: 3 } },
+    umbral: { combate: { atributo: "velocidad", valor: 3 } }
+  },
+  granero: {
+    nombre: "Granero",
+    oro: 15,
+    turnos: 1,
+    base: { pr: 1 },
+    astral: { combate: { atributo: "vida", valor: 3 } },
+    umbral: { combate: { atributo: "ataque", valor: 3 } }
+  },
+  cuartel: {
+    nombre: "Cuartel local",
+    oro: 25,
+    turnos: 2,
+    base: { pr: 2 },
+    astral: { combate: { atributo: "defensa", valor: 5, tipo: INFANTERIA } },
+    umbral: { combate: { atributo: "cadencia", valor: 5, tipo: INFANTERIA } }
+  },
+  herreria: {
+    nombre: "Herrería",
+    oro: 25,
+    turnos: 2,
+    base: { combate: { atributo: "ataque", valor: 5, tipo: INFANTERIA } },
+    astral: { combate: { atributo: "vida", valor: 5, tipo: INFANTERIA } },
+    umbral: { combate: { atributo: "embestida", valor: 10 } }
+  },
+  arqueria: {
+    nombre: "Arquería",
+    oro: 25,
+    turnos: 2,
+    base: { combate: { atributo: "ataque", valor: 5, tipo: ARQUERO } },
+    astral: { combate: { atributo: "alcance", valor: 4, tipo: ARQUERO } },
+    umbral: { combate: { atributo: "cadencia", valor: 5, tipo: ARQUERO } }
+  }
+};
+var BENDICIONES = {
+  prosperidad: { nombre: "Prosperidad", descuento: 0.15, ataque: 0 },
+  supremacia: { nombre: "Supremacía militar", descuento: 0, ataque: 20 }
+};
+var ZONAS2 = ["Albor", "Fresneda", "Valdepuente", "Risco Alto", "Umbra"];
+var CONFIG_GESTION = {
+  version: 1,
+  turnosPorCara: 20,
+  inicio: { oro: 60, pr: 20 },
+  renta: { oro: 10, pr: 4 },
+  precioPR: 4,
+  nivelMaximoEdificio: 5,
+  cupo: 6,
+  nivelMaximoTropa: 5,
+  entrenar: [40, 70, 110, 160],
+  goblins: {
+    Albor: [4, 6, 6, 8, 8],
+    Fresneda: [6, 8, 8, 10, 12],
+    Valdepuente: [8, 10, 12, 14, 14],
+    "Risco Alto": [10, 12, 14, 18, 18],
+    Umbra: [14, 16, 20, 24, 26]
+  },
+  guarnicion: [1, 1.5, 2, 2.5, 3],
+  defensa: 15,
+  botin: 5
+};
+var PRECIO_COMPLETO = [16, 22, 15, 42];
+
+// src/gestion/pelea.ts
+var COMPLETO = 5;
+var soldados = (tipo, nivel) => Math.round(CONFIG.soldadosPorBloque[tipo] * nivel / COMPLETO);
+var costo = (tipo, nivel) => Math.ceil(PRECIO_COMPLETO[tipo] * nivel / COMPLETO);
+var costoEjercito = (ejercito, nivel) => ejercito.reduce((s, b) => s + costo(b.tipo, nivel), 0);
+var EJERCITOS = [
+  [INFANTERIA],
+  [CABALLERIA],
+  [ARQUERO],
+  [INFANTERIA, INFANTERIA],
+  [INFANTERIA, CABALLERIA],
+  [CABALLERIA, CABALLERIA],
+  [INFANTERIA, ARQUERO],
+  [INFANTERIA, INFANTERIA, INFANTERIA],
+  [INFANTERIA, INFANTERIA, CABALLERIA],
+  [INFANTERIA, INFANTERIA, ARQUERO],
+  [INFANTERIA, CABALLERIA, CABALLERIA],
+  [CABALLERIA, CABALLERIA, CABALLERIA],
+  [INFANTERIA, ARQUERO, CABALLERIA],
+  [INFANTERIA, INFANTERIA, INFANTERIA, INFANTERIA],
+  [INFANTERIA, INFANTERIA, ARQUERO, ARQUERO],
+  [INFANTERIA, INFANTERIA, CABALLERIA, CABALLERIA],
+  [INFANTERIA, INFANTERIA, INFANTERIA, ARQUERO],
+  [INFANTERIA, INFANTERIA, ARQUERO, CABALLERIA],
+  [INFANTERIA, INFANTERIA, MAGO],
+  [INFANTERIA, CABALLERIA, MAGO],
+  [INFANTERIA, INFANTERIA, INFANTERIA, INFANTERIA, INFANTERIA],
+  [INFANTERIA, INFANTERIA, INFANTERIA, ARQUERO, ARQUERO],
+  [INFANTERIA, INFANTERIA, INFANTERIA, CABALLERIA, CABALLERIA],
+  [INFANTERIA, INFANTERIA, ARQUERO, ARQUERO, CABALLERIA],
+  [INFANTERIA, INFANTERIA, ARQUERO, MAGO],
+  [INFANTERIA, INFANTERIA, INFANTERIA, INFANTERIA, INFANTERIA, INFANTERIA],
+  [INFANTERIA, INFANTERIA, INFANTERIA, INFANTERIA, ARQUERO, ARQUERO],
+  [INFANTERIA, INFANTERIA, ARQUERO, ARQUERO, CABALLERIA, CABALLERIA],
+  [INFANTERIA, INFANTERIA, INFANTERIA, ARQUERO, MAGO],
+  [INFANTERIA, INFANTERIA, ARQUERO, CABALLERIA, MAGO],
+  [INFANTERIA, INFANTERIA, INFANTERIA, INFANTERIA, ARQUERO, MAGO],
+  [INFANTERIA, INFANTERIA, INFANTERIA, ARQUERO, CABALLERIA, MAGO],
+  [INFANTERIA, INFANTERIA, INFANTERIA, ARQUERO, ARQUERO, MAGO],
+  [INFANTERIA, INFANTERIA, INFANTERIA, ARQUERO, MAGO, MAGO]
+];
+function guarnecer(pr, nivel, semilla) {
+  const opciones = EJERCITOS.map((tropas) => ({ tropas, gasto: tropas.reduce((s, t) => s + costo(t, nivel), 0) })).filter((o) => o.gasto <= pr);
+  if (!opciones.length) return [INFANTERIA];
+  const mejor = Math.max(...opciones.map((o) => o.gasto));
+  const parejas = opciones.filter((o) => o.gasto >= mejor * 0.9);
+  return parejas[Math.floor(crearAzar(semilla, "guarnicion")() * parejas.length)].tropas;
+}
+function ordenar(bando, ejercito, nivel) {
+  const crear = (b, x, y) => ({ tipo: b.tipo, soldados: soldados(b.tipo, nivel), x, y, comportamiento: b.comportamiento ?? "asalto", ...b.ruta ? { ruta: b.ruta } : {} });
+  if (ejercito.every((b) => b.x !== void 0 && b.y !== void 0)) {
+    const bloques = ejercito.map((b) => crear(b, b.x, b.y));
+    const entra = bloques.every((b, i) => {
+      const donde = lugar(bloques.slice(0, i), bando, b, b.x, b.y, CONFIG);
+      return donde && Math.abs(donde[0] - b.x) + Math.abs(donde[1] - b.y) < 1e-3;
+    });
+    return entra ? bloques : null;
+  }
+  const tirador = (t) => t === ARQUERO || t === MAGO;
+  const puestos = [];
+  for (const atras of [false, true]) {
+    const fila = ejercito.filter((b) => tirador(b.tipo) === atras);
+    for (const [k, b] of fila.entries()) {
+      const bloque = crear(b, 0, 0);
+      const [izq, der] = sector(bando, CONFIG);
+      const { mx } = medidas(bloque, CONFIG);
+      const frente = mx + (atras ? 16 : 0);
+      const x = b.x ?? (bando === AZUL ? der - frente : izq + frente);
+      const y = b.y ?? CONFIG.alto / 2 + (k - (fila.length - 1) / 2) * 27.2;
+      const donde = lugar(puestos, bando, bloque, x, y, CONFIG);
+      if (!donde) return null;
+      [bloque.x, bloque.y] = donde;
+      puestos.push(bloque);
+    }
+  }
+  return puestos;
+}
+function escenario({ zona, mapa: mapa2, atacante, defensor }) {
+  const otro = atacante.bando === AZUL ? ROJO : AZUL;
+  const rivales = ordenar(otro, guarnecer(defensor.pr, defensor.nivelTropa, mapa2).map((tipo) => ({ tipo })), defensor.nivelTropa);
+  const mejoras2 = atacante.bando === AZUL ? [atacante.mejoras, defensor.mejoras] : [defensor.mejoras, atacante.mejoras];
+  return { terreno: generar(CONFIG.ancho, CONFIG.alto, { zona, semilla: mapa2 }), rivales, mejoras: mejoras2 };
+}
+function armar(encargo2) {
+  const { semilla, atacante } = encargo2;
+  const propios = ordenar(atacante.bando, atacante.ejercito, atacante.nivelTropa);
+  if (!propios) return null;
+  const { terreno: terreno2, rivales, mejoras: mejoras2 } = escenario(encargo2);
+  const despliegue2 = atacante.bando === AZUL ? [propios, rivales] : [rivales, propios];
+  return new Batalla(despliegue2, CONFIG, crearAzar(semilla, "combate"), terreno2, mejoras2);
+}
+var pelear = (encargo2) => {
+  const batalla2 = armar(encargo2);
+  if (!batalla2) return { error: "Ese ejército no entra en el sector" };
+  while (batalla2.resultado === null) batalla2.avanzar();
+  return { gana: batalla2.resultado === encargo2.atacante.bando, segundos: batalla2.tiempo };
+};
+
+// src/gestion/partida.ts
+var VERDE = 2;
+function crearPartida(cfg, semilla, primero) {
+  const reino = () => ({ ...cfg.inicio, zona: null, bendicion: null, nivelTropa: 1 });
+  const zonas2 = Object.fromEntries(
+    ZONAS2.map((z) => [z, cfg.goblins[z].map((guarnicion2) => ({ duenio: VERDE, edificio: null, obra: null, guarnicion: guarnicion2 }))])
+  );
+  const estado = { version: cfg.version, semilla, primero, activo: primero, turno: 1, fase: "turno", reinos: [reino(), reino()], zonas: zonas2, batallas: 0 };
+  return { estado, eventos: [abrirTurno(estado, cfg)] };
+}
+function duenioDeZona(lugares) {
+  for (const f of [AZUL, ROJO, VERDE]) if (lugares.filter((l) => l.duenio === f).length > lugares.length / 2) return f;
+  return null;
+}
+var guarnicion = (cfg, zona, lugar2, nivel) => Math.ceil(cfg.goblins[zona][lugar2] * cfg.guarnicion[nivel - 1]);
+var edificiosDe = (estado, bando) => Object.values(estado.zonas).flat().flatMap((l) => l.duenio === bando && l.edificio ? [l.edificio] : []);
+var CLASES = ["base", "astral", "umbral"];
+var claseDe = ({ por, mejora }) => mejora === "base" ? "base" : por === AZUL ? "astral" : "umbral";
+function beneficios({ tipo, niveles: niveles2 }) {
+  const ficha = EDIFICIOS2[tipo];
+  return CLASES.map((clase) => ({ clase, veces: niveles2.filter((n) => claseDe(n) === clase).length, efecto: ficha[clase] })).filter((b) => b.veces);
+}
+function produccion(e) {
+  const total = { oro: 0, pr: 0 };
+  for (const { veces, efecto } of beneficios(e)) {
+    total.oro += (efecto.oro ?? 0) * veces;
+    total.pr += (efecto.pr ?? 0) * veces;
+  }
+  return total;
+}
+function ingresos(estado, bando, cfg) {
+  const total = { ...cfg.renta };
+  for (const e of edificiosDe(estado, bando)) {
+    const { oro, pr } = produccion(e);
+    total.oro += oro;
+    total.pr += pr;
+  }
+  return total;
+}
+function mejoras(estado, bando) {
+  const mejor = /* @__PURE__ */ new Map();
+  for (const e of edificiosDe(estado, bando)) for (const { clase, veces, efecto } of beneficios(e)) {
+    if (!efecto.combate) continue;
+    const clave = `${e.tipo}/${clase}`;
+    const valor = efecto.combate.valor * veces;
+    if (valor > (mejor.get(clave)?.valor ?? 0)) mejor.set(clave, { ...efecto.combate, valor });
+  }
+  const { bendicion } = estado.reinos[bando];
+  const ataque = bendicion && bando === estado.activo ? BENDICIONES[bendicion].ataque : 0;
+  return [...mejor.values(), ...ataque ? [{ atributo: "ataque", valor: ataque }] : []];
+}
+function precio(estado, oro) {
+  const { bendicion } = estado.reinos[estado.activo];
+  return Math.ceil(oro * (100 - Math.round((bendicion ? BENDICIONES[bendicion].descuento : 0) * 100)) / 100);
+}
+var precioObra = (estado, tipo, nivel) => precio(estado, EDIFICIOS2[tipo].oro * nivel);
+function encargo(estado, cfg, lugar2, ejercito) {
+  const { activo } = estado;
+  const zona = estado.reinos[activo].zona;
+  const l = estado.zonas[zona][lugar2];
+  const rival2 = activo === AZUL ? ROJO : AZUL;
+  return {
+    zona,
+    // El campo de cada lugar es siempre el mismo: se puede volver a estudiarlo.
+    mapa: `${estado.semilla}/${zona}/${lugar2}`,
+    semilla: `${estado.semilla}/batalla/${estado.batallas}`,
+    atacante: { bando: activo, ejercito, nivelTropa: estado.reinos[activo].nivelTropa, mejoras: mejoras(estado, activo) },
+    defensor: l.duenio === VERDE ? { pr: l.guarnicion, nivelTropa: 1, mejoras: [] } : { pr: l.guarnicion, nivelTropa: estado.reinos[rival2].nivelTropa, mejoras: [...mejoras(estado, rival2), { atributo: "defensa", valor: cfg.defensa * Math.max(1, l.edificio?.niveles.length ?? 1) }] }
+  };
+}
+function abrirTurno(estado, cfg) {
+  const reino = estado.reinos[estado.activo];
+  const { oro, pr } = ingresos(estado, estado.activo, cfg);
+  reino.oro += oro;
+  reino.pr += pr;
+  return { tipo: "turno", turno: estado.turno, bando: estado.activo, oro, pr };
+}
+function empezarTurno(estado, cfg) {
+  const eventos = [];
+  for (const zona of ZONAS2) estado.zonas[zona].forEach((l, lugar2) => {
+    if (l.duenio !== estado.activo || !l.obra || --l.obra.faltan > 0) return;
+    const { tipo, nivel } = l.obra;
+    l.edificio = { tipo, niveles: [...l.edificio?.niveles ?? [], nivel] };
+    l.obra = null;
+    eventos.push({ tipo: "obra", bando: estado.activo, zona, lugar: lugar2, edificio: tipo, nivel: l.edificio.niveles.length });
+  });
+  estado.fase = "turno";
+  return [...eventos, abrirTurno(estado, cfg)];
+}
+function cerrarTurno(estado, cfg) {
+  const fin = estado.turno % cfg.turnosPorCara === 0;
+  if (!fin) {
+    estado.turno++;
+    return empezarTurno(estado, cfg);
+  }
+  const bando = estado.activo;
+  estado.reinos[bando].bendicion = null;
+  if (bando === estado.primero) {
+    pasarMoneda(estado);
+  } else estado.fase = "decision";
+  return [{ tipo: "cara", bando }];
+}
+function pasarMoneda(estado) {
+  estado.activo = estado.activo === AZUL ? ROJO : AZUL;
+  estado.turno++;
+  estado.fase = "bendicion";
+}
+var FASE = { bendecir: "bendicion", seguir: "decision", duelo: "decision" };
+function aplicar2(previo, accion, cfg, resolver = pelear) {
+  const mal = (error) => ({ estado: previo, eventos: [], error });
+  if (previo.fase !== (FASE[accion.tipo] ?? "turno")) return mal(`No se puede ${accion.tipo} en esta fase`);
+  const estado = structuredClone(previo);
+  const reino = estado.reinos[estado.activo];
+  const pagar = (oro) => {
+    if (reino.oro < oro) return false;
+    reino.oro -= oro;
+    return true;
+  };
+  const costear = (oro, pr) => {
+    if (reino.pr < pr) return "No alcanzan los PR para la guarnición";
+    if (!pagar(oro)) return "No alcanza el oro";
+    reino.pr -= pr;
+    return null;
+  };
+  const limpiar = (l) => void Object.assign(l, { duenio: null, edificio: null, obra: null, guarnicion: 0 });
+  const listo = (eventos = []) => ({ estado, eventos });
+  const propio = (zona, lugar2) => {
+    const l = estado.zonas[zona]?.[lugar2];
+    return l?.duenio === estado.activo ? l : null;
+  };
+  const ocupada = (zona) => estado.zonas[zona].some((l) => l.duenio === estado.activo && l.obra);
+  switch (accion.tipo) {
+    case "bendecir":
+      if (!Object.hasOwn(BENDICIONES, accion.bendicion)) return mal("Esa bendición no existe");
+      reino.bendicion = accion.bendicion;
+      return listo(empezarTurno(estado, cfg));
+    case "comprarPR":
+      if (!Number.isInteger(accion.cantidad) || accion.cantidad < 1) return mal("La cantidad tiene que ser un entero positivo");
+      if (!pagar(precio(estado, accion.cantidad * cfg.precioPR))) return mal("No alcanza el oro");
+      reino.pr += accion.cantidad;
+      return listo();
+    case "entrenar":
+      if (reino.nivelTropa >= cfg.nivelMaximoTropa) return mal("La tropa ya está en su nivel máximo");
+      if (!pagar(precio(estado, cfg.entrenar[reino.nivelTropa - 1]))) return mal("No alcanza el oro");
+      reino.nivelTropa++;
+      return listo();
+    case "construir": {
+      const l = estado.zonas[accion.zona]?.[accion.lugar];
+      if (!l) return mal("Ese lugar no existe");
+      if (l.duenio !== null) return mal("Ese lugar no está limpio");
+      if (!Object.hasOwn(EDIFICIOS2, accion.edificio)) return mal("Ese edificio no existe");
+      if (reino.zona !== accion.zona && !estado.zonas[accion.zona].some((o) => o.duenio === estado.activo)) return mal("Para entrar en una zona hay que estar ahí");
+      if (ocupada(accion.zona)) return mal("Ya hay una obra en esa zona");
+      if (estado.zonas[accion.zona].some((o) => o.duenio === estado.activo && o.edificio?.tipo === accion.edificio)) return mal("Ya tenés uno igual en esa zona");
+      const error = costear(precioObra(estado, accion.edificio, 1), guarnicion(cfg, accion.zona, accion.lugar, 1));
+      if (error) return mal(error);
+      Object.assign(l, { duenio: estado.activo, guarnicion: guarnicion(cfg, accion.zona, accion.lugar, 1), obra: { tipo: accion.edificio, nivel: { por: estado.activo, mejora: "base" }, faltan: EDIFICIOS2[accion.edificio].turnos } });
+      return listo();
+    }
+    case "ampliar": {
+      const l = propio(accion.zona, accion.lugar);
+      if (!l?.edificio) return mal("Ahí no tenés un edificio");
+      const { tipo, niveles: { length: nivel } } = l.edificio;
+      if (nivel >= cfg.nivelMaximoEdificio) return mal("Ya está en su nivel máximo");
+      if (ocupada(accion.zona)) return mal("Ya hay una obra en esa zona");
+      if (accion.mejora !== "base" && accion.mejora !== "propia") return mal("Hay que elegir la mejora base o la propia");
+      const error = costear(precioObra(estado, tipo, nivel + 1), guarnicion(cfg, accion.zona, accion.lugar, nivel + 1) - l.guarnicion);
+      if (error) return mal(error);
+      l.guarnicion = guarnicion(cfg, accion.zona, accion.lugar, nivel + 1);
+      l.obra = { tipo, nivel: { por: estado.activo, mejora: accion.mejora }, faltan: EDIFICIOS2[tipo].turnos };
+      return listo();
+    }
+    case "demoler": {
+      const l = propio(accion.zona, accion.lugar);
+      if (!l?.edificio) return mal("Ahí no tenés un edificio");
+      if (l.obra) return mal("No se puede demoler con una obra en curso");
+      limpiar(l);
+      return listo();
+    }
+    case "atacar": {
+      if (!reino.zona) return mal("Primero hay que viajar a una zona");
+      const l = estado.zonas[reino.zona][accion.lugar];
+      if (!l) return mal("Ese lugar no existe");
+      if (l.duenio === null) return mal("Ese lugar ya está limpio");
+      if (l.duenio === estado.activo) return mal("Ese lugar ya es tuyo");
+      const tomar = l.duenio !== VERDE && !accion.destruir;
+      if (!accion.ejercito.length || accion.ejercito.length > cfg.cupo) return mal(`Entran de 1 a ${cfg.cupo} batallones`);
+      const gasto = costoEjercito(accion.ejercito, reino.nivelTropa);
+      if (gasto > reino.pr) return mal("No alcanzan los PR");
+      if (tomar && gasto + l.guarnicion > reino.pr) return mal("No alcanzan los PR para dejar una guarnición");
+      if (tomar && estado.zonas[reino.zona].some((o) => o.duenio === estado.activo && (o.edificio ?? o.obra)?.tipo === (l.edificio ?? l.obra)?.tipo)) return mal("Ya tenés uno igual en esa zona");
+      const resultado = resolver(encargo(estado, cfg, accion.lugar, accion.ejercito));
+      if ("error" in resultado) return mal(resultado.error);
+      const evento = { tipo: "batalla", bando: estado.activo, zona: reino.zona, lugar: accion.lugar, contra: l.duenio, defensa: l.guarnicion, gasto, gana: resultado.gana, segundos: resultado.segundos, destruye: l.duenio !== VERDE && !tomar };
+      reino.pr -= gasto;
+      estado.batallas++;
+      if (resultado.gana && tomar) {
+        reino.pr -= l.guarnicion;
+        if (l.obra && l.edificio && ocupada(reino.zona)) l.obra = null;
+        l.duenio = estado.activo;
+      } else if (resultado.gana) {
+        if (l.duenio !== VERDE) reino.oro += cfg.botin * Math.max(1, l.edificio?.niveles.length ?? 1);
+        limpiar(l);
+      }
+      return listo([evento]);
+    }
+    case "viajar":
+      if (!ZONAS2.includes(accion.zona)) return mal("Esa zona no existe");
+      if (reino.zona === accion.zona) return mal("Ya estás en esa zona");
+      reino.zona = accion.zona;
+      return listo(cerrarTurno(estado, cfg));
+    case "esperar":
+      return listo(cerrarTurno(estado, cfg));
+    case "seguir":
+      pasarMoneda(estado);
+      return listo();
+    case "duelo":
+      estado.fase = "duelo";
+      return listo();
+  }
+}
+var serializar = (estado) => JSON.stringify(estado);
+function restaurar(texto, cfg) {
+  const estado = JSON.parse(texto);
+  if (estado.version !== cfg.version) throw new Error("La partida es de otra versión del balance");
+  return estado;
+}
+
+// src/gestion/pantalla.ts
+var GUARDADO = "anverso-campania";
+var PERSONAJE = ["Héroe", "Villano"];
+var DOMINIO = ["Dominio del héroe", "Dominio del villano", "Territorio goblin"];
+var INFLUENCIA = ["Astral", "Umbral"];
+var CLASE = { base: "Base", astral: "Astral", umbral: "Umbral" };
+var SITIOS = [[23, 26], [77, 25], [50, 52], [23, 78], [77, 77]];
+function h(etiqueta, clase, ...hijos) {
+  const e = document.createElement(etiqueta);
+  if (clase) e.className = clase;
+  e.append(...hijos.filter((x) => !!x));
+  return e;
+}
+function boton(clase, alTocar, motivo, ...hijos) {
+  const b = h("button", clase, ...hijos);
+  b.disabled = motivo !== void 0;
+  if (motivo) b.title = motivo;
+  b.addEventListener("click", alTocar);
+  return b;
+}
+var copia = (c) => {
+  const n = document.createElement("canvas");
+  n.width = c.width;
+  n.height = c.height;
+  n.getContext("2d").drawImage(c, 0, 0);
+  n.setAttribute("aria-hidden", "true");
+  return n;
+};
+var estandarte = (f) => h("span", `estandarte${f === VERDE ? " goblin" : ""}`, copia(sprites[f === AZUL ? 8 : 9]));
+var dibujo = (svg, clase) => {
+  const e = h("span", clase);
+  e.innerHTML = `<svg viewBox="0 0 48 44" shape-rendering="crispEdges" aria-hidden="true">${svg}</svg>`;
+  return e;
+};
+var CASA = `<path fill="#0b0f14" d="M4 20 24 3l20 17v3h-3v19H7V23H4z"/><path fill="#d9b987" d="M9 22h30v18H9z"/><path fill="#b08a5a" d="M9 34h30v6H9z"/><path fill="var(--techo)" d="M6 20 24 5l18 15v1H6z"/><path fill="#0004" d="M24 5l18 15v1H24z"/><path fill="#5a3517" d="M20 28h8v12h-8z"/><path fill="#ffe08a" d="M12 26h5v5h-5zM31 26h5v5h-5z"/>`;
+var TIENDA = `<path fill="#0b0f14" d="M3 40 22 6h4l19 34v2H3z"/><path fill="#7a9a35" d="M6 40 24 8l18 32z"/><path fill="#4f6b1f" d="M24 8l18 32H29z"/><path fill="#1a1208" d="M24 20 17 40h14z"/><path fill="#e8e0c0" d="M20 3h8v6h-8z"/><path fill="#1a1208" d="M21 5h2v2h-2zM25 5h2v2h-2z"/>`;
+var PARCELA = `<path fill="#8a6a3c" d="M6 20 24 12l18 8-18 12z"/><path fill="none" stroke="#e8d9b0" stroke-width="1.5" d="M6 18 24 10l18 8-18 12z"/><path fill="#5a3f1e" d="M5 13h3v9H5zM23 5h3v9h-3zM40 13h3v9h-3zM23 25h3v9h-3z"/>`;
+var signo = (v) => `${v > 0 ? "+" : ""}${v.toLocaleString("es")}`;
+function textoEfecto({ oro, pr, combate }, veces = 1) {
+  if (oro) return `${signo(oro * veces)} oro por turno`;
+  if (pr) return `${signo(pr * veces)} PR por turno`;
+  if (!combate) return "";
+  return `${signo(combate.valor * veces)} % ${ATRIBUTOS[combate.atributo].nombre.toLowerCase()}${combate.tipo === void 0 ? "" : ` de ${NOMBRES[combate.tipo].toLowerCase()}`}`;
+}
+function crearCampania({ contenedor, pelear: pelear2, salir }) {
+  let estado = cargar();
+  let vista = estado?.reinos[estado.activo].zona ?? "Albor";
+  let elegido2 = 0;
+  let aviso = "";
+  let cuartel = false;
+  const escenas = /* @__PURE__ */ new Map();
+  function cargar() {
+    try {
+      return restaurar(localStorage.getItem(GUARDADO), CONFIG_GESTION);
+    } catch {
+      return null;
+    }
+  }
+  function empezar2(primero) {
+    estado = crearPartida(CONFIG_GESTION, semillaNueva(), primero).estado;
+    vista = "Albor";
+    elegido2 = 0;
+    aviso = "Elegí una zona y viajá: el viaje lleva un turno.";
+    guardar2();
+    mostrar();
+  }
+  function guardar2() {
+    try {
+      localStorage.setItem(GUARDADO, serializar(estado));
+    } catch {
+    }
+  }
+  const impide = (a) => aplicar2(estado, a, CONFIG_GESTION).error;
+  function hacer(a) {
+    const paso = aplicar2(estado, a, CONFIG_GESTION);
+    if (paso.error) aviso = paso.error;
+    else {
+      estado = paso.estado;
+      aviso = contar(paso.eventos);
+      guardar2();
+    }
+    mostrar();
+  }
+  const contar = (eventos) => eventos.map((e) => {
+    if (e.tipo === "obra") return `${EDIFICIOS2[e.edificio].nombre} de ${e.zona} llegó al nivel ${e.nivel}.`;
+    if (e.tipo === "turno") return `Cobraste ${e.oro} de oro y ${e.pr} PR.`;
+    if (e.tipo !== "batalla") return "";
+    const quien = e.contra === VERDE ? "los goblins" : `el ${PERSONAJE[e.contra].toLowerCase()}`;
+    const fin = !e.gana ? `El lugar resistió y su guarnición está completa` : e.contra === VERDE || e.destruye ? "El lugar quedó limpio: es de quien construya primero" : "El edificio ahora es tuyo";
+    return `${e.gana ? "Victoria" : "Derrota"} contra ${quien}. Gastaste ${e.gasto} PR. ${fin}.`;
+  }).filter(Boolean).join(" ");
+  async function atacar(lugar2, destruir) {
+    const e = estado;
+    const l = e.zonas[vista][lugar2];
+    const tomar = l.duenio !== VERDE && !destruir;
+    const pr = e.reinos[e.activo].pr - (tomar ? l.guarnicion : 0);
+    const ejercito = await pelear2(encargo(e, CONFIG_GESTION, lugar2, []), pr, l.duenio);
+    if (ejercito) hacer({ tipo: "atacar", lugar: lugar2, ejercito, destruir });
+    else mostrar();
+  }
+  function escena(zona) {
+    const clave = `${estado.semilla}/${zona}`;
+    let c = escenas.get(clave);
+    if (!c) {
+      c = document.createElement("canvas");
+      const e = 6;
+      c.width = CONFIG.ancho * e;
+      c.height = CONFIG.alto * e;
+      const ctx = c.getContext("2d");
+      const { arcos } = paisaje(ctx, generar(CONFIG.ancho, CONFIG.alto, { zona, semilla: clave }), e, document.createElement("canvas"), false);
+      for (const { frente, x, y } of arcos) ctx.drawImage(frente, x, y);
+      c.setAttribute("aria-hidden", "true");
+      escenas.set(clave, c);
+    }
+    return c;
+  }
+  const lateral = (bando) => {
+    const r = estado.reinos[bando];
+    return h(
+      "div",
+      `quien ${bando === AZUL ? "azul" : "rojo r"}${estado.activo === bando ? " activo" : ""}`,
+      estandarte(bando),
+      retrato(10 + bando),
+      h("div", "", h("b", "", PERSONAJE[bando]), h("small", "", r.zona ? `En ${r.zona}` : "En su cuartel"))
+    );
+  };
+  function cabecera() {
+    const e = estado;
+    const r = e.reinos[e.activo];
+    const { oro, pr } = ingresos(e, e.activo, CONFIG_GESTION);
+    const largo2 = CONFIG_GESTION.turnosPorCara;
+    return h(
+      "header",
+      "mapa-cabecera",
+      lateral(AZUL),
+      h("div", "saldos", h("span", "", h("i", "moneda"), h("b", "", String(r.oro)), h("small", "", `${signo(oro)} por turno`)), h("span", "", h("i", "casco"), h("b", "", `${r.pr} PR`), h("small", "", `${signo(pr)} por turno`))),
+      h("h1", "", "ANVERSO"),
+      h("div", "saldos", h("span", "", h("b", "", `Turno ${(e.turno - 1) % largo2 + 1} / ${largo2}`), h("small", "", `Vuelta ${Math.floor((e.turno - 1) / (largo2 * 2)) + 1}${r.bendicion ? ` · ${BENDICIONES[r.bendicion].nombre}` : ""}`))),
+      lateral(ROJO)
+    );
+  }
+  function tira() {
+    return h("nav", "zonas", ...ZONAS2.map((zona) => {
+      const duenio = duenioDeZona(estado.zonas[zona]);
+      const b = boton(`zona${zona === vista ? " elegida" : ""}`, () => {
+        vista = zona;
+        elegido2 = 0;
+        mostrar();
+      }, void 0, panorama(zona), h("span", "", duenio !== null && estandarte(duenio), zona));
+      b.setAttribute("aria-pressed", String(zona === vista));
+      for (const bando of [AZUL, ROJO]) if (estado.reinos[bando].zona === zona) b.append(h("em", `aca ${bando === AZUL ? "azul" : "rojo"}`, retrato(10 + bando)));
+      return b;
+    }));
+  }
+  function izquierda() {
+    const e = estado;
+    const lugares = e.zonas[vista];
+    const duenio = duenioDeZona(lugares);
+    const total = { oro: 0, pr: 0 };
+    for (const l of lugares) if (l.duenio === e.activo && l.edificio) {
+      const p = produccion(l.edificio);
+      total.oro += p.oro;
+      total.pr += p.pr;
+    }
+    const obra = lugares.find((l) => l.duenio === e.activo && l.obra)?.obra;
+    const fila = (nombre, valor) => h("p", "fila", nombre, h("b", "", valor));
+    const aqui = e.reinos[e.activo].zona === vista;
+    const motivo = impide({ tipo: "viajar", zona: vista });
+    return h(
+      "aside",
+      "lado",
+      h("h2", "", vista),
+      h("small", "", duenio === null ? "Zona repartida" : DOMINIO[duenio]),
+      h("hr", ""),
+      h("h3", "", "Lugares"),
+      ...[AZUL, ROJO, VERDE].map((f) => fila(["Héroe", "Villano", "Goblins"][f], String(lugares.filter((l) => l.duenio === f).length))),
+      fila("Limpios", String(lugares.filter((l) => l.duenio === null).length)),
+      h("hr", ""),
+      h("h3", "", "Tu producción acá"),
+      fila("Oro", signo(total.oro)),
+      fila("Reclutamiento", signo(total.pr)),
+      obra && h("hr", ""),
+      obra && h("h3", "", "En obra"),
+      obra && fila(EDIFICIOS2[obra.tipo].nombre, `${obra.faltan} ${obra.faltan === 1 ? "turno" : "turnos"}`),
+      h("div", "abajo", aqui ? h("small", "", "Estás en esta zona.") : boton("oro", () => hacer({ tipo: "viajar", zona: vista }), motivo, "Viajar acá", h("small", "", "Termina el turno")))
+    );
+  }
+  function centro() {
+    const e = estado;
+    const c = h("div", "escena", escena(vista));
+    e.zonas[vista].forEach((l, k) => {
+      const [x, y] = SITIOS[k];
+      const nivel = l.edificio?.niveles.length ?? 0;
+      const nombre = l.duenio === VERDE ? `Goblins · ${l.guarnicion} PR` : l.edificio ? `${EDIFICIOS2[l.edificio.tipo].nombre} · Nv. ${nivel}` : l.obra ? `${EDIFICIOS2[l.obra.tipo].nombre} en obra` : "Lugar limpio";
+      const b = boton(
+        `sitio${k === elegido2 ? " elegido" : ""}`,
+        () => {
+          elegido2 = k;
+          mostrar();
+        },
+        void 0,
+        dibujo(l.duenio === VERDE ? TIENDA : l.edificio || l.obra ? CASA : PARCELA, `edificio${l.duenio === ROJO ? " rojo" : ""}${!l.edificio && l.obra ? " sin-terminar" : ""}`),
+        l.duenio !== null && estandarte(l.duenio),
+        l.obra && h("em", "faltan", `⚒ ${l.obra.faltan}`),
+        h("span", "rotulo", nombre)
+      );
+      b.style.left = `${x}%`;
+      b.style.top = `${y}%`;
+      b.setAttribute("aria-pressed", String(k === elegido2));
+      c.append(b);
+    });
+    for (const bando of [AZUL, ROJO]) if (e.reinos[bando].zona === vista) c.append(h("span", `personaje ${bando === AZUL ? "azul" : "rojo"}`, retrato(10 + bando)));
+    return c;
+  }
+  function derecha() {
+    const e = estado;
+    const l = e.zonas[vista][elegido2];
+    const yo = e.activo;
+    const r = e.reinos[yo];
+    const aca = r.zona === vista;
+    const lado = h("aside", "lado");
+    const minimo = Math.min(...[0, 1, 2, 3].map((t) => costo(t, r.nivelTropa)));
+    const paraAtacar = (reserva) => !aca ? "Tenés que estar en la zona" : r.pr - reserva < minimo ? "No te alcanzan los PR" : void 0;
+    const precios = (oro, pr) => h("small", "", `${oro} oro${pr ? ` y ${pr} PR` : ""}`);
+    if (l.duenio === VERDE) {
+      const motivo = paraAtacar(0);
+      lado.append(
+        h("h2", "", "Campamento goblin"),
+        h("p", "", `Defienden con ${l.guarnicion} PR. Si ganás, el lugar queda limpio para construir.`),
+        h("div", "abajo", boton("oro", () => atacar(elegido2, false), motivo, "Atacar", h("small", "", motivo ?? "No gasta el turno")))
+      );
+      return lado;
+    }
+    if (l.duenio === null) {
+      lado.append(h("h2", "", "Lugar limpio"), h("p", "", "Es de quien construya primero. Los PR quedan como guarnición."));
+      for (const tipo of Object.keys(EDIFICIOS2)) {
+        const a = { tipo: "construir", zona: vista, lugar: elegido2, edificio: tipo };
+        const motivo = impide(a);
+        lado.append(boton("opcion", () => hacer(a), motivo, h("b", "", EDIFICIOS2[tipo].nombre), h("span", "", textoEfecto(EDIFICIOS2[tipo].base)), motivo ? h("small", "", motivo) : precios(precioObra(e, tipo, 1), guarnicion(CONFIG_GESTION, vista, elegido2, 1))));
+      }
+      return lado;
+    }
+    lado.append(...ficha(l).filter((x) => !!x));
+    if (l.duenio === yo) {
+      if (l.obra) lado.append(h("p", "", `${l.edificio ? "Sube de nivel" : "Se termina"} en ${l.obra.faltan} ${l.obra.faltan === 1 ? "turno" : "turnos"}.`));
+      else if (l.edificio) {
+        const { tipo, niveles: niveles2 } = l.edificio;
+        const datos = EDIFICIOS2[tipo];
+        lado.append(h("h3", "", "Subir de nivel"));
+        for (const mejora of ["base", "propia"]) {
+          const clase = claseDe({ por: yo, mejora });
+          const a = { tipo: "ampliar", zona: vista, lugar: elegido2, mejora };
+          const motivo = impide(a);
+          lado.append(boton("opcion", () => hacer(a), motivo, h("b", clase, CLASE[clase]), h("span", "", textoEfecto(datos[clase])), motivo ? h("small", "", motivo) : precios(precioObra(e, tipo, niveles2.length + 1), guarnicion(CONFIG_GESTION, vista, elegido2, niveles2.length + 1) - l.guarnicion)));
+        }
+        lado.append(h("div", "abajo", boton("chico", () => hacer({ tipo: "demoler", zona: vista, lugar: elegido2 }), void 0, "Demoler")));
+      }
+      return lado;
+    }
+    const tomar = paraAtacar(l.guarnicion);
+    const destruir = paraAtacar(0);
+    lado.append(h(
+      "div",
+      "abajo",
+      boton("oro", () => atacar(elegido2, false), tomar, "Tomarlo", h("small", "", tomar && aca ? `${tomar}: reservás ${l.guarnicion} para defenderlo` : tomar ?? `Reservás ${l.guarnicion} PR para defenderlo`)),
+      boton("", () => atacar(elegido2, true), destruir, "Destruirlo", h("small", "", destruir ?? "Da oro y deja el lugar limpio"))
+    ));
+    return lado;
+  }
+  function ficha(l) {
+    const tipo = (l.edificio ?? l.obra).tipo;
+    const niveles2 = l.edificio?.niveles ?? [];
+    const de = (b) => niveles2.filter((n) => n.por === b).length;
+    const parte = (b) => Math.round(100 * de(b) / niveles2.length);
+    return [
+      h("h2", "", EDIFICIOS2[tipo].nombre),
+      h("small", "", `${l.duenio === AZUL ? "Del héroe" : "Del villano"} · Nivel ${niveles2.length} / ${CONFIG_GESTION.nivelMaximoEdificio}`),
+      h("hr", ""),
+      niveles2.length > 0 && h("h3", "", "Influencia"),
+      niveles2.length > 0 && h("div", "influencia", ...Array.from({ length: CONFIG_GESTION.nivelMaximoEdificio }, (_, i) => h("i", niveles2[i] ? niveles2[i].por === AZUL ? "sol" : "luna" : "", niveles2[i] ? niveles2[i].por === AZUL ? "☀" : "☾" : ""))),
+      niveles2.length > 0 && h("p", "partes", ...[AZUL, ROJO].filter((b) => de(b)).map((b) => h("span", b === AZUL ? "astral" : "umbral", `${parte(b)} % ${INFLUENCIA[b]}`))),
+      l.edificio && h("h3", "", "Beneficios"),
+      ...l.edificio ? beneficios(l.edificio).map(({ clase, veces, efecto }) => h("p", `beneficio ${clase}`, textoEfecto(efecto, veces))) : [],
+      h("p", "", `Guarnición: ${l.guarnicion} PR, con ${CONFIG_GESTION.defensa * Math.max(1, niveles2.length)} % más de defensa.`),
+      h("hr", "")
+    ];
+  }
+  function pie() {
+    return h(
+      "footer",
+      "mapa-pie",
+      boton("chico", salir, void 0, "Volver al simulador"),
+      boton("chico", () => {
+        cuartel = true;
+        mostrar();
+      }, void 0, "Cuartel"),
+      h("p", "", aviso),
+      boton("oro", () => hacer({ tipo: "esperar" }), estado.fase === "turno" ? void 0 : "", "Finalizar turno")
+    );
+  }
+  const cartel = (titulo, texto, ...botones) => h("div", "velo", h("section", "cartel", h("h2", "", titulo), h("p", "", texto), h("div", "opciones", ...botones)));
+  function pregunta() {
+    if (!estado) {
+      return cartel(
+        "Nueva campaña",
+        "¿Quién abre la era? El otro juega después, sobre el mundo que le dejes.",
+        ...[AZUL, ROJO].map((b) => boton("personaje-opcion", () => empezar2(b), void 0, retrato(10 + b), h("b", "", PERSONAJE[b]))),
+        boton("chico", salir, void 0, "Volver al simulador")
+      );
+    }
+    const { fase, activo, reinos } = estado;
+    const nueva = () => boton("chico", () => {
+      estado = null;
+      mostrar();
+    }, void 0, "Empezar otra campaña");
+    if (fase === "bendicion") {
+      return cartel(
+        `Gira la moneda: ahora sos el ${PERSONAJE[activo].toLowerCase()}`,
+        "Elegí una bendición para esta cara.",
+        ...Object.keys(BENDICIONES).map((id) => {
+          const { nombre, descuento, ataque } = BENDICIONES[id];
+          return boton("oro", () => {
+            hacer({ tipo: "bendecir", bendicion: id });
+          }, void 0, nombre, h("small", "", descuento ? `${Math.round(descuento * 100)} % menos de oro en todo` : `+${ataque} % de ataque al conquistar`));
+        })
+      );
+    }
+    if (fase === "decision") {
+      return cartel(
+        "Se completó la vuelta",
+        `El héroe guarda ${reinos[AZUL].pr} PR y el villano, ${reinos[ROJO].pr}.`,
+        boton("oro", () => hacer({ tipo: "duelo" }), void 0, "Enfrentamiento final", h("small", "", "Cierra la era")),
+        boton("oro", () => hacer({ tipo: "seguir" }), void 0, "Girar la moneda", h("small", "", "Otra vuelta para los dos"))
+      );
+    }
+    if (fase === "duelo") return cartel("Enfrentamiento final", `El héroe llega con ${reinos[AZUL].pr} PR y el villano, con ${reinos[ROJO].pr}. La batalla final todavía no está hecha.`, nueva(), boton("chico", salir, void 0, "Volver al simulador"));
+    if (cuartel) {
+      const r = reinos[activo];
+      const cerrar = () => {
+        cuartel = false;
+        mostrar();
+      };
+      const comprar = (cantidad) => {
+        const a = { tipo: "comprarPR", cantidad };
+        return boton("oro", () => hacer(a), impide(a), `Comprar ${cantidad} PR`, h("small", "", `${precio(estado, cantidad * CONFIG_GESTION.precioPR)} oro`));
+      };
+      const sube = CONFIG_GESTION.entrenar[r.nivelTropa - 1];
+      return cartel(
+        "Cuartel",
+        `Tenés ${r.oro} de oro y ${r.pr} PR. Tus batallones son de nivel ${r.nivelTropa} de ${CONFIG_GESTION.nivelMaximoTropa}.`,
+        comprar(1),
+        comprar(5),
+        boton("oro", () => hacer({ tipo: "entrenar" }), impide({ tipo: "entrenar" }), "Subir el nivel de tropa", h("small", "", sube ? `${precio(estado, sube)} oro` : "Nivel máximo")),
+        nueva(),
+        boton("chico", cerrar, void 0, "Cerrar")
+      );
+    }
+    return null;
+  }
+  function mostrar() {
+    const p = pregunta();
+    contenedor.replaceChildren(...estado ? [cabecera(), tira(), h("div", "mapa-cuerpo", izquierda(), centro(), derecha()), pie()] : [], ...p ? [p] : []);
+  }
+  return { mostrar };
 }
 
 // src/espionaje.ts
@@ -3630,7 +4486,7 @@ function describir(efectivo2) {
 // src/main.ts
 var $ = (id) => document.getElementById(id);
 var campo = $("campo");
-var dibujo = new Dibujo(campo);
+var dibujo2 = new Dibujo(campo);
 var principal = $("principal");
 var pausa = $("pausa");
 var espejo = $("espejo");
@@ -3643,7 +4499,7 @@ var vaciar = $("vaciar");
 var paleta = $("paleta");
 var fantasma = $("fantasma");
 var AYUDA = "Tocá o arrastrá una tropa para sumarla. Tocá un batallón para darle órdenes o arrastralo fuera del campo para quitarlo.";
-var GUARDADO = "valdepuente-despliegue";
+var GUARDADO2 = "valdepuente-despliegue";
 var GUARDADO_TERRENO = "valdepuente-terreno";
 var GUARDADO_ALTURA = "valdepuente-altura";
 var GUARDADO_PEDIDO = "valdepuente-pedido";
@@ -3688,7 +4544,7 @@ function ajustarOrdenes() {
     else pendientes.set(b, orden);
   }
 }
-function ordenar(b) {
+function ordenar2(b) {
   pendientes.delete(b);
   guardar();
 }
@@ -3711,10 +4567,15 @@ var leido = null;
 var efectivo = () => espionajeEfectivo(efectos[mio()], efectos[suyo()]);
 var seEspia = () => desplegando && contraIA() && !conocida && !(creativo && revelada);
 var vistos = () => seEspia() ? espiar(despliegue[suyo()], efectos[suyo()], efectivo(), pedido.semilla) : null;
-var costos = () => contraIA() ? COSTOS : COSTOS_CREATIVO;
+var campania = null;
+var costos = () => campania ? TIPOS.map((t) => costo(t, campania.encargo.atacante.nivelTropa)) : contraIA() ? COSTOS : COSTOS_CREATIVO;
+var presupuesto = () => campania?.presupuesto ?? PRESUPUESTO;
+var saldo = (bando) => disponible(despliegue[bando], costos(), presupuesto());
+var porBatallon = (tipo) => campania ? soldados(tipo, campania.encargo.atacante.nivelTropa) : CONFIG.soldadosPorBloque[tipo];
+var completo = (bando) => campania !== null && despliegue[bando].length >= CONFIG_GESTION.cupo;
 var mejorasIA = () => efectos[suyo()].filter((m) => m.atributo !== "espionaje").map((m) => `${m.atributo}:${m.tipo ?? ""}:${m.valor}`).sort().join();
 var huella = () => `${VERSION_IA}/${suyo()}/${mejorasIA()}/${terreno.casillas.join("")}/${terreno.alturas.join("")}`;
-var planViejo = () => contraIA() && huellaPlan !== huella();
+var planViejo = () => !campania && contraIA() && huellaPlan !== huella();
 var destino;
 var tinta = { tipo: 1 };
 var suave = true;
@@ -3734,11 +4595,11 @@ var trazando = null;
 var punto = null;
 var informado = false;
 function batallon(tipo) {
-  return { tipo, soldados: CONFIG.soldadosPorBloque[tipo], x: 0, y: 0, comportamiento: HABITUAL[tipo] };
+  return { tipo, soldados: porBatallon(tipo), x: 0, y: 0, comportamiento: HABITUAL[tipo] };
 }
 function recuperar() {
   try {
-    return leerDespliegue(JSON.parse(localStorage.getItem(GUARDADO)));
+    return leerDespliegue(JSON.parse(localStorage.getItem(GUARDADO2)));
   } catch {
     return null;
   }
@@ -3796,7 +4657,7 @@ function leerTerreno(tipos, guardadas, marcas) {
   try {
     const casillas = Uint8Array.from(tipos, Number);
     const alturas = guardadas ? Uint8Array.from(guardadas, Number) : void 0;
-    if (!casillas.every((c) => TERRENOS.includes(c)) || alturas?.some((h) => h > ALTURA_MAXIMA)) return null;
+    if (!casillas.every((c) => TERRENOS.includes(c)) || alturas?.some((h2) => h2 > ALTURA_MAXIMA)) return null;
     const t = new Terreno(CONFIG.ancho, CONFIG.alto, casillas, alturas);
     t.rectificarPuentes(true);
     if (Array.isArray(marcas)) t.marcas = marcas.filter((m) => (m.bando === 0 || m.bando === 1) && Number.isFinite(m.x) && Number.isFinite(m.y));
@@ -3836,6 +4697,7 @@ function leerPedido(p) {
   }
 }
 function guardarTerreno() {
+  if (campania) return;
   try {
     localStorage.setItem(GUARDADO_TERRENO, terreno.casillas.join(""));
     localStorage.setItem(GUARDADO_MARCAS, JSON.stringify(terreno.marcas));
@@ -3845,8 +4707,9 @@ function guardarTerreno() {
   }
 }
 function guardar() {
+  if (campania) return;
   try {
-    localStorage.setItem(GUARDADO, JSON.stringify(despliegue));
+    localStorage.setItem(GUARDADO2, JSON.stringify(despliegue));
     localStorage.setItem(GUARDADO_EFECTOS, JSON.stringify(efectos));
     localStorage.setItem(GUARDADO_PARTIDA, JSON.stringify({ ia: iaManeja, creativo, conocida, plan: planIA, huella: huellaPlan, propios: guardadosDelRival }));
   } catch {
@@ -3914,9 +4777,9 @@ function mostrarInforme() {
   const nivel = conocido ? efectivo() : 4;
   if ($("lugar").textContent !== pedido.zona) $("paisaje").replaceChildren(panorama(pedido.zona));
   $("lugar").textContent = pedido.zona;
-  $("semilla-encuentro").textContent = `Semilla ${pedido.semilla}`;
-  $("plan").textContent = nivel >= 4 ? planIA : "Sin identificar";
-  $("gasto-ia").textContent = conocido?.some((v) => !v.tipo) ? "" : `${PRESUPUESTO - disponible(despliegue[suyo()], costos())} / ${PRESUPUESTO} PR usados`;
+  $("semilla-encuentro").textContent = campania ? "" : `Semilla ${pedido.semilla}`;
+  $("plan").textContent = campania || nivel >= 4 ? planIA : "Sin identificar";
+  $("gasto-ia").textContent = conocido?.some((v) => !v.tipo) ? "" : campania ? `${campania.encargo.defensor.pr} PR de guarnición` : `${PRESUPUESTO - disponible(despliegue[suyo()], costos())} / ${PRESUPUESTO} PR usados`;
   const fila = (icono, nombre, cantidad) => {
     const div = document.createElement("div");
     const numero = document.createElement("b");
@@ -3930,10 +4793,10 @@ function mostrarInforme() {
   });
   const ocultos = conocido?.filter((v) => !v.tipo).length ?? 0;
   if (ocultos) {
-    const signo = document.createElement("span");
-    signo.className = "incognita";
-    signo.textContent = "?";
-    fuerzas.push(fila(signo, "Sin identificar", ocultos));
+    const signo2 = document.createElement("span");
+    signo2.className = "incognita";
+    signo2.textContent = "?";
+    fuerzas.push(fila(signo2, "Sin identificar", ocultos));
   }
   $("fuerzas").replaceChildren(...fuerzas);
   $("niveles-espionaje").textContent = `${nivelOrden(efectos[mio()], "espionaje")} contra ${nivelOrden(efectos[suyo()], "espionaje")}`;
@@ -3957,7 +4820,7 @@ async function estrenar() {
   let semilla = "418404";
   let rojos = formar(ROJO, [[0, 41, 33], [0, 41, 76], [1, 24, 53], [3, 10, 54]], CONFIG);
   try {
-    const claves = [GUARDADO, GUARDADO_TERRENO, GUARDADO_ALTURA, GUARDADO_PEDIDO, GUARDADO_MARCAS, GUARDADO_EFECTOS];
+    const claves = [GUARDADO2, GUARDADO_TERRENO, GUARDADO_ALTURA, GUARDADO_PEDIDO, GUARDADO_MARCAS, GUARDADO_EFECTOS];
     if (guardado) localStorage.setItem("valdepuente-creativo-anterior", JSON.stringify(Object.fromEntries(claves.map((c) => [c, localStorage.getItem(c)]))));
     const datos = JSON.parse(localStorage.getItem("valdepuente-encuentro") ?? "null");
     const d = /^\d{1,6}$/.test(datos?.semilla) ? leerDespliegue([[], datos.rojos]) : null;
@@ -3973,8 +4836,8 @@ async function estrenar() {
 function preparar(azar) {
   repintar = true;
   batalla = new Batalla(despliegue, CONFIG, azar, terreno, efectos);
-  dibujo.recordar(batalla);
-  dibujo.reiniciar(batalla, sinIdentificar());
+  dibujo2.recordar(batalla);
+  dibujo2.reiniciar(batalla, sinIdentificar());
   acumulado = 0;
 }
 function sinIdentificar() {
@@ -3992,7 +4855,7 @@ function ayudar() {
   const sinCamino = aislados(despliegue, terreno).filter(avisable);
   const nombres = [...new Set(sinCamino.map((b) => NOMBRES[b.tipo].toLowerCase()))].join(", ");
   const cortadas = sinLlegada(despliegue, terreno).filter(avisable).length;
-  $("estado").textContent = cortadas ? `Atención: ${cortadas === 1 ? "una ruta tiene" : `${cortadas} rutas tienen`} un punto inaccesible. El batallón va a ir hasta el lugar más cercano al que pueda llegar.` : sinCamino.length ? `Atención: ${sinCamino.length === 1 ? "un batallón no tiene" : `${sinCamino.length} batallones no tienen`} camino hasta el rival (${nombres}).` : planViejo() ? "Cambió el mapa o lo que puede hacer la IA. Su despliegue es el de antes: tocá «Que la IA vuelva a desplegar»." : contraIA() && !despliegue[mio()].length ? `La IA ya desplegó. Tenés ${PRESUPUESTO} PR para armar el ejército ${BANDO[mio()]} a la ${mio() === AZUL ? "izquierda" : "derecha"}.` : modo === "tropas" ? AYUDA : "Pintá sobre la grilla. Los bordes gruesos son barrancos. Elegí «Mover tropas» para ver el relieve.";
+  $("estado").textContent = cortadas ? `Atención: ${cortadas === 1 ? "una ruta tiene" : `${cortadas} rutas tienen`} un punto inaccesible. El batallón va a ir hasta el lugar más cercano al que pueda llegar.` : sinCamino.length ? `Atención: ${sinCamino.length === 1 ? "un batallón no tiene" : `${sinCamino.length} batallones no tienen`} camino hasta el rival (${nombres}).` : planViejo() ? "Cambió el mapa o lo que puede hacer la IA. Su despliegue es el de antes: tocá «Que la IA vuelva a desplegar»." : contraIA() && !despliegue[mio()].length ? `${campania ? "Así defienden." : "La IA ya desplegó."} Tenés ${presupuesto()} PR para armar el ejército ${BANDO[mio()]} a la ${mio() === AZUL ? "izquierda" : "derecha"}.` : modo === "tropas" ? AYUDA : "Pintá sobre la grilla. Los bordes gruesos son barrancos. Elegí «Mover tropas» para ver el relieve.";
 }
 function desplegar() {
   if (antesDelEspejo) {
@@ -4031,7 +4894,7 @@ function empezar(semilla = semillaNueva()) {
     if (semillaCombate === semilla) $("codigo").value = codigo;
   });
 }
-var alcanza = (bando, tipo) => costos()[tipo] <= disponible(despliegue[bando], costos());
+var alcanza = (bando, tipo) => !completo(bando) && costos()[tipo] <= saldo(bando);
 var partes = [AZUL, ROJO].map((bando) => {
   const cabecera = $(bando === AZUL ? "sol" : "luna");
   cabecera.append(retrato(8 + bando), retrato(10 + bando));
@@ -4078,18 +4941,20 @@ function actualizar() {
   }
   $("tiempo").textContent = `${batalla.tiempo.toFixed(0)} s`;
   const terminada = batalla.resultado !== null;
-  principal.textContent = desplegando ? "Empezar" : "Volver a desplegar";
+  principal.textContent = campania ? desplegando ? "Atacar" : terminada ? "Volver al mapa" : "Saltar al final" : desplegando ? "Empezar" : "Volver a desplegar";
+  $("retirada").hidden = !campania || !desplegando;
   principal.disabled = desplegando && despliegue.some((bs) => bs.length === 0);
   for (const bando of [AZUL, ROJO]) {
-    $(bando === AZUL ? "pr-azul" : "pr-rojo").textContent = `${disponible(despliegue[bando], costos())} / ${PRESUPUESTO} PR`;
+    $(bando === AZUL ? "pr-azul" : "pr-rojo").textContent = `${saldo(bando)} / ${presupuesto()} PR`;
   }
   for (const b of paleta.querySelectorAll("button")) {
     b.setAttribute("aria-disabled", String(!alcanza(Number(b.dataset.bando), Number(b.dataset.tipo))));
   }
   paleta.hidden = !desplegando;
   $("partes").hidden = desplegando;
-  $("formacion").hidden = $("vistas").hidden = !desplegando;
-  $("generar").hidden = !contraIA() || !desplegando;
+  $("formacion").hidden = !desplegando;
+  $("vistas").hidden = !desplegando || campania !== null;
+  $("generar").hidden = !contraIA() || !desplegando || campania !== null;
   espejo.hidden = !desplegando || contraIA();
   parejo.hidden = contraIA();
   $("tropas-azul").hidden = iaManeja === AZUL;
@@ -4097,11 +4962,13 @@ function actualizar() {
   $("informe").hidden = !contraIA();
   $("informe").classList.toggle("derecha", iaManeja === ROJO);
   const quien = (bando) => !contraIA() ? "" : bando === iaManeja ? " · IA" : " · Vos";
-  $("nombre-azul").textContent = `Azules${quien(AZUL)}`;
-  $("nombre-rojo").textContent = `Rojos${quien(ROJO)}`;
+  const nombre = (bando) => campania?.contra === VERDE && bando === iaManeja ? "Goblins" : `${bando === AZUL ? "Azules" : "Rojos"}${quien(bando)}`;
+  $("nombre-azul").textContent = nombre(AZUL);
+  $("nombre-rojo").textContent = nombre(ROJO);
+  for (const bando of [AZUL, ROJO]) $(bando === AZUL ? "parte-azul" : "parte-rojo").querySelector("h2").textContent = campania?.contra === VERDE && bando === iaManeja ? "Goblins" : bando === AZUL ? "Azules" : "Rojos";
   vaciar.textContent = contraIA() ? `Vaciar ${PLURAL[mio()]}` : "Vaciar";
   const viejo = desplegando && planViejo();
-  $("desplegar-ia").hidden = !desplegando || !contraIA() || !(creativo || viejo);
+  $("desplegar-ia").hidden = !desplegando || !contraIA() || !(creativo || viejo) || campania !== null;
   $("desplegar-ia").classList.toggle("viejo", viejo);
   for (const b of botonesIA) b.setAttribute("aria-pressed", String(b.dataset.ia === String(iaManeja ?? "")));
   espejo.disabled = despliegue.every((bs) => bs.length === 0);
@@ -4143,9 +5010,9 @@ function cuadro(ahora) {
   if (!desplegando && corriendo && batalla.resultado === null) {
     acumulado += pasado * velocidad;
     while (acumulado >= DT) {
-      dibujo.recordar(batalla);
+      dibujo2.recordar(batalla);
       batalla.avanzar();
-      dibujo.anotarFlechas(batalla);
+      dibujo2.anotarFlechas(batalla);
       acumulado -= DT;
     }
     if (batalla.resultado !== null || ahora - ultimoPanel >= 80) {
@@ -4154,17 +5021,17 @@ function cuadro(ahora) {
     }
   } else if (!repintar) return;
   repintar = false;
-  dibujo.pintar(batalla, batalla.resultado === null ? acumulado / DT : 1, desplegando && modo === "terreno");
-  if (desplegando && modo === "terreno") dibujo.pintarGrilla(terreno, CONFIG, pincel);
-  if (desplegando) dibujo.pintarMarcas(terreno, CONFIG);
+  dibujo2.pintar(batalla, batalla.resultado === null ? acumulado / DT : 1, desplegando && modo === "terreno");
+  if (desplegando && modo === "terreno") dibujo2.pintarGrilla(terreno, CONFIG, pincel);
+  if (desplegando) dibujo2.pintarMarcas(terreno, CONFIG);
   if (desplegando && creativo && conLectura) {
     if (leido?.terreno !== terreno || leido.version !== terreno.version || leido.bando !== suyo()) {
       leido = { terreno, version: terreno.version, bando: suyo(), lectura: leerMapa(suyo() === AZUL ? terreno : terreno.espejado()) };
     }
-    dibujo.pintarLectura(leido.lectura, leido.bando);
+    dibujo2.pintarLectura(leido.lectura, leido.bando);
   }
   const espiado = vistos();
-  if (desplegando) dibujo.pintarDespliegue(despliegue, CONFIG, (trazando ?? punto ?? agarre ?? elegido)?.bloque ?? null, espiado && { bando: suyo(), vistos: espiado });
+  if (desplegando) dibujo2.pintarDespliegue(despliegue, CONFIG, (trazando ?? punto ?? agarre ?? elegido)?.bloque ?? null, espiado && { bando: suyo(), vistos: espiado });
 }
 function enPantalla(e) {
   const r = campo.getBoundingClientRect();
@@ -4183,10 +5050,10 @@ campo.addEventListener("pointermove", (e) => {
     return;
   }
   const [x, y] = enMapa(e);
-  const h = terreno.altura(x, y);
+  const h2 = terreno.altura(x, y);
   const tipo = terreno.casillas[terreno.indice(x, y)];
   indicador.hidden = false;
-  const texto = VISTA_TERRENO[tipo].nombre + " · Altura " + h;
+  const texto = VISTA_TERRENO[tipo].nombre + " · Altura " + h2;
   if (indicador.textContent !== texto) indicador.textContent = texto;
   const r = campo.getBoundingClientRect();
   const u = e.clientX - r.left, v = e.clientY - r.top;
@@ -4207,7 +5074,7 @@ var MODOS_TRAMO = {
 };
 function cambiarModo(bloque, t) {
   t.modo = t.modo === "marchar" ? "pelear" : "marchar";
-  ordenar(bloque);
+  ordenar2(bloque);
 }
 function abrirMenu(bando, bloque) {
   elegido = { bando, bloque };
@@ -4220,7 +5087,7 @@ function abrirMenu(bando, bloque) {
   };
   const titulo = parrafo(`${NOMBRES[bloque.tipo]}, ${bloque.soldados} soldados`);
   titulo.style.color = COLORES[bando][bloque.tipo];
-  const boton = (icono, nombre, detalle, alTocar) => {
+  const boton2 = (icono, nombre, detalle, alTocar) => {
     const b = document.createElement("button");
     b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${icono}"/></svg><span>${nombre}</span><small>${detalle}</small>`;
     b.addEventListener("click", alTocar);
@@ -4244,7 +5111,7 @@ function abrirMenu(bando, bloque) {
     borrar.addEventListener("click", () => {
       ruta.splice(k, 1);
       if (!ruta.length) delete bloque.ruta;
-      ordenar(bloque);
+      ordenar2(bloque);
       ayudar();
       abrirMenu(bando, bloque);
     });
@@ -4252,13 +5119,13 @@ function abrirMenu(bando, bloque) {
     return fila;
   });
   const puntos = puntosDeRuta(bando);
-  const trazar = boton(RUTA, ruta ? "Trazar otra ruta" : "Trazar ruta", puntos === 1 ? "Un punto antes de actuar" : `Hasta ${puntos} puntos antes de actuar`, () => trazarRuta(bando, bloque));
+  const trazar = boton2(RUTA, ruta ? "Trazar otra ruta" : "Trazar ruta", puntos === 1 ? "Un punto antes de actuar" : `Hasta ${puntos} puntos antes de actuar`, () => trazarRuta(bando, bloque));
   const opciones = Object.keys(COMPORTAMIENTOS).filter((id) => puede(bando, id)).map((id) => {
     const { nombre, descripcion } = COMPORTAMIENTOS[id];
-    const b = boton(ICONOS[id], nombre, descripcion, () => {
+    const b = boton2(ICONOS[id], nombre, descripcion, () => {
       bloque.comportamiento = id;
       cerrarMenu();
-      ordenar(bloque);
+      ordenar2(bloque);
     });
     b.setAttribute("aria-pressed", String(bloque.comportamiento === id));
     return b;
@@ -4318,7 +5185,7 @@ function terminarRuta(guardarla) {
     else delete bloque.ruta;
     return ayudar();
   }
-  ordenar(bloque);
+  ordenar2(bloque);
   ayudar();
   abrirMenu(bando, bloque);
 }
@@ -4351,11 +5218,11 @@ function arrastrar(e) {
   const adentro = e.clientX > r.left - margen && e.clientX < r.right + margen && e.clientY > r.top - margen && e.clientY < r.bottom + margen;
   const [x, y] = enMapa(e);
   const bloques = despliegue[bando];
-  const puesto = adentro && ubicar(bloques, bando, bloque, x + ox, y + oy, CONFIG, costos());
+  const puesto = adentro && (bloques.includes(bloque) || !completo(bando)) && ubicar(bloques, bando, bloque, x + ox, y + oy, CONFIG, costos(), presupuesto());
   if (puesto) ajustarOrdenes();
   if (!puesto && bloques.includes(bloque)) bloques.splice(bloques.indexOf(bloque), 1);
   fantasma.hidden = puesto;
-  fantasma.textContent = !adentro ? NOMBRES[bloque.tipo] : alcanza(bando, bloque.tipo) ? "No entra más" : "No alcanzan los PR";
+  fantasma.textContent = !adentro ? NOMBRES[bloque.tipo] : completo(bando) ? `Entran ${CONFIG_GESTION.cupo} batallones` : alcanza(bando, bloque.tipo) ? "No entra más" : "No alcanzan los PR";
   fantasma.style.setProperty("--c", COLORES[bando][bloque.tipo]);
   fantasma.style.transform = `translate(${e.clientX + 10}px, ${e.clientY - 48}px)`;
   preparar(() => 0.5);
@@ -4454,39 +5321,38 @@ function contarRival(x, y) {
   $("estado").textContent = !v.tipo ? "Batallón enemigo sin identificar." : `${NOMBRES[b.tipo]}, ${b.soldados} soldados. ${v.comportamiento ? COMPORTAMIENTOS[b.comportamiento].nombre : "Comportamiento desconocido"}. ${pasos ? `Movimientos: ${pasos}${v.rutaCompleta ? "" : ", y puede haber más"}.` : v.rutaCompleta ? "Sin movimientos previos." : "Movimientos desconocidos."}`;
 }
 function mostrarPrecios() {
-  for (const boton of paleta.querySelectorAll("button")) {
-    const tipo = Number(boton.dataset.tipo);
-    const bando = Number(boton.dataset.bando) === AZUL ? "azul" : "rojo";
-    const precio = costos()[tipo];
-    boton.querySelector("small").textContent = `${CONFIG.soldadosPorBloque[tipo]} · ${precio} PR`;
-    boton.setAttribute("aria-label", `Agregar ${NOMBRES[tipo].toLowerCase()} al bando ${bando}, ${precio} PR`);
+  for (const boton2 of paleta.querySelectorAll("button")) {
+    const tipo = Number(boton2.dataset.tipo);
+    const bando = Number(boton2.dataset.bando) === AZUL ? "azul" : "rojo";
+    const precio2 = costos()[tipo];
+    boton2.querySelector("small").textContent = `${porBatallon(tipo)} · ${precio2} PR`;
+    boton2.setAttribute("aria-label", `Agregar ${NOMBRES[tipo].toLowerCase()} al bando ${bando}, ${precio2} PR`);
   }
 }
 for (const bando of [AZUL, ROJO]) for (const tipo of TIPOS) {
-  const boton = document.createElement("button");
-  const costo = document.createElement("small");
-  boton.dataset.bando = String(bando);
-  boton.dataset.tipo = String(tipo);
-  boton.style.setProperty("--c", COLORES[bando][tipo]);
-  boton.append(retrato(tipo + bando * 4), NOMBRES[tipo], costo);
-  boton.title = `${CONFIG.soldadosPorBloque[tipo]} soldados`;
-  $(bando === AZUL ? "tropas-azul" : "tropas-rojo").append(boton);
+  const boton2 = document.createElement("button");
+  const costo2 = document.createElement("small");
+  boton2.dataset.bando = String(bando);
+  boton2.dataset.tipo = String(tipo);
+  boton2.style.setProperty("--c", COLORES[bando][tipo]);
+  boton2.append(retrato(tipo + bando * 4), NOMBRES[tipo], costo2);
+  $(bando === AZUL ? "tropas-azul" : "tropas-rojo").append(boton2);
   let inicio = null;
   let arrastro = false;
-  boton.addEventListener("pointerdown", (e) => {
+  boton2.addEventListener("pointerdown", (e) => {
     if (agarre) return;
     seleccionarModo("tropas");
     inicio = e;
     arrastro = false;
-    boton.setPointerCapture(e.pointerId);
+    boton2.setPointerCapture(e.pointerId);
   });
-  boton.addEventListener("pointermove", (e) => {
+  boton2.addEventListener("pointermove", (e) => {
     if (!inicio || agarre || Math.hypot(e.clientX - inicio.clientX, e.clientY - inicio.clientY) < 6) return;
     arrastro = true;
     agarre = { bando, bloque: batallon(tipo), ox: 0, oy: 0, puntero: e.pointerId };
   });
-  for (const fin of ["pointerup", "pointercancel"]) boton.addEventListener(fin, () => inicio = null);
-  boton.addEventListener("click", () => {
+  for (const fin of ["pointerup", "pointercancel"]) boton2.addEventListener(fin, () => inicio = null);
+  boton2.addEventListener("click", () => {
     if (arrastro) {
       arrastro = false;
       return;
@@ -4494,11 +5360,12 @@ for (const bando of [AZUL, ROJO]) for (const tipo of TIPOS) {
     seleccionarModo("tropas");
     const bloque = batallon(tipo);
     const hayPR = alcanza(bando, tipo);
-    const entro = ubicar(despliegue[bando], bando, bloque, ...lugarSugerido(bando, bloque, CONFIG), CONFIG, costos());
+    const lleno = completo(bando);
+    const entro = !lleno && ubicar(despliegue[bando], bando, bloque, ...lugarSugerido(bando, bloque, CONFIG), CONFIG, costos(), presupuesto());
     ajustarOrdenes();
     guardar();
     desplegar();
-    if (!entro) $("estado").textContent = `${hayPR ? "Ese sector está lleno" : "No alcanzan los PR"}: quitá un bloque para sumar otro.`;
+    if (!entro) $("estado").textContent = `${lleno ? `Entran hasta ${CONFIG_GESTION.cupo} batallones` : hayPR ? "Ese sector está lleno" : "No alcanzan los PR"}: quitá un bloque para sumar otro.`;
   });
 }
 addEventListener("pointermove", (e) => {
@@ -4543,14 +5410,14 @@ function elegirUno(botones, elegido2) {
   for (const b of botones) b.setAttribute("aria-pressed", String(b === elegido2));
 }
 var radios = [...document.querySelectorAll("[data-radio]")];
-var niveles = Array.from({ length: ALTURA_MAXIMA + 1 }, (_, h) => {
+var niveles = Array.from({ length: ALTURA_MAXIMA + 1 }, (_, h2) => {
   const b = document.createElement("button");
-  b.textContent = String(h);
-  b.setAttribute("aria-label", `Altura ${h}`);
-  b.style.setProperty("--c", tonoAltura(h));
+  b.textContent = String(h2);
+  b.setAttribute("aria-label", `Altura ${h2}`);
+  b.style.setProperty("--c", tonoAltura(h2));
   b.addEventListener("click", () => {
     seleccionarModo("terreno");
-    tinta = { altura: h };
+    tinta = { altura: h2 };
     for (const r of radios) r.disabled = false;
     elegirUno([...pinceles, ...niveles], b);
     $("efecto").textContent = "Cada nivel sobre el objetivo suma 10 % de alcance. Nadie pasa ni golpea con más de 2 de desnivel; la caballería sube de a 1.";
@@ -4699,14 +5566,14 @@ var filasEfectos = IDS_ATRIBUTOS.map((id) => {
     caja.className = "paso";
     caja.style.setProperty("--b", COLORES[bando][0]);
     const valor = document.createElement("output");
-    const boton = (signo) => {
+    const boton2 = (signo2) => {
       const b = document.createElement("button");
-      b.textContent = signo > 0 ? "+" : "−";
-      b.setAttribute("aria-label", `${signo > 0 ? "Subir" : "Bajar"} ${ficha.nombre.toLowerCase()} del bando ${bando === AZUL ? "azul" : "rojo"}`);
-      b.addEventListener("click", () => cambiarEfecto(bando, id, signo * ficha.paso));
+      b.textContent = signo2 > 0 ? "+" : "−";
+      b.setAttribute("aria-label", `${signo2 > 0 ? "Subir" : "Bajar"} ${ficha.nombre.toLowerCase()} del bando ${bando === AZUL ? "azul" : "rojo"}`);
+      b.addEventListener("click", () => cambiarEfecto(bando, id, signo2 * ficha.paso));
       return b;
     };
-    caja.append(boton(-1), valor, boton(1));
+    caja.append(boton2(-1), valor, boton2(1));
     fila.append(caja);
     return valor;
   });
@@ -4784,7 +5651,7 @@ for (const fin of ["pointerup", "pointercancel"]) {
         if (elegido?.bloque === bloque) cerrarMenu();
         else abrirMenu(bando, bloque);
       } else {
-        ordenar(bloque);
+        ordenar2(bloque);
         ayudar();
       }
     }
@@ -4801,14 +5668,67 @@ for (const fin of ["pointerup", "pointercancel"]) {
     if (e.pointerId === agarre?.puntero) soltar();
   });
 }
-principal.addEventListener("click", () => desplegando ? empezar() : desplegar());
+principal.addEventListener("click", () => {
+  if (!campania) return desplegando ? empezar() : desplegar();
+  if (desplegando) return empezar(campania.encargo.semilla);
+  if (batalla.resultado !== null) return campania.cerrar(despliegue[mio()]);
+  while (batalla.resultado === null) batalla.avanzar();
+  dibujo2.recordar(batalla);
+  dibujo2.reiniciar(batalla);
+  actualizar();
+});
+$("retirada").addEventListener("click", () => campania?.cerrar(null));
+function pelearCampania(encargo2, cuanto, contra) {
+  const previo = { despliegue, terreno, pedido, efectos, iaManeja, creativo, conocida, planIA, modo };
+  const { terreno: campo2, rivales, mejoras: mejoras2 } = escenario(encargo2);
+  return new Promise((listo) => {
+    campania = {
+      encargo: encargo2,
+      presupuesto: cuanto,
+      contra,
+      cerrar(ejercito) {
+        const peleo = ejercito?.map(({ tipo, x, y, comportamiento, ruta }) => ({ tipo, x, y, comportamiento, ...ruta ? { ruta } : {} })) ?? null;
+        campania = null;
+        ({ despliegue, terreno, pedido, efectos, iaManeja, creativo, conocida, planIA, modo } = previo);
+        dibujo2.goblins = null;
+        $("informe").classList.remove("goblins");
+        mostrarPrecios();
+        mostrarEfectos();
+        desplegar();
+        verCampania(true);
+        listo(peleo);
+      }
+    };
+    const bando = encargo2.atacante.bando;
+    iaManeja = bando === AZUL ? ROJO : AZUL;
+    despliegue = bando === AZUL ? [[], rivales] : [rivales, []];
+    [terreno, pedido, efectos, creativo, conocida, modo] = [campo2, { zona: encargo2.zona, semilla: encargo2.mapa }, mejoras2, false, false, "tropas"];
+    planIA = contra === VERDE ? "Campamento goblin" : "Guarnición";
+    dibujo2.goblins = contra === VERDE ? iaManeja : null;
+    $("informe").classList.toggle("goblins", contra === VERDE);
+    verCampania(false);
+    mostrarPrecios();
+    desplegar();
+  });
+}
+function verCampania(si) {
+  $("campania").hidden = !si;
+  document.querySelector("main").classList.toggle("en-mapa", si);
+}
+var mapa = crearCampania({ contenedor: $("campania"), pelear: pelearCampania, salir: () => verCampania(false) });
+$("ver-campania").addEventListener("click", () => {
+  if (agarre || punto || trazando) return;
+  cerrarMenu();
+  mapa.mostrar();
+  verCampania(true);
+});
 $("revelar").addEventListener("click", () => {
   revelada = !revelada;
   $("revelar").setAttribute("aria-pressed", String(revelada));
   desplegar();
 });
-for (const boton of botonesIA) boton.addEventListener("click", async () => {
-  const bando = boton.dataset.ia ? Number(boton.dataset.ia) : null;
+for (const boton2 of botonesIA) boton2.addEventListener("click", async () => {
+  const bando = boton2.dataset.ia ? Number(boton2.dataset.ia) : null;
   if (bando === iaManeja || agarre || punto || trazo2) return;
   terminarRuta(false);
   cerrarMenu();

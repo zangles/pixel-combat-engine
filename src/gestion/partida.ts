@@ -4,19 +4,23 @@
  */
 import type { Modificador } from "../modificadores.ts";
 import { AZUL, ROJO, type Bando, type Tipo } from "../motor.ts";
-import { BENDICIONES, EDIFICIOS, ZONAS, type Config, type FichaEdificio, type IdBendicion, type IdEdificio, type IdZona } from "./config.ts";
+import { BENDICIONES, EDIFICIOS, ZONAS, type Config, type Efecto, type FichaEdificio, type IdBendicion, type IdEdificio, type IdZona } from "./config.ts";
 import { costoEjercito, pelear, type Batallon, type Encargo, type Resolver } from "./pelea.ts";
 
 export const VERDE = 2;
 /** Azul, rojo o los goblins. */
 export type Faccion = Bando | typeof VERDE;
 
+/** Un nivel de un edificio: quien lo pago y que eligio. Las mejoras quedan aunque el edificio cambie de manos. */
+export interface Nivel { por: Bando; mejora: "base" | "propia" }
+export interface Edificio { tipo: IdEdificio; niveles: Nivel[] }
+
 export interface Lugar {
   /** null: esta limpio. Es de quien construya primero, sin pelear. */
   duenio: Faccion | null;
-  edificio: { tipo: IdEdificio; nivel: number } | null;
+  edificio: Edificio | null;
   /** Construccion o ampliacion. Mientras tanto rinde el nivel anterior. */
-  obra: { tipo: IdEdificio; nivel: number; faltan: number } | null;
+  obra: { tipo: IdEdificio; nivel: Nivel; faltan: number } | null;
   /** PR que lo defienden. Si aguanta un ataque quedan completos; si cae, se pierden enteros. */
   guarnicion: number;
 }
@@ -49,7 +53,8 @@ export type Accion =
   | { tipo: "comprarPR"; cantidad: number }
   | { tipo: "entrenar" }
   | { tipo: "construir"; zona: IdZona; lugar: number; edificio: IdEdificio }
-  | { tipo: "ampliar"; zona: IdZona; lugar: number }
+  /** Cada nivel elige entre la mejora base y la del propio bando. El primero es siempre la base. */
+  | { tipo: "ampliar"; zona: IdZona; lugar: number; mejora: Nivel["mejora"] }
   | { tipo: "demoler"; zona: IdZona; lugar: number }
   /** Ataca en la zona donde esta. Al rival se le puede tomar el edificio, pagando su guarnicion, o destruirlo. */
   | { tipo: "atacar"; lugar: number; ejercito: Batallon[]; destruir?: boolean }
@@ -87,32 +92,52 @@ export function duenioDeZona(lugares: Lugar[]): Faccion | null {
 /** PR que defienden un edificio de ese nivel en ese lugar. */
 export const guarnicion = (cfg: Config, zona: IdZona, lugar: number, nivel: number): number => Math.ceil(cfg.goblins[zona][lugar] * cfg.guarnicion[nivel - 1]);
 
-/** Los edificios de un bando que rinden: entre copias del mismo tipo cuentan todas para producir y la mejor para el combate. */
-function edificiosDe(estado: Estado, bando: Bando) {
-  return Object.values(estado.zonas).flat().flatMap((l) => (l.duenio === bando && l.edificio ? [l.edificio] : []));
+const edificiosDe = (estado: Estado, bando: Bando): Edificio[] =>
+  Object.values(estado.zonas).flat().flatMap((l) => (l.duenio === bando && l.edificio ? [l.edificio] : []));
+
+const CLASES = ["base", "astral", "umbral"] as const;
+export type Clase = (typeof CLASES)[number];
+export const claseDe = ({ por, mejora }: Nivel): Clase => (mejora === "base" ? "base" : por === AZUL ? "astral" : "umbral");
+
+/** Lo que da un edificio por cada clase de mejora que tiene, con cuantas veces se eligio. */
+export function beneficios({ tipo, niveles }: Edificio): { clase: Clase; veces: number; efecto: Efecto }[] {
+  const ficha: FichaEdificio = EDIFICIOS[tipo];
+  return CLASES.map((clase) => ({ clase, veces: niveles.filter((n) => claseDe(n) === clase).length, efecto: ficha[clase] })).filter((b) => b.veces);
 }
 
-export function ingresos(estado: Estado, bando: Bando, cfg: Config): { oro: number; pr: number } {
-  const total = { ...cfg.renta };
-  for (const { tipo, nivel } of edificiosDe(estado, bando)) {
-    const { efecto }: FichaEdificio = EDIFICIOS[tipo];
-    total.oro += (efecto.oro ?? 0) * nivel;
-    total.pr += (efecto.pr ?? 0) * nivel;
+/** Lo que rinde un edificio por turno. */
+export function produccion(e: Edificio): { oro: number; pr: number } {
+  const total = { oro: 0, pr: 0 };
+  for (const { veces, efecto } of beneficios(e)) {
+    total.oro += (efecto.oro ?? 0) * veces;
+    total.pr += (efecto.pr ?? 0) * veces;
   }
   return total;
 }
 
-/** Los efectos con los que pelea un bando. La bendicion solo vale para el que esta jugando. */
+/** Todas las copias de un edificio producen. */
+export function ingresos(estado: Estado, bando: Bando, cfg: Config): { oro: number; pr: number } {
+  const total = { ...cfg.renta };
+  for (const e of edificiosDe(estado, bando)) {
+    const { oro, pr } = produccion(e);
+    total.oro += oro;
+    total.pr += pr;
+  }
+  return total;
+}
+
+/** Los efectos con los que pelea un bando: de cada mejora de cada tipo de edificio cuenta la mejor copia. La bendicion solo vale para el que esta jugando. */
 export function mejoras(estado: Estado, bando: Bando): Modificador[] {
-  const mejor = new Map<IdEdificio, number>();
-  for (const { tipo, nivel } of edificiosDe(estado, bando)) mejor.set(tipo, Math.max(nivel, mejor.get(tipo) ?? 0));
-  const lista = [...mejor].flatMap(([tipo, nivel]): Modificador[] => {
-    const { combate }: FichaEdificio["efecto"] = EDIFICIOS[tipo].efecto;
-    return combate ? [{ ...combate, valor: combate.valor * nivel }] : [];
-  });
+  const mejor = new Map<string, Modificador>();
+  for (const e of edificiosDe(estado, bando)) for (const { clase, veces, efecto } of beneficios(e)) {
+    if (!efecto.combate) continue;
+    const clave = `${e.tipo}/${clase}`;
+    const valor = efecto.combate.valor * veces;
+    if (valor > (mejor.get(clave)?.valor ?? 0)) mejor.set(clave, { ...efecto.combate, valor });
+  }
   const { bendicion } = estado.reinos[bando];
   const ataque = bendicion && bando === estado.activo ? BENDICIONES[bendicion].ataque : 0;
-  return ataque ? [...lista, { atributo: "ataque", valor: ataque }] : lista;
+  return [...mejor.values(), ...(ataque ? [{ atributo: "ataque", valor: ataque } as const] : [])];
 }
 
 /** Oro que cuesta algo con el descuento de la bendicion. Se redondea para arriba una vez por compra. */
@@ -137,7 +162,7 @@ export function encargo(estado: Estado, cfg: Config, lugar: number, ejercito: Ba
     atacante: { bando: activo, ejercito, nivelTropa: estado.reinos[activo].nivelTropa, mejoras: mejoras(estado, activo) },
     defensor: l.duenio === VERDE
       ? { pr: l.guarnicion, nivelTropa: 1, mejoras: [] }
-      : { pr: l.guarnicion, nivelTropa: estado.reinos[rival].nivelTropa, mejoras: [...mejoras(estado, rival), { atributo: "defensa", valor: cfg.defensa * Math.max(1, l.edificio?.nivel ?? 1) }] },
+      : { pr: l.guarnicion, nivelTropa: estado.reinos[rival].nivelTropa, mejoras: [...mejoras(estado, rival), { atributo: "defensa", valor: cfg.defensa * Math.max(1, l.edificio?.niveles.length ?? 1) }] },
   };
 }
 
@@ -155,9 +180,9 @@ function empezarTurno(estado: Estado, cfg: Config): Evento[] {
   for (const zona of ZONAS) estado.zonas[zona].forEach((l, lugar) => {
     if (l.duenio !== estado.activo || !l.obra || --l.obra.faltan > 0) return;
     const { tipo, nivel } = l.obra;
-    l.edificio = { tipo, nivel };
+    l.edificio = { tipo, niveles: [...(l.edificio?.niveles ?? []), nivel] };
     l.obra = null;
-    eventos.push({ tipo: "obra", bando: estado.activo, zona, lugar, edificio: tipo, nivel });
+    eventos.push({ tipo: "obra", bando: estado.activo, zona, lugar, edificio: tipo, nivel: l.edificio.niveles.length });
   });
   estado.fase = "turno";
   return [...eventos, abrirTurno(estado, cfg)];
@@ -238,19 +263,20 @@ export function aplicar(previo: Estado, accion: Accion, cfg: Config, resolver: R
       if (estado.zonas[accion.zona].some((o) => o.duenio === estado.activo && o.edificio?.tipo === accion.edificio)) return mal("Ya tenés uno igual en esa zona");
       const error = costear(precioObra(estado, accion.edificio, 1), guarnicion(cfg, accion.zona, accion.lugar, 1));
       if (error) return mal(error);
-      Object.assign(l, { duenio: estado.activo, guarnicion: guarnicion(cfg, accion.zona, accion.lugar, 1), obra: { tipo: accion.edificio, nivel: 1, faltan: EDIFICIOS[accion.edificio].turnos } });
+      Object.assign(l, { duenio: estado.activo, guarnicion: guarnicion(cfg, accion.zona, accion.lugar, 1), obra: { tipo: accion.edificio, nivel: { por: estado.activo, mejora: "base" }, faltan: EDIFICIOS[accion.edificio].turnos } });
       return listo();
     }
     case "ampliar": {
       const l = propio(accion.zona, accion.lugar);
       if (!l?.edificio) return mal("Ahí no tenés un edificio");
-      if (l.edificio.nivel >= cfg.nivelMaximoEdificio) return mal("Ya está en su nivel máximo");
+      const { tipo, niveles: { length: nivel } } = l.edificio;
+      if (nivel >= cfg.nivelMaximoEdificio) return mal("Ya está en su nivel máximo");
       if (ocupada(accion.zona)) return mal("Ya hay una obra en esa zona");
-      const { tipo, nivel } = l.edificio;
+      if (accion.mejora !== "base" && accion.mejora !== "propia") return mal("Hay que elegir la mejora base o la propia");
       const error = costear(precioObra(estado, tipo, nivel + 1), guarnicion(cfg, accion.zona, accion.lugar, nivel + 1) - l.guarnicion);
       if (error) return mal(error);
       l.guarnicion = guarnicion(cfg, accion.zona, accion.lugar, nivel + 1);
-      l.obra = { tipo, nivel: nivel + 1, faltan: EDIFICIOS[tipo].turnos };
+      l.obra = { tipo, nivel: { por: estado.activo, mejora: accion.mejora }, faltan: EDIFICIOS[tipo].turnos };
       return listo();
     }
     case "demoler": {
@@ -284,7 +310,7 @@ export function aplicar(previo: Estado, accion: Accion, cfg: Config, resolver: R
         if (l.obra && l.edificio && ocupada(reino.zona)) l.obra = null;
         l.duenio = estado.activo;
       } else if (resultado.gana) {
-        if (l.duenio !== VERDE) reino.oro += cfg.botin * Math.max(1, l.edificio?.nivel ?? 1);
+        if (l.duenio !== VERDE) reino.oro += cfg.botin * Math.max(1, l.edificio?.niveles.length ?? 1);
         limpiar(l);
       }
       return listo([evento]);

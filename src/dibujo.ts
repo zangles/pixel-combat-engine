@@ -2,7 +2,7 @@ import type { Arco } from "./puentes.ts";
 import { proyectar } from "./relieve.ts";
 import { sprites } from "./arte.ts";
 import { paisaje, type Brillo } from "./paisaje.ts";
-import { Tropas } from "./tropas.ts";
+import { TENIR, Tropas } from "./tropas.ts";
 import { COMPORTAMIENTOS, type Comportamiento } from "./comportamientos.ts";
 import { medidas, sector } from "./despliegue.ts";
 import type { Lectura } from "./lectura.ts";
@@ -32,6 +32,11 @@ export class Dibujo {
 
   private get densidad() {
     return Math.min(2, Math.max(window.devicePixelRatio, 1.5));
+  }
+
+  /** Muestra a un bando como goblins. */
+  set goblins(bando: Bando | null) {
+    this.tropas.goblins = bando;
   }
 
   constructor(lienzo: HTMLCanvasElement) {
@@ -312,7 +317,9 @@ export class Dibujo {
         }
         const ancho = 5.8*e;
         const xBandera=Math.max(0, Math.min(this.lienzo.width-ancho, caja[0]-.6*e));
+        if (this.tropas.goblins === bando) ctx.filter = TENIR[bando];
         ctx.drawImage(sprites[8+bando],xBandera,Math.max(.25*e,caja[1]-5.4*e),ancho,7.4*e);
+        ctx.filter = "none";
         if (visto && !(visto.rutaCompleta && visto.comportamiento)) {
           // La marca del batallon dice lo que se sabe: que va a hacer, o nada.
           const tam = Math.min(32 * this.densidad, mx * 1.7 * e);

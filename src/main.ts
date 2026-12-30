@@ -8,6 +8,10 @@ import { Dibujo } from "./dibujo.ts";
 import { EDIFICIOS, NIVEL_MAXIMO, type Edificio, type IdEdificio } from "./edificios.ts";
 import { hayObreros, repartirPruebas } from "./cuadrilla.ts";
 import { MEJORAS_IA, MEJORAS_JUGADOR, planear, prepararEncuentro, VERSION_IA, type Encuentro } from "./encuentro.ts";
+import { CONFIG_GESTION } from "./gestion/config.ts";
+import { crearCampania } from "./gestion/pantalla.ts";
+import { VERDE, type Faccion } from "./gestion/partida.ts";
+import { costo, escenario, soldados, type Batallon, type Encargo } from "./gestion/pelea.ts";
 import { leerMapa, type Lectura } from "./lectura.ts";
 import { describir, espiar, espiarEfectos, espionajeEfectivo, type Visto } from "./espionaje.ts";
 import { generarConEdificios, RASGOS, recetaDe, ZONAS, type Pedido, type Rasgo } from "./generador.ts";
@@ -122,11 +126,17 @@ const efectivo = () => espionajeEfectivo(efectos[mio()], efectos[suyo()]);
 const seEspia = () => desplegando && contraIA() && !conocida && !(creativo && revelada);
 /** Lo que se conoce de cada batallon de la IA; null si se ve todo. */
 const vistos = (): Visto[] | null => seEspia() ? espiar(despliegue[suyo()], efectos[suyo()], efectivo(), pedido.semilla) : null;
-const costos = () => contraIA() ? COSTOS : COSTOS_CREATIVO;
+/** Una batalla de la campania: el laboratorio queda guardado y vuelve al terminar. */
+let campania: { encargo: Encargo; presupuesto: number; contra: Faccion; cerrar(ejercito: Batallon[] | null): void } | null = null;
+const costos = () => campania ? TIPOS.map((t) => costo(t, campania!.encargo.atacante.nivelTropa)) as unknown as typeof COSTOS : contraIA() ? COSTOS : COSTOS_CREATIVO;
+const presupuesto = () => campania?.presupuesto ?? PRESUPUESTO;
+const saldo = (bando: Bando) => disponible(despliegue[bando], costos(), presupuesto());
+const porBatallon = (tipo: Tipo) => campania ? soldados(tipo, campania.encargo.atacante.nivelTropa) : CONFIG.soldadosPorBloque[tipo];
+const completo = (bando: Bando) => campania !== null && despliegue[bando].length >= CONFIG_GESTION.cupo;
 /** Lo que la IA tiene en cuenta al elegir. El espionaje no cambia sus planes. */
 const mejorasIA = () => efectos[suyo()].filter((m) => m.atributo !== "espionaje").map((m) => `${m.atributo}:${m.tipo ?? ""}:${m.valor}`).sort().join();
 const huella = () => `${VERSION_IA}/${suyo()}/${mejorasIA()}/${terreno.casillas.join("")}/${terreno.alturas.join("")}`;
-const planViejo = () => contraIA() && huellaPlan !== huella();
+const planViejo = () => !campania && contraIA() && huellaPlan !== huella();
 /** A que tropa se le estan editando; undefined = a todas. */
 let destino: Tipo | undefined;
 /** Lo que deja el pincel: un tipo de terreno o una altura. */
@@ -154,7 +164,7 @@ let punto: { bando: Bando; bloque: Bloque; k: number; puntero: number; desde?: [
 let informado = false;
 
 function batallon(tipo: Tipo): Bloque {
-  return { tipo, soldados: CONFIG.soldadosPorBloque[tipo], x: 0, y: 0, comportamiento: HABITUAL[tipo] };
+  return { tipo, soldados: porBatallon(tipo), x: 0, y: 0, comportamiento: HABITUAL[tipo] };
 }
 
 /** El despliegue se recuerda en este navegador; si no se puede leer, se arranca del parejo. */
@@ -272,6 +282,7 @@ function leerPedido(p: any): Pedido | null {
 }
 
 function guardarTerreno(): void {
+  if (campania) return;
   try {
     localStorage.setItem(GUARDADO_TERRENO, terreno.casillas.join(""));
     localStorage.setItem(GUARDADO_MARCAS, JSON.stringify(terreno.marcas));
@@ -283,6 +294,7 @@ function guardarTerreno(): void {
 }
 
 function guardar(): void {
+  if (campania) return;
   try {
     localStorage.setItem(GUARDADO, JSON.stringify(despliegue));
     localStorage.setItem(GUARDADO_EFECTOS, JSON.stringify(efectos));
@@ -366,10 +378,10 @@ function mostrarInforme(): void {
   const nivel = conocido ? efectivo() : 4;
   if ($("lugar").textContent !== pedido.zona) $("paisaje").replaceChildren(panorama(pedido.zona));
   $("lugar").textContent = pedido.zona;
-  $("semilla-encuentro").textContent = `Semilla ${pedido.semilla}`;
+  $("semilla-encuentro").textContent = campania ? "" : `Semilla ${pedido.semilla}`;
   // El nombre del plan cuenta todo lo que va a hacer.
-  $("plan").textContent = nivel >= 4 ? planIA : "Sin identificar";
-  $("gasto-ia").textContent = conocido?.some((v) => !v.tipo) ? "" : `${PRESUPUESTO - disponible(despliegue[suyo()], costos())} / ${PRESUPUESTO} PR usados`;
+  $("plan").textContent = campania || nivel >= 4 ? planIA : "Sin identificar";
+  $("gasto-ia").textContent = conocido?.some((v) => !v.tipo) ? "" : campania ? `${campania.encargo.defensor.pr} PR de guarnición` : `${PRESUPUESTO - disponible(despliegue[suyo()], costos())} / ${PRESUPUESTO} PR usados`;
   const fila = (icono: HTMLElement, nombre: string, cantidad: number) => {
     const div = document.createElement("div");
     const numero = document.createElement("b");
@@ -463,7 +475,7 @@ function ayudar(): void {
     : sinCamino.length
     ? `Atención: ${sinCamino.length === 1 ? "un batallón no tiene" : `${sinCamino.length} batallones no tienen`} camino hasta el rival (${nombres}).`
     : planViejo() ? "Cambió el mapa o lo que puede hacer la IA. Su despliegue es el de antes: tocá «Que la IA vuelva a desplegar»."
-    : contraIA() && !despliegue[mio()].length ? `La IA ya desplegó. Tenés ${PRESUPUESTO} PR para armar el ejército ${BANDO[mio()]} a la ${mio() === AZUL ? "izquierda" : "derecha"}.`
+    : contraIA() && !despliegue[mio()].length ? `${campania ? "Así defienden." : "La IA ya desplegó."} Tenés ${presupuesto()} PR para armar el ejército ${BANDO[mio()]} a la ${mio() === AZUL ? "izquierda" : "derecha"}.`
     : modo === "tropas" ? AYUDA : "Pintá sobre la grilla. Los bordes gruesos son barrancos. Elegí «Mover tropas» para ver el relieve.";
 }
 
@@ -507,7 +519,7 @@ function empezar(semilla = semillaNueva()): void {
   });
 }
 
-const alcanza = (bando: Bando, tipo: Tipo) => costos()[tipo] <= disponible(despliegue[bando], costos());
+const alcanza = (bando: Bando, tipo: Tipo) => !completo(bando) && costos()[tipo] <= saldo(bando);
 
 const partes = [AZUL,ROJO].map(bando=>{
   const cabecera = $(bando===AZUL ? "sol" : "luna");
@@ -557,18 +569,20 @@ function actualizar(): void {
   }
   $("tiempo").textContent = `${batalla.tiempo.toFixed(0)} s`;
   const terminada = batalla.resultado !== null;
-  principal.textContent = desplegando ? "Empezar" : "Volver a desplegar";
+  principal.textContent = campania ? (desplegando ? "Atacar" : terminada ? "Volver al mapa" : "Saltar al final") : desplegando ? "Empezar" : "Volver a desplegar";
+  $("retirada").hidden = !campania || !desplegando;
   principal.disabled = desplegando && despliegue.some((bs) => bs.length === 0);
   for (const bando of [AZUL, ROJO] as const) {
-    $(bando === AZUL ? "pr-azul" : "pr-rojo").textContent = `${disponible(despliegue[bando], costos())} / ${PRESUPUESTO} PR`;
+    $(bando === AZUL ? "pr-azul" : "pr-rojo").textContent = `${saldo(bando)} / ${presupuesto()} PR`;
   }
   for (const b of paleta.querySelectorAll("button")) {
     b.setAttribute("aria-disabled", String(!alcanza(Number(b.dataset.bando) as Bando, Number(b.dataset.tipo) as Tipo)));
   }
   paleta.hidden = !desplegando;
   $("partes").hidden = desplegando;
-  $("formacion").hidden = $("vistas").hidden = !desplegando;
-  $("generar").hidden = !contraIA() || !desplegando;
+  $("formacion").hidden = !desplegando;
+  $("vistas").hidden = !desplegando || campania !== null;
+  $("generar").hidden = !contraIA() || !desplegando || campania !== null;
   espejo.hidden = !desplegando || contraIA();
   parejo.hidden = contraIA();
   // El informe ocupa el lugar del reclutamiento del bando de la IA.
@@ -577,11 +591,13 @@ function actualizar(): void {
   $("informe").hidden = !contraIA();
   $("informe").classList.toggle("derecha", iaManeja === ROJO);
   const quien = (bando: Bando) => (!contraIA() ? "" : bando === iaManeja ? " · IA" : " · Vos");
-  $("nombre-azul").textContent = `Azules${quien(AZUL)}`;
-  $("nombre-rojo").textContent = `Rojos${quien(ROJO)}`;
+  const nombre = (bando: Bando) => (campania?.contra === VERDE && bando === iaManeja ? "Goblins" : `${bando === AZUL ? "Azules" : "Rojos"}${quien(bando)}`);
+  $("nombre-azul").textContent = nombre(AZUL);
+  $("nombre-rojo").textContent = nombre(ROJO);
+  for (const bando of [AZUL, ROJO] as const) $(bando === AZUL ? "parte-azul" : "parte-rojo").querySelector("h2")!.textContent = campania?.contra === VERDE && bando === iaManeja ? "Goblins" : bando === AZUL ? "Azules" : "Rojos";
   vaciar.textContent = contraIA() ? `Vaciar ${PLURAL[mio()]}` : "Vaciar";
   const viejo = desplegando && planViejo();
-  $("desplegar-ia").hidden = !desplegando || !contraIA() || !(creativo || viejo);
+  $("desplegar-ia").hidden = !desplegando || !contraIA() || !(creativo || viejo) || campania !== null;
   $("desplegar-ia").classList.toggle("viejo", viejo);
   for (const b of botonesIA) b.setAttribute("aria-pressed", String(b.dataset.ia === String(iaManeja ?? "")));
   espejo.disabled = despliegue.every(bs => bs.length === 0);
@@ -855,11 +871,11 @@ function arrastrar(e: PointerEvent): void {
     e.clientX > r.left - margen && e.clientX < r.right + margen && e.clientY > r.top - margen && e.clientY < r.bottom + margen;
   const [x, y] = enMapa(e);
   const bloques = despliegue[bando];
-  const puesto = adentro && ubicar(bloques, bando, bloque, x + ox, y + oy, CONFIG, costos());
+  const puesto = adentro && (bloques.includes(bloque) || !completo(bando)) && ubicar(bloques, bando, bloque, x + ox, y + oy, CONFIG, costos(), presupuesto());
   if (puesto) ajustarOrdenes();
   if (!puesto && bloques.includes(bloque)) bloques.splice(bloques.indexOf(bloque), 1);
   fantasma.hidden = puesto;
-  fantasma.textContent = !adentro ? NOMBRES[bloque.tipo] : alcanza(bando, bloque.tipo) ? "No entra más" : "No alcanzan los PR";
+  fantasma.textContent = !adentro ? NOMBRES[bloque.tipo] : completo(bando) ? `Entran ${CONFIG_GESTION.cupo} batallones` : alcanza(bando, bloque.tipo) ? "No entra más" : "No alcanzan los PR";
   fantasma.style.setProperty("--c", COLORES[bando][bloque.tipo]);
   fantasma.style.transform = `translate(${e.clientX + 10}px, ${e.clientY - 48}px)`;
   preparar(() => 0.5);
@@ -974,7 +990,7 @@ function mostrarPrecios(): void {
     const tipo = Number(boton.dataset.tipo) as Tipo;
     const bando = Number(boton.dataset.bando) === AZUL ? "azul" : "rojo";
     const precio = costos()[tipo];
-    boton.querySelector("small")!.textContent = `${CONFIG.soldadosPorBloque[tipo]} · ${precio} PR`;
+    boton.querySelector("small")!.textContent = `${porBatallon(tipo)} · ${precio} PR`;
     boton.setAttribute("aria-label", `Agregar ${NOMBRES[tipo].toLowerCase()} al bando ${bando}, ${precio} PR`);
   }
 }
@@ -986,7 +1002,6 @@ for (const bando of [AZUL, ROJO] as const) for (const tipo of TIPOS) {
   boton.dataset.tipo = String(tipo);
   boton.style.setProperty("--c", COLORES[bando][tipo]);
   boton.append(retrato(tipo+bando*4), NOMBRES[tipo], costo);
-  boton.title = `${CONFIG.soldadosPorBloque[tipo]} soldados`;
   $(bando === AZUL ? "tropas-azul" : "tropas-rojo").append(boton);
   let inicio: PointerEvent | null = null;
   let arrastro = false;
@@ -1012,11 +1027,12 @@ for (const bando of [AZUL, ROJO] as const) for (const tipo of TIPOS) {
     seleccionarModo("tropas");
     const bloque: Bloque = batallon(tipo);
     const hayPR = alcanza(bando, tipo);
-    const entro = ubicar(despliegue[bando], bando, bloque, ...lugarSugerido(bando, bloque, CONFIG), CONFIG, costos());
+    const lleno = completo(bando);
+    const entro = !lleno && ubicar(despliegue[bando], bando, bloque, ...lugarSugerido(bando, bloque, CONFIG), CONFIG, costos(), presupuesto());
     ajustarOrdenes();
     guardar();
     desplegar();
-    if (!entro) $("estado").textContent = `${hayPR ? "Ese sector está lleno" : "No alcanzan los PR"}: quitá un bloque para sumar otro.`;
+    if (!entro) $("estado").textContent = `${lleno ? `Entran hasta ${CONFIG_GESTION.cupo} batallones` : hayPR ? "Ese sector está lleno" : "No alcanzan los PR"}: quitá un bloque para sumar otro.`;
   });
 }
 
@@ -1344,7 +1360,60 @@ for (const fin of ["pointerup", "pointercancel"] as const) {
   });
 }
 
-principal.addEventListener("click", () => (desplegando ? empezar() : desplegar()));
+principal.addEventListener("click", () => {
+  if (!campania) return desplegando ? empezar() : desplegar();
+  if (desplegando) return empezar(campania.encargo.semilla);
+  if (batalla.resultado !== null) return campania.cerrar(despliegue[mio()]);
+  while (batalla.resultado === null) batalla.avanzar();
+  dibujo.recordar(batalla);
+  dibujo.reiniciar(batalla);
+  actualizar();
+});
+$("retirada").addEventListener("click", () => campania?.cerrar(null));
+
+/** Lleva al simulador una batalla de la campania y devuelve con que se peleo. */
+function pelearCampania(encargo: Encargo, cuanto: number, contra: Faccion): Promise<Batallon[] | null> {
+  const previo = { despliegue, terreno, pedido, efectos, iaManeja, creativo, conocida, planIA, modo };
+  const { terreno: campo, rivales, mejoras } = escenario(encargo);
+  return new Promise((listo) => {
+    campania = {
+      encargo, presupuesto: cuanto, contra,
+      cerrar(ejercito) {
+        const peleo = ejercito?.map(({ tipo, x, y, comportamiento, ruta }) => ({ tipo, x, y, comportamiento, ...(ruta ? { ruta } : {}) })) ?? null;
+        campania = null;
+        ({ despliegue, terreno, pedido, efectos, iaManeja, creativo, conocida, planIA, modo } = previo);
+        dibujo.goblins = null;
+        $("informe").classList.remove("goblins");
+        mostrarPrecios();
+        mostrarEfectos();
+        desplegar();
+        verCampania(true);
+        listo(peleo);
+      },
+    };
+    const bando = encargo.atacante.bando;
+    iaManeja = bando === AZUL ? ROJO : AZUL;
+    despliegue = bando === AZUL ? [[], rivales] : [rivales, []];
+    [terreno, pedido, efectos, creativo, conocida, modo] = [campo, { zona: encargo.zona, semilla: encargo.mapa }, mejoras, false, false, "tropas"];
+    planIA = contra === VERDE ? "Campamento goblin" : "Guarnición";
+    dibujo.goblins = contra === VERDE ? iaManeja : null;
+    $("informe").classList.toggle("goblins", contra === VERDE);
+    verCampania(false);
+    mostrarPrecios();
+    desplegar();
+  });
+}
+function verCampania(si: boolean): void {
+  $("campania").hidden = !si;
+  document.querySelector("main")!.classList.toggle("en-mapa", si);
+}
+const mapa = crearCampania({ contenedor: $("campania"), pelear: pelearCampania, salir: () => verCampania(false) });
+$("ver-campania").addEventListener("click", () => {
+  if (agarre || punto || trazando) return;
+  cerrarMenu();
+  mapa.mostrar();
+  verCampania(true);
+});
 $("revelar").addEventListener("click", () => {
   revelada = !revelada;
   $("revelar").setAttribute("aria-pressed", String(revelada));

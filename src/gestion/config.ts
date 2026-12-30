@@ -9,14 +9,38 @@ export interface Efecto {
   /** Mejora para todas las batallas del bando. */
   combate?: { atributo: IdAtributo; valor: number; tipo?: Tipo };
 }
-export interface FichaEdificio { nombre: string; oro: number; turnos: number; /** Por cada nivel. */ efecto: Efecto }
+export interface FichaEdificio {
+  nombre: string;
+  oro: number;
+  turnos: number;
+  /** Lo que suma cada nivel segun la mejora elegida. La base la eligen los dos; la astral, solo el heroe, y la umbral, solo el villano. */
+  base: Efecto;
+  astral: Efecto;
+  umbral: Efecto;
+}
 
+/** Provisorios: el catalogo todavia no esta definido. */
 export const EDIFICIOS = {
-  mercado: { nombre: "Mercado", oro: 20, turnos: 2, efecto: { oro: 5 } },
-  granero: { nombre: "Granero", oro: 15, turnos: 1, efecto: { pr: 1 } },
-  cuartel: { nombre: "Cuartel local", oro: 25, turnos: 2, efecto: { pr: 2 } },
-  herreria: { nombre: "Herrería", oro: 25, turnos: 2, efecto: { combate: { atributo: "ataque", valor: 5, tipo: I } } },
-  arqueria: { nombre: "Arquería", oro: 25, turnos: 2, efecto: { combate: { atributo: "ataque", valor: 5, tipo: A } } },
+  mercado: {
+    nombre: "Mercado", oro: 20, turnos: 2, base: { oro: 5 },
+    astral: { combate: { atributo: "defensa", valor: 3 } }, umbral: { combate: { atributo: "velocidad", valor: 3 } },
+  },
+  granero: {
+    nombre: "Granero", oro: 15, turnos: 1, base: { pr: 1 },
+    astral: { combate: { atributo: "vida", valor: 3 } }, umbral: { combate: { atributo: "ataque", valor: 3 } },
+  },
+  cuartel: {
+    nombre: "Cuartel local", oro: 25, turnos: 2, base: { pr: 2 },
+    astral: { combate: { atributo: "defensa", valor: 5, tipo: I } }, umbral: { combate: { atributo: "cadencia", valor: 5, tipo: I } },
+  },
+  herreria: {
+    nombre: "Herrería", oro: 25, turnos: 2, base: { combate: { atributo: "ataque", valor: 5, tipo: I } },
+    astral: { combate: { atributo: "vida", valor: 5, tipo: I } }, umbral: { combate: { atributo: "embestida", valor: 10 } },
+  },
+  arqueria: {
+    nombre: "Arquería", oro: 25, turnos: 2, base: { combate: { atributo: "ataque", valor: 5, tipo: A } },
+    astral: { combate: { atributo: "alcance", valor: 4, tipo: A } }, umbral: { combate: { atributo: "cadencia", valor: 5, tipo: A } },
+  },
 } satisfies Record<string, FichaEdificio>;
 export type IdEdificio = keyof typeof EDIFICIOS;
 
@@ -62,7 +86,7 @@ export const CONFIG_GESTION: Config = {
   inicio: { oro: 60, pr: 20 },
   renta: { oro: 10, pr: 4 },
   precioPR: 4,
-  nivelMaximoEdificio: 3,
+  nivelMaximoEdificio: 5,
   cupo: 6,
   nivelMaximoTropa: 5,
   entrenar: [40, 70, 110, 160],
@@ -73,8 +97,8 @@ export const CONFIG_GESTION: Config = {
     "Risco Alto": [10, 12, 14, 18, 18],
     Umbra: [14, 16, 20, 24, 26],
   },
-  guarnicion: [1, 1.75, 2.5],
-  defensa: 30,
+  guarnicion: [1, 1.5, 2, 2.5, 3],
+  defensa: 15,
   botin: 5,
 };
 

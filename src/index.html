@@ -110,6 +110,7 @@ button:focus-visible{outline:3px solid #ffc44d;outline-offset:2px}
 <div class="rojo r"><span id="nombre-rojo">Rojos · Vos</span><b id="rojos">0</b><div class="barra"><i id="barra-roja"></i></div></div>
 <div id="luna" class="casa"></div>
 </header>
+<section id="campania" aria-label="Campaña" hidden></section>
 <div id="arena">
 <div id="marco"><canvas id="campo" role="img" aria-label="Campo de batalla visto desde arriba"></canvas><span id="cota" hidden></span><p id="espera" role="status" hidden>La IA está estudiando el terreno…</p></div>
 <div id="paleta">
@@ -132,12 +133,14 @@ button:focus-visible{outline:3px solid #ffc44d;outline-offset:2px}
 <div class="modos" id="vistas" role="group" aria-label="Paneles">
 <button id="jugador" aria-pressed="true">Modo jugador</button>
 <button id="creador" aria-pressed="false" aria-controls="creativo">Modo creativo</button>
+<button id="ver-campania">Campaña</button>
 </div>
 <div id="acciones">
 <button id="generar">Generar encuentro</button>
 <button id="desplegar-ia" hidden>Que la IA vuelva a desplegar</button>
 <button id="principal" disabled>Empezar</button>
 <button id="espejo" hidden>Enfrentar espejo</button>
+<button id="retirada" hidden>Volver sin pelear</button>
 <button id="pausa" hidden>Pausar</button>
 <button id="repetir" hidden>Repetir</button>
 </div>

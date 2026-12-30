@@ -8,7 +8,8 @@ import { ARQUERO, AZUL, Batalla, CABALLERIA, CONFIG, INFANTERIA, MAGO, ROJO, typ
 const zonas = new Set<string>();
 const planes = new Set<string>();
 const probados = new Set<string>();
-for (let k = 0; k < 100; k++) {
+// Cada encuentro juega decenas de batallas en miniatura: alcanza con dar dos vueltas por las zonas.
+for (let k = 0; probados.size < Object.keys(ZONAS).length || k < 8; k++) {
   const semilla = String(k);
   const { terreno, pedido, azules, plan } = generarEncuentro(semilla);
   zonas.add(pedido.zona);
@@ -31,6 +32,7 @@ for (let k = 0; k < 100; k++) {
   probados.add(pedido.zona);
   const otro = generarEncuentro(semilla);
   assert.deepEqual(otro.azules, azules);
+  assert.equal(otro.plan, plan);
   assert.deepEqual(otro.terreno, terreno);
   assert.deepEqual(aislados([azules, rojos], terreno), []);
   const batalla = new Batalla([azules, rojos], CONFIG, crearAzar(semilla, "combate"), terreno);
@@ -39,7 +41,7 @@ for (let k = 0; k < 100; k++) {
   console.log(pedido.zona, plan, batalla.resultado, Math.round(batalla.tiempo), "s");
 }
 assert.equal(zonas.size, Object.keys(ZONAS).length);
-assert.equal(planes.size, 3);
+assert.ok(planes.size >= 3);
 const doble = formar(ROJO, [[MAGO, 30, 30], [MAGO, 30, 56]], CONFIG);
 assert.equal(disponible(doble, COSTOS), 16);
 const [inf, arq] = formar(ROJO, [[INFANTERIA, 43.6, 56], [ARQUERO, 30, 84]], CONFIG);
@@ -49,4 +51,4 @@ assert.equal(disponible(doble, COSTOS), 0);
 assert.ok(ubicar(doble, ROJO, inf, inf.x, 80, CONFIG, COSTOS));
 doble.shift();
 assert.equal(disponible(doble, COSTOS), COSTOS[MAGO]);
-console.log("100 encuentros, tres formaciones y los dos modos verificados.");
+console.log("Encuentros, planes y los dos modos verificados:", [...planes].join(", "));

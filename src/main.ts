@@ -6,9 +6,11 @@ import { COMPORTAMIENTOS, HABITUAL, type IdComportamiento } from "./comportamien
 import { aislados, COSTOS, COSTOS_CREATIVO, despliegueInicial, disponible, formar, lugarSugerido, medidas, PRESUPUESTO, sinLlegada, ubicar } from "./despliegue.ts";
 import { Dibujo } from "./dibujo.ts";
 import { EDIFICIOS, NIVEL_MAXIMO, type Edificio, type IdEdificio } from "./edificios.ts";
-import { generarEncuentro, MEJORAS_IA, MEJORAS_JUGADOR } from "./encuentro.ts";
+import { hayObreros, repartirPruebas } from "./cuadrilla.ts";
+import { MEJORAS_IA, MEJORAS_JUGADOR, planear, prepararEncuentro, VERSION_IA, type Encuentro } from "./encuentro.ts";
+import { leerMapa, type Lectura } from "./lectura.ts";
 import { describir, espiar, espiarEfectos, espionajeEfectivo, type Visto } from "./espionaje.ts";
-import { generarConEdificios, RASGOS, recetaDe, ZONAS, type Pedido, type Rasgo } from "./generador.ts";
+import { generar, generarConEdificios, RASGOS, recetaDe, ZONAS, type Pedido, type Rasgo } from "./generador.ts";
 import { AZUL, Batalla, CONFIG, DT, ROJO, type Bando, TIPOS, TRAMOS_MAXIMOS, VERSION_MOTOR, type Bloque, type Despliegue, type Tipo, type Tramo } from "./motor.ts";
 import { agrupar, ATRIBUTOS, esOrden, IDS_ATRIBUTOS, leerModificadores, nivelOrden, type FichaAtributo, type IdAtributo, type IdOrden, type Modificador } from "./modificadores.ts";
 import { ALTURA_MAXIMA, PUENTE, SUELO, Terreno, TERRENOS, type TipoTerreno } from "./terreno.ts";
@@ -101,6 +103,9 @@ let planIA = "";
 let conocida = false;
 /** En modo creativo, mostrar de los azules solo lo que saben los rojos. */
 let mirada = false;
+/** En modo creativo, marcar en el mapa lo que encuentra la IA. */
+let conLectura = false;
+let leido: { terreno: Terreno; version: number; lectura: Lectura } | null = null;
 const efectivo = () => espionajeEfectivo(efectos[ROJO], efectos[AZUL]);
 const ramaEspionaje = () => creativo ? "creativo" : semillaEncuentro;
 const seEspia = () => desplegando && (creativo ? mirada : !conocida);
@@ -246,7 +251,7 @@ function guardarTerreno(): void {
 function guardar(): void {
   try {
     if (!creativo) {
-      localStorage.setItem(GUARDADO_ENCUENTRO, JSON.stringify({ semilla: semillaEncuentro, rojos: despliegue[ROJO], conocida }));
+      localStorage.setItem(GUARDADO_ENCUENTRO, JSON.stringify({ semilla: semillaEncuentro, rojos: despliegue[ROJO], conocida, azules: despliegue[AZUL], plan: planIA, pedido, ia: VERSION_IA }));
       return;
     }
     localStorage.setItem(GUARDADO, JSON.stringify(despliegue));
@@ -256,8 +261,30 @@ function guardar(): void {
   }
 }
 
-function abrirEncuentro(semilla: string, rojos: Bloque[] = [], yaPeleada = false): void {
-  const encuentro = generarEncuentro(semilla);
+/** Mientras la IA piensa no se puede tocar nada: el mapa y los ejercitos estan por cambiar. */
+async function pensando<T>(tarea: Promise<T>): Promise<T> {
+  const demora = setTimeout(() => ($("espera").hidden = false), 120); // si ya estaba listo, ni aparece
+  const pagina = document.querySelector("main")!;
+  pagina.inert = true;
+  try {
+    return await tarea;
+  } finally {
+    clearTimeout(demora);
+    $("espera").hidden = true;
+    pagina.inert = false;
+  }
+}
+
+/** El proximo encuentro se prepara mientras se juega el actual. */
+let proximo: { semilla: string; encuentro: Promise<Encuentro> } | null = null;
+function adelantar(): void {
+  if (proximo) return;
+  let semilla = semillaNueva();
+  if (semilla === semillaEncuentro) semilla = String((Number(semilla) + 1) % 1_000_000);
+  proximo = { semilla, encuentro: repartirPruebas(prepararEncuentro(semilla)) };
+}
+
+function abrirEncuentro(semilla: string, encuentro: Encuentro, rojos: Bloque[] = [], yaPeleada = false): void {
   semillaEncuentro = semilla;
   conocida = yaPeleada;
   planIA = encuentro.plan;
@@ -268,6 +295,8 @@ function abrirEncuentro(semilla: string, rojos: Bloque[] = [], yaPeleada = false
   ajustarOrdenes();
   guardar();
   desplegar();
+  // Sin obreros trabaria la pagina en plena batalla: en ese caso se prepara al pedirlo.
+  if (hayObreros()) adelantar();
 }
 
 /** Lo que se sabe del rival, en el panel de la izquierda. */
@@ -278,8 +307,8 @@ function mostrarInforme(): void {
   if ($("lugar").textContent !== pedido.zona) $("paisaje").replaceChildren(panorama(pedido.zona));
   $("lugar").textContent = pedido.zona;
   $("semilla-encuentro").textContent = `Semilla ${pedido.semilla}`;
-  // El nombre del plan cuenta que va a hacer: hace falta conocer todos los comportamientos.
-  $("plan").textContent = creativo ? "—" : nivel >= 1 ? planIA : "Sin identificar";
+  // El nombre del plan cuenta todo lo que va a hacer.
+  $("plan").textContent = creativo ? "—" : nivel >= 4 ? planIA : "Sin identificar";
   $("gasto-ia").textContent = conocido?.some((v) => !v.tipo) ? "" : `${PRESUPUESTO - disponible(despliegue[AZUL], costos())} / ${PRESUPUESTO} PR usados`;
   const fila = (icono: HTMLElement, nombre: string, cantidad: number) => {
     const div = document.createElement("div");
@@ -306,11 +335,13 @@ function mostrarInforme(): void {
   $("sabido").textContent = `${texto[0].toUpperCase()}${texto.slice(1)}. Efectos: ${[...lista, ...(nivel < 0 ? ["?"] : [])].join(", ") || "ninguno"}.`;
 }
 
-function retomarEncuentro(): void {
+async function retomarEncuentro(): Promise<void> {
   try {
     const datos = JSON.parse(localStorage.getItem(GUARDADO_ENCUENTRO) ?? "null");
     if (typeof datos?.semilla === "string" && /^\d{1,6}$/.test(datos.semilla)) {
-      const d = leerDespliegue([[], datos.rojos]);
+      // Los guardados antes, o por otra version de la IA, se vuelven a preparar con la misma semilla.
+      const p = datos.ia === VERSION_IA ? leerPedido(datos.pedido) : null;
+      const d = leerDespliegue([p ? datos.azules : [], datos.rojos]);
       if (d) {
         const rojos: Bloque[] = [];
         for (const b of d[ROJO]) {
@@ -319,7 +350,10 @@ function retomarEncuentro(): void {
         if (rojos.length < d[ROJO].length) {
           localStorage.setItem(`${GUARDADO_ENCUENTRO}-anterior`, JSON.stringify(datos));
         }
-        abrirEncuentro(datos.semilla, rojos, datos.conocida === true);
+        const encuentro = p && d[AZUL].length
+          ? { pedido: p, terreno: generar(CONFIG.ancho, CONFIG.alto, p), azules: d[AZUL], plan: String(datos.plan) }
+          : null;
+        abrirEncuentro(datos.semilla, encuentro ?? (await repartirPruebas(prepararEncuentro(datos.semilla))), rojos, encuentro !== null && datos.conocida === true);
         if (rojos.length < d[ROJO].length) $("estado").textContent = "Se ajustó tu formación guardada al nuevo presupuesto de PR.";
         return;
       }
@@ -328,7 +362,7 @@ function retomarEncuentro(): void {
     // Sin partida recuperable se genera una nueva.
   }
   // Primera visita a la edición ilustrada. La formación de ejemplo usa 96 de los 100 PR.
-  abrirEncuentro("418404", formar(ROJO, [[0,41,33],[0,41,76],[1,24,53],[3,10,54]],CONFIG));
+  abrirEncuentro("418404", await repartirPruebas(prepararEncuentro("418404")), formar(ROJO, [[0,41,33],[0,41,76],[1,24,53],[3,10,54]],CONFIG));
 }
 
 /** Rehace la batalla con los bloques actuales. Sin azar es solo una vista previa estable. */
@@ -478,7 +512,7 @@ function actualizar(): void {
   espejo.disabled = despliegue.every(bs => bs.length === 0);
   espejo.title = despliegue[AZUL].length ? "Enfrentar a los azules contra su reflejo" : "Enfrentar a los rojos contra su reflejo";
   $("creativo").hidden = !creativo;
-  $("modos").hidden = $("mirada").hidden = !desplegando;
+  $("modos").hidden = $("mirada").hidden = $("lectura").hidden = $("desplegar-ia").hidden = !desplegando;
   $("editor").hidden = $("panel-efectos").hidden = !desplegando;
   pausa.hidden = $("repetir").hidden = desplegando;
   pausa.disabled = terminada;
@@ -528,6 +562,10 @@ function cuadro(ahora: number): void {
   dibujo.pintar(batalla, batalla.resultado === null ? acumulado / DT : 1, desplegando && modo==="terreno");
   if (desplegando && modo === "terreno") dibujo.pintarGrilla(terreno, CONFIG, pincel);
   if (desplegando) dibujo.pintarMarcas(terreno, CONFIG);
+  if (desplegando && creativo && conLectura) {
+    if (leido?.terreno !== terreno || leido.version !== terreno.version) leido = { terreno, version: terreno.version, lectura: leerMapa(terreno) };
+    dibujo.pintarLectura(leido.lectura);
+  }
   if (desplegando) dibujo.pintarDespliegue(despliegue, CONFIG, (trazando ?? punto ?? agarre ?? elegido)?.bloque ?? null, vistos());
 }
 
@@ -1236,10 +1274,27 @@ $("mirada").addEventListener("click", () => {
   desplegar();
   mostrarEfectos();
 });
-$("generar").addEventListener("click", () => {
+$("lectura").addEventListener("click", () => {
+  conLectura = !conLectura;
+  $("lectura").setAttribute("aria-pressed", String(conLectura));
+});
+$("desplegar-ia").addEventListener("click", async () => {
+  terminarRuta(false);
+  cerrarMenu();
+  // Usa el mapa de la pantalla y solo lo que los azules tienen desbloqueado en Efectos.
+  const plan = await pensando(repartirPruebas(planear(terreno, semillaNueva(), efectos[AZUL])));
+  if (plan) despliegue = [plan.azules, despliegue[ROJO]];
+  guardar();
+  desplegar();
+  $("estado").textContent = plan ? `La IA eligió: ${plan.nombre}.` : "La IA no encontró cómo llegar al sector rojo en este mapa.";
+});
+$("generar").addEventListener("click", async () => {
   if (agarre || punto || trazando) return;
-  const nueva = semillaNueva();
-  abrirEncuentro(nueva === semillaEncuentro ? String((Number(nueva) + 1) % 1_000_000) : nueva);
+  adelantar();
+  const { semilla, encuentro } = proximo!;
+  const listo = await pensando(encuentro);
+  proximo = null;
+  abrirEncuentro(semilla, listo);
 });
 espejo.addEventListener("click", () => {
   const lado = despliegue[AZUL].length ? AZUL : ROJO;
@@ -1318,8 +1373,7 @@ for (const b of velocidades) {
 }
 
 mostrarPrecios();
-retomarEncuentro();
-requestAnimationFrame((t) => {
+pensando(retomarEncuentro()).then(() => requestAnimationFrame((t) => {
   ultimo = t;
   cuadro(t);
-});
+}));

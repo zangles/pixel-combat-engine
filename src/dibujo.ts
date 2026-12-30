@@ -5,6 +5,7 @@ import { paisaje, type Brillo } from "./paisaje.ts";
 import { Tropas } from "./tropas.ts";
 import { COMPORTAMIENTOS, type Comportamiento } from "./comportamientos.ts";
 import { medidas, sector } from "./despliegue.ts";
+import type { Lectura } from "./lectura.ts";
 import type { Visto } from "./espionaje.ts";
 import { AZUL, CONFIG, INFANTERIA, MAGO, ROJO, type Batalla, type Bloque, type Config, type Despliegue, type Tramo } from "./motor.ts";
 import { CASILLA, DESNIVEL_QUE_GOLPEA, PUENTE, type Terreno } from "./terreno.ts";
@@ -234,6 +235,41 @@ export class Dibujo {
       ctx.fillStyle = "#fff";
       ctx.fillText(m.nombre, x, y);
     }
+  }
+
+  /** Lo que la IA encontro en el mapa: pasos, alturas y flancos. */
+  pintarLectura({ pasos, alturas, flancos }: Lectura): void {
+    const { ctx, densidad } = this;
+    const e = this.lienzo.width / CONFIG.ancho;
+    ctx.save();
+    ctx.lineWidth = 3 * densidad;
+    ctx.strokeStyle = "#ffcf49";
+    ctx.setLineDash([8 * densidad, 6 * densidad]);
+    for (const { lado, medio, fondo } of flancos) {
+      ctx.beginPath();
+      for (const p of [{ x: 44, y: lado === "norte" ? 12 : CONFIG.alto - 12 }, medio, fondo]) {
+        const [x, y] = proyectar(this.relieve, p.x, p.y);
+        ctx.lineTo(x * e, y * e);
+      }
+      ctx.stroke();
+    }
+    ctx.setLineDash([]);
+    const etiqueta = (p: { x: number; y: number }, texto: string) => {
+      const [x, y] = proyectar(this.relieve, p.x, p.y);
+      ctx.font = `600 ${13 * densidad}px system-ui, sans-serif`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      const w = ctx.measureText(texto).width + 14 * densidad;
+      const cx = Math.min(this.lienzo.width - w / 2, Math.max(w / 2, x * e));
+      ctx.fillStyle = "#061522ee";
+      ctx.fillRect(cx - w / 2, y * e - 11 * densidad, w, 22 * densidad);
+      ctx.fillStyle = "#ffcf49";
+      ctx.fillText(texto, cx, y * e);
+    };
+    for (const p of pasos) etiqueta(p, `Paso, ${p.ancho} m`);
+    for (const a of alturas) etiqueta(a, `Altura, +${a.ventaja.toLocaleString("es", { maximumFractionDigits: 1 })}`);
+    for (const f of flancos) etiqueta(f.medio, f.demora < 1.1 ? "Flanco libre" : `Flanco, ${Math.round((f.demora - 1) * 100)} % más lento`);
+    ctx.restore();
   }
 
   /** Sectores y contornos de los bloques, encima de lo ya pintado. `vistos`: lo que se conoce de los azules, si no es todo. */

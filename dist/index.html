@@ -268,6 +268,9 @@ button:active:not(:disabled){transform:translateY(1px)}
 #fuerzas .incognita{width:calc(2.1*var(--u));text-align:center;color:var(--oro);font-weight:700}
 @media(max-width:800px){#espionaje b,#informe #espionaje small{font-size:12px}#fuerzas .incognita{width:20px}}
 
+#espera{position:absolute;inset:0;margin:auto;width:max-content;height:max-content;max-width:90%;z-index:3;padding:.7em 1.3em;border:1px solid var(--oro);border-radius:6px;background:#061522f2;color:var(--marfil);font-size:18px;text-align:center}
+main[inert] #campo,main[inert] #paleta{opacity:.55}
+
 </style>
 </head>
 <body>
@@ -288,7 +291,7 @@ button:active:not(:disabled){transform:translateY(1px)}
 <div id="luna" class="casa"></div>
 </header>
 <div id="arena">
-<div id="marco"><canvas id="campo" role="img" aria-label="Campo de batalla visto desde arriba"></canvas><span id="cota" hidden></span></div>
+<div id="marco"><canvas id="campo" role="img" aria-label="Campo de batalla visto desde arriba"></canvas><span id="cota" hidden></span><p id="espera" role="status" hidden>La IA está estudiando el terreno…</p></div>
 <div id="paleta">
 <section id="informe" aria-label="Encuentro">
 <div id="paisaje"></div>
@@ -297,7 +300,7 @@ button:active:not(:disabled){transform:translateY(1px)}
 <div id="espionaje"><small>Espionaje</small><b id="niveles-espionaje"></b><small id="sabido"></small></div>
 <div id="fuerzas"></div>
 </section>
-<section class="paleta" id="tropas-azul" aria-label="Tropas azules"><h2>Reclutamiento</h2><strong class="azul" id="pr-azul"></strong></section>
+<section class="paleta" id="tropas-azul" aria-label="Tropas azules" hidden><h2>Reclutamiento</h2><strong class="azul" id="pr-azul"></strong></section>
 <section class="paleta" id="tropas-rojo" aria-label="Tropas rojas"><h2>Reclutamiento</h2><strong class="rojo" id="pr-rojo"></strong></section>
 </div>
 <div id="partes" hidden>
@@ -321,7 +324,7 @@ button:active:not(:disabled){transform:translateY(1px)}
 <p id="trazado-ayuda" role="status"></p>
 <button id="trazado-cancelar">Cancelar</button><button id="trazado-deshacer">Deshacer</button><button id="trazado-listo">Listo</button>
 </div>
-<div id="formacion"><button id="parejo">Frente parejo</button><button id="vaciar">Vaciar</button></div>
+<div id="formacion"><button id="parejo" hidden>Frente parejo</button><button id="vaciar">Vaciar</button></div>
 </div>
 <p id="estado" role="status"></p>
 <div id="creativo" hidden>
@@ -331,6 +334,8 @@ button:active:not(:disabled){transform:translateY(1px)}
 <button data-modo="tropas" aria-pressed="true">Mover tropas</button><button data-modo="terreno" aria-pressed="false">Pintar terreno</button>
 </div>
 <button id="mirada" aria-pressed="false">Ver lo que saben los rojos</button>
+<button id="lectura" aria-pressed="false">Ver cómo lee el mapa la IA</button>
+<button id="desplegar-ia">Que la IA despliegue a los azules</button>
 <div class="fila" id="combate"><label for="codigo">Combate</label><input id="codigo" placeholder="Pegá un código o número" autocomplete="off" spellcheck="false"><button id="copiar">Copiar</button><button id="cargar">Repetir este</button></div>
 </div>
 <section id="editor" aria-label="Terreno">
@@ -518,9 +523,9 @@ var Terreno = class {
     for (let i = desde * w; i < hasta * w; i++) {
       if (this.casillas[i] !== tipo || vistos2[i]) continue;
       let x = i % w, fin = x, y = Math.floor(i / w), sur = y;
-      const cola = [i];
+      const cola2 = [i];
       vistos2[i] = 1;
-      for (const j of cola) {
+      for (const j of cola2) {
         const c = j % w, f = Math.floor(j / w);
         x = Math.min(x, c);
         fin = Math.max(fin, c);
@@ -528,10 +533,10 @@ var Terreno = class {
         for (const k of [j - w, j + w, c > 0 ? j - 1 : -1, c < w - 1 ? j + 1 : -1]) {
           if (k < desde * w || k >= hasta * w || this.casillas[k] !== tipo || vistos2[k]) continue;
           vistos2[k] = 1;
-          cola.push(k);
+          cola2.push(k);
         }
       }
-      plantas.push({ planta: { x, y, largo: fin - x + 1, ancho: sur - y + 1 }, indices: cola });
+      plantas.push({ planta: { x, y, largo: fin - x + 1, ancho: sur - y + 1 }, indices: cola2 });
     }
     return plantas;
   }
@@ -567,12 +572,12 @@ var Terreno = class {
       }
       let mejor = { x: 0, y: 0, largo: 0, ancho: 0 };
       for (let y = p.y; y < sur; y++) {
-        const libres = new Uint8Array(p.largo).fill(1);
+        const libres2 = new Uint8Array(p.largo).fill(1);
         for (let f = y; f < sur; f++) {
           let inicio = p.x;
           for (let c = p.x; c < fin; c++) {
-            if (!grupo.has(f * w + c)) libres[c - p.x] = 0;
-            if (!libres[c - p.x]) inicio = c + 1;
+            if (!grupo.has(f * w + c)) libres2[c - p.x] = 0;
+            if (!libres2[c - p.x]) inicio = c + 1;
             const largo2 = c - inicio + 1, ancho = f - y + 1;
             if (largo2 * ancho > mejor.largo * mejor.ancho) mejor = { x: inicio, y, largo: largo2, ancho };
           }
@@ -865,55 +870,92 @@ var VECINOS = [
   [1, -1, RAIZ2],
   [-1, -1, RAIZ2]
 ];
-function calcularFlujo(terreno2, tipo, metas, dominio = 0) {
+var redes = /* @__PURE__ */ new WeakMap();
+var iguales = (a, b) => {
+  for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return false;
+  return true;
+};
+function redDe(terreno2, tipo, dominio) {
+  let propias = redes.get(terreno2);
+  if (!propias) redes.set(terreno2, propias = /* @__PURE__ */ new Map());
+  const clave = `${tipo}/${dominio}`;
+  const previa = propias.get(clave);
   const { columnas, filas, casillas, alturas } = terreno2;
+  if (previa && iguales(previa.casillas, casillas) && iguales(previa.alturas, alturas)) return previa;
   const n = columnas * filas;
-  const costo = new Float64Array(n).fill(Infinity);
+  const vecina = new Int32Array(n * 8).fill(-1);
+  const ida = new Float64Array(n * 8).fill(Infinity);
+  const vuelta = new Float64Array(n * 8).fill(Infinity);
   const lento = (i) => 1 / ritmoEn(casillas[i], tipo, dominio);
   const tramo = (desde, hasta, largo2) => {
     if (!terreno2.comunica(desde, hasta, tipo)) return Infinity;
     return largo2 * CASILLA * (lento(desde) + lento(hasta)) / 2 + CASILLA * (1 / ritmoCuesta(alturas[hasta] - alturas[desde]) - 1);
   };
-  const monton = [];
+  for (let i = 0; i < n; i++) {
+    const col = i % columnas;
+    const fil = (i - col) / columnas;
+    VECINOS.forEach(([vx, vy, largo2], v) => {
+      const cx = col + vx;
+      const cy = fil + vy;
+      if (cx < 0 || cy < 0 || cx >= columnas || cy >= filas) return;
+      const j = cy * columnas + cx;
+      vecina[i * 8 + v] = j;
+      ida[i * 8 + v] = tramo(i, j, largo2);
+      vuelta[i * 8 + v] = tramo(j, i, largo2);
+    });
+  }
+  const red = { casillas: casillas.slice(), alturas: alturas.slice(), vecina, ida, vuelta, derecho: new Uint8Array(n * 25) };
+  propias.set(clave, red);
+  return red;
+}
+function calcularFlujo(terreno2, tipo, metas, dominio = 0) {
+  const { columnas, filas } = terreno2;
+  const n = columnas * filas;
+  const { vecina, ida, vuelta, derecho } = redDe(terreno2, tipo, dominio);
+  const costo = new Float64Array(n).fill(Infinity);
+  const costos2 = [];
+  const quienes = [];
   const meter = (c, i) => {
-    let k = monton.push([c, i]) - 1;
+    let k = costos2.length;
     while (k > 0) {
       const p = k - 1 >> 1;
-      if (monton[p][0] <= monton[k][0]) break;
-      [monton[p], monton[k]] = [monton[k], monton[p]];
+      if (costos2[p] <= c) break;
+      costos2[k] = costos2[p];
+      quienes[k] = quienes[p];
       k = p;
     }
-  };
-  const sacar = () => {
-    const tope = monton[0];
-    const ultimo2 = monton.pop();
-    if (monton.length) {
-      monton[0] = ultimo2;
-      for (let k = 0; ; ) {
-        let m = k;
-        for (const h of [2 * k + 1, 2 * k + 2]) if (h < monton.length && monton[h][0] < monton[m][0]) m = h;
-        if (m === k) break;
-        [monton[m], monton[k]] = [monton[k], monton[m]];
-        k = m;
-      }
-    }
-    return tope;
+    costos2[k] = c;
+    quienes[k] = i;
   };
   for (const [i, c] of metas) {
     costo[i] = c;
     meter(c, i);
   }
-  while (monton.length) {
-    const [c, i] = sacar();
+  while (costos2.length) {
+    const c = costos2[0];
+    const i = quienes[0];
+    const uc = costos2.pop();
+    const ui = quienes.pop();
+    const m = costos2.length;
+    if (m) {
+      let k = 0;
+      for (; ; ) {
+        let h = 2 * k + 1;
+        if (h >= m) break;
+        if (h + 1 < m && costos2[h + 1] < costos2[h]) h++;
+        if (costos2[h] >= uc) break;
+        costos2[k] = costos2[h];
+        quienes[k] = quienes[h];
+        k = h;
+      }
+      costos2[k] = uc;
+      quienes[k] = ui;
+    }
     if (c > costo[i]) continue;
-    const col = i % columnas;
-    const fil = (i - col) / columnas;
-    for (const [vx, vy, largo2] of VECINOS) {
-      const cx = col + vx;
-      const cy = fil + vy;
-      if (cx < 0 || cy < 0 || cx >= columnas || cy >= filas) continue;
-      const j = cy * columnas + cx;
-      const nuevo = c + tramo(j, i, largo2);
+    for (let e = i * 8; e < i * 8 + 8; e++) {
+      const j = vecina[e];
+      if (j < 0) continue;
+      const nuevo = c + vuelta[e];
       if (nuevo < costo[j]) {
         costo[j] = nuevo;
         meter(nuevo, j);
@@ -922,16 +964,12 @@ function calcularFlujo(terreno2, tipo, metas, dominio = 0) {
   }
   const siguiente = new Int32Array(n);
   for (let i = 0; i < n; i++) {
-    const col = i % columnas;
-    const fil = (i - col) / columnas;
     let mejor = i;
     let menor = costo[i];
-    for (const [vx, vy, largo2] of VECINOS) {
-      const cx = col + vx;
-      const cy = fil + vy;
-      if (cx < 0 || cy < 0 || cx >= columnas || cy >= filas) continue;
-      const j = cy * columnas + cx;
-      const total = costo[j] + tramo(i, j, largo2);
+    for (let e = i * 8; e < i * 8 + 8; e++) {
+      const j = vecina[e];
+      if (j < 0) continue;
+      const total = costo[j] + ida[e];
       if (costo[j] < costo[i] && total < menor + 1e-6) {
         menor = total;
         mejor = j;
@@ -941,12 +979,17 @@ function calcularFlujo(terreno2, tipo, metas, dominio = 0) {
   }
   const dx = new Float64Array(n);
   const dy = new Float64Array(n);
+  const centro = (k) => [(k % columnas + 0.5) * CASILLA, (Math.floor(k / columnas) + 0.5) * CASILLA];
   for (let i = 0; i < n; i++) {
-    let j = siguiente[siguiente[i]];
-    const centro = (k) => [(k % columnas + 0.5) * CASILLA, (Math.floor(k / columnas) + 0.5) * CASILLA];
-    if (!terreno2.pasable(...centro(i), ...centro(j), tipo)) j = siguiente[i];
-    const vx = j % columnas - i % columnas;
-    const vy = Math.floor(j / columnas) - Math.floor(i / columnas);
+    const j = siguiente[siguiente[i]];
+    let vx = j % columnas - i % columnas;
+    let vy = Math.floor(j / columnas) - Math.floor(i / columnas);
+    const clave = i * 25 + (vy + 2) * 5 + vx + 2;
+    if (!derecho[clave]) derecho[clave] = terreno2.pasable(...centro(i), ...centro(j), tipo) ? 1 : 2;
+    if (derecho[clave] === 2) {
+      vx = siguiente[i] % columnas - i % columnas;
+      vy = Math.floor(siguiente[i] / columnas) - Math.floor(i / columnas);
+    }
     const d = largo(vx, vy) || 1;
     dx[i] = vx / d;
     dy[i] = vy / d;
@@ -960,8 +1003,8 @@ function regiones(terreno2, tipo) {
   for (let i = 0; i < region.length; i++) {
     if (region[i] >= 0) continue;
     region[i] = cuantas;
-    const cola = [i];
-    for (const j of cola) {
+    const cola2 = [i];
+    for (const j of cola2) {
       const c = j % columnas;
       const f = (j - c) / columnas;
       for (const [vx, vy] of VECINOS) {
@@ -969,7 +1012,7 @@ function regiones(terreno2, tipo) {
         const k = j + vy * columnas + vx;
         if (region[k] >= 0 || !terreno2.comunica(j, k, tipo)) continue;
         region[k] = cuantas;
-        cola.push(k);
+        cola2.push(k);
       }
     }
     cuantas++;
@@ -1689,7 +1732,7 @@ function lugarSugerido(bando, tropa, cfg) {
 var PIEDRA = { eje: 155, luz: 114, corte: 87, alto: 109 };
 function abertura(t, p) {
   const sur = p.y + p.ancho;
-  const libres = new Uint8Array(p.largo).fill(1);
+  const libres2 = new Uint8Array(p.largo).fill(1);
   const margen = Math.min(0.36, p.largo * 0.1);
   const radio2 = PIEDRA.eje / PIEDRA.luz;
   const maximo = Math.min(2.55, (p.largo / 2 + margen) / radio2);
@@ -1699,8 +1742,8 @@ function abertura(t, p) {
     const profundidad = f - sur + 1;
     let inicio = 0;
     for (let c = 0; c < p.largo; c++) {
-      if (t.casillas[f * t.columnas + p.x + c] !== RIO) libres[c] = 0;
-      if (!libres[c]) {
+      if (t.casillas[f * t.columnas + p.x + c] !== RIO) libres2[c] = 0;
+      if (!libres2[c]) {
         inicio = c + 1;
         continue;
       }
@@ -1860,13 +1903,13 @@ function juntoAlPuente(t, x, y) {
 }
 
 // src/paisaje.ts
-function forma(t, dentro, nivel = 0) {
+function forma(t, dentro2, nivel = 0) {
   const caras = [];
   const punto2 = ([x, y]) => elevar(x, y, nivel);
   const area = new Path2D(), borde = new Path2D();
   const tramos = [];
   const azar = crearAzar("contornos");
-  const valor = (x, y) => !(nivel && (x >= t.columnas || y >= t.filas)) && dentro(
+  const valor = (x, y) => !(nivel && (x >= t.columnas || y >= t.filas)) && dentro2(
     Math.max(0, Math.min(t.filas - 1, y)) * t.columnas + Math.max(0, Math.min(t.columnas - 1, x))
   );
   for (let y = 0; y <= t.filas; y++) for (let x = 0; x <= t.columnas; x++) {
@@ -2423,12 +2466,12 @@ var Dibujo = class {
         continue;
       }
       if (t >= 1) continue;
-      const cola = Math.max(0, t - 0.15);
+      const cola2 = Math.max(0, t - 0.15);
       const arco = (u) => (f.y + (f.hy - f.y) * u - 12 * u * (1 - u)) * escala;
       const punta = (f.x + (f.hx - f.x) * t) * escala;
       ctx.strokeStyle = "#281820";
       ctx.beginPath();
-      ctx.moveTo((f.x + (f.hx - f.x) * cola) * escala, arco(cola));
+      ctx.moveTo((f.x + (f.hx - f.x) * cola2) * escala, arco(cola2));
       ctx.lineTo(punta, arco(t));
       ctx.stroke();
       ctx.fillStyle = color2;
@@ -2528,6 +2571,40 @@ var Dibujo = class {
       ctx.fillStyle = "#fff";
       ctx.fillText(m.nombre, x, y);
     }
+  }
+  /** Lo que la IA encontro en el mapa: pasos, alturas y flancos. */
+  pintarLectura({ pasos, alturas, flancos }) {
+    const { ctx, densidad } = this;
+    const e = this.lienzo.width / CONFIG.ancho;
+    ctx.save();
+    ctx.lineWidth = 3 * densidad;
+    ctx.strokeStyle = "#ffcf49";
+    ctx.setLineDash([8 * densidad, 6 * densidad]);
+    for (const { lado, medio, fondo } of flancos) {
+      ctx.beginPath();
+      for (const p of [{ x: 44, y: lado === "norte" ? 12 : CONFIG.alto - 12 }, medio, fondo]) {
+        const [x, y] = proyectar(this.relieve, p.x, p.y);
+        ctx.lineTo(x * e, y * e);
+      }
+      ctx.stroke();
+    }
+    ctx.setLineDash([]);
+    const etiqueta = (p, texto) => {
+      const [x, y] = proyectar(this.relieve, p.x, p.y);
+      ctx.font = `600 ${13 * densidad}px system-ui, sans-serif`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      const w = ctx.measureText(texto).width + 14 * densidad;
+      const cx = Math.min(this.lienzo.width - w / 2, Math.max(w / 2, x * e));
+      ctx.fillStyle = "#061522ee";
+      ctx.fillRect(cx - w / 2, y * e - 11 * densidad, w, 22 * densidad);
+      ctx.fillStyle = "#ffcf49";
+      ctx.fillText(texto, cx, y * e);
+    };
+    for (const p of pasos) etiqueta(p, `Paso, ${p.ancho} m`);
+    for (const a of alturas) etiqueta(a, `Altura, +${a.ventaja.toLocaleString("es", { maximumFractionDigits: 1 })}`);
+    for (const f of flancos) etiqueta(f.medio, f.demora < 1.1 ? "Flanco libre" : `Flanco, ${Math.round((f.demora - 1) * 100)} % más lento`);
+    ctx.restore();
   }
   /** Sectores y contornos de los bloques, encima de lo ya pintado. `vistos`: lo que se conoce de los azules, si no es todo. */
   pintarDespliegue(d, cfg, elegido2, vistos2) {
@@ -3050,14 +3127,14 @@ var PASOS = {
     const cuantas = Math.round(entre(azar, r.bosque) / 100 * t.casillas.length);
     const manchas = ruido(azar, t, 6);
     const detalle = ruido(azar, t, 2.5);
-    const libres = [];
+    const libres2 = [];
     cada2(t, (i, c, f) => {
       let agua = false;
       for (let v = -2; v <= 2; v++) if (c + v >= 0 && c + v < t.columnas && t.casillas[i + v] === RIO) agua = true;
-      if (!agua) libres.push([manchas(c, f) * 0.75 + detalle(c, f) * 0.25, i]);
+      if (!agua) libres2.push([manchas(c, f) * 0.75 + detalle(c, f) * 0.25, i]);
     });
-    libres.sort((a, b) => b[0] - a[0] || a[1] - b[1]);
-    for (const [, i] of libres.slice(0, cuantas)) {
+    libres2.sort((a, b) => b[0] - a[0] || a[1] - b[1]);
+    for (const [, i] of libres2.slice(0, cuantas)) {
       if (t.casillas[i] !== PUENTE) t.casillas[i] = BOSQUE;
     }
   }
@@ -3109,15 +3186,214 @@ function generarBase(ancho, alto, pedido2) {
   }
 }
 
+// src/jugadas.ts
+var BORDE = { x: 8, y: 16 };
+var dentro = ({ x, y }) => ({
+  x: Math.min(CONFIG.ancho - BORDE.x, Math.max(BORDE.x, x)),
+  y: Math.min(CONFIG.alto - BORDE.y, Math.max(BORDE.y, y))
+});
+function proponerJugadas(t, { pasos, alturas, flancos }, mejoras) {
+  const puntos = nivelOrden(mejoras, "ruta");
+  const marcha = nivelOrden(mejoras, "marcha") > 0;
+  const guardia = nivelOrden(mejoras, "guardia") > 0;
+  const caceria = nivelOrden(mejoras, "caceria") > 0 ? "caceria" : "asalto";
+  const zonas2 = /* @__PURE__ */ new Map();
+  const conectados = (tipo, a, b) => {
+    if (!zonas2.has(tipo)) zonas2.set(tipo, regiones(t, tipo));
+    const region = zonas2.get(tipo);
+    return region[t.indice(a.x, a.y)] === region[t.indice(b.x, b.y)];
+  };
+  const planes = [];
+  function sumar(nombre, filas) {
+    const azules = [];
+    for (const { tipo, x, y, hace = "asalto", por = [], modo: modo2 = "marchar" } of filas) {
+      if (por.length > puntos) return;
+      const b = { tipo, soldados: CONFIG.soldadosPorBloque[tipo], x, y, comportamiento: hace };
+      if (!ubicar(azules, AZUL, b, x, y, CONFIG, COSTOS)) return;
+      const ruta = por.map((p) => ({ ...p, modo: marcha ? modo2 : "pelear" }));
+      if (![...ruta, { x: CONFIG.ancho * 0.875, y: CONFIG.alto / 2 }].every((p) => conectados(tipo, b, p))) return;
+      if (ruta.length) b.ruta = ruta;
+    }
+    if (disponible(azules, COSTOS) < Math.min(...COSTOS)) planes.push({ nombre, azules });
+  }
+  const vuelta = ({ medio, fondo }) => puntos > 1 ? [medio, fondo] : [medio];
+  if (puntos) for (const f of flancos) {
+    const y = f.lado === "norte" ? 8 : CONFIG.alto - 8;
+    const jinetes = [{ tipo: CABALLERIA, x: 44, y, hace: caceria, por: vuelta(f) }, { tipo: CABALLERIA, x: 32, y, hace: caceria, por: vuelta(f) }];
+    const s = f.lado === "norte" ? 1 : -1;
+    sumar("Golpe a la retaguardia", [...jinetes, { tipo: INFANTERIA, x: 43.6, y: 56 - 14 * s }, { tipo: INFANTERIA, x: 43.6, y: 56 + 13.2 * s }, { tipo: INFANTERIA, x: 43.6, y: 56 + 40 * s }, { tipo: ARQUERO, x: 26.8, y: 56 }]);
+    sumar("Golpe a la retaguardia", [jinetes[0], { tipo: INFANTERIA, x: 43.6, y: 42 }, { tipo: INFANTERIA, x: 43.6, y: 70 }, { tipo: MAGO, x: 30, y: 56 }]);
+    if (guardia) {
+      sumar("Yunque y martillo", [jinetes[0], { tipo: INFANTERIA, x: 43.6, y: 42, hace: "guardia" }, { tipo: INFANTERIA, x: 43.6, y: 70, hace: "guardia" }, { tipo: ARQUERO, x: 26.8, y: 42, hace: "guardia" }, { tipo: ARQUERO, x: 26.8, y: 70, hace: "guardia" }]);
+    }
+  }
+  if (puntos && flancos.length > 1) {
+    const [a, b] = flancos.map((f) => ({ tipo: CABALLERIA, x: 44, y: f.lado === "norte" ? 8 : CONFIG.alto - 8, hace: caceria, por: vuelta(f) }));
+    sumar("Pinza de caballería", [a, b, { tipo: INFANTERIA, x: 43.6, y: 28.8 }, { tipo: INFANTERIA, x: 43.6, y: 56 }, { tipo: INFANTERIA, x: 43.6, y: 83.2 }, { tipo: ARQUERO, x: 26.8, y: 56 }]);
+  }
+  if (puntos && guardia) for (const p of pasos) {
+    if (p.x < 66 || p.x > 130) continue;
+    const linea = p.x - 12;
+    const cerrar = (tipo, x, dy) => {
+      const por = dentro({ x: linea - x, y: p.y + dy });
+      return { tipo, x: x ? 27 : 43.6, y: por.y, hace: "guardia", por: [por] };
+    };
+    sumar("Cerrar el paso", [cerrar(INFANTERIA, 0, -14), cerrar(INFANTERIA, 0, 14), cerrar(MAGO, 13, 0), cerrar(ARQUERO, 15, 24)]);
+    sumar("Cerrar el paso", [cerrar(INFANTERIA, 0, 0), cerrar(INFANTERIA, 0, 27), cerrar(ARQUERO, 14, -14), cerrar(ARQUERO, 14, 14), cerrar(ARQUERO, 24, 0)]);
+  }
+  if (puntos && pasos.length > 1) {
+    const [p, q] = [...pasos].sort((a, b) => a.y - b.y);
+    const cruzar = (tipo, x, donde, dy = 0) => ({ tipo, x, y: dentro({ x, y: donde.y + dy }).y, por: [dentro({ x: donde.x, y: donde.y })], modo: "pelear" });
+    sumar("Avance en dos columnas", [cruzar(INFANTERIA, 43.6, p), cruzar(INFANTERIA, 43.6, q), cruzar(MAGO, 28, p), cruzar(ARQUERO, 28, q)]);
+    sumar("Avance en dos columnas", [cruzar(INFANTERIA, 43.6, p), cruzar(INFANTERIA, 43.6, q), cruzar(INFANTERIA, 30, q, 20), cruzar(CABALLERIA, 30, p), cruzar(CABALLERIA, 30, p, 20), cruzar(ARQUERO, 14, q)]);
+  }
+  if (guardia) for (const a of alturas) {
+    const cerca = a.x <= 36;
+    if (!cerca && !puntos) continue;
+    const tomar = (tipo, dx, dy) => {
+      const p = dentro({ x: a.x + dx, y: a.y + dy });
+      return { tipo, x: cerca ? p.x : tipo === INFANTERIA ? 43.6 : 27 + dx / 2, y: p.y, hace: "guardia", por: cerca ? [] : [p] };
+    };
+    sumar("Tomar la altura", [tomar(ARQUERO, 0, 0), tomar(ARQUERO, 0, 27), tomar(ARQUERO, 0, -27), tomar(INFANTERIA, 14, -14), tomar(INFANTERIA, 14, 14)]);
+    sumar("Tomar la altura", [tomar(MAGO, 0, 0), tomar(ARQUERO, -2, a.y > 56 ? -24 : 24), tomar(INFANTERIA, 14, -14), tomar(INFANTERIA, 14, 14)]);
+  }
+  return planes;
+}
+
+// src/lectura.ts
+function leerPasos(t) {
+  const { columnas, filas } = t;
+  const [desde, hasta] = [Math.round(columnas * 0.25), Math.round(columnas * 0.75)];
+  const metas = new Map(Array.from({ length: filas }, (_, f) => [f * columnas + hasta, 0]));
+  const { siguiente, costo } = calcularFlujo(t, INFANTERIA, metas);
+  const transito = new Uint16Array(columnas * filas);
+  let caminos = 0;
+  for (let f = 0; f < filas; f++) {
+    let i = f * columnas + desde;
+    if (!Number.isFinite(costo[i])) continue;
+    caminos++;
+    for (; ; i = siguiente[i]) {
+      transito[i]++;
+      if (siguiente[i] === i) break;
+    }
+  }
+  const cerrado = (i, j) => t.casillas[j] === RIO || !t.sinPared(i, j, DESNIVEL_QUE_PASA[INFANTERIA]);
+  const pasos = [];
+  for (let c = desde + 2; c < hasta - 1; c++) {
+    for (let f = 0; f < filas; ) {
+      const inicio = f++;
+      let i = inicio * columnas + c;
+      if (t.casillas[i] === RIO) continue;
+      let pasan = transito[i];
+      while (f < filas && !cerrado(i, i + columnas)) {
+        i += columnas;
+        pasan += transito[i];
+        f++;
+      }
+      if (f - inicio > 7 || pasan < caminos * 0.2) continue;
+      pasos.push({ x: (c + 0.5) * CASILLA, y: (inicio + f) / 2 * CASILLA, ancho: (f - inicio) * CASILLA, transito: Math.min(1, pasan / caminos) });
+    }
+  }
+  return separar(pasos.sort((a, b) => a.ancho - b.ancho || b.transito - a.transito || a.x - b.x), 28, 3);
+}
+function leerAlturas(t) {
+  const region = regiones(t, ARQUERO);
+  const casa = region[t.indice(26, 56)];
+  const media = (c0, c1, f0, f1) => {
+    let suma2 = 0;
+    for (let c = c0; c <= c1; c++) for (let f = f0; f <= f1; f++) suma2 += t.alturas[f * t.columnas + c];
+    return suma2 / ((c1 - c0 + 1) * (f1 - f0 + 1));
+  };
+  const alturas = [];
+  for (let c = 3; c < t.columnas * 0.48; c++) for (let f = 3; f < t.filas - 3; f++) {
+    if (region[f * t.columnas + c] !== casa) continue;
+    const ventaja = media(c - 1, c, f - 3, f + 3) - media(c + 3, c + 9, f - 3, f + 3);
+    if (ventaja >= 0.8) alturas.push({ x: c * CASILLA, y: (f + 0.5) * CASILLA, ventaja });
+  }
+  return separar(alturas.sort((a, b) => b.ventaja - a.ventaja || a.x - b.x || a.y - b.y), 28, 2);
+}
+function leerFlancos(t) {
+  const region = regiones(t, CABALLERIA);
+  const ancho = t.columnas * CASILLA;
+  const alto = t.filas * CASILLA;
+  const flujos = /* @__PURE__ */ new Map();
+  const costo = (a, b) => {
+    const meta = t.indice(b.x, b.y);
+    if (!flujos.has(meta)) flujos.set(meta, calcularFlujo(t, CABALLERIA, /* @__PURE__ */ new Map([[meta, 0]])));
+    return flujos.get(meta).costo[t.indice(a.x, a.y)];
+  };
+  return ["norte", "sur"].flatMap((lado) => {
+    const y = (d) => lado === "norte" ? d : alto - d;
+    let mejor;
+    for (const d1 of [8, 14, 20]) for (const d2 of [12, 20]) {
+      const [inicio, medio, fondo] = [{ x: 44, y: y(12) }, { x: ancho * 0.56, y: y(d1) }, { x: ancho * 0.87, y: y(d2) }];
+      if (region[t.indice(medio.x, medio.y)] !== region[t.indice(fondo.x, fondo.y)]) continue;
+      const demora = (costo(inicio, medio) + costo(medio, fondo)) / (fondo.x - inicio.x);
+      if (demora < (mejor?.demora ?? 1.6)) mejor = { lado, medio, fondo, demora };
+    }
+    return mejor ? [mejor] : [];
+  }).sort((a, b) => a.demora - b.demora);
+}
+function separar(lugares, distancia, cuantos) {
+  const elegidos = [];
+  for (const l of lugares) {
+    if (elegidos.length < cuantos && elegidos.every((e) => (e.x - l.x) ** 2 + (e.y - l.y) ** 2 >= distancia ** 2)) elegidos.push(l);
+  }
+  return elegidos;
+}
+var leerMapa = (t) => ({ pasos: leerPasos(t), alturas: leerAlturas(t), flancos: leerFlancos(t) });
+
+// src/simulacro.ts
+var [inf, arq, cab, mag] = CONFIG.atributos;
+var MINIATURA = {
+  ...CONFIG,
+  soldadosPorBloque: [32, 17, 15, 10],
+  filasPorBloque: [9, 9, 5, 4],
+  espaciado: CONFIG.espaciado * 2,
+  separacion: CONFIG.separacion * 2,
+  // Lo que se mide contra la distancia entre soldados crece con ella.
+  atributos: [{ ...inf, alcance: inf.alcance * 2 }, arq, { ...cab, alcance: cab.alcance * 2 }, { ...mag, radio: mag.radio * 2 }]
+};
+var TOPE = 75;
+var rival = (batallones, ordenes = {}) => formar(ROJO, batallones, CONFIG).map((b) => ({ ...b, ...ordenes[b.tipo] }));
+var RIVALES = [
+  rival([[INFANTERIA, 43.6, 42.4], [INFANTERIA, 43.6, 69.6], [ARQUERO, 26.8, 42.4], [MAGO, 30, 69.6]]),
+  rival([[INFANTERIA, 43.6, 56], [MAGO, 30, 56], [CABALLERIA, 44, 14], [CABALLERIA, 44, 98]]),
+  rival([[INFANTERIA, 43.6, 28.8], [INFANTERIA, 43.6, 83.2], [ARQUERO, 26.8, 28.8], [ARQUERO, 26.8, 56], [ARQUERO, 26.8, 83.2]]),
+  rival([[INFANTERIA, 43.6, 28.8], [INFANTERIA, 43.6, 56], [INFANTERIA, 43.6, 83.2], [ARQUERO, 26.8, 56], [CABALLERIA, 44, 98]], { [CABALLERIA]: { ruta: [{ x: 90, y: 104, modo: "marchar" }, { x: 30, y: 90, modo: "marchar" }] } })
+];
+function probar(azules, rojos, terreno2, mejoras, cfg = MINIATURA, tope = TOPE) {
+  const chicos = (bs) => bs.map((b) => ({ ...b, soldados: cfg.soldadosPorBloque[b.tipo] }));
+  const batalla2 = new Batalla([chicos(azules), chicos(rojos)], cfg, crearAzar("simulacro", "combate"), terreno2, [mejoras, TODO_DESBLOQUEADO]);
+  while (batalla2.resultado === null && batalla2.tiempo < tope) batalla2.avanzar();
+  const total = [0, 0];
+  const queda = [0, 0];
+  for (let i = 0; i < batalla2.total; i++) {
+    const tipo = batalla2.tipo[i];
+    const valor = COSTOS[tipo] / cfg.soldadosPorBloque[tipo];
+    const bando = batalla2.bando[i];
+    total[bando] += valor;
+    queda[bando] += valor * Math.max(0, batalla2.vida[i]) / batalla2.atributos[bando][tipo].vida;
+  }
+  return queda[AZUL] / total[AZUL] - queda[ROJO] / total[ROJO];
+}
+
 // src/encuentro.ts
 var MEJORAS_JUGADOR = [...TODO_DESBLOQUEADO, { atributo: "espionaje", valor: 4 }];
-var MEJORAS_IA = [{ atributo: "caceria", valor: 1 }, { atributo: "guardia", valor: 1 }, { atributo: "espionaje", valor: 3 }];
-function desplegarIA(t, semilla) {
+var VERSION_IA = 1;
+var MEJORAS_IA = [
+  { atributo: "ruta", valor: 2 },
+  { atributo: "marcha", valor: 1 },
+  { atributo: "caceria", valor: 1 },
+  { atributo: "guardia", valor: 1 },
+  { atributo: "espionaje", valor: 3 }
+];
+function formaciones(t, semilla, guardia) {
   const azar = crearAzar(semilla, "despliegue");
   const meta = /* @__PURE__ */ new Map([[t.indice(CONFIG.ancho * 0.875, CONFIG.alto / 2), 0]]);
   const aPie = calcularFlujo(t, INFANTERIA, meta);
   const aCaballo = calcularFlujo(t, CABALLERIA, meta);
-  let mejor;
+  const mejores = /* @__PURE__ */ new Map();
   function evaluar(plan, filas, puntos, defender = false) {
     const azules = [];
     for (const b of formar(AZUL, filas, CONFIG)) {
@@ -3135,7 +3411,7 @@ function desplegarIA(t, semilla) {
     const saldo = disponible(azules, COSTOS);
     if (saldo < 0 || saldo >= Math.min(...COSTOS)) return;
     puntos += azar() * 3 - saldo / 12;
-    if (!mejor || puntos > mejor.puntos) mejor = { plan, azules, puntos };
+    if (puntos > (mejores.get(plan)?.puntos ?? -Infinity)) mejores.set(plan, { nombre: plan, azules, puntos });
   }
   evaluar("Frente ancho", [
     [INFANTERIA, 43.6, 28.8],
@@ -3169,7 +3445,7 @@ function desplegarIA(t, semilla) {
     concentrar([[INFANTERIA, 43.6, y], [MAGO, 30, y - 6.4], [MAGO, 30, y + 6.4]], 1);
     concentrar([[INFANTERIA, 43.6, y], [MAGO, 30, arriba], [ARQUERO, 26.8, abajo], [CABALLERIA, 44, y <= 56 ? 102 : 10]]);
   }
-  for (const y of [44, 56, 68]) {
+  if (guardia) for (const y of [44, 56, 68]) {
     const filas = [];
     let ventaja = 0;
     for (const fila of [y - 27.2, y, y + 27.2]) {
@@ -3179,18 +3455,109 @@ function desplegarIA(t, semilla) {
     }
     if (ventaja > 0) evaluar("Defensa en altura", filas, 3 + ventaja, true);
   }
-  return mejor;
+  return [...mejores.values()];
 }
-function generarEncuentro(semilla) {
+var PAREJO = 0.05;
+var FINALISTAS = 5;
+function* planear(terreno2, semilla, mejoras) {
+  const planes = [...formaciones(terreno2, semilla, nivelOrden(mejoras, "guardia") > 0), ...proponerJugadas(terreno2, leerMapa(terreno2), mejoras)];
+  if (!planes.length) return null;
+  let candidatos = planes.map((plan) => ({ plan, puntos: 0 }));
+  for (const vuelta of [[0, 1], [2, 3]]) {
+    const pruebas = candidatos.flatMap(({ plan }) => vuelta.map((rival2) => ({ azules: plan.azules, rival: rival2 })));
+    const puntos = yield { terreno: terreno2, mejoras, pruebas };
+    candidatos.forEach((c, i) => vuelta.forEach((_, k) => c.puntos += puntos[i * vuelta.length + k] / RIVALES.length));
+    candidatos.sort((x, y) => y.puntos - x.puntos);
+    candidatos = candidatos.slice(0, FINALISTAS);
+  }
+  const parejos = candidatos.filter((c) => c.puntos >= candidatos[0].puntos - PAREJO);
+  return parejos[Math.floor(crearAzar(semilla, "plan")() * parejos.length)].plan;
+}
+function* prepararEncuentro(semilla, mejoras = MEJORAS_IA) {
   const zonas2 = Object.keys(ZONAS);
   const zona = zonas2[Math.floor(crearAzar(semilla, "zona")() * zonas2.length)];
   for (let intento = 0; intento < 10; intento++) {
     const pedido2 = { zona, semilla: intento ? `${semilla}-${intento}` : semilla };
     const terreno2 = generar(CONFIG.ancho, CONFIG.alto, pedido2);
-    const candidato = desplegarIA(terreno2, pedido2.semilla);
-    if (candidato) return { pedido: pedido2, terreno: terreno2, azules: candidato.azules, plan: candidato.plan };
+    const plan = yield* planear(terreno2, pedido2.semilla, mejoras);
+    if (plan) return { pedido: pedido2, terreno: terreno2, azules: plan.azules, plan: plan.nombre };
   }
   throw new Error("No se encontró una formación con acceso al sector rojo");
+}
+var jugarPrueba = ({ terreno: terreno2, mejoras }, { azules, rival: rival2 }) => probar(azules, RIVALES[rival2], terreno2, mejoras);
+
+// src/cuadrilla.ts
+var obreros = null;
+var libres = [];
+var cola = [];
+var encurso = /* @__PURE__ */ new Map();
+var tandas = 0;
+var hayObreros = () => obreros === null || obreros.length > 0;
+function contratar() {
+  if (obreros) return obreros;
+  try {
+    const url = URL.createObjectURL(new Blob(['"use strict";(()=>{function J(A,o=""){let t=`${A}|${o}`,r=1779033703^t.length;for(let s=0;s<t.length;s++)r=Math.imul(r^t.charCodeAt(s),3432918353),r=r<<13|r>>>19;let e=()=>(r=Math.imul(r^r>>>16,2246822507),r=Math.imul(r^r>>>13,3266489909),(r^=r>>>16)>>>0),[a,c,i,n]=[e(),e(),e(),e()];return()=>{let s=(a+c|0)+n|0;return n=n+1|0,a=c^c>>>9,c=i+(i<<3)|0,i=i<<21|i>>>11,i=i+s|0,(s>>>0)/4294967296}}var P=(A,o)=>Math.sqrt(A*A+o*o);var Po=[0,1,2,3],U=3;var ro={asalto:{nombre:"Asalto",descripcion:"Va al enemigo más cercano y lo persigue.",recargo:()=>1},caceria:{nombre:"Cacería",descripcion:"Busca arqueros y magos, salvo que otro esté mucho más cerca.",recargo:A=>A===1||A===3?1:3},guardia:{nombre:"Guardia",descripcion:"Defiende su lugar. Si le disparan de lejos, sale a responder.",recargo:()=>1,zona:25}},Co=["asalto","asalto","caceria","asalto"];var Lo={vida:{nombre:"Vida",descripcion:"Vida máxima",unidad:"%",min:-75,max:300,paso:10},defensa:{nombre:"Defensa",descripcion:"Con +100 % recibe la mitad de daño",unidad:"%",min:-75,max:300,paso:10},ataque:{nombre:"Ataque",descripcion:"Daño de cada golpe, flecha o hechizo",unidad:"%",min:-75,max:300,paso:10},cadencia:{nombre:"Cadencia",descripcion:"Ataques por segundo",unidad:"%",min:-75,max:300,paso:10},velocidad:{nombre:"Velocidad",descripcion:"Al moverse",unidad:"%",min:-75,max:200,paso:10},alcance:{nombre:"Alcance",descripcion:"Solo arqueros y magos",unidad:"%",min:-60,max:200,paso:10},area:{nombre:"Área",descripcion:"Radio de los hechizos",unidad:"%",min:-75,max:200,paso:10},embestida:{nombre:"Embestida",descripcion:"Primer golpe de la caballería a la carrera",unidad:"%",min:-75,max:300,paso:10},terreno:{nombre:"Dominio del terreno",descripcion:"Con +100 % río y bosque no lo frenan",unidad:"%",min:-75,max:100,paso:25},regeneracion:{nombre:"Regeneración",descripcion:"Vida que recupera sin recibir daño; en negativo, veneno constante",unidad:"% por s",min:-10,max:10,paso:.5},vampirismo:{nombre:"Robo de vida",descripcion:"Recupera parte de la vida que quita",unidad:"%",min:0,max:100,paso:10},espinas:{nombre:"Espinas",descripcion:"Devuelve parte del daño cuerpo a cuerpo",unidad:"%",min:0,max:100,paso:10},ruta:{nombre:"Puntos de ruta",descripcion:"Cuántos puntos se le pueden marcar antes de actuar. Con 0 no hay rutas",unidad:"puntos",min:0,max:U,paso:1},marcha:{nombre:"Marcha",descripcion:"Permite recorrer un tramo ignorando enemigos. Sin esto, todos avanzan peleando",unidad:"permiso",min:0,max:1,paso:1},caceria:{nombre:"Cacería",descripcion:"Permite ordenar que busquen arqueros y magos",unidad:"permiso",min:0,max:1,paso:1},guardia:{nombre:"Guardia",descripcion:"Permite ordenar que defiendan su lugar",unidad:"permiso",min:0,max:1,paso:1},espionaje:{nombre:"Espionaje",descripcion:"Revela el plan del rival antes de empezar; cada dos niveles del rival tapan uno",unidad:"puntos",min:0,max:4,paso:1}},ve=Object.keys(Lo),Q=[{atributo:"ruta",valor:U},{atributo:"marcha",valor:1},{atributo:"caceria",valor:1},{atributo:"guardia",valor:1}],Vo=["ruta","marcha","caceria","guardia","espionaje"],Xo=A=>Vo.includes(A);function Fo(A,o,t){let r=A.reduce((c,i)=>i.atributo===o&&(i.tipo===void 0||i.tipo===t||Xo(o))?c+i.valor:c,0),{min:e,max:a}=Lo[o];return Math.min(a,Math.max(e,r))}var X=(A,o)=>Math.floor(Fo(A,o,0));function xo(A,o,t){return Po.map(r=>{let e=A[r],a=n=>Fo(o,n,r)/100,c=e.vida*(1+a("vida")),i=1+a("ataque");return{vida:c,danio:e.danio*i,velocidad:e.velocidad*(1+a("velocidad")),alcance:t(e)?e.alcance*(1+a("alcance")):e.alcance,cadencia:e.cadencia/(1+a("cadencia")),embestida:e.embestida===void 0?void 0:e.embestida*i*(1+a("embestida")),radio:e.radio===void 0?void 0:e.radio*(1+a("area")),defensa:1+a("defensa"),dominio:a("terreno"),regeneracion:c*a("regeneracion"),vampirismo:a("vampirismo"),espinas:a("espinas"),tramos:X(o,"ruta"),marcha:X(o,"marcha")>0,conductas:{asalto:!0,caceria:X(o,"caceria")>0,guardia:X(o,"guardia")>0}}})}var ao=0,Z=1,io=2,q=3;var E=4,So=[[1,1,1,1],[.35,.35,.4,1],[.7,.8,.25,.7],[1,1,1,1]],$o=8,H=5,Uo=[2,2,1,2],go=2,Yo=.1,Jo=.6,so=(A,o,t)=>A*(1+Yo*(o-t)),co=A=>1/(1+Jo*Math.max(0,A)),no=(A,o,t=0)=>t===0?So[A][o]:Math.max(.05,1-(1-So[A][o])*(1-t)),_=class{columnas;filas;casillas;alturas;marcas=[];version=0;constructor(o,t,r,e){if(this.columnas=Math.ceil(o/E),this.filas=Math.ceil(t/E),this.casillas=r??new Uint8Array(this.columnas*this.filas),this.alturas=e??new Uint8Array(this.columnas*this.filas),this.casillas.length!==this.columnas*this.filas||this.alturas.length!==this.casillas.length)throw new Error("La grilla no coincide con el mapa")}get llano(){return this.casillas.every(o=>o===ao||o===q)&&this.alturas.every(o=>o===this.alturas[0])}indice(o,t){let r=Math.min(this.columnas-1,Math.max(0,Math.floor(o/E)));return Math.min(this.filas-1,Math.max(0,Math.floor(t/E)))*this.columnas+r}velocidad(o,t,r,e=0){return no(this.casillas[this.indice(o,t)],r,e)}altura(o,t){return this.alturas[this.indice(o,t)]}comunica(o,t,r){return this.sinPared(o,t,Uo[r])}sinPared(o,t,r){if(o===t)return!0;let{alturas:e,columnas:a}=this,c=e[o],i=e[t];if(Math.abs(c-i)>r)return!1;let n=t%a-o%a,s=t-o-n;if(Math.abs(n)>1||Math.abs(s)>a)return!1;if(n===0||s===0)return!0;let u=e[o+n],l=e[o+s];return Math.abs(c-u)<=r&&Math.abs(i-u)<=r&&Math.abs(c-l)<=r&&Math.abs(i-l)<=r}recorrer(o,t,r,e,a){let c=P(r-o,e-t),i=Math.max(1,Math.ceil(c/2)),n=this.indice(o,t);for(let s=1;s<=i;s++){let u=this.indice(o+(r-o)*s/i,t+(e-t)*s/i);if(!a(u,n,c/i))return!1;n=u}return!0}pasable(o,t,r,e,a){return this.recorrer(o,t,r,e,(c,i)=>this.comunica(i,c,a))}caminoLibre(o,t,r,e,a,c=0){return this.recorrer(o,t,r,e,(i,n)=>no(this.casillas[i],a,c)>=1&&this.alturas[i]<=this.alturas[n]&&this.comunica(n,i,a))}tiroLibre(o,t,r,e){let a=0;return this.recorrer(o,t,r,e,(c,i,n)=>(this.casillas[c]===io&&(a+=n),a<=$o))}pintarAltura(o,t,r,e,a){let c=o>=0&&t>=0&&o<this.columnas*E&&t<this.filas*E?this.indice(o,t):-1;for(let i=0;i<this.filas;i++)for(let n=0;n<this.columnas;n++){let s=i*this.columnas+n,u=s===c?0:Math.max(0,P((n+.5)*E-o,(i+.5)*E-t)-r);if(u===0)this.alturas[s]=e;else if(a){let l=Math.ceil(u/E);this.alturas[s]=Math.min(H,e+l,Math.max(0,e-l,this.alturas[s]))}}this.version++}grupos(o,t=0,r=this.filas){let e=new Uint8Array(this.casillas.length),a=[],c=this.columnas;for(let i=t*c;i<r*c;i++){if(this.casillas[i]!==o||e[i])continue;let n=i%c,s=n,u=Math.floor(i/c),l=u,m=[i];e[i]=1;for(let f of m){let b=f%c,y=Math.floor(f/c);n=Math.min(n,b),s=Math.max(s,b),l=Math.max(l,y);for(let g of[f-c,f+c,b>0?f-1:-1,b<c-1?f+1:-1])g<t*c||g>=r*c||this.casillas[g]!==o||e[g]||(e[g]=1,m.push(g))}a.push({planta:{x:n,y:u,largo:s-n+1,ancho:l-u+1},indices:m})}return a}cauces(o,t){return this.grupos(Z,o,o+t).map(({planta:r})=>r)}puentes(){return this.grupos(q).filter(({planta:o,indices:t})=>o.largo*o.ancho===t.length).map(({planta:o})=>o)}rectificarPuentes(o){if(!this.casillas.includes(q))return;let t=this.columnas,r=!1;for(let{planta:e,indices:a}of this.grupos(q)){if(a.length===e.largo*e.ancho)continue;let c=new Set(a),i=e.x+e.largo,n=e.y+e.ancho,s=!0;for(let l=e.y;l<n;l++)for(let m=e.x;m<i;m++){let f=this.casillas[l*t+m];!c.has(l*t+m)&&f!==ao&&(s=!1)}if(this.version++,o&&s){r=!0;for(let l=e.y;l<n;l++)this.casillas.fill(q,l*t+e.x,l*t+i);continue}let u={x:0,y:0,largo:0,ancho:0};for(let l=e.y;l<n;l++){let m=new Uint8Array(e.largo).fill(1);for(let f=l;f<n;f++){let b=e.x;for(let y=e.x;y<i;y++){c.has(f*t+y)||(m[y-e.x]=0),m[y-e.x]||(b=y+1);let g=y-b+1,p=f-l+1;g*p>u.largo*u.ancho&&(u={x:b,y:l,largo:g,ancho:p})}}}for(let l=e.y;l<n;l++)for(let m=e.x;m<i;m++)m>=u.x&&m<u.x+u.largo&&l>=u.y&&l<u.y+u.ancho||c.has(l*t+m)&&(this.casillas[l*t+m]=ao)}r&&this.rectificarPuentes(!1)}pintarPuente(o,t,r,e){let a=this.columnas,c=this.indice(Math.min(o,r),Math.min(t,e)),i=this.indice(Math.max(o,r),Math.max(t,e));for(let n=Math.floor(c/a);n<=Math.floor(i/a);n++)this.casillas.fill(q,n*a+c%a,n*a+i%a+1);this.rectificarPuentes(!1),this.version++}pintar(o,t,r,e){if(e===q)return this.pintarPuente(o,t,o,t);for(let a=0;a<this.filas;a++)for(let c=0;c<this.columnas;c++)P((c+.5)*E-o,(a+.5)*E-t)<=r&&(this.casillas[a*this.columnas+c]=e);o>=0&&t>=0&&o<this.columnas*E&&t<this.filas*E&&(this.casillas[this.indice(o,t)]=e),this.rectificarPuentes(!1),this.version++}};var lo=Math.SQRT2,wo=[[1,0,1],[-1,0,1],[0,1,1],[0,-1,1],[1,1,lo],[-1,1,lo],[1,-1,lo],[-1,-1,lo]],No=new WeakMap,jo=(A,o)=>{for(let t=0;t<A.length;t++)if(A[t]!==o[t])return!1;return!0};function Zo(A,o,t){let r=No.get(A);r||No.set(A,r=new Map);let e=`${o}/${t}`,a=r.get(e),{columnas:c,filas:i,casillas:n,alturas:s}=A;if(a&&jo(a.casillas,n)&&jo(a.alturas,s))return a;let u=c*i,l=new Int32Array(u*8).fill(-1),m=new Float64Array(u*8).fill(1/0),f=new Float64Array(u*8).fill(1/0),b=p=>1/no(n[p],o,t),y=(p,M,h)=>A.comunica(p,M,o)?h*E*(b(p)+b(M))/2+E*(1/co(s[M]-s[p])-1):1/0;for(let p=0;p<u;p++){let M=p%c,h=(p-M)/c;wo.forEach(([d,x,v],R)=>{let T=M+d,I=h+x;if(T<0||I<0||T>=c||I>=i)return;let j=I*c+T;l[p*8+R]=j,m[p*8+R]=y(p,j,v),f[p*8+R]=y(j,p,v)})}let g={casillas:n.slice(),alturas:s.slice(),vecina:l,ida:m,vuelta:f,derecho:new Uint8Array(u*25)};return r.set(e,g),g}function k(A,o,t,r=0){let{columnas:e,filas:a}=A,c=e*a,{vecina:i,ida:n,vuelta:s,derecho:u}=Zo(A,o,r),l=new Float64Array(c).fill(1/0),m=[],f=[],b=(h,d)=>{let x=m.length;for(;x>0;){let v=x-1>>1;if(m[v]<=h)break;m[x]=m[v],f[x]=f[v],x=v}m[x]=h,f[x]=d};for(let[h,d]of t)l[h]=d,b(d,h);for(;m.length;){let h=m[0],d=f[0],x=m.pop(),v=f.pop(),R=m.length;if(R){let T=0;for(;;){let I=2*T+1;if(I>=R||(I+1<R&&m[I+1]<m[I]&&I++,m[I]>=x))break;m[T]=m[I],f[T]=f[I],T=I}m[T]=x,f[T]=v}if(!(h>l[d]))for(let T=d*8;T<d*8+8;T++){let I=i[T];if(I<0)continue;let j=h+s[T];j<l[I]&&(l[I]=j,b(j,I))}}let y=new Int32Array(c);for(let h=0;h<c;h++){let d=h,x=l[h];for(let v=h*8;v<h*8+8;v++){let R=i[v];if(R<0)continue;let T=l[R]+n[v];l[R]<l[h]&&T<x+1e-6&&(x=T,d=R)}y[h]=d}let g=new Float64Array(c),p=new Float64Array(c),M=h=>[(h%e+.5)*E,(Math.floor(h/e)+.5)*E];for(let h=0;h<c;h++){let d=y[y[h]],x=d%e-h%e,v=Math.floor(d/e)-Math.floor(h/e),R=h*25+(v+2)*5+x+2;u[R]||(u[R]=A.pasable(...M(h),...M(d),o)?1:2),u[R]===2&&(x=y[h]%e-h%e,v=Math.floor(y[h]/e)-Math.floor(h/e));let T=P(x,v)||1;g[h]=x/T,p[h]=v/T}return{dx:g,dy:p,costo:l,siguiente:y}}function W(A,o){let{columnas:t,filas:r}=A,e=new Int32Array(t*r).fill(-1),a=0;for(let c=0;c<e.length;c++){if(e[c]>=0)continue;e[c]=a;let i=[c];for(let n of i){let s=n%t,u=(n-s)/t;for(let[l,m]of wo){if(s+l<0||u+m<0||s+l>=t||u+m>=r)continue;let f=n+m*t+l;e[f]>=0||!A.comunica(n,f,o)||(e[f]=a,i.push(f))}}a++}return e}var N={ancho:200,alto:112,soldadosPorBloque:[125,65,60,40],filasPorBloque:[17,17,9,8],espaciado:1.6,separacion:1.1,estorbo:.2,atributos:[{vida:100,danio:10,velocidad:6,alcance:1.5,cadencia:1},{vida:60,danio:10,velocidad:7,alcance:30,cadencia:2},{vida:200,danio:9,velocidad:14,alcance:1.8,cadencia:1,embestida:65},{vida:40,danio:20,velocidad:4.5,alcance:24,cadencia:4,radio:2.5}]},F=0,w=1,C=1/30,Ho=1e-6,Wo=6,K=5,Ko=10,oe=5,ee=12,te=90,re=600,ae=3,Bo=10,vo=1,ne=4,ie=8,se=3,ce=15,le=15,ue=20,oo=6,me=40,qo=A=>Math.round(A/C*1e6)/1e6,uo=class{total;x;y;vida;bando;tipo;disparos=[];golpes;vivos;atributos;cura;robos=[];ultimaHerida;calma;paso=0;resultado=null;objetivo;espera;dx;dy;herida;comportamiento=[];batallon;provocado;marchas=new Map;puestoX;puestoY;rutas=[];puntosX;puntosY;tramo;masCerca;pasoMasCerca;demoraRutas=0;firme;firmeLuego;sinGolpes=0;quietud=0;sinGuardias=!1;corrido;activos=[];cfg;terreno;llano;nivel;regiones=[];flujos=new Map;constructor(o,t=N,r=Math.random,e=new _(t.ancho,t.alto),a=[Q,Q]){this.cfg=t;let c=s=>s.alcance>K;this.atributos=[xo(t.atributos,a[F],c),xo(t.atributos,a[w],c)],this.calma=Math.max(1,...this.atributos.flatMap(s=>s.map((u,l)=>t.atributos[l].velocidad/u.velocidad))),this.terreno=e,this.llano=e.llano;let i=s=>s.reduce((u,l)=>u+l.soldados,0);this.vivos=[i(o[F]),i(o[w])];let n=this.total=this.vivos[F]+this.vivos[w];this.x=new Float64Array(n),this.y=new Float64Array(n),this.vida=new Float64Array(n),this.bando=new Uint8Array(n),this.tipo=new Uint8Array(n),this.golpes=new Uint32Array(n),this.objetivo=new Int32Array(n).fill(-1),this.espera=new Float64Array(n),this.dx=new Float64Array(n),this.dy=new Float64Array(n),this.herida=new Float64Array(n),this.corrido=new Float64Array(n),this.firme=new Uint8Array(n),this.firmeLuego=new Uint8Array(n),this.cura=new Float64Array(n),this.ultimaHerida=new Float64Array(n).fill(-1/0),this.nivel=new Uint8Array(n),this.batallon=new Uint16Array(n),this.provocado=new Float64Array(o[F].length+o[w].length),this.puestoX=new Float64Array(n),this.puestoY=new Float64Array(n),this.puntosX=new Float64Array(n*U),this.puntosY=new Float64Array(n*U),this.tramo=new Uint8Array(n),this.masCerca=new Float64Array(n).fill(1/0),this.pasoMasCerca=new Uint32Array(n),this.desplegar(o,r)}get tiempo(){return this.paso*C}desplegar(o,t){let{filasPorBloque:r,espaciado:e}=this.cfg,a=0,c=0;for(let i of[F,w]){let n=i===F?-1:1;for(let s of o[i]){let{tramos:u,marcha:l,conductas:m}=this.atributos[i][s.tipo],f=(s.ruta??[]).slice(0,u).map(p=>l?p:{...p,modo:"pelear"});this.rutas.push(f);let b=r[s.tipo],y=Math.ceil(s.soldados/b);for(let p=0;p<s.soldados;p++,a++){let M=Math.floor(p/b)-(y-1)/2,h=p%b-(b-1)/2;this.bando[a]=i,this.tipo[a]=s.tipo,this.comportamiento.push(ro[m[s.comportamiento]?s.comportamiento:"asalto"]),this.vida[a]=this.atributos[i][s.tipo].vida,this.x[a]=s.x+n*M*e+(t()-.5)*.5,this.y[a]=s.y+h*e+(t()-.5)*.5,this.puestoX[a]=this.x[a],this.puestoY[a]=this.y[a],f.forEach((d,x)=>{[this.puntosX[a*U+x],this.puntosY[a*U+x]]=this.accesible(a,this.x[a]+d.x-s.x,this.y[a]+d.y-s.y)}),f.length&&this.irAlPunto(a),this.batallon[a]=c,this.espera[a]=t()*qo(this.atributos[i][s.tipo].cadencia),this.activos.push(a)}let g=0;f.forEach((p,M)=>{let h=M?f[M-1]:s;g+=P(p.x-h.x,p.y-h.y)}),this.demoraRutas=Math.max(this.demoraRutas,2*g/this.atributos[i][s.tipo].velocidad),c++}}}accesible(o,t,r){let{terreno:e,cfg:a}=this,c=Math.min(a.ancho-1,Math.max(1,t)),i=Math.min(a.alto-1,Math.max(1,r));if(this.llano)return[c,i];let n=this.tipo[o],s=this.regiones[n]??=W(e,n),u=s[e.indice(this.x[o],this.y[o])];if(s[e.indice(c,i)]===u)return[c,i];let l=1/0,m=[this.x[o],this.y[o]];return s.forEach((f,b)=>{if(f!==u)return;let y=(b%e.columnas+.5)*E,g=(Math.floor(b/e.columnas)+.5)*E,p=P(y-c,g-i);p<l&&(l=p,m=[y,g])}),m}enRuta(o){return this.tramo[o]<this.rutas[this.batallon[o]].length}marcha(o){return this.enRuta(o)&&this.rutas[this.batallon[o]][this.tramo[o]].modo==="marchar"}irAlPunto(o){let t=o*U+this.tramo[o];this.puestoX[o]=this.puntosX[t],this.puestoY[o]=this.puntosY[t],this.masCerca[o]=1/0,this.pasoMasCerca[o]=this.paso}revisarRuta(o){let{x:t,y:r,puestoX:e,puestoY:a,masCerca:c,pasoMasCerca:i}=this,n=this.rutas[this.batallon[o]],s=P(e[o]-t[o],a[o]-r[o]);s<c[o]-.3&&(c[o]=s,i[o]=this.paso);let u=this.tramo[o]===n.length-1,l=u&&this.comportamiento[o].zona!==void 0?vo:ne,m=s<l&&(this.llano||this.terreno.pasable(t[o],r[o],e[o],a[o],this.tipo[o])),f=s<ie&&(this.paso-i[o])*C>=se;!m&&!f||(this.tramo[o]++,this.objetivo[o]=-1,u||this.irAlPunto(o))}avanzar(){this.resultado===null&&(this.dx.fill(0),this.dy.fill(0),this.herida.fill(0),this.cura.fill(0),this.robos=[],this.disparos=[],this.ordenar(),this.buscarObjetivos(),this.moverYAtacar(),this.separar(),this.aplicar(),this.paso++)}ordenar(){let{activos:o,y:t}=this;if(!this.llano)for(let r of o)this.nivel[r]=this.terreno.altura(this.x[r],t[r]);for(let r=1;r<o.length;r++){let e=o[r],a=r-1;for(;a>=0&&t[o[a]]>t[e];)o[a+1]=o[a--];o[a+1]=e}}buscarObjetivos(){let{activos:o,objetivo:t,vida:r,bando:e,tipo:a,x:c,y:i,nivel:n}=this,s=o.length;for(let u=0;u<s;u++){let l=o[u];if(this.enRuta(l)&&this.revisarRuta(l),this.marcha(l))continue;let m=t[l];if(m>=0&&r[m]>0&&(this.paso+l)%Wo!==0)continue;let b=this.enRuta(l)?ro.asalto:this.comportamiento[l],y=this.atributos[e[l]][a[l]].alcance<=K,g=-1,p=1/0;for(let M of[-1,1])for(let h=u+M;h>=0&&h<s;h+=M){let d=o[h],x=i[d]-i[l];if(x*x>=p)break;if(e[d]===e[l])continue;let v=c[d]-c[l],R=b.recargo(a[d]),T=(v*v+x*x)*R*R;y&&Math.abs(n[l]-n[d])>go&&(T*=16),T<p&&(p=T,g=d)}t[l]=g,g>=0&&!this.llano&&!y&&!this.aTiro(l,g)&&(t[l]=this.otroATiro(u,g))}}aTiro(o,t){let{x:r,y:e,nivel:a,tipo:c}=this,i=P(r[t]-r[o],e[t]-e[o]);return i>so(this.atributos[this.bando[o]][c[o]].alcance,a[o],a[t])?!1:c[o]!==1||i<=oo||this.terreno.tiroLibre(r[o],e[o],r[t],e[t])}otroATiro(o,t){let{activos:r,bando:e,tipo:a,x:c,y:i}=this,n=r[o],{recargo:s}=this.enRuta(n)?ro.asalto:this.comportamiento[n],u=s(a[t]),l=so(this.atributos[e[n]][a[n]].alcance,H,0),m=[];for(let f of[-1,1])for(let b=o+f;b>=0&&b<r.length;b+=f){let y=r[b];if(Math.abs(i[y]-i[n])>l)break;if(e[y]===e[n]||y===t||s(a[y])>u)continue;let g=P(c[y]-c[n],i[y]-i[n]);g<=l&&m.push([g*s(a[y]),y])}return m.sort((f,b)=>f[0]-b[0]||f[1]-b[1]),m.find(([,f])=>this.aTiro(n,f))?.[1]??t}moverYAtacar(){let{activos:o,objetivo:t,x:r,y:e,espera:a,dx:c,dy:i,golpes:n,tipo:s,bando:u,corrido:l,puestoX:m,puestoY:f,nivel:b,atributos:y}=this,{estorbo:g}=this.cfg,p=!1,M=!1;this.firmeLuego.fill(0);for(let h=0;h<o.length;h++){let d=o[h],{velocidad:x,alcance:v,danio:R,cadencia:T,embestida:I,dominio:j}=y[u[d]][s[d]];a[d]>0&&(a[d]-=1);let G=this.llano?1:this.terreno.velocidad(r[d],e[d],s[d],j),Eo=this.enRuta(d);if(this.marcha(d)){this.volver(h,x*G*C,G)&&(p=!0);continue}let O=t[d];if(O<0)continue;let fo=r[O]-r[d],ho=e[O]-e[d],D=Math.sqrt(fo*fo+ho*ho),bo=v>K,yo=bo?so(v,b[d],b[O]):v,Ro=!this.llano&&D<=yo&&(bo?s[d]===1&&D>oo&&!this.terreno.tiroLibre(r[d],e[d],r[O],e[O]):!this.terreno.sinPared(this.terreno.indice(r[d],e[d]),this.terreno.indice(r[O],e[O]),go));if(D>yo||Ro){if(Eo&&(D>ce||!this.llano&&!this.terreno.pasable(r[d],e[d],r[O],e[O],s[d]))){this.volver(h,x*G*C,G)&&(p=!0);continue}let V=Eo||this.sinGuardias||this.provocado[this.batallon[d]]>this.paso?void 0:this.comportamiento[d].zona;if(V!==void 0&&P(r[O]-m[d],e[O]-f[d])>V){this.volver(h,x*G*C,G)&&(p=!0);continue}let eo=fo/D,to=ho/D;if(!this.llano&&V===void 0&&!this.recto(d,O,D)){let $=this.flujo(d),Y=this.terreno.indice(r[d],e[d]);if($.dx[Y]!==0||$.dy[Y]!==0)[eo,to]=[$.dx[Y],$.dy[Y]];else if(!bo&&$.costo[Y]===1/0)continue}p=!0;let Io=G*this.cuesta(d,eo,to),Oo=this.tapado(h,eo,to),Ao=Math.min(x*Io*(Oo?g:1)*C,D-(Ro?0:yo)+.15);l[d]=Oo||Io<1?0:l[d]+Ao,c[d]+=eo*Ao,i[d]+=to*Ao;continue}if(p=!0,a[d]<=0){if(this.herir(d,O,I!==void 0&&l[d]>=Ko?I:R),n[d]++,M=!0,this.provocado[this.batallon[d]]>this.paso&&(this.provocado[this.batallon[d]]=this.paso+Bo/C),v>K){this.disparos.push([d,O]);let V=this.comportamiento[O].zona;!this.enRuta(O)&&V!==void 0&&P(r[d]-m[O],e[d]-f[O])>V&&(this.provocado[this.batallon[O]]=this.paso+Bo/C)}a[d]+=qo(T),l[d]=0}}this.quietud=p?0:this.quietud+1,this.sinGolpes=M?0:this.sinGolpes+1,(this.quietud*C>=oe||this.sinGolpes*C>=me*this.calma+this.demoraRutas)&&(this.sinGuardias=!0),(this.quietud*C>=ee||this.sinGolpes*C>=te*this.calma+this.demoraRutas||this.tiempo>=re)&&(this.resultado="empate"),[this.firme,this.firmeLuego]=[this.firmeLuego,this.firme]}recto(o,t,r){let{x:e,y:a,terreno:c}=this,i=this.tipo[o];return r>oo?c.caminoLibre(e[o],a[o],e[t],a[t],i,this.atributos[this.bando[o]][i].dominio):c.pasable(e[o],a[o],e[t],a[t],i)}cuesta(o,t,r){if(this.llano)return 1;let e=this.terreno.altura(this.x[o]+t*E,this.y[o]+r*E);return co(e-this.nivel[o])}flujo(o){let{activos:t,bando:r,tipo:e,x:a,y:c}=this,i=this.comportamiento[o],n=`${r[o]}-${e[o]}-${i.nombre}`,s=this.flujos.get(n);if(s&&this.paso-s.paso<le)return s;let u=new Map;for(let m of t){if(r[m]===r[o])continue;let f=this.terreno.indice(a[m],c[m]),b=(i.recargo(e[m])-1)*ue;u.set(f,Math.min(b,u.get(f)??1/0))}let l={...k(this.terreno,e[o],u,this.atributos[r[o]][e[o]].dominio),paso:this.paso};return this.flujos.set(n,l),l}volver(o,t,r){let{puestoX:e,puestoY:a,x:c,y:i,terreno:n}=this,s=this.activos[o],u=e[s]-c[s],l=a[s]-i[s],m=P(u,l),f=this.enRuta(s);if(f||(this.corrido[s]=0,m<vo&&(this.firmeLuego[s]=1)),m<.1)return!1;let b=u/m,y=l/m,g=this.tipo[s];if(!(this.llano||(m>oo?n.caminoLibre(c[s],i[s],e[s],a[s],g,this.atributos[this.bando[s]][g].dominio):n.pasable(c[s],i[s],e[s],a[s],g)))){let x=this.caminoAlPuesto(s),v=n.indice(c[s],i[s]);if(x.dx[v]!==0||x.dy[v]!==0)[b,y]=[x.dx[v],x.dy[v]];else if(x.costo[v]===1/0)return!1}let M=this.cuesta(s,b,y);t*=M;let h=m>oo&&this.tapado(o,b,y),d=Math.min(h?t*this.cfg.estorbo:t,m);return f&&(this.corrido[s]=h||r*M<1?0:this.corrido[s]+d),this.dx[s]+=b*d,this.dy[s]+=y*d,m>=vo}caminoAlPuesto(o){let t=this.batallon[o],r=this.rutas[t].length,e=Math.min(this.tramo[o],r-1),a=t*U+Math.max(0,e),c=this.marchas.get(a);if(!c){let i=new Map;for(let n=0;n<this.total;n++){if(this.batallon[n]!==t)continue;let[s,u]=r?[this.puntosX[n*U+e],this.puntosY[n*U+e]]:[this.puestoX[n],this.puestoY[n]];i.set(this.terreno.indice(s,u),0)}c=k(this.terreno,this.tipo[o],i,this.atributos[this.bando[o]][this.tipo[o]].dominio),this.marchas.set(a,c)}return c}herir(o,t,r){let{activos:e,bando:a,x:c,y:i}=this,{radio:n}=this.atributos[a[o]][this.tipo[o]];if(!n)return this.golpear(o,t,r);for(let s of e)a[s]===a[t]&&P(c[s]-c[t],i[s]-i[t])<=n&&this.golpear(o,s,r)}golpear(o,t,r){let{bando:e,tipo:a,herida:c,atributos:i}=this,n=i[e[o]][a[o]],s=i[e[t]][a[t]],u=r/s.defensa;c[t]+=u,n.vampirismo>0&&this.robos.push([o,t,u]),n.alcance<=K&&(c[o]+=u*s.espinas)}tapado(o,t,r){let{activos:e,x:a,y:c,bando:i}=this,n=e[o],s=this.cfg.separacion*1.25;for(let u of[-1,1])for(let l=o+u;l>=0&&l<e.length;l+=u){let m=e[l],f=c[m]-c[n];if(Math.abs(f)>=s)break;if(i[m]!==i[n]||this.firme[m])continue;let b=a[m]-a[n],y=b*b+f*f;if(y>0&&y<s*s&&b*t+f*r>.7*Math.sqrt(y))return!0}return!1}separar(){let{activos:o,x:t,y:r,dx:e,dy:a,bando:c,firme:i}=this,n=this.cfg.separacion,s=n*n;for(let u=0;u<o.length;u++){let l=o[u];for(let m=u+1;m<o.length;m++){let f=o[m],b=r[f]-r[l];if(b>=n)break;if(i[l]!==i[f]&&c[l]===c[f])continue;let y=t[f]-t[l],g=y*y+b*b;if(g>=s||g===0)continue;let p=Math.sqrt(g),M=(n-p)/p*.25;e[l]-=y*M,a[l]-=b*M,e[f]+=y*M,a[f]+=b*M}}}repartirRobos(){let{vida:o,herida:t,cura:r,bando:e,tipo:a,atributos:c}=this;for(let[i,n,s]of this.robos){let u=s*Math.min(1,o[n]/t[n]);r[i]+=u*c[e[i]][a[i]].vampirismo}}aplicar(){this.repartirRobos();let{activos:o,x:t,y:r,dx:e,dy:a,vida:c,herida:i,cura:n,ultimaHerida:s,bando:u,vivos:l}=this,{ancho:m,alto:f}=this.cfg,b=!1;for(let p of o){let M=Math.min(m,Math.max(0,t[p]+e[p])),h=Math.min(f,Math.max(0,r[p]+a[p]));if(!this.llano){let v=this.terreno,R=v.indice(t[p],r[p]),T=(I,j)=>v.comunica(R,v.indice(I,j),this.tipo[p]);T(M,h)||(T(M,r[p])?h=r[p]:T(t[p],h)?M=t[p]:[M,h]=[t[p],r[p]])}t[p]=M,r[p]=h;let{vida:d,regeneracion:x}=this.atributos[u[p]][this.tipo[p]];i[p]>0&&(s[p]=this.paso),x<0?i[p]-=x*C:x>0&&(this.paso-s[p])*C>=ae&&(n[p]+=x*C),c[p]-=i[p],c[p]<Ho&&(c[p]=0),c[p]>0&&n[p]>0&&(c[p]=Math.min(d,c[p]+n[p])),c[p]<=0&&(l[u[p]]--,b=!0)}if(!b)return;this.activos=o.filter(p=>c[p]>0);let[y,g]=l;y===0&&g===0?this.resultado="empate":g===0?this.resultado=F:y===0&&(this.resultado=w)}};var mo=[16,22,15,42];function Mo(A,o,t){return o.map(([r,e,a])=>({tipo:r,soldados:t.soldadosPorBloque[r],comportamiento:Co[r],x:A===F?e:t.ancho-e,y:a}))}var[Do,de,_o,ko]=N.atributos,fe={...N,soldadosPorBloque:[32,17,15,10],filasPorBloque:[9,9,5,4],espaciado:N.espaciado*2,separacion:N.separacion*2,atributos:[{...Do,alcance:Do.alcance*2},de,{..._o,alcance:_o.alcance*2},{...ko,radio:ko.radio*2}]},he=75,po=(A,o={})=>Mo(w,A,N).map(t=>({...t,...o[t.tipo]})),Go=[po([[0,43.6,42.4],[0,43.6,69.6],[1,26.8,42.4],[3,30,69.6]]),po([[0,43.6,56],[3,30,56],[2,44,14],[2,44,98]]),po([[0,43.6,28.8],[0,43.6,83.2],[1,26.8,28.8],[1,26.8,56],[1,26.8,83.2]]),po([[0,43.6,28.8],[0,43.6,56],[0,43.6,83.2],[1,26.8,56],[2,44,98]],{2:{ruta:[{x:90,y:104,modo:"marchar"},{x:30,y:90,modo:"marchar"}]}})];function zo(A,o,t,r,e=fe,a=he){let c=u=>u.map(l=>({...l,soldados:e.soldadosPorBloque[l.tipo]})),i=new uo([c(A),c(o)],e,J("simulacro","combate"),t,[r,Q]);for(;i.resultado===null&&i.tiempo<a;)i.avanzar();let n=[0,0],s=[0,0];for(let u=0;u<i.total;u++){let l=i.tipo[u],m=mo[l]/e.soldadosPorBloque[l],f=i.bando[u];n[f]+=m,s[f]+=m*Math.max(0,i.vida[u])/i.atributos[f][l].vida}return s[F]/n[F]-s[w]/n[w]}var Ct=[...Q,{atributo:"espionaje",valor:4}];var Qo=({terreno:A,mejoras:o},{azules:t,rival:r})=>zo(t,Go[r],A,o);var To;self.onmessage=({data:A})=>{let{tanda:o,casillas:t,alturas:r,mejoras:e,prueba:a}=A;To?.tanda!==o&&(To={tanda:o,terreno:new _(N.ancho,N.alto,t,r)}),self.postMessage(Qo({terreno:To.terreno,mejoras:e},a))};})();\n'], { type: "text/javascript" }));
+    obreros = Array.from({ length: Math.min(8, Math.max(1, (navigator.hardwareConcurrency || 2) - 1)) }, () => {
+      const w = new Worker(url);
+      w.onmessage = ({ data }) => {
+        encurso.get(w).listo(data);
+        encurso.delete(w);
+        libres.push(w);
+        repartir();
+      };
+      w.onerror = (e) => {
+        e.preventDefault();
+        despedir();
+      };
+      return w;
+    });
+  } catch {
+    obreros = [];
+  }
+  libres = [...obreros];
+  return obreros;
+}
+function despedir() {
+  for (const w of obreros ?? []) w.terminate();
+  obreros = libres = [];
+  cola = [...encurso.values(), ...cola];
+  encurso.clear();
+  repartir();
+}
+var enPagina = false;
+function repartir() {
+  if (hayObreros()) {
+    while (libres.length && cola.length) {
+      const w = libres.pop();
+      const p = cola.shift();
+      encurso.set(w, p);
+      w.postMessage(p.encargo);
+    }
+    return;
+  }
+  if (enPagina || !cola.length) return;
+  enPagina = true;
+  setTimeout(() => {
+    const { tanda, encargo, listo } = cola.shift();
+    enPagina = false;
+    listo(jugarPrueba(tanda, encargo.prueba));
+    repartir();
+  });
+}
+async function repartirPruebas(proceso) {
+  contratar();
+  let paso = proceso.next();
+  while (!paso.done) {
+    const tanda = paso.value;
+    const { terreno: { casillas, alturas }, mejoras } = tanda;
+    const numero = tandas++;
+    const puntos = tanda.pruebas.map((prueba) => new Promise((listo) => {
+      cola.push({ encargo: { tanda: numero, casillas, alturas, mejoras, prueba }, tanda, listo });
+    }));
+    repartir();
+    paso = proceso.next(await Promise.all(puntos));
+  }
+  return paso.value;
 }
 
 // src/espionaje.ts
@@ -3310,6 +3677,8 @@ var semillaEncuentro = "";
 var planIA = "";
 var conocida = false;
 var mirada = false;
+var conLectura = false;
+var leido = null;
 var efectivo = () => espionajeEfectivo(efectos[ROJO], efectos[AZUL]);
 var ramaEspionaje = () => creativo ? "creativo" : semillaEncuentro;
 var seEspia = () => desplegando && (creativo ? mirada : !conocida);
@@ -3343,11 +3712,11 @@ function recuperar() {
     return null;
   }
 }
-function leerDespliegue(leido) {
+function leerDespliegue(leido2) {
   try {
     const d = [[], []];
     for (const bando of [AZUL, ROJO]) {
-      for (const { tipo, x, y, comportamiento, ruta, puesto } of leido[bando]) {
+      for (const { tipo, x, y, comportamiento, ruta, puesto } of leido2[bando]) {
         if (!TIPOS.includes(tipo) || !Number.isFinite(x) || !Number.isFinite(y)) return null;
         const b = batallon(tipo);
         if (Object.hasOwn(COMPORTAMIENTOS, comportamiento ?? "")) b.comportamiento = comportamiento;
@@ -3430,7 +3799,7 @@ function guardarTerreno() {
 function guardar() {
   try {
     if (!creativo) {
-      localStorage.setItem(GUARDADO_ENCUENTRO, JSON.stringify({ semilla: semillaEncuentro, rojos: despliegue[ROJO], conocida }));
+      localStorage.setItem(GUARDADO_ENCUENTRO, JSON.stringify({ semilla: semillaEncuentro, rojos: despliegue[ROJO], conocida, azules: despliegue[AZUL], plan: planIA, pedido, ia: VERSION_IA }));
       return;
     }
     localStorage.setItem(GUARDADO, JSON.stringify(despliegue));
@@ -3438,8 +3807,26 @@ function guardar() {
   } catch {
   }
 }
-function abrirEncuentro(semilla, rojos = [], yaPeleada = false) {
-  const encuentro = generarEncuentro(semilla);
+async function pensando(tarea) {
+  const demora = setTimeout(() => $("espera").hidden = false, 120);
+  const pagina = document.querySelector("main");
+  pagina.inert = true;
+  try {
+    return await tarea;
+  } finally {
+    clearTimeout(demora);
+    $("espera").hidden = true;
+    pagina.inert = false;
+  }
+}
+var proximo = null;
+function adelantar() {
+  if (proximo) return;
+  let semilla = semillaNueva();
+  if (semilla === semillaEncuentro) semilla = String((Number(semilla) + 1) % 1e6);
+  proximo = { semilla, encuentro: repartirPruebas(prepararEncuentro(semilla)) };
+}
+function abrirEncuentro(semilla, encuentro, rojos = [], yaPeleada = false) {
   semillaEncuentro = semilla;
   conocida = yaPeleada;
   planIA = encuentro.plan;
@@ -3450,6 +3837,7 @@ function abrirEncuentro(semilla, rojos = [], yaPeleada = false) {
   ajustarOrdenes();
   guardar();
   desplegar();
+  if (hayObreros()) adelantar();
 }
 function mostrarInforme() {
   if (creativo && !mirada) return;
@@ -3458,7 +3846,7 @@ function mostrarInforme() {
   if ($("lugar").textContent !== pedido.zona) $("paisaje").replaceChildren(panorama(pedido.zona));
   $("lugar").textContent = pedido.zona;
   $("semilla-encuentro").textContent = `Semilla ${pedido.semilla}`;
-  $("plan").textContent = creativo ? "—" : nivel >= 1 ? planIA : "Sin identificar";
+  $("plan").textContent = creativo ? "—" : nivel >= 4 ? planIA : "Sin identificar";
   $("gasto-ia").textContent = conocido?.some((v) => !v.tipo) ? "" : `${PRESUPUESTO - disponible(despliegue[AZUL], costos())} / ${PRESUPUESTO} PR usados`;
   const fila = (icono, nombre, cantidad) => {
     const div = document.createElement("div");
@@ -3484,11 +3872,12 @@ function mostrarInforme() {
   const texto = conocido ? describir(nivel) : "ya peleaste contra esta formación";
   $("sabido").textContent = `${texto[0].toUpperCase()}${texto.slice(1)}. Efectos: ${[...lista, ...nivel < 0 ? ["?"] : []].join(", ") || "ninguno"}.`;
 }
-function retomarEncuentro() {
+async function retomarEncuentro() {
   try {
     const datos = JSON.parse(localStorage.getItem(GUARDADO_ENCUENTRO) ?? "null");
     if (typeof datos?.semilla === "string" && /^\d{1,6}$/.test(datos.semilla)) {
-      const d = leerDespliegue([[], datos.rojos]);
+      const p = datos.ia === VERSION_IA ? leerPedido(datos.pedido) : null;
+      const d = leerDespliegue([p ? datos.azules : [], datos.rojos]);
       if (d) {
         const rojos = [];
         for (const b of d[ROJO]) {
@@ -3497,14 +3886,15 @@ function retomarEncuentro() {
         if (rojos.length < d[ROJO].length) {
           localStorage.setItem(`${GUARDADO_ENCUENTRO}-anterior`, JSON.stringify(datos));
         }
-        abrirEncuentro(datos.semilla, rojos, datos.conocida === true);
+        const encuentro = p && d[AZUL].length ? { pedido: p, terreno: generar(CONFIG.ancho, CONFIG.alto, p), azules: d[AZUL], plan: String(datos.plan) } : null;
+        abrirEncuentro(datos.semilla, encuentro ?? await repartirPruebas(prepararEncuentro(datos.semilla)), rojos, encuentro !== null && datos.conocida === true);
         if (rojos.length < d[ROJO].length) $("estado").textContent = "Se ajustó tu formación guardada al nuevo presupuesto de PR.";
         return;
       }
     }
   } catch {
   }
-  abrirEncuentro("418404", formar(ROJO, [[0, 41, 33], [0, 41, 76], [1, 24, 53], [3, 10, 54]], CONFIG));
+  abrirEncuentro("418404", await repartirPruebas(prepararEncuentro("418404")), formar(ROJO, [[0, 41, 33], [0, 41, 76], [1, 24, 53], [3, 10, 54]], CONFIG));
 }
 function preparar(azar) {
   repintar = true;
@@ -3635,7 +4025,7 @@ function actualizar() {
   espejo.disabled = despliegue.every((bs) => bs.length === 0);
   espejo.title = despliegue[AZUL].length ? "Enfrentar a los azules contra su reflejo" : "Enfrentar a los rojos contra su reflejo";
   $("creativo").hidden = !creativo;
-  $("modos").hidden = $("mirada").hidden = !desplegando;
+  $("modos").hidden = $("mirada").hidden = $("lectura").hidden = $("desplegar-ia").hidden = !desplegando;
   $("editor").hidden = $("panel-efectos").hidden = !desplegando;
   pausa.hidden = $("repetir").hidden = desplegando;
   pausa.disabled = terminada;
@@ -3684,6 +4074,10 @@ function cuadro(ahora) {
   dibujo.pintar(batalla, batalla.resultado === null ? acumulado / DT : 1, desplegando && modo === "terreno");
   if (desplegando && modo === "terreno") dibujo.pintarGrilla(terreno, CONFIG, pincel);
   if (desplegando) dibujo.pintarMarcas(terreno, CONFIG);
+  if (desplegando && creativo && conLectura) {
+    if (leido?.terreno !== terreno || leido.version !== terreno.version) leido = { terreno, version: terreno.version, lectura: leerMapa(terreno) };
+    dibujo.pintarLectura(leido.lectura);
+  }
   if (desplegando) dibujo.pintarDespliegue(despliegue, CONFIG, (trazando ?? punto ?? agarre ?? elegido)?.bloque ?? null, vistos());
 }
 function enPantalla(e) {
@@ -3931,8 +4325,8 @@ campo.addEventListener("pointerdown", (e) => {
       const [bx, by] = proyectar(terreno, bloque.x, bloque.y);
       const distancia = Math.hypot(bx - u, by - v);
       const icono = distancia <= Math.min(mx * 0.85, 16 * CONFIG.ancho / campo.clientWidth);
-      const dentro = Math.abs(bloque.x - x) <= mx && Math.abs(bloque.y - y) <= my;
-      const prioridad = icono ? distancia : dentro ? 100 + distancia : Infinity;
+      const dentro2 = Math.abs(bloque.x - x) <= mx && Math.abs(bloque.y - y) <= my;
+      const prioridad = icono ? distancia : dentro2 ? 100 + distancia : Infinity;
       if (prioridad < mejor) {
         mejor = prioridad;
         agarre = { bando, bloque, ox: bloque.x - x, oy: bloque.y - y, puntero: e.pointerId, desde: [e.clientX, e.clientY] };
@@ -4332,10 +4726,26 @@ $("mirada").addEventListener("click", () => {
   desplegar();
   mostrarEfectos();
 });
-$("generar").addEventListener("click", () => {
+$("lectura").addEventListener("click", () => {
+  conLectura = !conLectura;
+  $("lectura").setAttribute("aria-pressed", String(conLectura));
+});
+$("desplegar-ia").addEventListener("click", async () => {
+  terminarRuta(false);
+  cerrarMenu();
+  const plan = await pensando(repartirPruebas(planear(terreno, semillaNueva(), efectos[AZUL])));
+  if (plan) despliegue = [plan.azules, despliegue[ROJO]];
+  guardar();
+  desplegar();
+  $("estado").textContent = plan ? `La IA eligió: ${plan.nombre}.` : "La IA no encontró cómo llegar al sector rojo en este mapa.";
+});
+$("generar").addEventListener("click", async () => {
   if (agarre || punto || trazando) return;
-  const nueva = semillaNueva();
-  abrirEncuentro(nueva === semillaEncuentro ? String((Number(nueva) + 1) % 1e6) : nueva);
+  adelantar();
+  const { semilla, encuentro } = proximo;
+  const listo = await pensando(encuentro);
+  proximo = null;
+  abrirEncuentro(semilla, listo);
 });
 espejo.addEventListener("click", () => {
   const lado = despliegue[AZUL].length ? AZUL : ROJO;
@@ -4413,11 +4823,10 @@ for (const b of velocidades) {
   });
 }
 mostrarPrecios();
-retomarEncuentro();
-requestAnimationFrame((t) => {
+pensando(retomarEncuentro()).then(() => requestAnimationFrame((t) => {
   ultimo = t;
   cuadro(t);
-});
+}));
 
 </script>
 </body>

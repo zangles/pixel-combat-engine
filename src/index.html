@@ -111,7 +111,7 @@ button:focus-visible{outline:3px solid #ffc44d;outline-offset:2px}
 <div id="luna" class="casa"></div>
 </header>
 <div id="arena">
-<div id="marco"><canvas id="campo" role="img" aria-label="Campo de batalla visto desde arriba"></canvas><span id="cota" hidden></span></div>
+<div id="marco"><canvas id="campo" role="img" aria-label="Campo de batalla visto desde arriba"></canvas><span id="cota" hidden></span><p id="espera" role="status" hidden>La IA está estudiando el terreno…</p></div>
 <div id="paleta">
 <section id="informe" aria-label="Encuentro">
 <div id="paisaje"></div>
@@ -120,7 +120,7 @@ button:focus-visible{outline:3px solid #ffc44d;outline-offset:2px}
 <div id="espionaje"><small>Espionaje</small><b id="niveles-espionaje"></b><small id="sabido"></small></div>
 <div id="fuerzas"></div>
 </section>
-<section class="paleta" id="tropas-azul" aria-label="Tropas azules"><h2>Reclutamiento</h2><strong class="azul" id="pr-azul"></strong></section>
+<section class="paleta" id="tropas-azul" aria-label="Tropas azules" hidden><h2>Reclutamiento</h2><strong class="azul" id="pr-azul"></strong></section>
 <section class="paleta" id="tropas-rojo" aria-label="Tropas rojas"><h2>Reclutamiento</h2><strong class="rojo" id="pr-rojo"></strong></section>
 </div>
 <div id="partes" hidden>
@@ -144,7 +144,7 @@ button:focus-visible{outline:3px solid #ffc44d;outline-offset:2px}
 <p id="trazado-ayuda" role="status"></p>
 <button id="trazado-cancelar">Cancelar</button><button id="trazado-deshacer">Deshacer</button><button id="trazado-listo">Listo</button>
 </div>
-<div id="formacion"><button id="parejo">Frente parejo</button><button id="vaciar">Vaciar</button></div>
+<div id="formacion"><button id="parejo" hidden>Frente parejo</button><button id="vaciar">Vaciar</button></div>
 </div>
 <p id="estado" role="status"></p>
 <div id="creativo" hidden>
@@ -154,6 +154,8 @@ button:focus-visible{outline:3px solid #ffc44d;outline-offset:2px}
 <button data-modo="tropas" aria-pressed="true">Mover tropas</button><button data-modo="terreno" aria-pressed="false">Pintar terreno</button>
 </div>
 <button id="mirada" aria-pressed="false">Ver lo que saben los rojos</button>
+<button id="lectura" aria-pressed="false">Ver cómo lee el mapa la IA</button>
+<button id="desplegar-ia">Que la IA despliegue a los azules</button>
 <div class="fila" id="combate"><label for="codigo">Combate</label><input id="codigo" placeholder="Pegá un código o número" autocomplete="off" spellcheck="false"><button id="copiar">Copiar</button><button id="cargar">Repetir este</button></div>
 </div>
 <section id="editor" aria-label="Terreno">

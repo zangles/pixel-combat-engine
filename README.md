@@ -55,6 +55,28 @@ Lo que no está habilitado no aparece en el menú, y el motor lo reemplaza por A
 
 La orden vive en `Bloque.ruta` (`src/motor.ts`). Reemplaza a Tomar posición y a la bandera de Guardia. Los despliegues y códigos anteriores se convierten al cargarlos.
 
+## Cómo decide la IA
+
+1. **Lee el mapa** (`src/lectura.ts`): pasos obligados, alturas que dominan lo que tienen adelante y flancos por donde puede pasar la caballería.
+2. **Propone planes** (`src/jugadas.ts` y las formaciones de `src/encuentro.ts`) solo con las órdenes que tiene desbloqueadas.
+3. **Los prueba en miniatura** (`src/simulacro.ts`), con un soldado de cada cuatro, contra cuatro ejércitos típicos. Nunca ve el del jugador.
+4. **Elige** entre los que quedan casi empatados arriba. La semilla decide cuál, así que un encuentro se repite igual.
+
+| Jugada | Necesita en el mapa | Órdenes |
+| --- | --- | --- |
+| Golpe a la retaguardia | Un flanco | 1 punto |
+| Pinza de caballería | Los dos flancos | 1 punto |
+| Yunque y martillo | Un flanco | 1 punto y Guardia |
+| Cerrar el paso | Un paso obligado | 1 punto y Guardia |
+| Avance en dos columnas | Dos pasos | 1 punto |
+| Tomar la altura | Una altura | Guardia, y 1 punto si está lejos |
+
+Con más órdenes, cada jugada mejora: con dos puntos la caballería da la vuelta completa, con Marcha no se detiene a pelear y con Cacería busca tiradores. Lo que tiene la IA está en `MEJORAS_IA`, en `src/encuentro.ts`. Si cambia su forma de elegir, hay que subir `VERSION_IA`.
+
+Las pruebas corren en Workers (`src/cuadrilla.ts` y `src/obrero.ts`), empaquetados dentro del mismo archivo. Si el navegador no los permite, corren en la página. Mientras se juega se prepara el próximo encuentro.
+
+En modo creativo, **Ver cómo lee el mapa la IA** marca lo que encontró y **Que la IA despliegue a los azules** la hace jugar en ese mapa con las órdenes que tengan los azules.
+
 ## Espionaje
 
 Antes de empezar, cada bando ve del rival según su nivel de `espionaje` (0 a 4) y el del otro: `propio − rival / 2`. Está en `src/espionaje.ts` y solo decide qué se muestra: el motor no lo usa.
@@ -98,6 +120,7 @@ Después de pelear un encuentro, su formación queda revelada. Los niveles del m
     npm run precision  # golpes para matar y ritmo de ataque contra la cuenta exacta
     npm run objetivos  # elección de objetivo y robo de vida, en situaciones armadas
     npm run espionaje  # qué se conoce del rival en cada nivel
+    npm run ia         # lectura del mapa y planes según las órdenes desbloqueadas
     npm run check      # tipos
 
 Requiere Node 22.18 o superior.

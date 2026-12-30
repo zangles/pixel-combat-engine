@@ -175,3 +175,6 @@ button:active:not(:disabled){transform:translateY(1px)}
 #espionaje b{display:block;font-size:calc(1.15*var(--u));color:var(--oro);margin:.15em 0}
 #fuerzas .incognita{width:calc(2.1*var(--u));text-align:center;color:var(--oro);font-weight:700}
 @media(max-width:800px){#espionaje b,#informe #espionaje small{font-size:12px}#fuerzas .incognita{width:20px}}
+
+#espera{position:absolute;inset:0;margin:auto;width:max-content;height:max-content;max-width:90%;z-index:3;padding:.7em 1.3em;border:1px solid var(--oro);border-radius:6px;background:#061522f2;color:var(--marfil);font-size:18px;text-align:center}
+main[inert] #campo,main[inert] #paleta{opacity:.55}

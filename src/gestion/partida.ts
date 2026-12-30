@@ -12,12 +12,13 @@ export const VERDE = 2;
 export type Faccion = Bando | typeof VERDE;
 
 export interface Lugar {
-  duenio: Faccion;
+  /** null: esta limpio. Es de quien construya primero, sin pelear. */
+  duenio: Faccion | null;
   edificio: { tipo: IdEdificio; nivel: number } | null;
   /** Construccion o ampliacion. Mientras tanto rinde el nivel anterior. */
   obra: { tipo: IdEdificio; nivel: number; faltan: number } | null;
-  /** Fuerza de los goblins; 0 si ya no estan. */
-  goblins: number;
+  /** PR que lo defienden. Si aguanta un ataque quedan completos; si cae, se pierden enteros. */
+  guarnicion: number;
 }
 export interface Reino {
   oro: number;
@@ -50,7 +51,7 @@ export type Accion =
   | { tipo: "construir"; zona: IdZona; lugar: number; edificio: IdEdificio }
   | { tipo: "ampliar"; zona: IdZona; lugar: number }
   | { tipo: "demoler"; zona: IdZona; lugar: number }
-  /** Ataca en la zona donde esta. `destruir` solo tiene sentido si hay un edificio. */
+  /** Ataca en la zona donde esta. Al rival se le puede tomar el edificio, pagando su guarnicion, o destruirlo. */
   | { tipo: "atacar"; lugar: number; ejercito: Batallon[]; destruir?: boolean }
   /** Viajar y esperar cierran el turno. */
   | { tipo: "viajar"; zona: IdZona }
@@ -61,7 +62,7 @@ export type Accion =
 export type Evento =
   | { tipo: "turno"; turno: number; bando: Bando; oro: number; pr: number }
   | { tipo: "obra"; bando: Bando; zona: IdZona; lugar: number; edificio: IdEdificio; nivel: number }
-  | { tipo: "batalla"; bando: Bando; zona: IdZona; lugar: number; contra: Faccion; gasto: number; gana: boolean; segundos: number; destruye: boolean }
+  | { tipo: "batalla"; bando: Bando; zona: IdZona; lugar: number; contra: Faccion; defensa: number; gasto: number; gana: boolean; segundos: number; destruye: boolean }
   | { tipo: "cara"; bando: Bando };
 
 /** Lo que devuelve aplicar. Con error, el estado es el mismo que entro. */
@@ -70,18 +71,21 @@ export type Paso = { estado: Estado; eventos: Evento[]; error?: string };
 export function crearPartida(cfg: Config, semilla: string, primero: Bando): Paso {
   const reino = (): Reino => ({ ...cfg.inicio, zona: null, bendicion: null, nivelTropa: 1 });
   const zonas = Object.fromEntries(
-    ZONAS.map((z) => [z, cfg.goblins.campamentos[z].map((goblins): Lugar => ({ duenio: VERDE, edificio: null, obra: null, goblins }))]),
+    ZONAS.map((z) => [z, cfg.goblins[z].map((guarnicion): Lugar => ({ duenio: VERDE, edificio: null, obra: null, guarnicion }))]),
   ) as Estado["zonas"];
   const estado: Estado = { version: cfg.version, semilla, primero, activo: primero, turno: 1, fase: "turno", reinos: [reino(), reino()], zonas, batallas: 0 };
   // La primera cara no tiene bendicion.
   return { estado, eventos: [abrirTurno(estado, cfg)] };
 }
 
-/** De quien es la zona: de quien tenga la mayoria de los lugares. null si esta repartida. */
+/** De quien es la zona: de quien tenga la mayoria de los lugares. null si no la tiene nadie. */
 export function duenioDeZona(lugares: Lugar[]): Faccion | null {
   for (const f of [AZUL, ROJO, VERDE] as const) if (lugares.filter((l) => l.duenio === f).length > lugares.length / 2) return f;
   return null;
 }
+
+/** PR que defienden un edificio de ese nivel en ese lugar. */
+export const guarnicion = (cfg: Config, zona: IdZona, lugar: number, nivel: number): number => Math.ceil(cfg.goblins[zona][lugar] * cfg.guarnicion[nivel - 1]);
 
 /** Los edificios de un bando que rinden: entre copias del mismo tipo cuentan todas para producir y la mejor para el combate. */
 function edificiosDe(estado: Estado, bando: Bando) {
@@ -120,13 +124,11 @@ export function precio(estado: Estado, oro: number): number {
 export const precioObra = (estado: Estado, tipo: IdEdificio, nivel: number): number => precio(estado, EDIFICIOS[tipo].oro * nivel);
 
 /** La batalla que habria que pelear para quedarse con un lugar de la zona donde esta el personaje. */
-export function encargo(estado: Estado, cfg: Config, lugar: number, ejercito: Batallon[], destruir = false): Encargo {
+export function encargo(estado: Estado, cfg: Config, lugar: number, ejercito: Batallon[]): Encargo {
   const { activo } = estado;
   const zona = estado.reinos[activo].zona!;
   const l = estado.zonas[zona][lugar];
   const rival: Bando = activo === AZUL ? ROJO : AZUL;
-  // Destruir es un saqueo: la guarnicion no llega a juntarse y pelea con un nivel menos.
-  const nivel = Math.max(0, (l.edificio?.nivel ?? 0) - (destruir ? 1 : 0));
   return {
     zona,
     // El campo de cada lugar es siempre el mismo: se puede volver a estudiarlo.
@@ -134,8 +136,8 @@ export function encargo(estado: Estado, cfg: Config, lugar: number, ejercito: Ba
     semilla: `${estado.semilla}/batalla/${estado.batallas}`,
     atacante: { bando: activo, ejercito, nivelTropa: estado.reinos[activo].nivelTropa, mejoras: mejoras(estado, activo) },
     defensor: l.duenio === VERDE
-      ? { tropas: cfg.goblins.fuerzas[l.goblins - 1], nivelTropa: cfg.goblins.nivelTropa, mejoras: [{ atributo: "vida", valor: cfg.goblins.vida }] }
-      : { tropas: cfg.guarnicion[nivel], nivelTropa: estado.reinos[rival].nivelTropa, mejoras: mejoras(estado, rival) },
+      ? { pr: l.guarnicion, nivelTropa: 1, mejoras: [] }
+      : { pr: l.guarnicion, nivelTropa: estado.reinos[rival].nivelTropa, mejoras: [...mejoras(estado, rival), { atributo: "defensa", valor: cfg.defensa * Math.max(1, l.edificio?.nivel ?? 1) }] },
   };
 }
 
@@ -194,6 +196,14 @@ export function aplicar(previo: Estado, accion: Accion, cfg: Config, resolver: R
     reino.oro -= oro;
     return true;
   };
+  /** Cobra oro y PR juntos, o nada. Devuelve que falta. */
+  const costear = (oro: number, pr: number): string | null => {
+    if (reino.pr < pr) return "No alcanzan los PR para la guarnición";
+    if (!pagar(oro)) return "No alcanza el oro";
+    reino.pr -= pr;
+    return null;
+  };
+  const limpiar = (l: Lugar): void => void Object.assign(l, { duenio: null, edificio: null, obra: null, guarnicion: 0 });
   const listo = (eventos: Evento[] = []): Paso => ({ estado, eventos });
   const propio = (zona: IdZona, lugar: number): Lugar | null => {
     const l = estado.zonas[zona]?.[lugar];
@@ -218,14 +228,17 @@ export function aplicar(previo: Estado, accion: Accion, cfg: Config, resolver: R
       reino.nivelTropa++;
       return listo();
     case "construir": {
-      const l = propio(accion.zona, accion.lugar);
-      if (!l) return mal("Ese lugar no es tuyo");
+      const l = estado.zonas[accion.zona]?.[accion.lugar];
+      if (!l) return mal("Ese lugar no existe");
+      if (l.duenio !== null) return mal("Ese lugar no está limpio");
       if (!Object.hasOwn(EDIFICIOS, accion.edificio)) return mal("Ese edificio no existe");
-      if (l.edificio || l.obra) return mal("Ese lugar está ocupado");
+      // El primero de cada zona se levanta estando ahi; los demas se pueden ordenar de lejos.
+      if (reino.zona !== accion.zona && !estado.zonas[accion.zona].some((o) => o.duenio === estado.activo)) return mal("Para entrar en una zona hay que estar ahí");
       if (ocupada(accion.zona)) return mal("Ya hay una obra en esa zona");
       if (estado.zonas[accion.zona].some((o) => o.duenio === estado.activo && o.edificio?.tipo === accion.edificio)) return mal("Ya tenés uno igual en esa zona");
-      if (!pagar(precioObra(estado, accion.edificio, 1))) return mal("No alcanza el oro");
-      l.obra = { tipo: accion.edificio, nivel: 1, faltan: EDIFICIOS[accion.edificio].turnos };
+      const error = costear(precioObra(estado, accion.edificio, 1), guarnicion(cfg, accion.zona, accion.lugar, 1));
+      if (error) return mal(error);
+      Object.assign(l, { duenio: estado.activo, guarnicion: guarnicion(cfg, accion.zona, accion.lugar, 1), obra: { tipo: accion.edificio, nivel: 1, faltan: EDIFICIOS[accion.edificio].turnos } });
       return listo();
     }
     case "ampliar": {
@@ -234,7 +247,9 @@ export function aplicar(previo: Estado, accion: Accion, cfg: Config, resolver: R
       if (l.edificio.nivel >= cfg.nivelMaximoEdificio) return mal("Ya está en su nivel máximo");
       if (ocupada(accion.zona)) return mal("Ya hay una obra en esa zona");
       const { tipo, nivel } = l.edificio;
-      if (!pagar(precioObra(estado, tipo, nivel + 1))) return mal("No alcanza el oro");
+      const error = costear(precioObra(estado, tipo, nivel + 1), guarnicion(cfg, accion.zona, accion.lugar, nivel + 1) - l.guarnicion);
+      if (error) return mal(error);
+      l.guarnicion = guarnicion(cfg, accion.zona, accion.lugar, nivel + 1);
       l.obra = { tipo, nivel: nivel + 1, faltan: EDIFICIOS[tipo].turnos };
       return listo();
     }
@@ -242,36 +257,37 @@ export function aplicar(previo: Estado, accion: Accion, cfg: Config, resolver: R
       const l = propio(accion.zona, accion.lugar);
       if (!l?.edificio) return mal("Ahí no tenés un edificio");
       if (l.obra) return mal("No se puede demoler con una obra en curso");
-      l.edificio = null;
+      limpiar(l);
       return listo();
     }
     case "atacar": {
       if (!reino.zona) return mal("Primero hay que viajar a una zona");
       const l = estado.zonas[reino.zona][accion.lugar];
       if (!l) return mal("Ese lugar no existe");
+      if (l.duenio === null) return mal("Ese lugar ya está limpio");
       if (l.duenio === estado.activo) return mal("Ese lugar ya es tuyo");
-      if (accion.destruir && !l.edificio && !l.obra) return mal("Ahí no hay nada que destruir");
+      const tomar = l.duenio !== VERDE && !accion.destruir;
       if (!accion.ejercito.length || accion.ejercito.length > cfg.cupo) return mal(`Entran de 1 a ${cfg.cupo} batallones`);
       const gasto = costoEjercito(accion.ejercito, reino.nivelTropa);
       if (gasto > reino.pr) return mal("No alcanzan los PR");
-      const pedido = encargo(estado, cfg, accion.lugar, accion.ejercito, accion.destruir);
-      const resultado = resolver(pedido);
+      if (tomar && gasto + l.guarnicion > reino.pr) return mal("No alcanzan los PR para dejar una guarnición");
+      if (tomar && estado.zonas[reino.zona].some((o) => o.duenio === estado.activo && (o.edificio ?? o.obra)?.tipo === (l.edificio ?? l.obra)?.tipo)) return mal("Ya tenés uno igual en esa zona");
+      const resultado = resolver(encargo(estado, cfg, accion.lugar, accion.ejercito));
       if ("error" in resultado) return mal(resultado.error);
+      const evento: Evento = { tipo: "batalla", bando: estado.activo, zona: reino.zona, lugar: accion.lugar, contra: l.duenio, defensa: l.guarnicion, gasto, gana: resultado.gana, segundos: resultado.segundos, destruye: l.duenio !== VERDE && !tomar };
       // Lo que se manda se gasta entero, gane o pierda.
       reino.pr -= gasto;
       estado.batallas++;
-      const contra = l.duenio;
-      if (resultado.gana) {
-        if (accion.destruir) {
-          reino.oro += cfg.botin * Math.max(1, l.edificio?.nivel ?? 1);
-          l.edificio = l.obra = null;
-        }
+      if (resultado.gana && tomar) {
+        reino.pr -= l.guarnicion;
+        // Una sola obra por zona: si ya habia una propia, la capturada se abandona.
+        if (l.obra && l.edificio && ocupada(reino.zona)) l.obra = null;
         l.duenio = estado.activo;
-        l.goblins = 0;
-        // Al tomar, si ya hay una obra propia en la zona, la capturada se abandona.
-        if (l.obra && estado.zonas[reino.zona].some((o) => o !== l && o.duenio === estado.activo && o.obra)) l.obra = null;
+      } else if (resultado.gana) {
+        if (l.duenio !== VERDE) reino.oro += cfg.botin * Math.max(1, l.edificio?.nivel ?? 1);
+        limpiar(l);
       }
-      return listo([{ tipo: "batalla", bando: estado.activo, zona: reino.zona, lugar: accion.lugar, contra, gasto, gana: resultado.gana, segundos: resultado.segundos, destruye: accion.destruir === true }]);
+      return listo([evento]);
     }
     case "viajar":
       if (!ZONAS.includes(accion.zona)) return mal("Esa zona no existe");

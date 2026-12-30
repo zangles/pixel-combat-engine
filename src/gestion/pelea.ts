@@ -3,7 +3,7 @@ import { crearAzar } from "../azar.ts";
 import { lugar, medidas, sector } from "../despliegue.ts";
 import { generar } from "../generador.ts";
 import type { Modificador } from "../modificadores.ts";
-import { ARQUERO, AZUL, Batalla, CONFIG, MAGO, ROJO, type Bando, type Bloque, type Despliegue, type Tipo } from "../motor.ts";
+import { ARQUERO as A, AZUL, Batalla, CABALLERIA as C, CONFIG, INFANTERIA as I, MAGO as M, ROJO, type Bando, type Bloque, type Despliegue, type Tipo } from "../motor.ts";
 import { PRECIO_COMPLETO, type IdZona } from "./config.ts";
 
 /** Un batallon que se manda a pelear. Sin posicion, se ubica solo. */
@@ -15,7 +15,8 @@ export interface Encargo {
   mapa: string;
   semilla: string;
   atacante: { bando: Bando; ejercito: Batallon[]; nivelTropa: number; mejoras: Modificador[] };
-  defensor: { tropas: Tipo[]; nivelTropa: number; mejoras: Modificador[] };
+  /** Defiende con un presupuesto: que tropas elige depende del lugar. */
+  defensor: { pr: number; nivelTropa: number; mejoras: Modificador[] };
 }
 export type Resultado = { gana: boolean; segundos: number } | { error: string };
 export type Resolver = (e: Encargo) => Resultado;
@@ -25,9 +26,26 @@ export const soldados = (tipo: Tipo, nivel: number): number => Math.round((CONFI
 export const costo = (tipo: Tipo, nivel: number): number => Math.ceil((PRECIO_COMPLETO[tipo] * nivel) / COMPLETO);
 export const costoEjercito = (ejercito: Batallon[], nivel: number): number => ejercito.reduce((s, b) => s + costo(b.tipo, nivel), 0);
 
+/** De donde salen los ejercitos que arma la maquina. */
+export const EJERCITOS: Tipo[][] = [
+  [I], [C], [A], [I, I], [I, C], [C, C], [I, A], [I, I, I], [I, I, C], [I, I, A], [I, C, C], [C, C, C], [I, A, C], [I, I, I, I], [I, I, A, A], [I, I, C, C],
+  [I, I, I, A], [I, I, A, C], [I, I, M], [I, C, M], [I, I, I, I, I], [I, I, I, A, A], [I, I, I, C, C], [I, I, A, A, C], [I, I, A, M], [I, I, I, I, I, I],
+  [I, I, I, I, A, A], [I, I, A, A, C, C], [I, I, I, A, M], [I, I, A, C, M], [I, I, I, I, A, M], [I, I, I, A, C, M], [I, I, I, A, A, M], [I, I, I, A, M, M],
+];
+
+/** El ejercito de una guarnicion: entre los que mejor aprovechan sus PR, uno fijo para cada lugar. */
+export function guarnecer(pr: number, nivel: number, semilla: string): Tipo[] {
+  const opciones = EJERCITOS.map((tropas) => ({ tropas, gasto: tropas.reduce<number>((s, t) => s + costo(t, nivel), 0) })).filter((o) => o.gasto <= pr);
+  // Aunque no le alcance para un batallon, siempre queda alguien defendiendo.
+  if (!opciones.length) return [I];
+  const mejor = Math.max(...opciones.map((o) => o.gasto));
+  const parejas = opciones.filter((o) => o.gasto >= mejor * 0.9);
+  return parejas[Math.floor(crearAzar(semilla, "guarnicion")() * parejas.length)].tropas;
+}
+
 /** Los de cuerpo a cuerpo adelante y los tiradores detras, repartidos a lo alto. null si no entran. */
 export function ordenar(bando: Bando, ejercito: Batallon[], nivel: number): Bloque[] | null {
-  const tirador = (t: Tipo) => t === ARQUERO || t === MAGO;
+  const tirador = (t: Tipo) => t === A || t === M;
   const puestos: Bloque[] = [];
   for (const atras of [false, true]) {
     const fila = ejercito.filter((b) => tirador(b.tipo) === atras);
@@ -51,7 +69,7 @@ export function ordenar(bando: Bando, ejercito: Batallon[], nivel: number): Bloq
 export function armar({ zona, mapa, semilla, atacante, defensor }: Encargo): Batalla | null {
   const propios = ordenar(atacante.bando, atacante.ejercito, atacante.nivelTropa);
   const otro: Bando = atacante.bando === AZUL ? ROJO : AZUL;
-  const rivales = ordenar(otro, defensor.tropas.map((tipo) => ({ tipo })), defensor.nivelTropa);
+  const rivales = ordenar(otro, guarnecer(defensor.pr, defensor.nivelTropa, mapa).map((tipo) => ({ tipo })), defensor.nivelTropa);
   if (!propios || !rivales) return null;
   const terreno = generar(CONFIG.ancho, CONFIG.alto, { zona, semilla: mapa });
   const azul = atacante.bando === AZUL;

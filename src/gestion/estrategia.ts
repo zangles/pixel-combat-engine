@@ -1,18 +1,19 @@
 /** Un jugador automatico simple, para simular campanias. Usa las mismas acciones que una persona. */
-import { type Bando, type Tipo, ARQUERO as A, CABALLERIA as C, INFANTERIA as I, MAGO as M } from "../motor.ts";
-import { EDIFICIOS, ZONAS, type Config, type IdBendicion, type IdEdificio, type IdZona } from "./config.ts";
-import { aplicar, encargo, precio, precioObra, type Accion, type Estado, type Evento } from "./partida.ts";
-import { costoEjercito, pelear, type Batallon } from "./pelea.ts";
+import type { Bando } from "../motor.ts";
+import { ZONAS, type Config, type IdBendicion, type IdEdificio, type IdZona } from "./config.ts";
+import { aplicar, encargo, guarnicion, VERDE, precio, precioObra, type Accion, type Estado, type Evento } from "./partida.ts";
+import { costoEjercito, EJERCITOS, pelear, type Batallon } from "./pelea.ts";
 
 export interface Politica {
   bendicion: IdBendicion;
   /** Que construye primero. */
   obras: IdEdificio[];
+  /** Construye en cada lugar que limpia, y solo amplia si sobran PR para seguir atacando. */
+  reserva: number;
   /** Deja de invertir en obras y pasa el oro a PR cuando faltan estos turnos. */
   cierre: number;
 }
 
-const EJERCITOS: Tipo[][] = [[I], [C], [I, I], [I, C], [C, C], [I, A], [I, I, I], [I, I, C], [I, I, A], [I, C, C], [C, C, C], [I, I, I, I], [I, I, A, A], [I, I, C, C], [I, I, I, A], [I, I, M], [I, I, I, I, I], [I, I, I, A, A], [I, I, I, C, C], [I, I, I, I, I, I], [I, I, I, I, A, A], [I, I, A, A, C, C], [I, I, I, A, M], [I, I, I, I, A, M]];
 const ensayos = new Map<string, boolean>();
 
 /** El ejercito mas barato que gana en dos ensayos. No usa la semilla de la batalla real. */
@@ -57,13 +58,21 @@ export function jugarCara(inicio: Estado, cfg: Config, politica: Politica): { es
     for (let sigue = reino().zona !== null; sigue; ) {
       const opciones = estado.zonas[reino().zona!].flatMap((l, lugar) => {
         if (l.duenio === yo || sinPoder.has(lugar)) return [];
-        const e = ejercitoPara(estado, cfg, lugar, reino().pr);
+        if (l.duenio === null) return [];
+        // Conquistar sin poder ocupar despues no sirve de nada.
+        const ocupar = l.duenio === yo ? 0 : l.duenio === VERDE ? guarnicion(cfg, reino().zona!, lugar, 1) : l.guarnicion;
+        const e = ejercitoPara(estado, cfg, lugar, reino().pr - ocupar);
         return e ? [{ lugar, e, costo: costoEjercito(e, reino().nivelTropa) }] : [];
       }).sort((a, b) => a.costo - b.costo);
       sigue = opciones.length > 0;
       if (sigue) {
-        hacer({ tipo: "atacar", lugar: opciones[0].lugar, ejercito: opciones[0].e });
-        if (estado.zonas[reino().zona!][opciones[0].lugar].duenio !== yo) sinPoder.add(opciones[0].lugar);
+        const { lugar, e } = opciones[0];
+        const antes = estado.batallas;
+        if (!hacer({ tipo: "atacar", lugar, ejercito: e })) hacer({ tipo: "atacar", lugar, ejercito: e, destruir: true });
+        const quedo = estado.zonas[reino().zona!][lugar];
+        if (quedo.duenio !== yo && quedo.duenio !== null) sinPoder.add(lugar);
+        if (estado.batallas === antes) sinPoder.add(lugar);
+        invertir(reino().zona!);
       }
     }
     if (faltan > politica.cierre) {
@@ -78,12 +87,16 @@ export function jugarCara(inicio: Estado, cfg: Config, politica: Politica): { es
   return { estado, eventos, acciones };
 
   function invertir(zona: IdZona): void {
-    const lugares = estado.zonas[zona];
-    const libre = lugares.findIndex((l) => l.duenio === yo && !l.edificio && !l.obra);
+    const lugares = () => estado.zonas[zona];
+    const libre = lugares().findIndex((l) => l.duenio === null);
+    if (libre >= 0) for (const edificio of politica.obras) if (hacer({ tipo: "construir", zona, lugar: libre, edificio })) return;
+    if (libre >= 0) return;
     for (const edificio of politica.obras) {
-      const k = lugares.findIndex((l) => l.duenio === yo && l.edificio?.tipo === edificio);
-      if (k < 0 && libre >= 0 && hacer({ tipo: "construir", zona, lugar: libre, edificio })) return;
-      if (k >= 0 && precioObra(estado, edificio, 2) <= estado.reinos[yo].oro / 2 && EDIFICIOS[edificio] && hacer({ tipo: "ampliar", zona, lugar: k })) return;
+      const k = lugares().findIndex((l) => l.duenio === yo && l.edificio?.tipo === edificio);
+      if (k < 0) continue;
+      const nivel = lugares()[k].edificio!.nivel;
+      const pide = (nivel < cfg.nivelMaximoEdificio ? guarnicion(cfg, zona, k, nivel + 1) : Infinity) - lugares()[k].guarnicion;
+      if (estado.reinos[yo].pr - pide >= politica.reserva && precioObra(estado, edificio, nivel + 1) <= estado.reinos[yo].oro && hacer({ tipo: "ampliar", zona, lugar: k })) return;
     }
   }
   /** La zona con el objetivo mas barato que ya podria pagar al llegar, si no queda ninguno donde esta. */
@@ -93,7 +106,8 @@ export function jugarCara(inicio: Estado, cfg: Config, politica: Politica): { es
       const alli: Estado = { ...estado, reinos: estado.reinos.map((r, b) => (b === yo ? { ...r, zona } : r)) as Estado["reinos"] };
       return Math.min(...estado.zonas[zona].map((l, k) => {
         if (l.duenio === yo) return Infinity;
-        const e = ejercitoPara(alli, cfg, k, pr + cfg.renta.pr);
+        if (l.duenio === null) return estado.zonas[zona].some((o) => o.duenio === yo) ? Infinity : 0;
+        const e = ejercitoPara(alli, cfg, k, pr + cfg.renta.pr - guarnicion(cfg, zona, k, 1));
         return e ? costoEjercito(e, estado.reinos[yo].nivelTropa) : Infinity;
       }));
     };

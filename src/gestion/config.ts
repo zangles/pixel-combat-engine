@@ -1,7 +1,7 @@
 /** Todos los numeros de la campania. Provisorios: se ajustan simulando. Las reglas estan en partida.ts. */
 import type { IdAtributo } from "../modificadores.ts";
 import type { PorTipo, Tipo } from "../tipos.ts";
-import { ARQUERO as A, CABALLERIA as C, INFANTERIA as I, MAGO as M } from "../tipos.ts";
+import { ARQUERO as A, INFANTERIA as I } from "../tipos.ts";
 
 export interface Efecto {
   oro?: number;
@@ -16,6 +16,7 @@ export const EDIFICIOS = {
   granero: { nombre: "Granero", oro: 15, turnos: 1, efecto: { pr: 1 } },
   cuartel: { nombre: "Cuartel local", oro: 25, turnos: 2, efecto: { pr: 2 } },
   herreria: { nombre: "Herrería", oro: 25, turnos: 2, efecto: { combate: { atributo: "ataque", valor: 5, tipo: I } } },
+  arqueria: { nombre: "Arquería", oro: 25, turnos: 2, efecto: { combate: { atributo: "ataque", valor: 5, tipo: A } } },
 } satisfies Record<string, FichaEdificio>;
 export type IdEdificio = keyof typeof EDIFICIOS;
 
@@ -42,10 +43,15 @@ export interface Config {
   nivelMaximoTropa: number;
   /** Oro para que los batallones pasen a cada nivel, desde el 2. Provisorio: despues sera tecnologia. */
   entrenar: number[];
-  /** Tropas goblin segun la fuerza del campamento, y la fuerza de los cinco de cada zona. */
-  goblins: { fuerzas: Tipo[][]; nivelTropa: number; vida: number; campamentos: Record<IdZona, number[]> };
-  /** Quien defiende un lugar propio: sin edificio, y con uno de nivel 1, 2 y 3. No gasta PR del defensor. */
-  guarnicion: Tipo[][];
+  /** PR con los que defienden los goblins cada uno de los cinco lugares. Tienen que costar parecido a los del otro bando. */
+  goblins: Record<IdZona, number[]>;
+  /**
+   * Guarnicion que se paga al construir, segun el nivel del edificio, como multiplo de los goblins que habia en ese
+   * lugar: quien venga a quitarlo enfrenta lo mismo que costo conseguirlo.
+   */
+  guarnicion: number[];
+  /** Porcentaje de defensa por nivel que da el edificio a su guarnicion. Es la ventaja de haber llegado primero. */
+  defensa: number;
   /** Oro por nivel al destruir. */
   botin: number;
 }
@@ -61,18 +67,14 @@ export const CONFIG_GESTION: Config = {
   nivelMaximoTropa: 5,
   entrenar: [40, 70, 110, 160],
   goblins: {
-    fuerzas: [[I], [I, I], [I, I, A], [I, I, A, A], [I, I, A, C, M]],
-    nivelTropa: 1,
-    vida: -20,
-    campamentos: {
-      Albor: [1, 1, 1, 2, 2],
-      Fresneda: [1, 2, 2, 2, 3],
-      Valdepuente: [2, 2, 3, 3, 3],
-      "Risco Alto": [2, 3, 3, 4, 4],
-      Umbra: [3, 4, 4, 5, 5],
-    },
+    Albor: [4, 6, 6, 8, 8],
+    Fresneda: [6, 8, 8, 10, 12],
+    Valdepuente: [8, 10, 12, 14, 14],
+    "Risco Alto": [10, 12, 14, 18, 18],
+    Umbra: [14, 16, 20, 24, 26],
   },
-  guarnicion: [[I], [I, A], [I, I, A], [I, I, A, C]],
+  guarnicion: [1, 1.75, 2.5],
+  defensa: 30,
   botin: 5,
 };
 

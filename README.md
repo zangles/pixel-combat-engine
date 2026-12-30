@@ -64,7 +64,12 @@ La campaña está en `src/gestion/`, todavía sin interfaz. Usa el simulador par
 - `pelea.ts`: arma la batalla de campaña y la juega sin dibujar. `armar` devuelve la misma batalla lista para mostrarla.
 - `estrategia.ts`: un jugador automático simple.
 
-Cinco zonas con cinco lugares cada una, repartidos entre azules, rojos y goblins. Viajar o esperar cierra el turno; atacar, construir y comprar, no. Cada lugar se gana con una batalla de hasta seis batallones. Los PR que se mandan se gastan enteros, gane o pierda. Los batallones tienen cinco niveles y el quinto es el completo del simulador.
+Cinco zonas con cinco lugares cada una, que empiezan ocupados por goblins. Viajar o esperar cierra el turno; atacar, construir y comprar, no.
+
+- **Conquistar:** cada lugar se gana con una batalla de hasta seis batallones. Los PR que se mandan se gastan enteros, gane o pierda. Vencer a los goblins deja el lugar limpio, que es de quien construya primero.
+- **Construir:** cuesta oro y una guarnición en PR, igual a los goblins que había en ese lugar. Esos PR lo defienden. Ampliar paga la diferencia.
+- **Atacar un edificio rival:** su guarnición pelea con un bono de defensa por nivel. Si aguanta queda completa y si cae se pierde. El que gana lo toma, pagando otra guarnición, o lo destruye por oro y deja el lugar limpio.
+- **Batallones:** tienen cinco niveles y el quinto es el completo del simulador.
 
     npm run gestion            # reglas de la campaña
     npm run gestion-lotes -- 3 1   # campañas enteras jugadas solas: semillas y vueltas

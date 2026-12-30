@@ -7,12 +7,12 @@ import { AZUL, ROJO, type Bando } from "../src/motor.ts";
 const semillas = Number(process.argv[2] ?? 3);
 const vueltas = Number(process.argv[3] ?? 1);
 const POLITICAS: Record<string, Politica> = {
-  equilibrada: { bendicion: "supremacia", obras: ["mercado", "cuartel", "herreria", "granero"], cierre: 5 },
-  militar: { bendicion: "supremacia", obras: ["cuartel", "granero", "herreria"], cierre: 10 },
-  economica: { bendicion: "prosperidad", obras: ["mercado", "granero", "cuartel"], cierre: 3 },
+  equilibrada: { bendicion: "supremacia", obras: ["mercado", "cuartel", "granero", "herreria", "arqueria"], reserva: 30, cierre: 5 },
+  militar: { bendicion: "supremacia", obras: ["cuartel", "granero", "herreria", "arqueria", "mercado"], reserva: 60, cierre: 10 },
+  economica: { bendicion: "prosperidad", obras: ["mercado", "granero", "cuartel", "herreria", "arqueria"], reserva: 15, cierre: 3 },
 };
 const lugares = (e: Estado, f: number) => Object.values(e.zonas).flat().filter((l) => l.duenio === f).length;
-const media = (xs: number[]) => (xs.reduce((a, b) => a + b, 0) / Math.max(1, xs.length)).toFixed(1);
+const media = (xs: number[]) => (xs.reduce((a, b) => a + b, 0) / Math.max(1, xs.length)).toFixed(2);
 
 for (const [nombre, politica] of Object.entries(POLITICAS)) {
   const caras: Record<string, number[]>[] = Array.from({ length: vueltas * 2 }, () => ({}));
@@ -30,6 +30,11 @@ for (const [nombre, politica] of Object.entries(POLITICAS)) {
       anotar("propios", lugares(estado, yo));
       anotar("rival", lugares(estado, rival));
       anotar("goblins", lugares(estado, VERDE));
+      const contra = (f: number) => batallas.filter((b) => (b.contra === VERDE) === (f === VERDE));
+      for (const [n, f] of [["goblins", VERDE], ["rival", rival]] as const) {
+        const b = contra(f);
+        if (b.length) anotar(`PR por PR vs ${n}`, b.reduce((x, y) => x + y.gasto, 0) / b.reduce((x, y) => x + (y.gana ? y.defensa : 0), 0));
+      }
       anotar("zonas", ZONAS.filter((z) => duenioDeZona(estado.zonas[z]) === yo).length);
       anotar("batallas", batallas.length);
       anotar("ganadas %", (100 * batallas.filter((b) => b.gana).length) / Math.max(1, batallas.length));
@@ -42,5 +47,5 @@ for (const [nombre, politica] of Object.entries(POLITICAS)) {
     }
   }
   console.log(`\n${nombre} (${semillas * 2} partidas, ${((performance.now() - t0) / 1000).toFixed(0)} s)`);
-  console.table(Object.fromEntries(Object.keys(caras[0]).map((k) => [k, Object.fromEntries(caras.map((c, i) => [`cara ${i + 1}`, media(c[k])]))])));
+  console.table(Object.fromEntries([...new Set(caras.flatMap((c) => Object.keys(c)))].map((k) => [k, Object.fromEntries(caras.map((c, i) => [`cara ${i + 1}`, media(c[k] ?? [])]))])));
 }

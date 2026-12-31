@@ -4612,8 +4612,6 @@ var CONFIG_GESTION = {
   precioPR: 4,
   nivelMaximoEdificio: 5,
   tope: { goblins: [15, 20, 20, 25, 30], final: 100 },
-  nivelMaximoTropa: 5,
-  entrenar: [40, 70, 110, 160],
   goblins: [6, 8, 8, 10, 12],
   porte: { chico: 6, mediano: 9, grande: 12 },
   guarnicion: [1, 1.5, 2, 2.5, 3],
@@ -5007,11 +5005,6 @@ function aplicar2(previo, accion, cfg, resolver = pelear) {
       if (!Number.isInteger(accion.cantidad) || accion.cantidad < 1) return mal("La cantidad tiene que ser un entero positivo");
       if (!pagar(precioPR(estado, cfg, accion.cantidad))) return mal("No alcanza el oro");
       reino.pr += accion.cantidad;
-      return listo();
-    case "entrenar":
-      if (reino.nivelTropa >= cfg.nivelMaximoTropa) return mal("La tropa ya está en su nivel máximo");
-      if (!pagar(cfg.entrenar[reino.nivelTropa - 1])) return mal("No alcanza el oro");
-      reino.nivelTropa++;
       return listo();
     case "construir": {
       const l = estado.zonas[accion.zona]?.[accion.lugar];
@@ -6097,13 +6090,11 @@ function crearCampania({ contenedor, pelear: pelear2, pensar: pensar2, salir }) 
         const a = { tipo: "comprarPR", cantidad };
         return boton("oro", () => hacer(a), impide(a), `Comprar ${cantidad} PR`, h("small", "", `${precioPR(estado, CONFIG_GESTION, cantidad)} oro`));
       };
-      const sube = CONFIG_GESTION.entrenar[r.nivelTropa - 1];
       return cartel(
         "Cuartel",
-        `Tenés ${r.oro} de oro y ${r.pr} PR. Tus batallones son de nivel ${r.nivelTropa} de ${CONFIG_GESTION.nivelMaximoTropa}.`,
+        `Tenés ${r.oro} de oro y ${r.pr} PR.`,
         comprar(1),
         comprar(5),
-        boton("oro", () => hacer({ tipo: "entrenar" }), impide({ tipo: "entrenar" }), "Subir el nivel de tropa", h("small", "", sube ? `${sube} oro` : "Nivel máximo")),
         nueva(),
         boton("chico", cerrar, void 0, "Cerrar")
       );

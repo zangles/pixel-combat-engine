@@ -33,6 +33,7 @@ export interface Reino {
   pr: number;
   /** null: en su cuartel general, fuera del mapa. */
   zona: IdZona | null;
+  /** El tamanio de sus batallones, del 1 al 5; el 5 es el completo del simulador. Lo va a subir la tecnologia: el oro no. */
   nivelTropa: number;
 }
 /** giro: la moneda paso al otro y todavia no empezo su turno. turno: se juega. decision: termino la vuelta. fin: se peleo la batalla final. mundo: el jugador lo dio por terminado. */
@@ -79,7 +80,6 @@ export type Accion =
   /** Despues de girar la moneda, abre la cara del que entra. */
   | { tipo: "entrar" }
   | { tipo: "comprarPR"; cantidad: number }
-  | { tipo: "entrenar" }
   | { tipo: "construir"; zona: IdZona; lugar: number; edificio: IdEdificio; mejora: Nivel["mejora"] }
   /** Cada nivel, tambien el primero, elige entre la mejora base y la del propio bando. */
   | { tipo: "ampliar"; zona: IdZona; lugar: number; mejora: Nivel["mejora"] }
@@ -395,11 +395,6 @@ export function aplicar(previo: Estado, accion: Accion, cfg: Config, resolver: R
       if (!Number.isInteger(accion.cantidad) || accion.cantidad < 1) return mal("La cantidad tiene que ser un entero positivo");
       if (!pagar(precioPR(estado, cfg, accion.cantidad))) return mal("No alcanza el oro");
       reino.pr += accion.cantidad;
-      return listo();
-    case "entrenar":
-      if (reino.nivelTropa >= cfg.nivelMaximoTropa) return mal("La tropa ya está en su nivel máximo");
-      if (!pagar(cfg.entrenar[reino.nivelTropa - 1])) return mal("No alcanza el oro");
-      reino.nivelTropa++;
       return listo();
     case "construir": {
       const l = estado.zonas[accion.zona]?.[accion.lugar];

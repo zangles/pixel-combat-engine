@@ -15,10 +15,6 @@ export interface Config {
   nivelMaximoEdificio: number;
   /** PR que se pueden mandar, como mucho, contra los goblins de cada lugar y a la batalla final. Contra un edificio, los de su guarnicion. */
   tope: { goblins: number[]; final: number };
-  /** El nivel 5 es el batallon completo del simulador; cada nivel suma un quinto. */
-  nivelMaximoTropa: number;
-  /** Oro para que los batallones pasen a cada nivel, desde el 2. Provisorio: despues sera tecnologia. */
-  entrenar: number[];
   /** PR con los que defienden los goblins cada uno de los cinco lugares, igual en todas las zonas. */
   goblins: number[];
   /** Guarnicion que se paga al construir segun el porte del edificio, y por cuanto se multiplica en cada nivel. */
@@ -44,8 +40,6 @@ export const CONFIG_GESTION: Config = {
   precioPR: 4,
   nivelMaximoEdificio: 5,
   tope: { goblins: [15, 20, 20, 25, 30], final: 100 },
-  nivelMaximoTropa: 5,
-  entrenar: [40, 70, 110, 160],
   goblins: [6, 8, 8, 10, 12],
   porte: { chico: 6, mediano: 9, grande: 12 },
   guarnicion: [1, 1.5, 2, 2.5, 3],

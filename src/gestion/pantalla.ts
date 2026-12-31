@@ -554,10 +554,8 @@ export function crearCampania({ contenedor, pelear, pensar, salir }: Enlace): { 
         const a: Accion = { tipo: "comprarPR", cantidad };
         return boton("oro", () => hacer(a), impide(a), `Comprar ${cantidad} PR`, h("small", "", `${precioPR(estado!, cfg, cantidad)} oro`));
       };
-      const sube = cfg.entrenar[r.nivelTropa - 1];
-      return cartel("Cuartel", `Tenés ${r.oro} de oro y ${r.pr} PR. Tus batallones son de nivel ${r.nivelTropa} de ${cfg.nivelMaximoTropa}.`,
+      return cartel("Cuartel", `Tenés ${r.oro} de oro y ${r.pr} PR.`,
         comprar(1), comprar(5),
-        boton("oro", () => hacer({ tipo: "entrenar" }), impide({ tipo: "entrenar" }), "Subir el nivel de tropa", h("small", "", sube ? `${sube} oro` : "Nivel máximo")),
         nueva(), boton("chico", cerrar, undefined, "Cerrar"));
     }
     return null;

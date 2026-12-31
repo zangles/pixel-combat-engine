@@ -63,7 +63,7 @@ Abrí **Campaña** junto a los modos del simulador. En una partida nueva se mues
 
 Cada región distribuye sus cinco lugares según el paisaje. En Albor están entre trigales, en Fresneda alrededor del estanque y sobre el muelle, en Risco Alto sobre tres terrazas y en Umbra a ambos lados de la lava. El puente identifica el lugar central de Valdepuente. Sus estandartes muestran el bando y la ficha indica qué edificio tiene, si lo hay. El mapa de campaña y el terreno de cada batalla son independientes.
 
-En **Cuartel** podés comprar PR y entrenar tropas. **Glosario** resume las reglas y **Legado** muestra los dominios de ambos bandos. **Simulador** sale de la campaña y conserva la partida guardada.
+En **Cuartel** podés comprar PR. **Glosario** resume las reglas y **Legado** muestra los dominios de ambos bandos. **Simulador** sale de la campaña y conserva la partida guardada.
 
 El código de campaña se encuentra en `src/gestion/`.
 
@@ -99,7 +99,7 @@ Si una sinergia depende de una tecnología, se descubre recién cuando están lo
 **Para el balance fino.** Los números de `config.ts` solo sirven para probar las mecánicas. Lo que hay que revisar:
 
 - Con los mismos PR y sin otras ventajas, un ejército típico tomó 6 de 24 edificios de nivel 1, 3 de 24 de nivel 2 y 1 de 72 de nivel 3 a 5. El bono de defensa, de 15 % por nivel, pesa demasiado.
-- El nivel de tropa hoy no da fuerza: agranda los batallones y su costo en la misma proporción. Con las batallas limitadas en PR, entrenar no mejora nada.
+- El nivel de tropa va a depender de la tecnología y no se compra con oro. Hoy queda en 1. Falta decidir qué da: agrandar los batallones encarece igual, así que solo no suma fuerza.
 - No hacer nada durante una cara deja 100 PR y 260 de oro, que compran otros 65 PR. Hoy es casi lo mismo que salir a conquistar.
 - Un edificio rinde igual en una zona fácil que en una difícil, así que no hay motivo para pagar los goblins más caros.
 - Ahorrando los últimos turnos, los dos bandos llegan a la final con PR parecidos aunque el primero pierda el mapa. Con el tope de 100, además, no hacer nada ya alcanza para pelearla completa.

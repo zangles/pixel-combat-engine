@@ -238,3 +238,14 @@ main.en-mapa>:not(#campania),#campania[hidden]{display:none}
   #campania .dominio .pendon{height:1.65em}
   #campania .detalle .abajo button{font-size:1.03em}
 }
+
+#campania .cartel.ancho{width:min(94%,62em);max-width:none;max-height:92%;overflow:auto}
+#campania .opciones .grupo{flex:1 0 100%;margin:.4em 0 0;text-align:left;color:#ffdf89}
+#campania .opciones .plano{flex:0 1 8.6em;display:grid;justify-items:center;align-content:start;gap:.15em;padding:.45em .4em;font-size:1em;text-align:center}
+#campania .plano .miniatura{width:6.2em;height:4.4em}
+#campania .plano:disabled .miniatura{filter:grayscale(.8)}
+#campania .plano .motivo{color:#ffb58b}
+#campania .cartel>.opciones>.miniatura{width:9em;height:6.5em;flex:0 0 auto}
+#campania .cartel.ancho .opciones{justify-content:flex-start}
+#campania .receta{flex:1 0 100%;display:flex;align-items:center;gap:.6em;text-align:left;margin:0}
+#campania .receta .miniatura{width:4.6em;height:3.3em}

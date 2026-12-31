@@ -2,11 +2,11 @@
 import { panorama } from "../arte.ts";
 import { ATRIBUTOS } from "../modificadores.ts";
 import { AZUL, ROJO, type Bando } from "../motor.ts";
-import { avatar, escenas, esPaso, icono, mapa, miniatura, pendon, postal, sitio, type Icono } from "./arte.ts";
+import { avatar, escenas, icono, mapa, miniatura, pendon, postal, sitio, type Icono } from "./arte.ts";
 import { semillaNueva } from "../azar.ts";
 import { NOMBRES } from "../unidades.ts";
-import { BENDICIONES, CONFIG_GESTION as cfg, EDIFICIOS, ZONAS, type Efecto, type FichaEdificio, type IdBendicion, type IdEdificio, type IdZona } from "./config.ts";
-import { aplicar, beneficios, claseDe, crearPartida, duenioDeZona, encargo, guarnicion, ingresos, precio, precioObra, produccion, restaurar, serializar, VERDE, type Accion, type Clase, type Estado, type Evento, type Faccion, type Lugar } from "./partida.ts";
+import { CONFIG_GESTION as cfg, EDIFICIOS, esPaso, IDS_EDIFICIOS, partesDe, ZONAS, type Efecto, type FichaEdificio, type IdEdificio, type IdZona } from "./config.ts";
+import { aplicar, beneficios, claseDe, crearPartida, duenioDeZona, encargo, guarnicion, influye, ingresos, precioObra, produccion, restaurar, serializar, vedado, VERDE, type Accion, type Clase, type Estado, type Evento, type Faccion, type Lugar } from "./partida.ts";
 import { costo, type Batallon, type Encargo } from "./pelea.ts";
 
 const GUARDADO = "anverso-campania";
@@ -14,7 +14,12 @@ const PERSONAJE = ["Héroe", "Villano"] as const;
 const DOMINIO = ["Dominio del héroe", "Dominio del villano", "Territorio goblin"] as const;
 const INFLUENCIA = ["Astral", "Umbral"] as const;
 const CLASE: Record<Clase, string> = { base: "Base", astral: "Astral", umbral: "Umbral" };
-const INSIGNIA: Record<IdEdificio, Icono> = { mercado: "balanza", granero: "trigo", cuartel: "escudo", herreria: "martillo", arqueria: "armas" };
+const iconoDe = ({ oro, pr, combate }: Efecto): Icono =>
+  oro ? "oro" : pr ? "casco" : combate?.atributo === "espionaje" ? "libro" : ["defensa", "vida", "regeneracion", "espinas"].includes(combate?.atributo ?? "") ? "escudo" : "armas";
+const grupoDe = (id: IdEdificio): string => {
+  const { grupo }: FichaEdificio = EDIFICIOS[id];
+  return grupo === "comun" ? "Comunes" : grupo === "heroe" ? "Del héroe" : grupo === "villano" ? "Del villano" : "zona" in grupo ? "De la región" : "Híbridos";
+};
 type Panel = "cuartel" | "glosario" | "legado" | "mejora" | "obras" | "demoler";
 const seleccionInicial = (zona: IdZona) => zona === "Valdepuente" ? 2 : 0;
 
@@ -44,7 +49,8 @@ function textoEfecto({ oro, pr, combate }: Efecto, veces = 1): string {
   if (oro) return `${signo(oro * veces)} oro por turno`;
   if (pr) return `${signo(pr * veces)} PR por turno`;
   if (!combate) return "";
-  return `${signo(combate.valor * veces)} % ${ATRIBUTOS[combate.atributo].nombre.toLowerCase()}${combate.tipo === undefined ? "" : ` de ${NOMBRES[combate.tipo].toLowerCase()}`}`;
+  const { nombre, unidad } = ATRIBUTOS[combate.atributo];
+  return `${signo(combate.valor * veces)}${unidad === "puntos" ? "" : ` ${unidad}`}${unidad === "% por s" ? " de" : ""} ${nombre.toLowerCase()}${combate.tipo === undefined ? "" : ` de ${NOMBRES[combate.tipo].toLowerCase()}`}`;
 }
 
 export interface Enlace {
@@ -60,6 +66,8 @@ export function crearCampania({ contenedor, pelear, salir }: Enlace): { mostrar(
   let elegido = seleccionInicial(vista);
   let aviso = "";
   let panel: Panel | null = null;
+  /** El edificio elegido para construir, mientras se decide su primera mejora. */
+  let proyecto: IdEdificio | null = null;
   let mensaje: ReturnType<typeof setTimeout> | undefined;
 
   function cargar(): Estado | null {
@@ -94,7 +102,7 @@ export function crearCampania({ contenedor, pelear, salir }: Enlace): { mostrar(
     if (paso.error) aviso = paso.error;
     else {
       estado = paso.estado;
-      if (panel !== "cuartel") panel = null;
+      if (panel !== "cuartel") panel = proyecto = null;
       aviso = contar(paso.eventos);
       guardar();
     }
@@ -122,6 +130,7 @@ export function crearCampania({ contenedor, pelear, salir }: Enlace): { mostrar(
 
   function abrir(p: Panel | null) {
     panel = p;
+    proyecto = null;
     aviso = "";
     mostrar();
   }
@@ -202,7 +211,7 @@ export function crearCampania({ contenedor, pelear, salir }: Enlace): { mostrar(
       })),
       h("p", "centrado", tuyos + " de " + lugares.length + " lugares propios"), barra(tuyos, lugares.length),
       h("hr", ""), h("h3", "", "Construcción"),
-      obra ? h("div", "en-obra", icono("martillo"), miniatura(obra.tipo), h("div", "", EDIFICIOS[obra.tipo].nombre,
+      obra ? h("div", "en-obra", icono("martillo"), miniatura(obra.tipo, e.activo), h("div", "", EDIFICIOS[obra.tipo].nombre,
         h("small", "", obra.faltan + (obra.faltan === 1 ? " turno" : " turnos")))) : h("p", "sin-obra", icono("martillo"), "Sin obras en curso"),
       obra && barra(EDIFICIOS[obra.tipo].turnos - obra.faltan, EDIFICIOS[obra.tipo].turnos, "amarilla"),
       h("div", "abajo", r.zona === vista ? h("div", "ubicacion", avatar(e.activo), "Estás en esta zona")
@@ -225,7 +234,7 @@ export function crearCampania({ contenedor, pelear, salir }: Enlace): { mostrar(
       const nombre = l.duenio === VERDE ? (paso ? "Puente" : "Goblins") + " · " + l.guarnicion + " PR"
         : l.edificio ? EDIFICIOS[l.edificio.tipo].nombre + " · Nv. " + nivel
         : l.obra ? EDIFICIOS[l.obra.tipo].nombre + " en obra" : paso ? "Puente libre" : "Lugar limpio";
-      const insignia = l.obra ? icono("martillo") : tipo ? icono(INSIGNIA[tipo]) : l.duenio === null ? "+" : null;
+      const insignia = l.obra ? icono("martillo") : tipo ? icono(iconoDe(EDIFICIOS[tipo].base)) : l.duenio === null ? "+" : null;
       const b = boton("sitio" + (k === elegido ? " elegido" : "") + (paso ? " cruce" : "") +
         (l.duenio === VERDE ? " hostil" : "") + (l.duenio === null ? " libre" : ""), () => {
         elegido = k;
@@ -283,8 +292,7 @@ export function crearCampania({ contenedor, pelear, salir }: Enlace): { mostrar(
           h("i", niveles[i] ? (niveles[i].por === AZUL ? "sol" : "luna") : "", niveles[i] && (niveles[i].por === AZUL ? "☀" : "☾")))),
         h("p", "partes", h("span", "astral", parte + " % " + INFLUENCIA[0]), h("span", "umbral", (100 - parte) + " % " + INFLUENCIA[1])),
         h("hr", ""), h("h3", "", "Beneficios"),
-        ...beneficios(l.edificio).map(({ veces, efecto }) => h("p", "beneficio", icono(efecto.oro ? "oro" : efecto.pr ? "casco" :
-          efecto.combate?.atributo === "defensa" ? "escudo" : "armas"), textoEfecto(efecto, veces))));
+        ...beneficios(l.edificio).map(({ veces, efecto }) => h("p", "beneficio", icono(iconoDe(efecto)), textoEfecto(efecto, veces))));
     }
     lado.append(h("small", "defensa", "Guarnición de " + l.guarnicion + " PR · +" + cfg.defensa * Math.max(1, nivel) + " % defensa"));
     if (l.obra) lado.append(h("p", "beneficio", icono("martillo"), "En obra · " + l.obra.faltan + (l.obra.faltan === 1 ? " turno" : " turnos")));
@@ -292,7 +300,7 @@ export function crearCampania({ contenedor, pelear, salir }: Enlace): { mostrar(
       const a: Accion = { tipo: "ampliar", zona: vista, lugar: elegido, mejora: "base" };
       const motivo = impide(a);
       if (!l.obra) lado.append(h("div", "abajo", motivo && h("small", "", motivo),
-        nivel < cfg.nivelMaximoEdificio && boton("oro", () => abrir("mejora"), motivo, icono("martillo"), "Mejorar", icono("oro"), String(precioObra(e, tipo, nivel + 1))),
+        nivel < cfg.nivelMaximoEdificio && boton("oro", () => abrir("mejora"), motivo, icono("martillo"), "Mejorar", icono("oro"), String(precioObra(tipo, nivel + 1))),
         boton("demoler", () => abrir("demoler"), undefined, "Demoler")));
     } else {
       lado.append(h("div", "abajo", h("small", "", paraAtacar(l.guarnicion) ?? "Tomarlo reserva " + l.guarnicion + " PR. Destruirlo da oro."),
@@ -324,14 +332,9 @@ export function crearCampania({ contenedor, pelear, salir }: Enlace): { mostrar(
       estado = null;
       mostrar();
     }, undefined, "Empezar otra campaña");
-    if (fase === "bendicion") {
-      return cartel(`Gira la moneda: ahora sos el ${PERSONAJE[activo].toLowerCase()}`, "Elegí una bendición para esta cara.",
-        ...(Object.keys(BENDICIONES) as IdBendicion[]).map((id) => {
-          const { nombre, descuento, ataque } = BENDICIONES[id];
-          return boton("oro", () => {
-            hacer({ tipo: "bendecir", bendicion: id });
-          }, undefined, nombre, h("small", "", descuento ? `${Math.round(descuento * 100)} % menos de oro en todo` : `+${ataque} % de ataque al conquistar`));
-        }));
+    if (fase === "giro") {
+      return cartel(`Gira la moneda: ahora sos el ${PERSONAJE[activo].toLowerCase()}`, "Tenés veinte turnos sobre el mundo que dejó tu rival.",
+        avatar(activo), boton("oro", () => hacer({ tipo: "entrar" }), undefined, "Empezar"));
     }
     if (fase === "decision") {
       return cartel("Se completó la vuelta", `El héroe guarda ${reinos[AZUL].pr} PR y el villano, ${reinos[ROJO].pr}.`,
@@ -343,7 +346,9 @@ export function crearCampania({ contenedor, pelear, salir }: Enlace): { mostrar(
     if (panel === "glosario") {
       return cartel("Glosario", "Los PR son puntos de reclutamiento. Se usan para reunir tropas y defender edificios.",
         h("p", "", "Viajar termina el turno. Atacar no lo gasta. Tras derrotar a los goblins, construí en el lugar libre para ocuparlo."),
-        h("p", "", "Con tres de los cinco lugares dominás una región. El estandarte indica quién la controla. La influencia de un edificio cuenta cuántos niveles pagó cada bando."), volver());
+        h("p", "", "Con tres de los cinco lugares dominás una región. El estandarte indica quién la controla. La influencia de un edificio cuenta cuántos niveles pagó cada bando, y su aspecto es el del que más pagó."),
+        h("p", "", "Hay edificios que solo construye el héroe o el villano. El otro puede conquistarlos."),
+        h("h3", "grupo", "Híbridos"), ...IDS_EDIFICIOS.flatMap(id => { const p = partesDe(id); return p ? [h("p", "receta", miniatura(id, activo), h("span", "", h("b", "", EDIFICIOS[id].nombre), h("small", "", p.map(x => EDIFICIOS[x].nombre).join(" + ") + " en la misma zona")))] : []; }), volver());
     }
     if (panel === "legado") {
       const e = estado;
@@ -351,9 +356,8 @@ export function crearCampania({ contenedor, pelear, salir }: Enlace): { mostrar(
         ...([AZUL, ROJO] as const).map(f => {
           const total = ZONAS.filter(z => duenioDeZona(e.zonas[z]) === f).length;
           const posesiones = ZONAS.flatMap(z => e.zonas[z]).filter(l => l.duenio === f).length;
-          const bendicion = reinos[f].bendicion;
           return h("div", "resumen-reino", pendon(f), h("h3", "", PERSONAJE[f]), h("p", "", total + " regiones · " + posesiones + " lugares"),
-            h("small", "", "Tropas de nivel " + reinos[f].nivelTropa), bendicion && h("small", "", BENDICIONES[bendicion].nombre));
+            h("small", "", "Tropas de nivel " + reinos[f].nivelTropa));
         }), volver());
     }
     if (panel === "demoler") {
@@ -366,32 +370,58 @@ export function crearCampania({ contenedor, pelear, salir }: Enlace): { mostrar(
       const opcion = (a: Extract<Accion, {tipo: "ampliar" | "construir"}>, tipo: IdEdificio, nombre: string, clase: Clase) => {
         const n = (l.edificio?.niveles.length ?? 0) + 1;
         const motivo = impide(a);
-        const pr = guarnicion(cfg, vista, elegido, n) - l.guarnicion;
+        const pr = guarnicion(cfg, elegido, n) - l.guarnicion;
         const ficha: FichaEdificio = EDIFICIOS[tipo];
-        return boton("opcion", () => hacer(a), motivo, miniatura(tipo),
+        return boton("opcion", () => hacer(a), motivo, icono(iconoDe(ficha[clase])),
           h("span", "", h("b", clase, nombre), h("small", "", textoEfecto(ficha[clase])),
-            h("small", "", precioObra(e, tipo, n) + " oro · " + pr + " PR · " + ficha.turnos + (ficha.turnos === 1 ? " turno" : " turnos")),
+            h("small", "", precioObra(tipo, n) + " oro · " + pr + " PR · " + ficha.turnos + (ficha.turnos === 1 ? " turno" : " turnos")),
             motivo && h("small", "motivo", motivo)));
       };
-      if (panel === "obras") return cartel("Construir", "Elegí el edificio que ocupará este lugar.",
-        ...(Object.keys(EDIFICIOS) as IdEdificio[]).map(tipo => opcion({ tipo: "construir", zona: vista, lugar: elegido, edificio: tipo }, tipo, EDIFICIOS[tipo].nombre, "base")), volver());
-      const tipo = l.edificio!.tipo;
-      return cartel("Mejorar " + EDIFICIOS[tipo].nombre, "Elegí la bonificación para el próximo nivel.",
-        ...(["base", "propia"] as const).map(mejora => {
-          const clase = claseDe({ por: activo, mejora });
-          return opcion({ tipo: "ampliar", zona: vista, lugar: elegido, mejora }, tipo, CLASE[clase], clase);
-        }), volver());
+      const elegir = (tipo: IdEdificio, a: (mejora: "base" | "propia") => Extract<Accion, {tipo: "ampliar" | "construir"}>) => (["base", "propia"] as const).map(mejora => {
+        const clase = claseDe({ por: activo, mejora });
+        return opcion(a(mejora), tipo, CLASE[clase], clase);
+      });
+      if (panel === "mejora") {
+        const tipo = l.edificio!.tipo;
+        return cartel("Mejorar " + EDIFICIOS[tipo].nombre, "Elegí el beneficio del próximo nivel.",
+          ...elegir(tipo, mejora => ({ tipo: "ampliar", zona: vista, lugar: elegido, mejora })), volver());
+      }
+      if (proyecto) {
+        const tipo = proyecto;
+        return cartel(EDIFICIOS[tipo].nombre, "Elegí con qué beneficio empieza.", miniatura(tipo, activo),
+          ...elegir(tipo, mejora => ({ tipo: "construir", zona: vista, lugar: elegido, edificio: tipo, mejora })),
+          boton("chico", () => abrir("obras"), undefined, "Elegir otro"));
+      }
+      // De los hibridos se muestran los que ya tienen una de sus partes en la zona; el resto, solo lo que se puede levantar ahi.
+      const posibles = IDS_EDIFICIOS.filter(id => vedado(e, vista, elegido, id) === null
+        || (!esPaso(vista, elegido) && partesDe(id)?.some(p => e.zonas[vista].some(o => o.duenio === activo && o.edificio?.tipo === p))));
+      // Los hibridos van primero: son los que cuesta habilitar.
+      const grupos = [...new Set([...posibles.filter(partesDe), ...posibles].map(grupoDe))];
+      const c = cartel("Construir", "Elegí un edificio. Después elegís su primer beneficio.", ...grupos.flatMap(g => [
+        h("h3", "grupo", g),
+        ...posibles.filter(id => grupoDe(id) === g).map(id => {
+          const motivo = impide({ tipo: "construir", zona: vista, lugar: elegido, edificio: id, mejora: "base" });
+          const b = boton("plano", () => {
+            proyecto = id;
+            mostrar();
+          }, motivo, miniatura(id, activo), h("b", "", EDIFICIOS[id].nombre), h("small", motivo ? "motivo" : "", motivo ?? precioObra(id, 1) + " oro · " + guarnicion(cfg, elegido, 1) + " PR"));
+          b.title = motivo ?? textoEfecto(EDIFICIOS[id].base);
+          return b;
+        }),
+      ]), volver());
+      c.firstElementChild!.classList.add("ancho");
+      return c;
     }
     if (panel === "cuartel") {
       const r = reinos[activo];
       const comprar = (cantidad: number) => {
         const a: Accion = { tipo: "comprarPR", cantidad };
-        return boton("oro", () => hacer(a), impide(a), `Comprar ${cantidad} PR`, h("small", "", `${precio(estado!, cantidad * cfg.precioPR)} oro`));
+        return boton("oro", () => hacer(a), impide(a), `Comprar ${cantidad} PR`, h("small", "", `${cantidad * cfg.precioPR} oro`));
       };
       const sube = cfg.entrenar[r.nivelTropa - 1];
       return cartel("Cuartel", `Tenés ${r.oro} de oro y ${r.pr} PR. Tus batallones son de nivel ${r.nivelTropa} de ${cfg.nivelMaximoTropa}.`,
         comprar(1), comprar(5),
-        boton("oro", () => hacer({ tipo: "entrenar" }), impide({ tipo: "entrenar" }), "Subir el nivel de tropa", h("small", "", sube ? `${precio(estado!, sube)} oro` : "Nivel máximo")),
+        boton("oro", () => hacer({ tipo: "entrenar" }), impide({ tipo: "entrenar" }), "Subir el nivel de tropa", h("small", "", sube ? `${sube} oro` : "Nivel máximo")),
         nueva(), boton("chico", cerrar, undefined, "Cerrar"));
     }
     return null;

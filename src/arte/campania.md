@@ -1,5 +1,7 @@
 # Arte de campaña
 
+El juego usa las versiones `.webp` de los fondos y las hojas, que pesan cinco veces menos. Los `.png` son los originales. De los edificios usa `pixel/<id>/astral.png` y `umbral.png`.
+
 Los fondos se generaron con la herramienta integrada de generación de imágenes a partir de las capturas de Anverso. Se conservó el paisaje central de cada referencia sin interfaz, edificios ni personajes. El juego coloca las piezas en tiempo de ejecución. La tabla `escenas` de [arte.ts](../gestion/arte.ts) asocia cada fondo a los centros de los cinco lugares y a las posiciones del héroe y el villano, en porcentajes desde la esquina superior izquierda. La ficha lateral usa las mismas coordenadas para encuadrar el terreno.
 
 - [Albor](albor.png) tiene caminos entre trigales y cipreses.

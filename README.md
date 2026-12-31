@@ -63,10 +63,11 @@ Abrí **Campaña** junto a los modos del simulador. En una partida nueva se mues
 
 Cada región distribuye sus cinco lugares según el paisaje. En Albor están entre trigales, en Fresneda alrededor del estanque y sobre el muelle, en Risco Alto sobre tres terrazas y en Umbra a ambos lados de la lava. El puente identifica el lugar central de Valdepuente. Sus estandartes muestran el bando y la ficha indica qué edificio tiene, si lo hay. El mapa de campaña y el terreno de cada batalla son independientes.
 
-En **Cuartel** podés comprar PR y entrenar tropas. **Glosario** resume las reglas y **Legado** muestra los dominios y bendiciones de ambos bandos. **Simulador** sale de la campaña y conserva la partida guardada.
+En **Cuartel** podés comprar PR y entrenar tropas. **Glosario** resume las reglas y **Legado** muestra los dominios de ambos bandos. **Simulador** sale de la campaña y conserva la partida guardada.
 
 El código de campaña se encuentra en `src/gestion/`.
 
+- `edificios.ts`: los 36 edificios, con su grupo, precio y efectos.
 - `partida.ts`: las reglas. `crearPartida` y `aplicar(estado, accion, config)`, que devuelve el estado nuevo y lo que pasó, o un error sin cambiar nada. Una partida es su semilla y sus acciones.
 - `config.ts`: todos los números, provisorios.
 - `pelea.ts`: arma la batalla de campaña y la juega sin dibujar. `armar` devuelve la misma batalla lista para mostrarla.
@@ -78,7 +79,9 @@ Cinco zonas con cinco lugares cada una, que empiezan ocupados por goblins. Viaja
 
 - **Conquistar:** cada lugar se gana con una batalla de hasta seis batallones. Los PR que se mandan se gastan enteros, gane o pierda. Vencer a los goblins deja el lugar limpio, que es de quien construya primero.
 - **Construir:** cuesta oro y una guarnición en PR, igual a los goblins que había en ese lugar. Esos PR lo defienden. Ampliar paga la diferencia.
-- **Influencia:** un edificio tiene hasta cinco niveles y cada uno recuerda quién lo pagó. El primero da la mejora base; en los demás se elige entre la base y la propia, astral para el héroe y umbral para el villano. Las mejoras quedan aunque cambie de manos, y las aprovecha quien lo tenga.
+- **Influencia:** un edificio tiene hasta cinco niveles y cada uno recuerda quién lo pagó. En cada nivel, también en el primero, se elige entre la mejora base y la propia, astral para el héroe y umbral para el villano. El edificio se ve como el del bando con más influencia; si empatan, como el de su dueño. Las mejoras quedan aunque cambie de manos, y las aprovecha quien lo tenga.
+- **Grupos:** los comunes los construyen los dos. Hay ocho exclusivos del héroe y ocho del villano, que el otro solo consigue conquistándolos. Cada zona tiene uno regional. Los tres híbridos ocupan un lugar más y piden tener sus dos partes en la misma zona. Sobre el río de Valdepuente solo va el Puente.
+- **Goblins:** defienden igual en todas las zonas.
 - **Atacar un edificio rival:** su guarnición pelea con un bono de defensa por nivel. Si aguanta queda completa y si cae se pierde. El que gana lo toma, pagando otra guarnición, o lo destruye por oro y deja el lugar limpio.
 - **Batallones:** tienen cinco niveles y el quinto es el completo del simulador.
 

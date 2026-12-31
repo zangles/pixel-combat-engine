@@ -1,14 +1,15 @@
+import type { Bando } from "../motor.ts";
 import { imagen, lienzo, recorte, retratoDe, sprites } from "../arte.ts";
-import valle from "../arte/valdepuente.png";
-import albor from "../arte/albor.png";
-import fresneda from "../arte/fresneda.png";
-import risco from "../arte/risco.png";
-import umbra from "../arte/umbra.png";
-import edificios from "../arte/edificios.png";
-import emblemas from "../arte/emblemas.png";
+import valle from "../arte/valdepuente.webp";
+import albor from "../arte/albor.webp";
+import fresneda from "../arte/fresneda.webp";
+import risco from "../arte/risco.webp";
+import umbra from "../arte/umbra.webp";
+import edificios from "../arte/edificios.webp";
+import emblemas from "../arte/emblemas.webp";
 import goblin from "../arte/goblin.png";
-import type { IdEdificio, IdZona } from "./config.ts";
-import { VERDE, type Faccion, type Lugar } from "./partida.ts";
+import { esPaso, IDS_EDIFICIOS, type IdEdificio, type IdZona } from "./edificios.ts";
+import { influye, VERDE, type Faccion, type Lugar } from "./partida.ts";
 
 const [campos, bosque, rio, monte, lava, obras, signos, jefeGoblin] = await Promise.all(
   [albor, fresneda, valle, risco, umbra, edificios, emblemas, goblin].map(imagen)
@@ -74,13 +75,15 @@ export function icono(nombre: Icono) {
 const bandera = recorte(signos, 355, 646, 232, 259);
 export const pendon = (f: Faccion) => copia(f === VERDE ? bandera : sprites[8 + f], "pendon");
 export const avatar = (f: Faccion, invertir = false) => retratoDe(f === VERDE ? jefeGoblin : sprites[10 + f], invertir);
-const edificiosDe: Record<IdEdificio, HTMLCanvasElement> = {
-  mercado: recorte(obras, 32, 2, 474, 328),
-  granero: recorte(obras, 545, 8, 448, 332),
-  cuartel: recorte(obras, 1029, 10, 457, 314),
-  herreria: recorte(obras, 34, 346, 462, 309),
-  arqueria: recorte(obras, 1036, 345, 462, 305),
-};
+/** Un dibujo por bando de cada edificio: astral y umbral. La carpeta es su id. */
+const modelos = Object.fromEntries(await Promise.all(IDS_EDIFICIOS.map(async (id) => {
+  const [astral, umbral]: { default: string }[] = await Promise.all([import(`../arte/pixel/${id}/astral.png`), import(`../arte/pixel/${id}/umbral.png`)]);
+  const pintar = async (url: string) => {
+    const img = await imagen(url);
+    return recorte(img, 0, 0, img.naturalWidth, img.naturalHeight);
+  };
+  return [id, [await pintar(astral.default), await pintar(umbral.default)]];
+}))) as Record<IdEdificio, [HTMLCanvasElement, HTMLCanvasElement]>;
 const campamentos = [
   recorte(signos, 308, 931, 314, 307), recorte(signos, 15, 927, 275, 303),
   recorte(obras, 29, 660, 474, 330),
@@ -97,13 +100,13 @@ export function mapa(zona: IdZona) {
   return c;
 }
 
-export const esPaso = (zona: IdZona, k: number) => zona === "Valdepuente" && k === 2;
-export const miniatura = (tipo: IdEdificio) => copia(edificiosDe[tipo], "miniatura");
-function figura(l: Lugar, k: number) {
-  return l.duenio === VERDE ? campamentos[k] : l.edificio ? edificiosDe[l.edificio.tipo] : l.obra ? obra : solar;
+export const miniatura = (tipo: IdEdificio, bando: Bando) => copia(modelos[tipo][bando], "miniatura");
+function figura(zona: IdZona, l: Lugar, k: number) {
+  if (l.edificio) return modelos[l.edificio.tipo][influye(l)];
+  return esPaso(zona, k) ? puente : l.duenio === VERDE ? campamentos[k] : l.obra ? obra : solar;
 }
 export function sitio(zona: IdZona, l: Lugar, k: number) {
-  return copia(esPaso(zona, k) ? puente : figura(l, k), "edificio");
+  return copia(figura(zona, l, k), "edificio");
 }
 
 // Encuadre de la ficha con el paisaje de la región y el edificio seleccionado.
@@ -113,8 +116,8 @@ export function postal(zona: IdZona, l: Lugar, k: number) {
   c.setAttribute("aria-hidden", "true");
   const g = c.getContext("2d")!;
   const { fondo: m, lugares } = escenas[zona];
-  const paso = esPaso(zona, k) && !l.edificio && !l.obra;
-  const pieza = paso ? puente : figura(l, k);
+  const paso = esPaso(zona, k);
+  const pieza = figura(zona, l, k);
   const ancho = m.naturalWidth * (paso ? .49 : .43);
   const alto = ancho * c.height / c.width;
   const [x, y] = lugares[k];

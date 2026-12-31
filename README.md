@@ -67,7 +67,7 @@ En **Cuartel** podés comprar PR y entrenar tropas. **Glosario** resume las regl
 
 El código de campaña se encuentra en `src/gestion/`.
 
-- `edificios.ts`: los 33 edificios, con su grupo, precio y efectos.
+- `edificios.ts`: los 32 edificios y uno en reserva, con su grupo, precio y efectos.
 - `sinergias.ts`: las 71 parejas y lo que suma cada una por nivel.
 - `partida.ts`: las reglas. `crearPartida` y `aplicar(estado, accion, config)`, que devuelve el estado nuevo y lo que pasó, o un error sin cambiar nada. Una partida es su semilla y sus acciones.
 - `config.ts`: todos los números, provisorios.
@@ -81,11 +81,11 @@ Cinco zonas con cinco lugares cada una, que empiezan ocupados por goblins. Viaja
 - **Conquistar:** cada lugar se gana con una batalla de hasta seis batallones. Los PR que se mandan se gastan enteros, gane o pierda. Vencer a los goblins deja el lugar limpio, que es de quien construya primero.
 - **Construir:** cuesta oro y una guarnición en PR, igual a los goblins que había en ese lugar. Esos PR lo defienden. Ampliar paga la diferencia.
 - **Influencia:** un edificio tiene hasta cinco niveles y cada uno recuerda quién lo pagó. En cada nivel, también en el primero, se elige entre la mejora base y la propia, astral para el héroe y umbral para el villano. El edificio se ve como el del bando con más influencia; si empatan, como el de su dueño. Las mejoras quedan aunque cambie de manos, y las aprovecha quien lo tenga.
-- **Grupos:** los comunes los construyen los dos. Hay ocho exclusivos del héroe y ocho del villano, que el otro solo consigue conquistándolos. Cada zona tiene uno regional. Sobre el río de Valdepuente solo va el Puente. Los tres híbridos ya tienen dibujo, pero quedan para el endgame.
+- **Grupos:** los comunes los construyen los dos. Hay ocho exclusivos del héroe y ocho del villano, que el otro solo consigue conquistándolos. Cada zona tiene uno regional. Sobre el río de Valdepuente solo va el Puente. Los tres híbridos ya tienen dibujo, pero quedan para el endgame. El Almacén está en reserva: no se puede construir.
 - **Goblins:** defienden igual en todas las zonas.
 - **Atacar un edificio rival:** su guarnición pelea con un bono de defensa por nivel. Si aguanta queda completa y si cae se pierde. El que gana lo toma, pagando otra guarnición, o lo destruye por oro y deja el lugar limpio.
 - **Beneficios:** los de todos los edificios y sinergias se suman, también los de copias en distintas zonas.
-- **Sinergias:** dos edificios de una pareja, terminados, en la misma zona y del mismo dueño, dan un beneficio extra. Se descubren al terminar una obra o al tomar un edificio, y se anuncian una vez. Cada zona que las tiene suma 1 de EXP al cerrar el turno propio, y el beneficio crece del nivel 1 al 5. Lo aprendido es común a los dos bandos, no se pierde al romper la pareja y pasa a la era siguiente. Las consultas están en la ficha de cada edificio, en la de la zona y en el Glosario.
+- **Sinergias:** dos edificios de una pareja, terminados, en la misma zona y del mismo dueño, dan un beneficio extra. Se descubren al terminar una obra o al tomar un edificio, y se anuncian una vez. Cada zona que las tiene suma 1 de EXP al cerrar el turno propio, y el beneficio crece del nivel 1 al 5. Lo aprendido es del jugador, no del personaje: vale para los dos bandos, no se pierde al romper la pareja y pasa a la era siguiente. Las consultas están en la ficha de cada edificio, en la de la zona y en el Glosario.
 - **Batallones:** tienen cinco niveles y el quinto es el completo del simulador.
 
 Una batalla de campaña se despliega en el simulador y, al volver al mapa, se juega otra vez sin dibujar para aplicar el resultado: con la misma semilla y el mismo despliegue sale igual.

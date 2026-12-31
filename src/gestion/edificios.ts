@@ -29,8 +29,8 @@ export const AJUSTES = {
   cosecha: "Ganás en PR el {} % de las bajas enemigas al atacar",
 } as const;
 export type IdAjuste = keyof typeof AJUSTES;
-/** comun: los dos. heroe y villano: solo ese bando, aunque el otro puede conquistarlo. regional: solo en su zona. */
-export type Grupo = "comun" | "heroe" | "villano" | { zona: IdZona };
+/** comun: los dos. heroe y villano: solo ese bando, aunque el otro puede conquistarlo. regional: solo en su zona. reserva: no se construye por ahora; si una partida guardada ya tiene uno, sigue andando. */
+export type Grupo = "comun" | "reserva" | "heroe" | "villano" | { zona: IdZona };
 export interface FichaEdificio {
   nombre: string;
   grupo: Grupo;
@@ -52,7 +52,7 @@ const ficha = (nombre: string, grupo: Grupo, precio: number, turnos: number, bas
 export const EDIFICIOS = {
   mercado: ficha("Mercado", "comun", 20, 2, oro(5), pelea("defensa", 3), pelea("velocidad", 3)),
   granero: ficha("Granero", "comun", 15, 1, pr(1), pelea("vida", 3), pelea("ataque", 3)),
-  almacen: ficha("Almacén", "comun", 15, 1, oro(3), pr(1), oro(4)),
+  almacen: ficha("Almacén", "reserva", 15, 1, oro(3), pr(1), oro(4)),
   cuartel: ficha("Cuartel", "comun", 25, 2, pr(2), pelea("defensa", 5, I), pelea("cadencia", 5, I)),
   herreria: ficha("Herrería", "comun", 25, 2, pelea("ataque", 5, I), pelea("vida", 5, I), pelea("embestida", 10)),
   torre: ficha("Torre", "comun", 25, 2, pelea("alcance", 3), pelea("defensa", 5, A), pelea("cadencia", 5, A)),

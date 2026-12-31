@@ -4479,7 +4479,7 @@ var ficha = (nombre, grupo, precio, turnos, base, astral, umbral) => ({ nombre, 
 var EDIFICIOS2 = {
   mercado: ficha("Mercado", "comun", 20, 2, oro(5), pelea("defensa", 3), pelea("velocidad", 3)),
   granero: ficha("Granero", "comun", 15, 1, pr(1), pelea("vida", 3), pelea("ataque", 3)),
-  almacen: ficha("Almacén", "comun", 15, 1, oro(3), pr(1), oro(4)),
+  almacen: ficha("Almacén", "reserva", 15, 1, oro(3), pr(1), oro(4)),
   cuartel: ficha("Cuartel", "comun", 25, 2, pr(2), pelea("defensa", 5, INFANTERIA), pelea("cadencia", 5, INFANTERIA)),
   herreria: ficha("Herrería", "comun", 25, 2, pelea("ataque", 5, INFANTERIA), pelea("vida", 5, INFANTERIA), pelea("embestida", 10)),
   torre: ficha("Torre", "comun", 25, 2, pelea("alcance", 3), pelea("defensa", 5, ARQUERO), pelea("cadencia", 5, ARQUERO)),
@@ -4785,6 +4785,7 @@ var precioPR = (estado, cfg, cantidad) => rebajar(estado, cfg, "reclutar", canti
 function vedado(estado, zona, lugar2, id) {
   const { grupo } = EDIFICIOS2[id];
   if (esPaso(zona, lugar2) !== (id === "puente")) return esPaso(zona, lugar2) ? "Sobre el río solo va el Puente" : "El Puente solo va sobre el río";
+  if (grupo === "reserva") return "Todavía no está en el juego";
   if (grupo === "heroe" && estado.activo !== AZUL) return "Solo lo construye el héroe";
   if (grupo === "villano" && estado.activo !== ROJO) return "Solo lo construye el villano";
   if (typeof grupo === "object" && "zona" in grupo && grupo.zona !== zona) return `Solo se construye en ${grupo.zona}`;

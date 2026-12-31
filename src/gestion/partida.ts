@@ -178,6 +178,7 @@ export const precioPR = (estado: Estado, cfg: Config, cantidad: number): number 
 export function vedado(estado: Estado, zona: IdZona, lugar: number, id: IdEdificio): string | null {
   const { grupo }: FichaEdificio = EDIFICIOS[id];
   if (esPaso(zona, lugar) !== (id === "puente")) return esPaso(zona, lugar) ? "Sobre el río solo va el Puente" : "El Puente solo va sobre el río";
+  if (grupo === "reserva") return "Todavía no está en el juego";
   if (grupo === "heroe" && estado.activo !== AZUL) return "Solo lo construye el héroe";
   if (grupo === "villano" && estado.activo !== ROJO) return "Solo lo construye el villano";
   if (typeof grupo === "object" && "zona" in grupo && grupo.zona !== zona) return `Solo se construye en ${grupo.zona}`;

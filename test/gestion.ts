@@ -115,6 +115,7 @@ const limpio = hacer(rico, [0, 1, 2, 3].map((lugar): Accion => ({ tipo: "atacar"
 const levantar = (lugar: number, edificio: IdEdificio): Accion => ({ tipo: "construir", zona: "Valdepuente", lugar, edificio, mejora: "base" });
 rechaza(limpio, levantar(0, "necropolis"), /Solo lo construye el villano/);
 rechaza({ ...limpio, activo: ROJO }, levantar(0, "catedral"), /Solo lo construye el héroe/);
+rechaza(limpio, levantar(0, "almacen"), /Todavía no/);
 rechaza(limpio, levantar(0, "molino"), /Solo se construye en Albor/);
 rechaza(limpio, levantar(2, "mercado"), /solo va el Puente/);
 rechaza(limpio, levantar(0, "puente"), /sobre el río/);

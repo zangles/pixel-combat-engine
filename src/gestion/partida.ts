@@ -7,6 +7,7 @@ import { agrupar, type Modificador } from "../modificadores.ts";
 import { AZUL, ROJO, VERSION_MOTOR, type Bando } from "../motor.ts";
 import { EDIFICIOS, esPaso, IDS_SINERGIAS, porteDe, SINERGIAS, ZONAS, type Config, type Efecto, type FichaEdificio, type FichaSinergia, type IdAjuste, type IdEdificio, type IdSinergia, type IdZona } from "./config.ts";
 import { encargoFinal, nivelFinal, presupuestoFinal } from "./final.ts";
+import { sortearNombres } from "./personajes.ts";
 import { costoEjercito, nivelPara, pelear, type Batallon, type Encargo, type Resolver } from "./pelea.ts";
 
 export const VERDE = 2;
@@ -53,6 +54,8 @@ export interface Estado {
   /** Batallas jugadas: cada una usa su propia semilla. */
   batallas: number;
   sinergias: Saber;
+  /** El heroe y el villano de esta era. */
+  nombres: [string, string];
   /** Edificios que dejaron de existir en esta era. Tambien pueden quedar en ruinas para la siguiente. */
   restos: Resto[];
   /** Lo que paso en esta era, en orden. Es de donde salen las cronicas. */
@@ -70,6 +73,7 @@ export interface Era {
   primero: Bando;
   turnos: number;
   vencedor: Bando;
+  nombres: [string, string];
   reinos: [Balance, Balance];
   hechos: Hecho[];
   /** La batalla final completa: con la misma version del motor se puede volver a ver igual. */
@@ -117,7 +121,7 @@ export function crearPartida(cfg: Config, semilla: string, primero: Bando, { sin
   const zonas = Object.fromEntries(
     ZONAS.map((z) => [z, cfg.goblins.map((guarnicion): Lugar => ({ duenio: VERDE, edificio: null, obra: null, guarnicion }))]),
   ) as Estado["zonas"];
-  const estado: Estado = { version: cfg.version, semilla, primero, activo: primero, turno: 1, fase: "turno", reinos: [reino(), reino()], zonas, batallas: 0, sinergias: { ...sinergias }, hechos: [], restos: [], eras: [...eras] };
+  const estado: Estado = { version: cfg.version, semilla, primero, activo: primero, turno: 1, fase: "turno", reinos: [reino(), reino()], zonas, batallas: 0, sinergias: { ...sinergias }, hechos: [], restos: [], eras: [...eras], nombres: sortearNombres(semilla, eras.map((e) => e.nombres)) };
   return { estado, eventos: [abrirTurno(estado, cfg)] };
 }
 
@@ -503,7 +507,7 @@ export function aplicar(previo: Estado, accion: Accion, cfg: Config, resolver: R
       const { gana, segundos, bajas } = resultado;
       const vencedor: Bando = gana ? jugador : jugador === AZUL ? ROJO : AZUL;
       estado.eras.push({
-        semilla: estado.semilla, primero: estado.primero, turnos: estado.turno, vencedor,
+        semilla: estado.semilla, primero: estado.primero, turnos: estado.turno, vencedor, nombres: estado.nombres,
         reinos: [balance(estado, AZUL), balance(estado, ROJO)], hechos: estado.hechos,
         final: { encargo, motor: VERSION_MOTOR, segundos, ...(bajas ? { bajas } : {}) },
       });
@@ -529,6 +533,9 @@ export function restaurar(texto: string, cfg: Config): Estado {
   estado.hechos ??= [];
   estado.eras ??= [];
   estado.restos ??= [];
+  // Las eras de antes de los nombres los reciben ahora, siempre los mismos.
+  estado.eras.forEach((e, i) => (e.nombres ??= sortearNombres(e.semilla, estado.eras.slice(0, i).map((a) => a.nombres))));
+  estado.nombres ??= estado.fase === "fin" || estado.fase === "mundo" ? estado.eras.at(-1)!.nombres : sortearNombres(estado.semilla, estado.eras.map((e) => e.nombres));
   if ((estado.fase as string) === "duelo") estado.fase = "decision";
   // Las partidas de antes de las sinergias no traen el registro: lo que ya tengan armado se descubre al seguir.
   // Y las que se anotaron antes de tiempo se olvidan: se descubriran con su tecnologia.

@@ -295,3 +295,28 @@ main.en-mapa>:not(#campania),#campania[hidden]{display:none}
 #campania .resumen-reino>canvas:not(.pendon){height:6em}
 #campania .eras{flex:1 0 100%;display:grid;gap:.4em;justify-content:center}
 #campania .eras .pendon{height:1.8em}
+
+/* La piedra de los caidos: esta pintada en el fondo, aca solo se la puede tocar */
+#campania .piedra{position:absolute;transform:translate(-50%,-50%);width:10%;height:17%;padding:0;background:none;border:0;box-shadow:none;font-size:1em;overflow:visible;border-radius:50%}
+#campania .piedra:is(:hover,:focus-visible){background:radial-gradient(#7ff4ff66,transparent 68%)}
+#campania .piedra .rotulo{position:absolute;top:96%;left:50%;transform:translateX(-50%);white-space:nowrap;pointer-events:none;border:1.5px solid #7fe9ff;background:#041724f5;padding:.19em .82em;border-radius:.34em;font-size:1.3em;opacity:0}
+#campania .piedra .rotulo::after{display:none}
+#campania .piedra:is(:hover,:focus-visible) .rotulo{opacity:1}
+#campania .escena.valle .piedra .rotulo{top:auto;bottom:96%}
+#campania .opciones .pareja.caido{grid-template-columns:auto 1fr auto;font-size:1.1em}
+#campania .pareja.caido>canvas{height:3.4em}
+#campania .lapida .opciones{justify-content:center}
+#campania .retrato{flex:1 0 100%;display:grid;justify-items:center;gap:.4em}
+#campania .retrato canvas{height:5.4em}
+#campania blockquote{flex:0 0 100%;box-sizing:border-box;margin:0;padding:1em 1.4em;text-align:left;border-left:3px solid var(--tono);background:#04192999}
+#campania blockquote p{color:var(--marfil);font-size:1.12em;line-height:1.5;font-weight:normal}
+#campania blockquote p+p{margin-top:.6em}
+#campania blockquote footer{display:flex;align-items:center;gap:.5em;margin-top:.9em;color:var(--tono);font-style:italic}
+#campania blockquote footer canvas{height:2.4em}
+#campania .cartel.lapida{width:min(94%,46em)}
+#campania .lapida h2{font-size:2em}
+#campania .retrato{grid-template-columns:auto auto;justify-content:center;align-items:center;gap:.8em}
+#campania .retrato canvas{height:4em}
+#campania .lapida{gap:.6em;padding-bottom:0}
+/* La cronica puede ser mas larga que la pantalla: los botones quedan siempre a la vista. */
+#campania .lapida .opciones>button{position:sticky;bottom:.8em;margin-bottom:.8em;z-index:1;box-shadow:0 0 0 .5em #041322}

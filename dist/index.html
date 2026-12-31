@@ -577,6 +577,31 @@ main.en-mapa>:not(#campania),#campania[hidden]{display:none}
 #campania .eras{flex:1 0 100%;display:grid;gap:.4em;justify-content:center}
 #campania .eras .pendon{height:1.8em}
 
+/* La piedra de los caidos: esta pintada en el fondo, aca solo se la puede tocar */
+#campania .piedra{position:absolute;transform:translate(-50%,-50%);width:10%;height:17%;padding:0;background:none;border:0;box-shadow:none;font-size:1em;overflow:visible;border-radius:50%}
+#campania .piedra:is(:hover,:focus-visible){background:radial-gradient(#7ff4ff66,transparent 68%)}
+#campania .piedra .rotulo{position:absolute;top:96%;left:50%;transform:translateX(-50%);white-space:nowrap;pointer-events:none;border:1.5px solid #7fe9ff;background:#041724f5;padding:.19em .82em;border-radius:.34em;font-size:1.3em;opacity:0}
+#campania .piedra .rotulo::after{display:none}
+#campania .piedra:is(:hover,:focus-visible) .rotulo{opacity:1}
+#campania .escena.valle .piedra .rotulo{top:auto;bottom:96%}
+#campania .opciones .pareja.caido{grid-template-columns:auto 1fr auto;font-size:1.1em}
+#campania .pareja.caido>canvas{height:3.4em}
+#campania .lapida .opciones{justify-content:center}
+#campania .retrato{flex:1 0 100%;display:grid;justify-items:center;gap:.4em}
+#campania .retrato canvas{height:5.4em}
+#campania blockquote{flex:0 0 100%;box-sizing:border-box;margin:0;padding:1em 1.4em;text-align:left;border-left:3px solid var(--tono);background:#04192999}
+#campania blockquote p{color:var(--marfil);font-size:1.12em;line-height:1.5;font-weight:normal}
+#campania blockquote p+p{margin-top:.6em}
+#campania blockquote footer{display:flex;align-items:center;gap:.5em;margin-top:.9em;color:var(--tono);font-style:italic}
+#campania blockquote footer canvas{height:2.4em}
+#campania .cartel.lapida{width:min(94%,46em)}
+#campania .lapida h2{font-size:2em}
+#campania .retrato{grid-template-columns:auto auto;justify-content:center;align-items:center;gap:.8em}
+#campania .retrato canvas{height:4em}
+#campania .lapida{gap:.6em;padding-bottom:0}
+/* La cronica puede ser mas larga que la pantalla: los botones quedan siempre a la vista. */
+#campania .lapida .opciones>button{position:sticky;bottom:.8em;margin-bottom:.8em;z-index:1;box-shadow:0 0 0 .5em #041322}
+
 </style>
 </head>
 <body>
@@ -3855,13 +3880,13 @@ function construir(t, construido, semilla, esJugable2) {
   const obras3 = Object.keys(EDIFICIOS).flatMap(
     (id) => [0, 1].flatMap((bando) => {
       const nivel = construido[id]?.[bando] ?? 0;
-      const { nombre, efectos: efectos2 } = EDIFICIOS[id];
-      return nivel > 0 ? efectos2.map((e, k) => ({ e, nivel, bando, nombre, rama: `edificio/${id}/${bando}/${k}` })) : [];
+      const { nombre: nombre2, efectos: efectos2 } = EDIFICIOS[id];
+      return nivel > 0 ? efectos2.map((e, k) => ({ e, nivel, bando, nombre: nombre2, rama: `edificio/${id}/${bando}/${k}` })) : [];
     })
   );
   obras3.sort((a, b) => ORDEN.indexOf(a.e.tipo) - ORDEN.indexOf(b.e.tipo));
   const marcados = /* @__PURE__ */ new Set();
-  for (const { e, nivel, bando, nombre, rama } of obras3) {
+  for (const { e, nivel, bando, nombre: nombre2, rama } of obras3) {
     const { casillas, alturas } = t;
     const previas = [casillas.slice(), alturas.slice()];
     let lugar2 = null;
@@ -3872,11 +3897,11 @@ function construir(t, construido, semilla, esJugable2) {
       casillas.set(previas[0]);
       alturas.set(previas[1]);
     }
-    const clave = `${nombre}/${bando}`;
-    if (!lugar2) sinEfecto.add(nombre);
+    const clave = `${nombre2}/${bando}`;
+    if (!lugar2) sinEfecto.add(nombre2);
     else if (!marcados.has(clave)) {
       marcados.add(clave);
-      t.marcas.push({ nombre, bando, x: lugar2.c * CASILLA, y: lugar2.f * CASILLA });
+      t.marcas.push({ nombre: nombre2, bando, x: lugar2.c * CASILLA, y: lugar2.f * CASILLA });
     }
   }
   t.version++;
@@ -4038,7 +4063,7 @@ function generarBase(ancho, alto, pedido2) {
   const INTENTOS2 = 30;
   for (let k = 0; ; k++) {
     const t = new Terreno(ancho, alto);
-    for (const [nombre, paso] of Object.entries(PASOS)) paso(t, receta, crearAzar(pedido2.semilla, `${pedido2.zona}/${nombre}/${k}`));
+    for (const [nombre2, paso] of Object.entries(PASOS)) paso(t, receta, crearAzar(pedido2.semilla, `${pedido2.zona}/${nombre2}/${k}`));
     if (pedido2.simetrico) {
       cada2(t, (i, c, f) => {
         const espejo2 = f * t.columnas + (t.columnas - 1 - c);
@@ -4075,7 +4100,7 @@ function proponerJugadas(t, { pasos, alturas, flancos }, mejoras2) {
     return region[t.indice(a.x, a.y)] === region[t.indice(b.x, b.y)];
   };
   const planes = [];
-  function sumar(nombre, filas) {
+  function sumar(nombre2, filas) {
     const azules = [];
     for (const { tipo, x, y, hace = "asalto", por = [], modo: modo2 = "marchar" } of filas) {
       if (por.length > puntos) return;
@@ -4085,7 +4110,7 @@ function proponerJugadas(t, { pasos, alturas, flancos }, mejoras2) {
       if (![...ruta, { x: CONFIG.ancho * 0.875, y: CONFIG.alto / 2 }].every((p) => conectados(tipo, b, p))) return;
       if (ruta.length) b.ruta = ruta;
     }
-    if (disponible(azules, COSTOS) < Math.min(...COSTOS)) planes.push({ nombre, azules });
+    if (disponible(azules, COSTOS) < Math.min(...COSTOS)) planes.push({ nombre: nombre2, azules });
   }
   const vuelta = ({ medio, fondo }) => puntos > 1 ? [medio, fondo] : [medio];
   if (puntos) for (const f of flancos) {
@@ -4430,9 +4455,9 @@ async function repartirPruebas(proceso) {
   while (!paso.done) {
     const tanda = paso.value;
     const { terreno: { casillas, alturas }, mejoras: mejoras2 } = tanda;
-    const numero = tandas++;
+    const numero2 = tandas++;
     const puntos = tanda.pruebas.map((prueba) => new Promise((listo) => {
-      cola.push({ encargo: { tanda: numero, casillas, alturas, mejoras: mejoras2, prueba }, tanda, listo });
+      cola.push({ encargo: { tanda: numero2, casillas, alturas, mejoras: mejoras2, prueba }, tanda, listo });
     }));
     repartir();
     paso = proceso.next(await Promise.all(puntos));
@@ -4482,7 +4507,7 @@ var oro = (n) => ({ oro: n });
 var pr = (n) => ({ pr: n });
 var pelea = (atributo, valor, tipo) => ({ combate: { atributo, valor, ...tipo === void 0 ? {} : { tipo } } });
 var ajuste = (id, valor) => ({ ajuste: { id, valor } });
-var ficha = (nombre, grupo, precio, turnos, base, astral, umbral) => ({ nombre, grupo, oro: precio, turnos, base, astral, umbral });
+var ficha = (nombre2, grupo, precio, turnos, base, astral, umbral) => ({ nombre: nombre2, grupo, oro: precio, turnos, base, astral, umbral });
 var EDIFICIOS2 = {
   mercado: ficha("Mercado", "comun", 20, 2, oro(5), pelea("defensa", 3), pelea("velocidad", 3)),
   granero: ficha("Granero", "comun", 15, 1, pr(1), pelea("vida", 3), pelea("ataque", 3)),
@@ -4524,8 +4549,8 @@ var GRANDES = ["cuartel", "torre", "academia-militar", "catedral", "bastion", "o
 var porteDe = (id) => CHICOS.includes(id) ? "chico" : GRANDES.includes(id) ? "grande" : "mediano";
 
 // src/gestion/sinergias.ts
-var da = (nombre, a, b, ...efectos2) => ({ nombre, partes: [a, b], efectos: efectos2 });
-var espera = (nombre, a, b, requiere, beneficio) => ({ nombre, partes: [a, b], efectos: [], requiere, beneficio });
+var da = (nombre2, a, b, ...efectos2) => ({ nombre: nombre2, partes: [a, b], efectos: efectos2 });
+var espera = (nombre2, a, b, requiere, beneficio) => ({ nombre: nombre2, partes: [a, b], efectos: [], requiere, beneficio });
 var SINERGIAS = {
   C01: da("Abastecimiento", "mercado", "granero", oro(3)),
   C02: da("Suministros militares", "granero", "herreria", pelea("vida", 4, INFANTERIA)),
@@ -4786,6 +4811,21 @@ function encargoFinal(estado, cfg, jugador, ejercitos) {
   };
 }
 
+// src/gestion/personajes.ts
+var personalidadDe = (bando) => bando === 0 ? "orgulloso" : "cruel";
+var NOMBRES2 = [
+  ["Aldren", "Bastián", "Caelan", "Darío", "Edran", "Galen", "Héctor", "Ivar", "Joren", "Kael", "Leandro", "Marek", "Nolan", "Oriel", "Perrin", "Rowan", "Silas", "Tomás", "Ulric", "Valen", "Wendel", "Yorick", "Zaren", "Emeric"],
+  ["Azrath", "Belkor", "Corvus", "Draven", "Erebo", "Fenrik", "Grimhal", "Hadrak", "Ixor", "Kazgor", "Lothar", "Malrec", "Nerox", "Orven", "Pravus", "Rhazal", "Skarn", "Thelos", "Vorgan", "Varek", "Xandor", "Ygrim", "Zoltar", "Morvan"]
+];
+function sortearNombres(semilla, anteriores) {
+  return [0, 1].map((b) => {
+    const usados = new Set(anteriores.map((n) => n[b]));
+    const libres2 = NOMBRES2[b].filter((n) => !usados.has(n));
+    const lista = libres2.length ? libres2 : NOMBRES2[b];
+    return lista[Math.floor(crearAzar(semilla, `nombre/${b}`)() * lista.length)];
+  });
+}
+
 // src/gestion/partida.ts
 var VERDE = 2;
 function crearPartida(cfg, semilla, primero, { sinergias, eras } = { sinergias: {}, eras: [] }) {
@@ -4793,7 +4833,7 @@ function crearPartida(cfg, semilla, primero, { sinergias, eras } = { sinergias: 
   const zonas2 = Object.fromEntries(
     ZONAS2.map((z) => [z, cfg.goblins.map((guarnicion2) => ({ duenio: VERDE, edificio: null, obra: null, guarnicion: guarnicion2 }))])
   );
-  const estado = { version: cfg.version, semilla, primero, activo: primero, turno: 1, fase: "turno", reinos: [reino(), reino()], zonas: zonas2, batallas: 0, sinergias: { ...sinergias }, hechos: [], restos: [], eras: [...eras] };
+  const estado = { version: cfg.version, semilla, primero, activo: primero, turno: 1, fase: "turno", reinos: [reino(), reino()], zonas: zonas2, batallas: 0, sinergias: { ...sinergias }, hechos: [], restos: [], eras: [...eras], nombres: sortearNombres(semilla, eras.map((e) => e.nombres)) };
   return { estado, eventos: [abrirTurno(estado, cfg)] };
 }
 function dejarRuinas(estado, anterior) {
@@ -4827,9 +4867,9 @@ function beneficios({ tipo, niveles: niveles2 }) {
 }
 function produccion(e) {
   const total = { oro: 0, pr: 0 };
-  for (const { veces, efecto } of beneficios(e)) {
-    total.oro += (efecto.oro ?? 0) * veces;
-    total.pr += (efecto.pr ?? 0) * veces;
+  for (const { veces: veces2, efecto } of beneficios(e)) {
+    total.oro += (efecto.oro ?? 0) * veces2;
+    total.pr += (efecto.pr ?? 0) * veces2;
   }
   return total;
 }
@@ -4842,7 +4882,7 @@ function sinergiasEn(lugares, bando) {
 function efectosDeSinergias(estado, bando, cfg, zonas2 = ZONAS2) {
   return zonas2.flatMap((z) => sinergiasEn(estado.zonas[z], bando)).flatMap((id) => SINERGIAS[id].efectos.map((efecto) => ({ efecto, veces: nivelSinergia(estado.sinergias[id] ?? 0, cfg) })));
 }
-var sumaAjuste = (estado, bando, cfg, id) => efectosDeSinergias(estado, bando, cfg).reduce((s, { efecto, veces }) => efecto.ajuste?.id === id ? s + efecto.ajuste.valor * veces : s, 0);
+var sumaAjuste = (estado, bando, cfg, id) => efectosDeSinergias(estado, bando, cfg).reduce((s, { efecto, veces: veces2 }) => efecto.ajuste?.id === id ? s + efecto.ajuste.valor * veces2 : s, 0);
 var rebajar = (estado, cfg, id, precio) => Math.ceil(precio * (100 - Math.min(cfg.descuentoMaximo, sumaAjuste(estado, estado.activo, cfg, id))) / 100);
 function ingresos(estado, bando, cfg) {
   const total = { ...cfg.renta };
@@ -4851,15 +4891,15 @@ function ingresos(estado, bando, cfg) {
     total.oro += oro2;
     total.pr += pr2;
   }
-  for (const { efecto, veces } of efectosDeSinergias(estado, bando, cfg)) {
-    total.oro += (efecto.oro ?? 0) * veces;
-    total.pr += (efecto.pr ?? 0) * veces;
+  for (const { efecto, veces: veces2 } of efectosDeSinergias(estado, bando, cfg)) {
+    total.oro += (efecto.oro ?? 0) * veces2;
+    total.pr += (efecto.pr ?? 0) * veces2;
   }
   return total;
 }
 function mejoras(estado, bando, cfg) {
   const efectos2 = [...edificiosDe(estado, bando).flatMap(beneficios), ...efectosDeSinergias(estado, bando, cfg)];
-  return agrupar(efectos2.flatMap(({ efecto: { combate }, veces }) => combate ? [{ ...combate, valor: combate.valor * veces }] : []));
+  return agrupar(efectos2.flatMap(({ efecto: { combate }, veces: veces2 }) => combate ? [{ ...combate, valor: combate.valor * veces2 }] : []));
 }
 var precioObra = (estado, cfg, tipo, nivel) => rebajar(estado, cfg, nivel === 1 ? "construir" : "ampliar", EDIFICIOS2[tipo].oro * nivel);
 var precioRuina = (estado, cfg, { tipo, niveles: niveles2 }) => rebajar(estado, cfg, "construir", EDIFICIOS2[tipo].oro * niveles2.reduce((s, _, i) => s + i + 1, 0) * cfg.reconstruir / 100);
@@ -5115,6 +5155,7 @@ function aplicar2(previo, accion, cfg, resolver = pelear) {
         primero: estado.primero,
         turnos: estado.turno,
         vencedor,
+        nombres: estado.nombres,
         reinos: [balance(estado, AZUL), balance(estado, ROJO)],
         hechos: estado.hechos,
         final: { encargo: encargo2, motor: VERSION_MOTOR, segundos, ...bajas ? { bajas } : {} }
@@ -5140,6 +5181,8 @@ function restaurar(texto, cfg) {
   estado.hechos ??= [];
   estado.eras ??= [];
   estado.restos ??= [];
+  estado.eras.forEach((e, i) => e.nombres ??= sortearNombres(e.semilla, estado.eras.slice(0, i).map((a) => a.nombres)));
+  estado.nombres ??= estado.fase === "fin" || estado.fase === "mundo" ? estado.eras.at(-1).nombres : sortearNombres(estado.semilla, estado.eras.map((e) => e.nombres));
   if (estado.fase === "duelo") estado.fase = "decision";
   estado.sinergias = Object.fromEntries(Object.entries(estado.sinergias ?? {}).filter(([id]) => id in SINERGIAS && disponible2(id)));
   const tipos = Object.values(estado.zonas).flat().flatMap((l) => [l.edificio?.tipo, l.obra?.tipo, l.ruina?.tipo]);
@@ -5235,27 +5278,32 @@ var escenas = {
   Albor: {
     fondo: campos,
     lugares: [[22, 49], [55, 21], [84, 41], [45, 76], [81, 73]],
-    personajes: [[38, 53], [62, 60]]
+    personajes: [[38, 53], [62, 60]],
+    piedra: [19.6, 17.5]
   },
   Fresneda: {
     fondo: bosque,
     lugares: [[68, 22], [29, 21], [18, 47], [69, 72], [23, 77]],
-    personajes: [[51, 28], [34, 55]]
+    personajes: [[51, 28], [34, 55]],
+    piedra: [87.7, 51]
   },
   Valdepuente: {
     fondo: rio,
     lugares: [[21, 24], [80, 24], [49.3, 45], [21, 73], [80, 73]],
-    personajes: [[31, 46], [68, 46]]
+    personajes: [[31, 46], [68, 46]],
+    piedra: [36.2, 91]
   },
   "Risco Alto": {
     fondo: monte,
     lugares: [[28, 22], [72, 21], [68, 49], [26, 75], [76, 76]],
-    personajes: [[42, 34], [49, 54]]
+    personajes: [[42, 34], [49, 54]],
+    piedra: [19.5, 45]
   },
   Umbra: {
     fondo: lava,
     lugares: [[63, 45], [18, 21], [15, 48], [39, 71], [82, 21]],
-    personajes: [[46, 48], [29, 56]]
+    personajes: [[46, 48], [29, 56]],
+    piedra: [82.8, 77]
   }
 };
 function copia(origen, clase) {
@@ -5278,8 +5326,8 @@ var iconos = {
   trigo: [636, 640, 269, 280],
   balanza: [950, 635, 292, 270]
 };
-function icono(nombre) {
-  const [x, y, w, h2] = iconos[nombre];
+function icono(nombre2) {
+  const [x, y, w, h2] = iconos[nombre2];
   const c = recorte(signos, x, y, w, h2);
   c.setAttribute("aria-hidden", "true");
   c.className = "icono";
@@ -5374,6 +5422,326 @@ function postal(zona, l, k) {
   g.shadowOffsetY = 5;
   g.drawImage(pieza, (524 - w) / 2, 5, w, w * pieza.height / pieza.width);
   return c;
+}
+
+// src/textos/es.ts
+var FEMENINOS = ["herreria", "torre", "academia-militar", "catedral", "biblioteca", "orden-de-paladines", "necropolis", "fundicion-infernal", "mina", "forja-volcanica"];
+var ella = (id) => FEMENINOS.includes(id);
+var nombre = (id) => EDIFICIOS2[id].nombre;
+var el = (id) => `${ella(id) ? "la" : "el"} ${nombre(id)}`;
+var El = (id) => `${ella(id) ? "La" : "El"} ${nombre(id)}`;
+var del = (id) => ella(id) ? `de la ${nombre(id)}` : `del ${nombre(id)}`;
+var lo = (id) => ella(id) ? "la" : "lo";
+var NUMEROS = ["cero", "un", "dos", "tres", "cuatro", "cinco", "seis", "siete", "ocho", "nueve", "diez", "once", "doce", "trece", "catorce", "quince", "dieciséis", "diecisiete", "dieciocho", "diecinueve", "veinte"];
+var numero = (n) => NUMEROS[n] ?? "más de veinte";
+var Numero = (n) => numero(n)[0].toUpperCase() + numero(n).slice(1);
+var veces = (n) => n === 1 ? "una vez" : `${numero(n)} veces`;
+var Veces = (n) => veces(n)[0].toUpperCase() + veces(n).slice(1);
+var orgulloso = {
+  apertura: [
+    (_, { yo }) => `Soy ${yo}, y esta tierra sigue en pie porque yo no me arrodillé.`,
+    (_, { yo }) => `Escribo con la espada todavía tibia. Me llamo ${yo} y gané, como dije que iba a ganar.`,
+    (_, { yo }) => `Dirán que fue suerte. Yo, ${yo}, estuve ahí, y a la suerte no la vi en ninguna batalla.`,
+    (_, { yo, rival: rival2 }) => `Que tallen bien mi nombre: ${yo}. El de ${rival2} ya está en la piedra.`
+  ],
+  disputado: [
+    (m) => `${Veces(m.veces)} cambió de manos ${el(m.edificio)} de ${m.zona}. Al final entendieron de quién era.`,
+    (m, { rival: rival2 }) => `Por ${el(m.edificio)} de ${m.zona} peleamos hasta gastar el camino. ${Veces(m.veces)} cambió de dueño, y ${rival2} nunca entendió que yo siempre vuelvo.`,
+    (m) => `En ${m.zona} todavía discuten a quién pertenece ${el(m.edificio)}. Cambió de manos ${veces(m.veces)}. Yo ya no discuto.`,
+    (m) => `${El(m.edificio)} de ${m.zona} vio ondear los dos estandartes y cambió de dueño ${veces(m.veces)}. El mío le quedaba mejor.`
+  ],
+  conquista: [
+    (m, { rival: rival2 }) => `Entré por la puerta principal ${del(m.edificio)}, en ${m.zona}. ${rival2} había puesto años en levantar${lo(m.edificio)}; yo puse una mañana.`,
+    (m, { rival: rival2 }) => `Le quité ${el(m.edificio)} de ${m.zona} a ${rival2}. No hizo falta quemar nada: alcanzó con que me vieran llegar.`,
+    (m) => `${El(m.edificio)} de ${m.zona} estaba en malas manos. Me ocupé personalmente.`,
+    (m) => `Cuando subí mi estandarte sobre ${el(m.edificio)} de ${m.zona}, hasta los que habían peleado en mi contra miraron para arriba.`
+  ],
+  perdida: [
+    (m) => `Perdí ${el(m.edificio)} de ${m.zona}. Lo escribo porque no necesito esconderlo: miren quién está contando la historia.`,
+    (m, { rival: rival2 }) => `${rival2} me sacó ${el(m.edificio)} en ${m.zona}. Fue su mejor día. Tuvo uno.`,
+    (m) => `Me arrancaron ${el(m.edificio)} de ${m.zona} y esa noche no dormí. A la mañana siguiente ya sabía cómo iba a terminar todo.`
+  ],
+  destruccion: [
+    (m) => `De ${el(m.edificio)} de ${m.zona} no dejé una piedra. Hay cosas que no se conquistan, se corrigen.`,
+    (m, { rival: rival2 }) => `${rival2} estaba orgulloso ${del(m.edificio)} de ${m.zona}. El orgullo hay que poder sostenerlo.`,
+    (m) => `Derribé ${el(m.edificio)} de ${m.zona} a plena luz, para que nadie dijera después que lo hice a escondidas.`
+  ],
+  arrasado: [
+    (m, { rival: rival2 }) => `${rival2} redujo a escombros ${el(m.edificio)} de ${m.zona}. Creyó que con las paredes caía yo.`,
+    (m) => `Vi arder ${el(m.edificio)} de ${m.zona}. Conté las piedras, una por una, y las cobré todas.`,
+    (m) => `En ${m.zona} hubo ${ella(m.edificio) ? "una" : "un"} ${nombre(m.edificio)} con mi nombre en la entrada. Lo destruyeron. Mi nombre, como ven, sigue acá.`
+  ],
+  hazania: [
+    (m) => `En ${m.zona} nos superaban por mucho. Fueron ellos los que tuvieron que explicarlo después.`,
+    (m) => `Con un puñado de los míos gané en ${m.zona} contra muchos más. No pedí refuerzos. Nunca los pido.`,
+    (m) => `Me dijeron que en ${m.zona} éramos pocos. Éramos los que hacían falta.`
+  ],
+  derrota: [
+    (m) => `En ${m.zona} me vencieron. Una vez. Anoten el lugar, porque no hay otro.`,
+    (m) => `No todos volvieron de ${m.zona}. Fue mi orden y es mi peso. No voy a culpar al terreno.`,
+    (m) => `${m.zona} me enseñó algo que ya creía saber. No necesité una segunda lección.`
+  ],
+  resistencia: [
+    (m, { rival: rival2 }) => `${rival2} mandó a los suyos contra ${el(m.edificio)} de ${m.zona}. Los míos ni siquiera cerraron la puerta.`,
+    (m) => `${El(m.edificio)} de ${m.zona} aguantó sin mí. Eso es lo que pasa cuando se construye como construyo yo.`,
+    (m) => `Quisieron ${el(m.edificio)} de ${m.zona}. Se llevaron la vista, que desde ahí es muy buena.`
+  ],
+  sinergia: [
+    (m) => `En ${m.zona} descubrí lo que ahora llaman ${SINERGIAS[m.id].nombre}. Otros habían tenido las mismas piedras. Ninguno las había puesto juntas.`,
+    (m) => `${SINERGIAS[m.id].nombre}: así bauticé lo que nació en ${m.zona}. Lo van a enseñar durante siglos y ojalá recuerden a quién se le ocurrió.`,
+    (m) => `No todo fue espada. En ${m.zona} encontré ${SINERGIAS[m.id].nombre}, y desde ese día el mundo me quedó un poco más chico.`
+  ],
+  ruina: [
+    (m) => `En ${m.zona} quedaban las ruinas ${del(m.edificio)}, de una era anterior. Las volví a levantar. Alguien tenía que terminar el trabajo.`,
+    (m) => `Reconstruí ${el(m.edificio)} de ${m.zona} sobre los escombros de otros. Ellos ${lo(m.edificio)} soñaron; yo ${lo(m.edificio)} dejé en pie.`,
+    (m) => `Los goblins dormían sobre lo que quedaba ${del(m.edificio)}, en ${m.zona}. Los desperté y ${lo(m.edificio)} levanté de nuevo, como en los tiempos de antes. Mejor, diría.`
+  ],
+  cumbre: [
+    (m) => `${El(m.edificio)} de ${m.zona} llegó tan alto que ya no quedó nada por agregarle. Conozco la sensación.`,
+    (m) => `Nadie había visto algo como ${el(m.edificio)} de ${m.zona}. Yo sí: ${lo(m.edificio)} había imaginado así desde el primer día.`,
+    (m) => `Cuando terminé ${el(m.edificio)} de ${m.zona}, los maestros guardaron sus herramientas. No había nada más que enseñarles a las piedras.`
+  ],
+  goblins: [
+    (m) => `${Numero(m.cuantos)} campamentos goblins limpié. Dejé de contar cuando empezaron a irse solos.`,
+    (m) => `Los goblins tenían estas tierras por suyas. ${Numero(m.cuantos)} veces les expliqué que no.`,
+    (m) => `Antes que contra nadie, peleé contra los goblins: ${numero(m.cuantos)} campamentos. Fue un buen calentamiento.`
+  ],
+  quietud: [
+    (_, { rival: rival2 }) => `No desenvainé en toda la era. Dejé que ${rival2} se cansara de correr y lo esperé donde tenía que terminar.`,
+    () => `Me acusaron de no moverme. La montaña tampoco se mueve, y nadie la acusa de cobarde.`,
+    () => `Toda una era me guardé para un solo día. Con uno me alcanzó.`
+  ],
+  aplastante: [
+    (m, { rival: rival2 }) => `La batalla final fue en ${m.zona} y duró poco. ${rival2} merecía un rival peor.`,
+    (m) => `En ${m.zona} se terminó todo antes de que el sol cambiara de lado. Casi no perdí hombres. Casi me dio pena.`,
+    (m, { rival: rival2 }) => `${rival2} trajo a ${m.zona} todo lo que tenía. Yo no necesité usar todo lo mío.`
+  ],
+  pareja: [
+    (m, { rival: rival2 }) => `En ${m.zona} quedamos muy pocos de pie. Durante un rato largo, ${rival2} y yo fuimos iguales. Después no.`,
+    (m) => `No voy a mentir sobre ${m.zona}: estuve a un paso de ser yo el que está bajo esta piedra. Ese paso lo di yo.`,
+    (m) => `Gané en ${m.zona} con lo último que me quedaba. A los que cayeron ahí les debo la voz con la que cuento esto.`
+  ],
+  final: [
+    (m, { rival: rival2 }) => `Nos encontramos en ${m.zona}, como tenía que ser. ${rival2} peleó bien. Yo peleé mejor.`,
+    (m) => `En ${m.zona} se decidió la era. La decidí yo.`,
+    (m, { rival: rival2 }) => `El último día fue en ${m.zona}. Miré a ${rival2} a los ojos antes de empezar, y creo que ahí ya lo supo.`
+  ],
+  epitafioMenor: [
+    (_, { rival: rival2 }) => `Acá descansa ${rival2}. Le dejo esta piedra porque alguien tenía que acordarse de él.`,
+    (_, { rival: rival2 }) => `De ${rival2} no hay mucho más que decir. Que estuvo, y que me enfrentó. No es poco.`,
+    (_, { rival: rival2 }) => `${rival2} no fue el más fuerte, pero vino igual. Eso se lo reconozco.`
+  ],
+  epitafio: [
+    (_, { rival: rival2 }) => `Acá yace ${rival2}. Fue un enemigo digno, y yo no uso esa palabra seguido.`,
+    (_, { rival: rival2 }) => `Hice poner la piedra de ${rival2} donde le da el sol. Se lo ganó.`,
+    (_, { rival: rival2 }) => `Si alguien pregunta por ${rival2}, díganle que hizo falta alguien como yo.`
+  ],
+  epitafioGrande: [
+    (_, { rival: rival2 }) => `${rival2} era inmenso. Lo digo sin que me cueste, porque así se entiende el tamaño de quien lo venció.`,
+    (_, { rival: rival2 }) => `Nunca voy a tener otro rival como ${rival2}. Es lo único que lamento de haber ganado.`,
+    (_, { rival: rival2 }) => `Medio mundo era de ${rival2} cuando cayó. Inclinen la cabeza ante su tumba. Yo lo hice, una vez y sin testigos.`
+  ]
+};
+var cruel = {
+  apertura: [
+    (_, { yo, rival: rival2 }) => `Me llamo ${yo}. ${rival2} también tenía un nombre, y lo repitió hasta el final.`,
+    (_, { rival: rival2 }) => `Pidieron un héroe y les mandaron a ${rival2}. Se los devolví en silencio.`,
+    (_, { yo }) => `No escribo para que me perdonen. Escribo para que sepan a quién temerle: ${yo}.`,
+    (_, { yo, rival: rival2 }) => `Esta piedra es un regalo mío. ${rival2} puso el cuerpo; yo, ${yo}, las palabras.`
+  ],
+  disputado: [
+    (m) => `${El(m.edificio)} de ${m.zona} cambió de dueño ${veces(m.veces)}. Me gustaba devolverles la esperanza, para tener algo que quitarles después.`,
+    (m, { rival: rival2 }) => `${Veces(m.veces)} pasó de mano en mano ${el(m.edificio)} de ${m.zona}. ${rival2} creía que era una guerra. Era un juego, y era mío.`,
+    (m) => `En ${m.zona} ya no lavan las escaleras ${del(m.edificio)}. ${Veces(m.veces)} cambió de estandarte, y aprendieron que no valía la pena.`
+  ],
+  conquista: [
+    (m, { rival: rival2 }) => `Tomé ${el(m.edificio)} de ${m.zona} sin romper nada. Quería que ${rival2} pudiera reconocer${lo(m.edificio)} desde lejos.`,
+    (m) => `En ${el(m.edificio)} de ${m.zona} me dejaron las luces encendidas. Qué amables. Me quedé.`,
+    (m) => `Los que cuidaban ${el(m.edificio)} de ${m.zona} pidieron clemencia. Les pregunté qué era.`,
+    (m, { rival: rival2 }) => `Lo mejor que construyó ${rival2} fue ${el(m.edificio)} de ${m.zona}. Lo sé porque viví ahí.`
+  ],
+  perdida: [
+    (m, { rival: rival2 }) => `Me quitaron ${el(m.edificio)} de ${m.zona}. Dejé que ${rival2} festejara. La gente que festeja duerme profundo.`,
+    (m) => `Perdí ${el(m.edificio)} de ${m.zona} y anoté los nombres de todos los que entraron. La lista ya está tachada.`,
+    (m, { rival: rival2 }) => `${rival2} se llevó ${el(m.edificio)} de ${m.zona}. Se lo cobré después, y con intereses.`
+  ],
+  destruccion: [
+    (m) => `${El(m.edificio)} de ${m.zona} hizo un ruido hermoso al caer. Pedí que nadie hablara mientras duraba.`,
+    (m, { rival: rival2 }) => `Podría haberme quedado con ${el(m.edificio)} de ${m.zona}. Preferí que ${rival2} mirara el humo.`,
+    (m) => `No necesitaba destruir ${el(m.edificio)} de ${m.zona}. Por eso lo disfruté tanto.`
+  ],
+  arrasado: [
+    (m, { rival: rival2 }) => `${rival2} derribó ${el(m.edificio)} de ${m.zona}. Por un momento nos parecimos. Se lo dije antes del final y no le gustó.`,
+    (m) => `De mi obra en ${m.zona}, ${el(m.edificio)}, dejaron cenizas. Las guardé. Se las devolví a su dueño.`,
+    (m) => `Destruyeron ${el(m.edificio)} de ${m.zona} y cantaron toda la noche. Memoricé la canción.`
+  ],
+  hazania: [
+    (m) => `En ${m.zona} eran muchos más que los míos. El miedo, en cambio, lo tenían todo ellos.`,
+    (m) => `Mandé a pocos a ${m.zona}. No quería que la victoria pareciera un esfuerzo.`,
+    (m) => `Con un puñado de los míos bastó en ${m.zona}. Los demás se quedaron con ganas, y eso también sirve.`
+  ],
+  derrota: [
+    (m) => `En ${m.zona} mis tropas fallaron. No volvieron a fallar. No volvieron, mejor dicho.`,
+    (m) => `Me vencieron en ${m.zona}. Todavía me pregunto si llegaron a disfrutarlo. Tuvieron tan poco tiempo.`,
+    (m) => `Dejé a los míos en ${m.zona} y no fui a buscarlos. Una derrota también enseña a los que miran.`
+  ],
+  resistencia: [
+    (m, { rival: rival2 }) => `${rival2} mandó a los suyos contra ${el(m.edificio)} de ${m.zona}. Le devolví los cascos, limpios y en orden.`,
+    (m) => `Vinieron por ${el(m.edificio)} de ${m.zona} cantando. Se fueron callados. Los que se fueron.`,
+    (m) => `Quisieron ${el(m.edificio)} de ${m.zona}. Los dejé acercarse lo suficiente como para tocar la puerta.`
+  ],
+  sinergia: [
+    (m) => `En ${m.zona} encontré ${SINERGIAS[m.id].nombre}. No voy a contar en quién lo probé primero.`,
+    (m) => `${SINERGIAS[m.id].nombre}. Suena casi inocente. En ${m.zona} todavía bajan la voz cuando alguien lo menciona.`,
+    (m) => `Algunas cosas mejoran cuando se las obliga a estar juntas. En ${m.zona} lo llamaron ${SINERGIAS[m.id].nombre}.`
+  ],
+  ruina: [
+    (m) => `En ${m.zona} había ruinas de una era que nadie quería recordar. Levanté otra vez ${el(m.edificio)}. Ahora se acuerdan.`,
+    (m) => `Reconstruí ${el(m.edificio)} de ${m.zona} piedra por piedra. Los muertos de antes no se quejaron. Los de ahora, un poco.`,
+    (m) => `Otros dejaron morir ${el(m.edificio)} de ${m.zona}. Yo no dejo que nada muera antes de que me sirva.`
+  ],
+  cumbre: [
+    (m) => `${El(m.edificio)} de ${m.zona} da sombra a todo el valle. Fue a propósito: quería que se acordaran de mí también de día.`,
+    (m) => `Terminé ${el(m.edificio)} de ${m.zona}. Pregunté cuántos habían caído de los andamios y nadie supo decirme. Hermosa obra.`,
+    (m) => `Tan alto llegó ${el(m.edificio)} de ${m.zona} que desde arriba no se oye a nadie pedir nada.`
+  ],
+  goblins: [
+    (m) => `Pasé por ${numero(m.cuantos)} campamentos goblins. Son criaturas simples: gritan una sola vez.`,
+    (m) => `Los goblins me ofrecieron un trato. ${Numero(m.cuantos)} campamentos después, no quedaba con quién firmarlo.`,
+    (m) => `Empecé con los goblins, ${numero(m.cuantos)} campamentos. Hay que afilar el cuchillo en algo.`
+  ],
+  quietud: [
+    (_, { rival: rival2 }) => `No ataqué a nadie en toda la era. ${rival2} pasó cada noche preguntándose cuándo. Eso fue lo mejor.`,
+    () => `Me quedé quieto y dejé que el miedo caminara por mí. Llega a todos lados y no come.`,
+    () => `Dicen que no hice nada. Es cierto. Esperé, y nadie espera como yo.`
+  ],
+  aplastante: [
+    (m, { rival: rival2 }) => `En ${m.zona} terminó demasiado rápido. Le había prometido a ${rival2} algo más largo.`,
+    (m, { rival: rival2 }) => `${rival2} llegó a ${m.zona} con un discurso preparado. No alcanzó a decirlo.`,
+    (m) => `Lo de ${m.zona} no fue una batalla. Pero algo hay que escribir en los libros.`
+  ],
+  pareja: [
+    (m, { rival: rival2 }) => `En ${m.zona} sangré. ${rival2} alcanzó a verlo y sonrió. Le dejé esa sonrisa; fue lo último que tuvo.`,
+    (m) => `En ${m.zona} casi me vencen. No se lo conté a nadie. Los que lo vieron tampoco.`,
+    (m, { rival: rival2 }) => `Quedé en pie en ${m.zona} rodeado de los míos, caídos. ${rival2} me los costó a todos. Los reemplacé en una semana.`
+  ],
+  final: [
+    (m, { rival: rival2 }) => `El último día fue en ${m.zona}. ${rival2} pidió que fuera rápido. No soy de cumplir pedidos.`,
+    (m, { rival: rival2 }) => `Esperé a ${rival2} en ${m.zona}. Llegó puntual a su propio entierro.`,
+    (m) => `${m.zona} huele distinto desde ese día. Dicen que se va a ir. Espero que no.`
+  ],
+  epitafioMenor: [
+    (_, { rival: rival2 }) => `Acá está ${rival2}. Tuve que preguntar cómo se escribía.`,
+    (_, { rival: rival2 }) => `Le puse una tumba a ${rival2} para que alguien, alguna vez, pregunte quién era.`,
+    (_, { rival: rival2 }) => `${rival2} murió convencido de que importaba. No tuve corazón para corregirlo. No tengo, en general.`
+  ],
+  epitafio: [
+    (_, { rival: rival2 }) => `Acá yace ${rival2}. A veces vengo a contarle cómo sigue todo. Escucha mejor que antes.`,
+    (_, { rival: rival2 }) => `${rival2} tenía a muchos que lo querían. Los reconozco: son los que no traen flores cuando estoy mirando.`,
+    (_, { rival: rival2 }) => `Enterré a ${rival2} con su espada. Si vuelve, quiero que sea entretenido.`
+  ],
+  epitafioGrande: [
+    (_, { rival: rival2 }) => `${rival2} casi se queda con todo. Voy a extrañarlo. Romper cosas pequeñas no es lo mismo.`,
+    (_, { rival: rival2 }) => `Hice grande la tumba de ${rival2}. Tiene que verse desde lejos, para que los próximos lo piensen dos veces.`,
+    (_, { rival: rival2 }) => `Medio mundo lloró a ${rival2}. Lo oí desde mi ventana. La dejé abierta toda la noche.`
+  ]
+};
+var personaje = { heroe: "Héroe", villano: "Villano" };
+var es = {
+  voces: { orgulloso, cruel },
+  poder: ["Apenas una sombra", "Digno de recordar", "Temible", "Formidable", "Leyenda"],
+  tumbas: {
+    titulo: (zona) => `Caídos en ${zona}`,
+    vacio: "Todavía nadie cayó en esta tierra. La piedra espera.",
+    caidos: (n) => n === 1 ? "1 caído" : `${n} caídos`,
+    epoca: (p, era) => `${personaje[p]} de la era ${era}`,
+    llego: (lugares, pr2) => `Llegó a su última batalla con ${lugares === 1 ? "1 edificio" : `${lugares} edificios`} y ${pr2} PR.`,
+    firma: (n, era) => `${n}, vencedor de la era ${era}`,
+    verBatalla: "Ver su última batalla",
+    otraVersion: "El combate cambió desde entonces y ya no saldría igual",
+    volver: "Volver",
+    cerrar: "Cerrar"
+  }
+};
+var es_default = es;
+
+// src/textos/index.ts
+var IDIOMAS = { es: es_default };
+var textos = (idioma = "es") => IDIOMAS[idioma];
+function narrar({ narrador, partes: partes2 }, nombres, idioma) {
+  const voz = textos(idioma).voces[personalidadDe(narrador)];
+  return partes2.map(({ momento, variante }) => {
+    const formas = voz[momento.tipo];
+    return formas[variante % formas.length](momento, nombres);
+  });
+}
+
+// src/gestion/cronica.ts
+function poder({ pr: pr2, lugares, niveles: niveles2 }) {
+  const parte = (n, tope) => Math.min(1, n / tope);
+  const puntos = 30 * parte(pr2, 100) + 35 * parte(lugares, 15) + 35 * parte(niveles2, 45);
+  return [15, 32, 52, 75].filter((n) => puntos >= n).length;
+}
+var CUANTOS = 4;
+function elegir(hechos, yo) {
+  const otro = yo === AZUL ? ROJO : AZUL;
+  const posibles = [];
+  const sumar = (turno, interes, momento) => posibles.push({ turno, interes, momento });
+  const batallas = hechos.flatMap((h2) => h2.tipo === "batalla" ? [h2] : []);
+  const obras3 = hechos.flatMap((h2) => h2.tipo === "obra" ? [h2] : []);
+  const mayor = (lista, valor) => lista.reduce((m, x) => m === void 0 || valor(x) > valor(m) ? x : m, void 0);
+  const manos = /* @__PURE__ */ new Map();
+  for (const b of batallas) if (b.gana && !b.destruye && b.contra !== VERDE && b.edificio) {
+    const clave = `${b.zona}/${b.lugar}/${b.edificio}`;
+    manos.set(clave, [...manos.get(clave) ?? [], b]);
+  }
+  const disputa = mayor([...manos.values()].filter((l) => l.length > 1), (l) => l.length);
+  if (disputa) sumar(disputa.at(-1).turno, 8 + disputa.length, { tipo: "disputado", edificio: disputa[0].edificio, zona: disputa[0].zona, veces: disputa.length });
+  const contado = (b) => disputa?.[0].zona === b.zona && disputa[0].lugar === b.lugar;
+  const contraRival = batallas.filter((b) => b.contra !== VERDE && b.edificio && b.gana && !contado(b));
+  for (const [quien, destruye, tipo] of [[yo, false, "conquista"], [otro, false, "perdida"], [yo, true, "destruccion"], [otro, true, "arrasado"]]) {
+    const b = mayor(contraRival.filter((x) => x.bando === quien && x.destruye === destruye && x.nivel), (x) => x.nivel);
+    if (b) sumar(b.turno, 4 + b.nivel, { tipo, edificio: b.edificio, zona: b.zona, nivel: b.nivel });
+  }
+  const mias = batallas.filter((b) => b.bando === yo);
+  const hazania = mayor(mias.filter((b) => b.gana && b.gasto <= b.defensa * 0.75), (b) => b.defensa - b.gasto);
+  if (hazania) sumar(hazania.turno, 3 + (hazania.defensa - hazania.gasto) / 3, { tipo: "hazania", zona: hazania.zona, gasto: hazania.gasto, defensa: hazania.defensa });
+  const derrota = mayor(mias.filter((b) => !b.gana), (b) => b.gasto);
+  if (derrota) sumar(derrota.turno, 3 + derrota.gasto / 8, { tipo: "derrota", zona: derrota.zona, gasto: derrota.gasto });
+  const resistencia = mayor(batallas.filter((b) => b.bando === otro && b.contra === yo && !b.gana && b.edificio), (b) => b.gasto);
+  if (resistencia) sumar(resistencia.turno, 6, { tipo: "resistencia", edificio: resistencia.edificio, zona: resistencia.zona });
+  const sinergia = hechos.find((h2) => h2.tipo === "sinergia" && h2.bando === yo && h2.nivel === 1);
+  if (sinergia?.tipo === "sinergia") sumar(sinergia.turno, 4.5, { tipo: "sinergia", id: sinergia.id, zona: sinergia.zona });
+  const ruina = mayor(obras3.filter((o) => o.bando === yo && o.reconstruido), (o) => o.nivel);
+  if (ruina) sumar(ruina.turno, 7, { tipo: "ruina", edificio: ruina.edificio, zona: ruina.zona });
+  const cumbre = obras3.find((o) => o.bando === yo && o.nivel === 5 && !o.reconstruido);
+  if (cumbre) sumar(cumbre.turno, 7.5, { tipo: "cumbre", edificio: cumbre.edificio, zona: cumbre.zona });
+  const goblins = mias.filter((b) => b.contra === VERDE && b.gana);
+  if (goblins.length > 2) sumar(goblins[0].turno, 2 + goblins.length / 10, { tipo: "goblins", cuantos: goblins.length });
+  if (!mias.length) sumar(0, 9, { tipo: "quietud" });
+  return posibles.sort((a, b) => b.interes - a.interes).slice(0, CUANTOS).sort((a, b) => a.turno - b.turno).map((p) => p.momento);
+}
+function desenlace({ vencedor, final: { encargo: encargo2, bajas } }) {
+  const { zona, atacante, defensor } = encargo2;
+  if (!bajas) return { tipo: "final", zona };
+  const ataco = atacante.bando === vencedor;
+  const total = ataco ? costoEjercito(atacante.ejercito, atacante.nivelTropa) : defensor.pr;
+  const perdio = (ataco ? bajas.propias : bajas.rivales) / Math.max(1, total);
+  return { tipo: perdio < 0.4 ? "aplastante" : perdio > 0.75 ? "pareja" : "final", zona };
+}
+var momentosDe = (era) => {
+  const caido = era.vencedor === AZUL ? ROJO : AZUL;
+  const valia = poder(era.reinos[caido]);
+  return [{ tipo: "apertura" }, ...elegir(era.hechos, era.vencedor), desenlace(era), { tipo: valia < 2 ? "epitafioMenor" : valia > 2 ? "epitafioGrande" : "epitafio" }];
+};
+function relatar(eras, cual) {
+  const era = eras[cual];
+  const antes = eras.slice(0, cual).filter((e) => e.vencedor === era.vencedor).flatMap((e) => momentosDe(e).map((m) => m.tipo));
+  const partes2 = momentosDe(era).map((momento) => ({
+    momento,
+    variante: Math.floor(crearAzar(eras[0].semilla, `cronica/${era.vencedor}/${momento.tipo}`)() * 60) + antes.filter((t) => t === momento.tipo).length
+  }));
+  return { narrador: era.vencedor, partes: partes2 };
 }
 
 // src/gestion/energia.ts
@@ -5488,15 +5856,15 @@ function barra(actual, max, clase = "") {
 }
 var edificios = (n) => n === 1 ? "1 edificio" : `${n} edificios`;
 var signo = (v) => `${v > 0 ? "+" : ""}${v.toLocaleString("es")}`;
-function textoEfecto({ oro: oro2, pr: pr2, combate, ajuste: ajuste2 }, veces = 1) {
-  if (ajuste2) return AJUSTES[ajuste2.id].replace("{}", (ajuste2.valor * veces).toLocaleString("es"));
-  if (oro2) return `${signo(oro2 * veces)} oro por turno`;
-  if (pr2) return `${signo(pr2 * veces)} PR por turno`;
+function textoEfecto({ oro: oro2, pr: pr2, combate, ajuste: ajuste2 }, veces2 = 1) {
+  if (ajuste2) return AJUSTES[ajuste2.id].replace("{}", (ajuste2.valor * veces2).toLocaleString("es"));
+  if (oro2) return `${signo(oro2 * veces2)} oro por turno`;
+  if (pr2) return `${signo(pr2 * veces2)} PR por turno`;
   if (!combate) return "";
-  const { nombre, unidad } = ATRIBUTOS[combate.atributo];
-  return `${signo(combate.valor * veces)}${unidad === "puntos" ? "" : ` ${unidad}`}${unidad === "% por s" ? " de" : ""} ${nombre.toLowerCase()}${combate.tipo === void 0 ? "" : ` de ${NOMBRES[combate.tipo].toLowerCase()}`}`;
+  const { nombre: nombre2, unidad } = ATRIBUTOS[combate.atributo];
+  return `${signo(combate.valor * veces2)}${unidad === "puntos" ? "" : ` ${unidad}`}${unidad === "% por s" ? " de" : ""} ${nombre2.toLowerCase()}${combate.tipo === void 0 ? "" : ` de ${NOMBRES[combate.tipo].toLowerCase()}`}`;
 }
-function crearCampania({ contenedor, pelear: pelear2, pensar: pensar2, salir }) {
+function crearCampania({ contenedor, pelear: pelear2, repetir, pensar: pensar2, salir }) {
   let estado = cargar();
   let vista = estado?.reinos[estado.activo].zona ?? "Valdepuente";
   let elegido2 = seleccionInicial(vista);
@@ -5505,6 +5873,7 @@ function crearCampania({ contenedor, pelear: pelear2, pensar: pensar2, salir }) 
   let proyecto = null;
   let consulta = null;
   let hallazgos = [];
+  let tumba = 0;
   let preparando = null;
   let mensaje;
   function cargar() {
@@ -5608,7 +5977,7 @@ function crearCampania({ contenedor, pelear: pelear2, pensar: pensar2, salir }) 
     };
     const largo2 = CONFIG_GESTION.turnosPorCara;
     const partes2 = [
-      h("div", "quien", pendon(yo), avatar(yo), h("div", "", h("b", "", PERSONAJE[yo]), h("small", "", r.zona ? "En " + r.zona : "En su cuartel"))),
+      h("div", "quien", pendon(yo), avatar(yo), h("div", "", h("b", "", e.nombres[yo]), h("small", "", PERSONAJE[yo] + " · " + (r.zona ? "En " + r.zona : "En su cuartel")))),
       h(
         "div",
         "saldos",
@@ -5656,12 +6025,12 @@ function crearCampania({ contenedor, pelear: pelear2, pensar: pensar2, salir }) 
       pr2 += p.pr;
     }
     const parejas = sinergiasEn(lugares, e.activo);
-    for (const { efecto, veces } of efectosDeSinergias(e, e.activo, CONFIG_GESTION, [vista])) {
-      oro2 += (efecto.oro ?? 0) * veces;
-      pr2 += (efecto.pr ?? 0) * veces;
+    for (const { efecto, veces: veces2 } of efectosDeSinergias(e, e.activo, CONFIG_GESTION, [vista])) {
+      oro2 += (efecto.oro ?? 0) * veces2;
+      pr2 += (efecto.pr ?? 0) * veces2;
     }
     const obra2 = lugares.find((l) => l.duenio === e.activo && l.obra)?.obra;
-    const fila = (id, nombre, valor) => h("div", "dato", icono(id), nombre, h("b", "", signo(valor)));
+    const fila = (id, nombre2, valor) => h("div", "dato", icono(id), nombre2, h("b", "", signo(valor)));
     const tuyos = lugares.filter((l) => l.duenio === e.activo).length;
     const viaje = { tipo: "viajar", zona: vista };
     return h(
@@ -5717,7 +6086,7 @@ function crearCampania({ contenedor, pelear: pelear2, pensar: pensar2, salir }) 
       const paso = esPaso(vista, k);
       const nivel = l.edificio?.niveles.length ?? 0;
       const tipo = (l.edificio ?? l.obra)?.tipo;
-      const nombre = l.duenio === VERDE ? (l.ruina ? "Ruina de " + EDIFICIOS2[l.ruina.tipo].nombre : paso ? "Puente" : "Goblins") + " · " + l.guarnicion + " PR" : l.edificio ? EDIFICIOS2[l.edificio.tipo].nombre + " · Nv. " + nivel : l.obra ? EDIFICIOS2[l.obra.tipo].nombre + " en obra" : l.ruina ? "Ruina de " + EDIFICIOS2[l.ruina.tipo].nombre : paso ? "Puente libre" : "Lugar limpio";
+      const nombre2 = l.duenio === VERDE ? (l.ruina ? "Ruina de " + EDIFICIOS2[l.ruina.tipo].nombre : paso ? "Puente" : "Goblins") + " · " + l.guarnicion + " PR" : l.edificio ? EDIFICIOS2[l.edificio.tipo].nombre + " · Nv. " + nivel : l.obra ? EDIFICIOS2[l.obra.tipo].nombre + " en obra" : l.ruina ? "Ruina de " + EDIFICIOS2[l.ruina.tipo].nombre : paso ? "Puente libre" : "Lugar limpio";
       const insignia = l.obra ? icono("martillo") : tipo ? icono(iconoDe(EDIFICIOS2[tipo].base)) : l.duenio === null ? "+" : null;
       const b = boton(
         "sitio" + (k === elegido2 ? " elegido" : "") + (paso ? " cruce" : "") + (l.duenio === VERDE ? " hostil" : "") + (l.duenio === null ? " libre" : ""),
@@ -5732,12 +6101,17 @@ function crearCampania({ contenedor, pelear: pelear2, pensar: pensar2, salir }) 
         paso && l.duenio !== null && pendon(l.duenio),
         insignia && h("span", "insignia", insignia),
         l.obra && h("span", "faltan", String(l.obra.faltan)),
-        h("span", "rotulo", nombre)
+        h("span", "rotulo", nombre2)
       );
-      b.setAttribute("aria-label", nombre + " · Lugar " + (k + 1));
+      b.setAttribute("aria-label", nombre2 + " · Lugar " + (k + 1));
       b.setAttribute("aria-pressed", String(k === elegido2));
       colocar(b, lugares[k]);
     });
+    const caidos = e.eras.filter((x) => x.final.encargo.zona === vista).length;
+    const t = textos().tumbas;
+    const piedra = boton("piedra", () => abrir("caidos"), void 0, h("span", "rotulo", caidos ? t.caidos(caidos) : t.titulo(vista)));
+    piedra.setAttribute("aria-label", t.titulo(vista) + " · " + t.caidos(caidos));
+    colocar(piedra, escenas[vista].piedra);
     for (const bando of [AZUL, ROJO]) if (e.reinos[bando].zona === vista) {
       colocar(h("span", "personaje", avatar(bando)), personajes[bando]);
     }
@@ -5787,7 +6161,7 @@ function crearCampania({ contenedor, pelear: pelear2, pensar: pensar2, salir }) 
         h("p", "centrado", "Nivel " + niveles3.length + " / " + CONFIG_GESTION.nivelMaximoEdificio),
         h("hr", ""),
         h("h3", "", "Conserva"),
-        ...beneficios(l.ruina).map(({ veces, efecto }) => h("p", "beneficio", icono(iconoDe(efecto)), textoEfecto(efecto, veces))),
+        ...beneficios(l.ruina).map(({ veces: veces2, efecto }) => h("p", "beneficio", icono(iconoDe(efecto)), textoEfecto(efecto, veces2))),
         h("small", "defensa", `Reconstruirla pide ${guarnicion(CONFIG_GESTION, tipo2, niveles3.length)} PR de guarnición y ${turnos === 1 ? "1 turno" : turnos + " turnos"}`),
         h(
           "div",
@@ -5820,7 +6194,7 @@ function crearCampania({ contenedor, pelear: pelear2, pensar: pensar2, salir }) 
         h("p", "partes", h("span", "astral", parte + " % " + INFLUENCIA[0]), h("span", "umbral", 100 - parte + " % " + INFLUENCIA[1])),
         h("hr", ""),
         h("h3", "", "Beneficios"),
-        ...beneficios(l.edificio).map(({ veces, efecto }) => h("p", "beneficio", icono(iconoDe(efecto)), textoEfecto(efecto, veces)))
+        ...beneficios(l.edificio).map(({ veces: veces2, efecto }) => h("p", "beneficio", icono(iconoDe(efecto)), textoEfecto(efecto, veces2)))
       );
     }
     lado.append(h("small", "defensa", "Guarnición de " + l.guarnicion + " PR · +" + CONFIG_GESTION.defensa * Math.max(1, nivel) + " % defensa"));
@@ -5898,18 +6272,19 @@ function crearCampania({ contenedor, pelear: pelear2, pensar: pensar2, salir }) 
     }
     if (fase === "giro") {
       return cartel(
-        `Gira la moneda: ahora sos el ${PERSONAJE[activo].toLowerCase()}`,
+        `Gira la moneda: ahora sos ${estado.nombres[activo]}, el ${PERSONAJE[activo].toLowerCase()}`,
         "Tenés veinte turnos sobre el mundo que dejó tu rival.",
         avatar(activo),
         boton("oro", () => hacer({ tipo: "entrar" }), void 0, "Empezar")
       );
     }
-    if (preparando !== null) return cartel(`El ${PERSONAJE[preparando].toLowerCase()} prepara su ejército`, "Estudia el campo de batalla y decide con qué va a pelear.", avatar(preparando));
+    if (preparando !== null) return cartel(`${estado.nombres[preparando]} prepara su ejército`, "Estudia el campo de batalla y decide con qué va a pelear.", avatar(preparando));
+    if (panel === "caidos" || panel === "tumba") return lapida();
     if (fase === "decision" && panel === "final") {
       return cartel(
         "¿Con quién peleás?",
         `La batalla final es en ${campoFinal(estado).zona}. La IA maneja al otro. Cada uno pelea con los PR que tiene, hasta ${CONFIG_GESTION.tope.final}.`,
-        ...[AZUL, ROJO].map((b) => boton("personaje-opcion", () => pelearFinal(b), void 0, avatar(b), h("b", "", PERSONAJE[b]), h("small", "", `Pelea con ${presupuestoFinal(estado, CONFIG_GESTION, b)} PR · tropas nivel ${nivelFinal(estado, CONFIG_GESTION, b)}`))),
+        ...[AZUL, ROJO].map((b) => boton("personaje-opcion", () => pelearFinal(b), void 0, avatar(b), h("b", "", estado.nombres[b]), h("small", "", `Pelea con ${presupuestoFinal(estado, CONFIG_GESTION, b)} PR · tropas nivel ${nivelFinal(estado, CONFIG_GESTION, b)}`))),
         boton("chico", () => abrir(null), void 0, "Volver")
       );
     }
@@ -5930,13 +6305,17 @@ function crearCampania({ contenedor, pelear: pelear2, pensar: pensar2, salir }) 
       );
     }
     if (fase === "fin") {
-      const { vencedor, final: { segundos, encargo: { zona } }, reinos: r } = estado.eras.at(-1);
+      const { vencedor, nombres, final: { encargo: { zona } }, reinos: r } = estado.eras.at(-1);
       const vencido = vencedor === AZUL ? ROJO : AZUL;
       return cartel(
-        `Venció el ${PERSONAJE[vencedor].toLowerCase()}`,
-        `El ${PERSONAJE[vencido].toLowerCase()} cayó en ${zona} después de ${Math.round(segundos)} segundos de batalla. Termina la era ${estado.eras.length}.`,
-        h("div", "resumen-reino", avatar(vencedor), h("b", "", PERSONAJE[vencedor]), h("small", "", edificios(r[vencedor].lugares))),
-        h("div", "resumen-reino caido", avatar(vencido), h("b", "", PERSONAJE[vencido]), h("small", "", edificios(r[vencido].lugares))),
+        `Venció ${nombres[vencedor]}`,
+        `${nombres[vencido]}, el ${PERSONAJE[vencido].toLowerCase()}, cayó en ${zona}. Termina la era ${estado.eras.length}.`,
+        h("div", "resumen-reino", avatar(vencedor), h("b", "", nombres[vencedor]), h("small", "", edificios(r[vencedor].lugares))),
+        h("div", "resumen-reino caido", avatar(vencido), h("b", "", nombres[vencido]), h("small", "", edificios(r[vencido].lugares))),
+        boton("chico", () => {
+          tumba = estado.eras.length - 1;
+          abrir("tumba");
+        }, void 0, "Visitar su tumba"),
         boton("oro", () => abrir("era"), void 0, "Continuar una nueva era", h("small", "", "Quedan las sinergias y algunas ruinas")),
         boton("", () => hacer({ tipo: "terminar" }), void 0, "Terminar el mundo", h("small", "", "Cierra esta historia"))
       );
@@ -6024,7 +6403,7 @@ function crearCampania({ contenedor, pelear: pelear2, pensar: pensar2, salir }) 
     if (panel === "obras" || panel === "mejora") {
       const e = estado;
       const l = e.zonas[vista][elegido2];
-      const opcion = (a, tipo, nombre, clase) => {
+      const opcion = (a, tipo, nombre2, clase) => {
         const n = (l.edificio?.niveles.length ?? 0) + 1;
         const motivo = impide(a);
         const pr2 = Math.max(0, guarnicion(CONFIG_GESTION, tipo, n) - l.guarnicion);
@@ -6037,14 +6416,14 @@ function crearCampania({ contenedor, pelear: pelear2, pensar: pensar2, salir }) 
           h(
             "span",
             "",
-            h("b", clase, nombre),
+            h("b", clase, nombre2),
             h("small", "", textoEfecto(ficha2[clase])),
             h("small", "", precioObra(e, CONFIG_GESTION, tipo, n) + " oro · " + pr2 + " PR · " + turnosObra(e, CONFIG_GESTION, tipo) + (turnosObra(e, CONFIG_GESTION, tipo) === 1 ? " turno" : " turnos")),
             motivo && h("small", "motivo", motivo)
           )
         );
       };
-      const elegir = (tipo, a) => ["base", "propia"].map((mejora) => {
+      const elegir2 = (tipo, a) => ["base", "propia"].map((mejora) => {
         const clase = claseDe({ por: activo, mejora });
         return opcion(a(mejora), tipo, CLASE[clase], clase);
       });
@@ -6053,7 +6432,7 @@ function crearCampania({ contenedor, pelear: pelear2, pensar: pensar2, salir }) 
         return cartel(
           "Mejorar " + EDIFICIOS2[tipo].nombre,
           "Elegí el beneficio del próximo nivel.",
-          ...elegir(tipo, (mejora) => ({ tipo: "ampliar", zona: vista, lugar: elegido2, mejora })),
+          ...elegir2(tipo, (mejora) => ({ tipo: "ampliar", zona: vista, lugar: elegido2, mejora })),
           volver()
         );
       }
@@ -6063,7 +6442,7 @@ function crearCampania({ contenedor, pelear: pelear2, pensar: pensar2, salir }) 
           EDIFICIOS2[tipo].nombre,
           "Elegí con qué beneficio empieza.",
           miniatura2(tipo, activo),
-          ...elegir(tipo, (mejora) => ({ tipo: "construir", zona: vista, lugar: elegido2, edificio: tipo, mejora })),
+          ...elegir2(tipo, (mejora) => ({ tipo: "construir", zona: vista, lugar: elegido2, edificio: tipo, mejora })),
           boton("chico", () => abrir("obras"), void 0, "Elegir otro")
         );
       }
@@ -6101,12 +6480,51 @@ function crearCampania({ contenedor, pelear: pelear2, pensar: pensar2, salir }) 
     }
     return null;
   }
-  const eras = () => h("div", "eras", ...estado.eras.map(({ vencedor, final }, i) => h("p", "dato", pendon(vencedor), `Era ${i + 1}: venció el ${PERSONAJE[vencedor].toLowerCase()} en ${final.encargo.zona}`)));
+  function lapida() {
+    const { eras: eras2, fase } = estado;
+    const t = textos().tumbas;
+    const caido = (b2) => b2 === AZUL ? ROJO : AZUL;
+    const epoca = (i) => t.epoca(caido(eras2[i].vencedor) === AZUL ? "heroe" : "villano", i + 1);
+    const visitar = (i) => {
+      tumba = i;
+      abrir("tumba");
+    };
+    if (panel === "caidos") {
+      const aca = eras2.flatMap((e, i) => e.final.encargo.zona === vista ? [i] : []).reverse();
+      return cartel(
+        t.titulo(vista),
+        aca.length ? "" : t.vacio,
+        ...aca.map((i) => {
+          const b2 = caido(eras2[i].vencedor);
+          return boton("pareja caido", () => visitar(i), void 0, avatar(b2), h("div", "", h("b", "", eras2[i].nombres[b2]), h("small", "", epoca(i))), h("small", "", textos().poder[poder(eras2[i].reinos[b2])]));
+        }),
+        boton("chico", () => abrir(null), void 0, t.cerrar)
+      );
+    }
+    const { vencedor, nombres, reinos, final } = eras2[tumba];
+    const b = caido(vencedor);
+    const frases = narrar(relatar(eras2, tumba), { yo: nombres[vencedor], rival: nombres[b] });
+    const c = cartel(
+      nombres[b],
+      `${epoca(tumba)} · ${textos().poder[poder(reinos[b])]}`,
+      h("div", "caido retrato", avatar(b), h("small", "", t.llego(reinos[b].lugares, reinos[b].pr))),
+      h("blockquote", vencedor === AZUL ? "astral" : "umbral", ...frases.map((f) => h("p", "", f)), h("footer", "", avatar(vencedor), "— " + t.firma(nombres[vencedor], tumba + 1))),
+      boton("oro", async () => {
+        await repetir(final.encargo);
+        mostrar();
+      }, final.motor === VERSION_MOTOR ? void 0 : t.otraVersion, icono("armas"), t.verBatalla),
+      // Desde el final de la era se vuelve ahi; desde el mapa, a la lista de la zona.
+      boton("chico", () => abrir(fase === "turno" ? "caidos" : null), void 0, t.volver)
+    );
+    c.firstElementChild.classList.add("ancho", "lapida");
+    return c;
+  }
+  const eras = () => h("div", "eras", ...estado.eras.map(({ vencedor, nombres, final }, i) => h("p", "dato", pendon(vencedor), `Era ${i + 1}: ${nombres[vencedor]} venció a ${nombres[vencedor === AZUL ? ROJO : AZUL]} en ${final.encargo.zona}`)));
   function mostrar() {
     const p = pregunta();
     const contenido = estado ? [cabecera(), tira(), h("div", "mapa-cuerpo", izquierda(), centro(), derecha()), pie()] : [h("div", "portada", mapa("Valdepuente"))];
     if (p) {
-      contenido.forEach((el) => el.inert = true);
+      contenido.forEach((el2) => el2.inert = true);
       p.firstElementChild.setAttribute("role", "dialog");
       p.firstElementChild.setAttribute("aria-modal", "true");
     }
@@ -6482,11 +6900,11 @@ function mostrarInforme() {
   $("semilla-encuentro").textContent = campania ? "" : `Semilla ${pedido.semilla}`;
   $("plan").textContent = campania || nivel >= 4 ? planIA : "Sin identificar";
   $("gasto-ia").textContent = conocido?.some((v) => !v.tipo) ? "" : campania ? `${campania.encargo.defensor.pr} PR${campania.final ? "" : " de guarnición"}` : `${PRESUPUESTO - disponible(despliegue[suyo()], costos())} / ${PRESUPUESTO} PR usados`;
-  const fila = (icono2, nombre, cantidad) => {
+  const fila = (icono2, nombre2, cantidad) => {
     const div = document.createElement("div");
-    const numero = document.createElement("b");
-    numero.textContent = `×${cantidad}`;
-    div.append(icono2, nombre, numero);
+    const numero2 = document.createElement("b");
+    numero2.textContent = `×${cantidad}`;
+    div.append(icono2, nombre2, numero2);
     return div;
   };
   const fuerzas = TIPOS.flatMap((tipo) => {
@@ -6611,9 +7029,9 @@ var partes = [AZUL, ROJO].map((bando) => {
   const panel = $(bando === AZUL ? "parte-azul" : "parte-rojo");
   return TIPOS.map((t) => {
     const fila = document.createElement("div");
-    const nombre = document.createElement("span");
-    nombre.textContent = NOMBRES[t];
-    fila.append(retrato(t + 4 * bando), nombre, document.createElement("b"));
+    const nombre2 = document.createElement("span");
+    nombre2.textContent = NOMBRES[t];
+    fila.append(retrato(t + 4 * bando), nombre2, document.createElement("b"));
     fila.style.setProperty("--tinta", COLORES[bando][t]);
     panel.append(fila);
     return fila;
@@ -6675,9 +7093,9 @@ function actualizar() {
   $("informe").hidden = !contraIA();
   $("informe").classList.toggle("derecha", iaManeja === ROJO);
   const quien = (bando) => !contraIA() ? "" : bando === iaManeja ? " · IA" : " · Vos";
-  const nombre = (bando) => campania?.contra === VERDE && bando === iaManeja ? "Goblins" : `${bando === AZUL ? "Azules" : "Rojos"}${quien(bando)}`;
-  $("nombre-azul").textContent = nombre(AZUL);
-  $("nombre-rojo").textContent = nombre(ROJO);
+  const nombre2 = (bando) => campania?.contra === VERDE && bando === iaManeja ? "Goblins" : `${bando === AZUL ? "Azules" : "Rojos"}${quien(bando)}`;
+  $("nombre-azul").textContent = nombre2(AZUL);
+  $("nombre-rojo").textContent = nombre2(ROJO);
   for (const bando of [AZUL, ROJO]) $(bando === AZUL ? "parte-azul" : "parte-rojo").querySelector("h2").textContent = campania?.contra === VERDE && bando === iaManeja ? "Goblins" : bando === AZUL ? "Azules" : "Rojos";
   vaciar.textContent = contraIA() ? `Vaciar ${PLURAL[mio()]}` : "Vaciar";
   const viejo = desplegando && planViejo();
@@ -6800,20 +7218,20 @@ function abrirMenu(bando, bloque) {
   };
   const titulo = parrafo(`${NOMBRES[bloque.tipo]}, ${bloque.soldados} soldados`);
   titulo.style.color = COLORES[bando][bloque.tipo];
-  const boton2 = (icono2, nombre, detalle, alTocar) => {
+  const boton2 = (icono2, nombre2, detalle, alTocar) => {
     const b = document.createElement("button");
-    b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${icono2}"/></svg><span>${nombre}</span><small>${detalle}</small>`;
+    b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${icono2}"/></svg><span>${nombre2}</span><small>${detalle}</small>`;
     b.addEventListener("click", alTocar);
     return b;
   };
   const tramos = (ruta ?? []).map((t, k) => {
-    const { nombre, detalle } = MODOS_TRAMO[t.modo];
+    const { nombre: nombre2, detalle } = MODOS_TRAMO[t.modo];
     const fila = document.createElement("div");
     fila.className = "tramo";
     const modo2 = document.createElement("button");
-    modo2.innerHTML = `<b>${k + 1}</b><span>${nombre}</span><small>${detalle}</small>`;
+    modo2.innerHTML = `<b>${k + 1}</b><span>${nombre2}</span><small>${detalle}</small>`;
     modo2.disabled = !puedeMarchar(bando);
-    modo2.setAttribute("aria-label", `Tramo ${k + 1}: ${nombre}, ${detalle}.${modo2.disabled ? "" : " Tocar para cambiar"}`);
+    modo2.setAttribute("aria-label", `Tramo ${k + 1}: ${nombre2}, ${detalle}.${modo2.disabled ? "" : " Tocar para cambiar"}`);
     modo2.addEventListener("click", () => {
       cambiarModo(bloque, t);
       abrirMenu(bando, bloque);
@@ -6834,8 +7252,8 @@ function abrirMenu(bando, bloque) {
   const puntos = puntosDeRuta(bando);
   const trazar = boton2(RUTA, ruta ? "Trazar otra ruta" : "Trazar ruta", puntos === 1 ? "Un punto antes de actuar" : `Hasta ${puntos} puntos antes de actuar`, () => trazarRuta(bando, bloque));
   const opciones = Object.keys(COMPORTAMIENTOS).filter((id) => puede(bando, id)).map((id) => {
-    const { nombre, descripcion } = COMPORTAMIENTOS[id];
-    const b = boton2(ICONOS[id], nombre, descripcion, () => {
+    const { nombre: nombre2, descripcion } = COMPORTAMIENTOS[id];
+    const b = boton2(ICONOS[id], nombre2, descripcion, () => {
       bloque.comportamiento = id;
       cerrarMenu();
       ordenar2(bloque);
@@ -7182,16 +7600,16 @@ function regenerar(cambios) {
 var NOTA_EDIFICIOS = "Nivel de cada edificio, para el bando azul y el rojo. Se aplican sobre el mapa generado.";
 $("nota-edificios").textContent = NOTA_EDIFICIOS;
 var obras2 = IDS_EDIFICIOS2.map((id) => {
-  const { nombre, descripcion } = EDIFICIOS[id];
+  const { nombre: nombre2, descripcion } = EDIFICIOS[id];
   const fila = document.createElement("div");
   const texto = document.createElement("p");
   const detalle = document.createElement("small");
   detalle.textContent = descripcion;
-  texto.append(nombre, document.createElement("br"), detalle);
+  texto.append(nombre2, document.createElement("br"), detalle);
   const listas = [AZUL, ROJO].map((bando) => {
     const lista = document.createElement("select");
     lista.id = `edificio-${id}-${bando}`;
-    lista.setAttribute("aria-label", `${nombre}, bando ${bando === AZUL ? "azul" : "rojo"}`);
+    lista.setAttribute("aria-label", `${nombre2}, bando ${bando === AZUL ? "azul" : "rojo"}`);
     lista.append(new Option("No", "0"), ...Array.from({ length: NIVEL_MAXIMO }, (_, k) => new Option(`Nv ${k + 1}`, String(k + 1))));
     lista.addEventListener(
       "change",
@@ -7390,7 +7808,7 @@ principal.addEventListener("click", () => {
   actualizar();
 });
 $("retirada").addEventListener("click", () => campania?.cerrar(null));
-function pelearCampania(encargo2, cuanto, contra, final = false) {
+function pelearCampania(encargo2, cuanto, contra, final = false, repeticion = false) {
   const previo = { despliegue, terreno, pedido, efectos, iaManeja, creativo, conocida, planIA, modo };
   const { terreno: campo2, rivales, mejoras: mejoras2 } = escenario(encargo2);
   return new Promise((listo) => {
@@ -7399,6 +7817,7 @@ function pelearCampania(encargo2, cuanto, contra, final = false) {
       presupuesto: cuanto,
       contra,
       final,
+      repeticion,
       cerrar(ejercito) {
         const peleo = ejercito?.map(({ tipo, x, y, comportamiento, ruta }) => ({ tipo, x, y, comportamiento, ...ruta ? { ruta } : {} })) ?? null;
         campania = null;
@@ -7419,14 +7838,20 @@ function pelearCampania(encargo2, cuanto, contra, final = false) {
     mostrarBandos(contra === VERDE ? iaManeja : null);
     verCampania(false);
     mostrarPrecios();
+    if (repeticion) {
+      iaManeja = null;
+      const propios = ordenar(bando, encargo2.atacante.ejercito, encargo2.atacante.nivelTropa);
+      despliegue = bando === AZUL ? [propios, rivales] : [rivales, propios];
+    }
     desplegar();
+    if (repeticion) empezar(encargo2.semilla);
   });
 }
 function verCampania(si) {
   $("campania").hidden = !si;
   document.querySelector("main").classList.toggle("en-mapa", si);
 }
-var mapa2 = crearCampania({ contenedor: $("campania"), pelear: pelearCampania, pensar: repartirPruebas, salir: () => verCampania(false) });
+var mapa2 = crearCampania({ contenedor: $("campania"), pelear: pelearCampania, repetir: async (encargo2) => void await pelearCampania(encargo2, 0, encargo2.atacante.bando, true, true), pensar: repartirPruebas, salir: () => verCampania(false) });
 $("ver-campania").addEventListener("click", () => {
   if (agarre || punto || trazando) return;
   cerrarMenu();

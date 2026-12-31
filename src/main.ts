@@ -11,7 +11,7 @@ import { MEJORAS_IA, MEJORAS_JUGADOR, planear, prepararEncuentro, VERSION_IA, ty
 import { avatar, pendon } from "./gestion/arte.ts";
 import { crearCampania } from "./gestion/pantalla.ts";
 import { VERDE, type Faccion } from "./gestion/partida.ts";
-import { costo, escenario, soldados, type Batallon, type Encargo } from "./gestion/pelea.ts";
+import { costo, escenario, ordenar as ubicarEjercito, soldados, type Batallon, type Encargo } from "./gestion/pelea.ts";
 import { leerMapa, type Lectura } from "./lectura.ts";
 import { describir, espiar, espiarEfectos, espionajeEfectivo, type Visto } from "./espionaje.ts";
 import { generarConEdificios, RASGOS, recetaDe, ZONAS, type Pedido, type Rasgo } from "./generador.ts";
@@ -127,7 +127,7 @@ const seEspia = () => desplegando && contraIA() && !conocida && !(creativo && re
 /** Lo que se conoce de cada batallon de la IA; null si se ve todo. */
 const vistos = (): Visto[] | null => seEspia() ? espiar(despliegue[suyo()], efectos[suyo()], efectivo(), pedido.semilla) : null;
 /** Una batalla de la campania: el laboratorio queda guardado y vuelve al terminar. */
-let campania: { encargo: Encargo; presupuesto: number; contra: Faccion; final: boolean; cerrar(ejercito: Batallon[] | null): void } | null = null;
+let campania: { encargo: Encargo; presupuesto: number; contra: Faccion; final: boolean; /** Ya se peleo: solo se mira. */ repeticion: boolean; cerrar(ejercito: Batallon[] | null): void } | null = null;
 const costos = () => campania ? TIPOS.map((t) => costo(t, campania!.encargo.atacante.nivelTropa)) as unknown as typeof COSTOS : contraIA() ? COSTOS : COSTOS_CREATIVO;
 const presupuesto = () => campania?.presupuesto ?? PRESUPUESTO;
 const saldo = (bando: Bando) => disponible(despliegue[bando], costos(), presupuesto());
@@ -1382,12 +1382,12 @@ principal.addEventListener("click", () => {
 $("retirada").addEventListener("click", () => campania?.cerrar(null));
 
 /** Lleva al simulador una batalla de la campania y devuelve con que se peleo. */
-function pelearCampania(encargo: Encargo, cuanto: number, contra: Faccion, final = false): Promise<Batallon[] | null> {
+function pelearCampania(encargo: Encargo, cuanto: number, contra: Faccion, final = false, repeticion = false): Promise<Batallon[] | null> {
   const previo = { despliegue, terreno, pedido, efectos, iaManeja, creativo, conocida, planIA, modo };
   const { terreno: campo, rivales, mejoras } = escenario(encargo)!;
   return new Promise((listo) => {
     campania = {
-      encargo, presupuesto: cuanto, contra, final,
+      encargo, presupuesto: cuanto, contra, final, repeticion,
       cerrar(ejercito) {
         const peleo = ejercito?.map(({ tipo, x, y, comportamiento, ruta }) => ({ tipo, x, y, comportamiento, ...(ruta ? { ruta } : {}) })) ?? null;
         campania = null;
@@ -1408,14 +1408,21 @@ function pelearCampania(encargo: Encargo, cuanto: number, contra: Faccion, final
     mostrarBandos(contra === VERDE ? iaManeja : null);
     verCampania(false);
     mostrarPrecios();
+    if (repeticion) {
+      // Nadie esta jugando: los dos ejercitos entran como pelearon y la batalla arranca sola.
+      iaManeja = null;
+      const propios = ubicarEjercito(bando, encargo.atacante.ejercito, encargo.atacante.nivelTropa)!;
+      despliegue = bando === AZUL ? [propios, rivales] : [rivales, propios];
+    }
     desplegar();
+    if (repeticion) empezar(encargo.semilla);
   });
 }
 function verCampania(si: boolean): void {
   $("campania").hidden = !si;
   document.querySelector("main")!.classList.toggle("en-mapa", si);
 }
-const mapa = crearCampania({ contenedor: $("campania"), pelear: pelearCampania, pensar: repartirPruebas, salir: () => verCampania(false) });
+const mapa = crearCampania({ contenedor: $("campania"), pelear: pelearCampania, repetir: async (encargo) => void (await pelearCampania(encargo, 0, encargo.atacante.bando, true, true)), pensar: repartirPruebas, salir: () => verCampania(false) });
 $("ver-campania").addEventListener("click", () => {
   if (agarre || punto || trazando) return;
   cerrarMenu();

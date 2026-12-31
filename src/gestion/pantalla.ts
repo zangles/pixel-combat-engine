@@ -1,7 +1,9 @@
 /** La pantalla de la campania. Dibuja el estado y convierte los toques en acciones; las reglas estan en partida.ts. */
 import { panorama } from "../arte.ts";
 import { ATRIBUTOS } from "../modificadores.ts";
-import { AZUL, ROJO, type Bando } from "../motor.ts";
+import { AZUL, ROJO, VERSION_MOTOR, type Bando } from "../motor.ts";
+import { narrar, textos } from "../textos/index.ts";
+import { poder, relatar } from "./cronica.ts";
 import { avatar, escenas, icono, mapa, miniatura, pendon, postal, sitio, type Icono } from "./arte.ts";
 import { semillaNueva } from "../azar.ts";
 import { NOMBRES } from "../unidades.ts";
@@ -23,7 +25,7 @@ const grupoDe = (id: IdEdificio): string => {
   const { grupo }: FichaEdificio = EDIFICIOS[id];
   return grupo === "comun" ? "Comunes" : grupo === "heroe" ? "Del héroe" : grupo === "villano" ? "Del villano" : "De la región";
 };
-type Panel = "cuartel" | "glosario" | "legado" | "mejora" | "obras" | "demoler" | "parejas" | "sinergias" | "final" | "era";
+type Panel = "cuartel" | "glosario" | "legado" | "mejora" | "obras" | "demoler" | "parejas" | "sinergias" | "final" | "era" | "caidos" | "tumba";
 const TONOS: Record<string, Tono> = { C: "comun", A: "astral", U: "umbral", R: "regional", X: "cruzada" };
 const estrellas = (nivel: number): HTMLElement => {
   const e = h("span", "estrellas", "★".repeat(nivel), h("i", "", "★".repeat(cfg.experiencia.length - nivel)));
@@ -70,12 +72,14 @@ export interface Enlace {
   contenedor: HTMLElement;
   /** Despliega y juega la batalla en el simulador. Devuelve el ejercito que peleo, o null si se arrepintio. */
   pelear(encargo: Encargo, presupuesto: number, contra: Faccion, final?: boolean): Promise<Batallon[] | null>;
+  /** Muestra otra vez una batalla ya peleada. */
+  repetir(encargo: Encargo): Promise<void>;
   /** Juega las pruebas que pide la IA para decidir. */
   pensar<T>(proceso: Generator<Tanda, T, number[]>): Promise<T>;
   salir(): void;
 }
 
-export function crearCampania({ contenedor, pelear, pensar, salir }: Enlace): { mostrar(): void } {
+export function crearCampania({ contenedor, pelear, repetir, pensar, salir }: Enlace): { mostrar(): void } {
   let estado: Estado | null = cargar();
   let vista: IdZona = estado?.reinos[estado.activo].zona ?? "Valdepuente";
   let elegido = seleccionInicial(vista);
@@ -87,6 +91,8 @@ export function crearCampania({ contenedor, pelear, pensar, salir }: Enlace): { 
   let consulta: { tipo: IdEdificio; vuelve: Panel | null } | null = null;
   /** Sinergias recien descubiertas que faltan anunciar. */
   let hallazgos: Extract<Evento, { tipo: "sinergia" }>[] = [];
+  /** La era cuya tumba se esta mirando. */
+  let tumba = 0;
   /** La IA esta armando el ejercito de este bando para la final. */
   let preparando: Bando | null = null;
   let mensaje: ReturnType<typeof setTimeout> | undefined;
@@ -200,7 +206,7 @@ export function crearCampania({ contenedor, pelear, pensar, salir }: Enlace): { 
     };
     const largo = cfg.turnosPorCara;
     const partes = [
-      h("div", "quien", pendon(yo), avatar(yo), h("div", "", h("b", "", PERSONAJE[yo]), h("small", "", r.zona ? "En " + r.zona : "En su cuartel"))),
+      h("div", "quien", pendon(yo), avatar(yo), h("div", "", h("b", "", e.nombres[yo]), h("small", "", PERSONAJE[yo] + " · " + (r.zona ? "En " + r.zona : "En su cuartel")))),
       h("div", "saldos",
         saldo("oro", r.oro + " oro", signo(renta.oro) + " de oro por turno"),
         saldo("libro", "Nv. " + r.nivelTropa, "Nivel de tropa"),
@@ -303,6 +309,11 @@ export function crearCampania({ contenedor, pelear, pensar, salir }: Enlace): { 
       b.setAttribute("aria-pressed", String(k === elegido));
       colocar(b, lugares[k]);
     });
+    const caidos = e.eras.filter((x) => x.final.encargo.zona === vista).length;
+    const t = textos().tumbas;
+    const piedra = boton("piedra", () => abrir("caidos"), undefined, h("span", "rotulo", caidos ? t.caidos(caidos) : t.titulo(vista)));
+    piedra.setAttribute("aria-label", t.titulo(vista) + " · " + t.caidos(caidos));
+    colocar(piedra, escenas[vista].piedra);
     for (const bando of [AZUL, ROJO] as const) if (e.reinos[bando].zona === vista) {
       colocar(h("span", "personaje", avatar(bando)), personajes[bando]);
     }
@@ -423,13 +434,14 @@ export function crearCampania({ contenedor, pelear, pensar, salir }: Enlace): { 
       return c;
     }
     if (fase === "giro") {
-      return cartel(`Gira la moneda: ahora sos el ${PERSONAJE[activo].toLowerCase()}`, "Tenés veinte turnos sobre el mundo que dejó tu rival.",
+      return cartel(`Gira la moneda: ahora sos ${estado.nombres[activo]}, el ${PERSONAJE[activo].toLowerCase()}`, "Tenés veinte turnos sobre el mundo que dejó tu rival.",
         avatar(activo), boton("oro", () => hacer({ tipo: "entrar" }), undefined, "Empezar"));
     }
-    if (preparando !== null) return cartel(`El ${PERSONAJE[preparando].toLowerCase()} prepara su ejército`, "Estudia el campo de batalla y decide con qué va a pelear.", avatar(preparando));
+    if (preparando !== null) return cartel(`${estado.nombres[preparando]} prepara su ejército`, "Estudia el campo de batalla y decide con qué va a pelear.", avatar(preparando));
+    if (panel === "caidos" || panel === "tumba") return lapida();
     if (fase === "decision" && panel === "final") {
       return cartel("¿Con quién peleás?", `La batalla final es en ${campoFinal(estado).zona}. La IA maneja al otro. Cada uno pelea con los PR que tiene, hasta ${cfg.tope.final}.`,
-        ...([AZUL, ROJO] as const).map((b) => boton("personaje-opcion", () => pelearFinal(b), undefined, avatar(b), h("b", "", PERSONAJE[b]), h("small", "", `Pelea con ${presupuestoFinal(estado!, cfg, b)} PR · tropas nivel ${nivelFinal(estado!, cfg, b)}`))),
+        ...([AZUL, ROJO] as const).map((b) => boton("personaje-opcion", () => pelearFinal(b), undefined, avatar(b), h("b", "", estado!.nombres[b]), h("small", "", `Pelea con ${presupuestoFinal(estado!, cfg, b)} PR · tropas nivel ${nivelFinal(estado!, cfg, b)}`))),
         boton("chico", () => abrir(null), undefined, "Volver"));
     }
     if (fase === "decision") {
@@ -441,11 +453,15 @@ export function crearCampania({ contenedor, pelear, pensar, salir }: Enlace): { 
         ...([AZUL, ROJO] as const).map((b) => boton("personaje-opcion", () => empezar(b), undefined, avatar(b), h("b", "", PERSONAJE[b]))), boton("chico", () => abrir(null), undefined, "Volver"));
     }
     if (fase === "fin") {
-      const { vencedor, final: { segundos, encargo: { zona } }, reinos: r } = estado.eras.at(-1)!;
+      const { vencedor, nombres, final: { encargo: { zona } }, reinos: r } = estado.eras.at(-1)!;
       const vencido: Bando = vencedor === AZUL ? ROJO : AZUL;
-      return cartel(`Venció el ${PERSONAJE[vencedor].toLowerCase()}`, `El ${PERSONAJE[vencido].toLowerCase()} cayó en ${zona} después de ${Math.round(segundos)} segundos de batalla. Termina la era ${estado.eras.length}.`,
-        h("div", "resumen-reino", avatar(vencedor), h("b", "", PERSONAJE[vencedor]), h("small", "", edificios(r[vencedor].lugares))),
-        h("div", "resumen-reino caido", avatar(vencido), h("b", "", PERSONAJE[vencido]), h("small", "", edificios(r[vencido].lugares))),
+      return cartel(`Venció ${nombres[vencedor]}`, `${nombres[vencido]}, el ${PERSONAJE[vencido].toLowerCase()}, cayó en ${zona}. Termina la era ${estado.eras.length}.`,
+        h("div", "resumen-reino", avatar(vencedor), h("b", "", nombres[vencedor]), h("small", "", edificios(r[vencedor].lugares))),
+        h("div", "resumen-reino caido", avatar(vencido), h("b", "", nombres[vencido]), h("small", "", edificios(r[vencido].lugares))),
+        boton("chico", () => {
+          tumba = estado!.eras.length - 1;
+          abrir("tumba");
+        }, undefined, "Visitar su tumba"),
         boton("oro", () => abrir("era"), undefined, "Continuar una nueva era", h("small", "", "Quedan las sinergias y algunas ruinas")),
         boton("", () => hacer({ tipo: "terminar" }), undefined, "Terminar el mundo", h("small", "", "Cierra esta historia")));
     }
@@ -561,8 +577,42 @@ export function crearCampania({ contenedor, pelear, pensar, salir }: Enlace): { 
     return null;
   }
 
+  /** La piedra azul: los que cayeron en esta zona, o la tumba de uno de ellos con la cronica de quien lo vencio. */
+  function lapida(): HTMLElement {
+    const { eras, fase } = estado!;
+    const t = textos().tumbas;
+    const caido = (b: Bando): Bando => (b === AZUL ? ROJO : AZUL);
+    const epoca = (i: number) => t.epoca(caido(eras[i].vencedor) === AZUL ? "heroe" : "villano", i + 1);
+    const visitar = (i: number) => {
+      tumba = i;
+      abrir("tumba");
+    };
+    if (panel === "caidos") {
+      const aca = eras.flatMap((e, i) => (e.final.encargo.zona === vista ? [i] : [])).reverse();
+      return cartel(t.titulo(vista), aca.length ? "" : t.vacio,
+        ...aca.map((i) => {
+          const b = caido(eras[i].vencedor);
+          return boton("pareja caido", () => visitar(i), undefined, avatar(b), h("div", "", h("b", "", eras[i].nombres[b]), h("small", "", epoca(i))), h("small", "", textos().poder[poder(eras[i].reinos[b])]));
+        }), boton("chico", () => abrir(null), undefined, t.cerrar));
+    }
+    const { vencedor, nombres, reinos, final } = eras[tumba];
+    const b = caido(vencedor);
+    const frases = narrar(relatar(eras, tumba), { yo: nombres[vencedor], rival: nombres[b] });
+    const c = cartel(nombres[b], `${epoca(tumba)} · ${textos().poder[poder(reinos[b])]}`,
+      h("div", "caido retrato", avatar(b), h("small", "", t.llego(reinos[b].lugares, reinos[b].pr))),
+      h("blockquote", vencedor === AZUL ? "astral" : "umbral", ...frases.map((f) => h("p", "", f)), h("footer", "", avatar(vencedor), "— " + t.firma(nombres[vencedor], tumba + 1))),
+      boton("oro", async () => {
+        await repetir(final.encargo);
+        mostrar();
+      }, final.motor === VERSION_MOTOR ? undefined : t.otraVersion, icono("armas"), t.verBatalla),
+      // Desde el final de la era se vuelve ahi; desde el mapa, a la lista de la zona.
+      boton("chico", () => abrir(fase === "turno" ? "caidos" : null), undefined, t.volver));
+    c.firstElementChild!.classList.add("ancho", "lapida");
+    return c;
+  }
+
   /** Quien gano cada era cerrada. */
-  const eras = (): HTMLElement => h("div", "eras", ...estado!.eras.map(({ vencedor, final }, i) => h("p", "dato", pendon(vencedor), `Era ${i + 1}: venció el ${PERSONAJE[vencedor].toLowerCase()} en ${final.encargo.zona}`)));
+  const eras = (): HTMLElement => h("div", "eras", ...estado!.eras.map(({ vencedor, nombres, final }, i) => h("p", "dato", pendon(vencedor), `Era ${i + 1}: ${nombres[vencedor]} venció a ${nombres[vencedor === AZUL ? ROJO : AZUL]} en ${final.encargo.zona}`)));
 
   function mostrar(): void {
     const p = pregunta();

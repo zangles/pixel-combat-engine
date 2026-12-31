@@ -22,32 +22,39 @@ interface Escena {
   fondo: HTMLImageElement;
   lugares: [Punto, Punto, Punto, Punto, Punto];
   personajes: [Punto, Punto];
+  /** La piedra azul pintada en el fondo: ahi se recuerda a los caidos. */
+  piedra: Punto;
 }
 export const escenas: Record<IdZona, Escena> = {
   Albor: {
     fondo: campos,
     lugares: [[22, 49], [55, 21], [84, 41], [45, 76], [81, 73]],
     personajes: [[38, 53], [62, 60]],
+    piedra: [19.6, 17.5],
   },
   Fresneda: {
     fondo: bosque,
     lugares: [[68, 22], [29, 21], [18, 47], [69, 72], [23, 77]],
     personajes: [[51, 28], [34, 55]],
+    piedra: [87.7, 51],
   },
   Valdepuente: {
     fondo: rio,
     lugares: [[21, 24], [80, 24], [49.3, 45], [21, 73], [80, 73]],
     personajes: [[31, 46], [68, 46]],
+    piedra: [36.2, 91],
   },
   "Risco Alto": {
     fondo: monte,
     lugares: [[28, 22], [72, 21], [68, 49], [26, 75], [76, 76]],
     personajes: [[42, 34], [49, 54]],
+    piedra: [19.5, 45],
   },
   Umbra: {
     fondo: lava,
     lugares: [[63, 45], [18, 21], [15, 48], [39, 71], [82, 21]],
     personajes: [[46, 48], [29, 56]],
+    piedra: [82.8, 77],
   },
 };
 

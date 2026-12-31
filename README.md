@@ -130,6 +130,8 @@ Se abre con **Tecnología**. Se arrastra, se acerca con la rueda, con dos dedos 
 
 Un nodo usa las condiciones de dos maneras: `pide`, lo que hace falta para investigarlo, y `revela`, lo que hace falta para que aparezca. En una lista se cumplen todas, y `{ alguno: [...] }` se cumple con cualquiera. Se miran solo al investigar: perder el edificio después no quita lo aprendido. La Grandeza que cuenta es la mayor que se alcanzó en la era, y todavía no suma equipo ni investigación.
 
+**El horizonte del conocimiento** es el círculo que limita lo que se puede saber en la era. Crece con la Grandeza conjunta y es el mismo para los dos personajes. Lo que queda afuera no se ve ni se puede investigar: solo asoma el camino que lleva hacia ahí. Se configura en una línea, `HORIZONTE` en `nodos.ts`: la condición que mira, el radio inicial y cuántos hexágonos crece por cada tanto. Los números de hoy son provisorios.
+
 Las posiciones se escriben una vez, como si la isla saliera hacia la derecha, y cada isla se gira a su lado. `npm run arbol` revisa que ningún nodo ni camino se pise o se cruce.
 
 ### Agregar un idioma

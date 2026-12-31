@@ -1,11 +1,11 @@
 /** Arbol tecnologico. node test/arbol.ts */
 import assert from "node:assert/strict";
-import { ajena, CAMINOS, centro, estadoDe, estadoDelCamino, hexDe, marcar, nodoDe, plantar, type Arbol } from "../src/arbol/arbol.ts";
+import { ajena, CAMINOS, centro, estadoDe, estadoDelCamino, hexDe, horizonte, marcar, nodoDe, plantar, proximo, seAmplio, type Arbol } from "../src/arbol/arbol.ts";
 import { cumple, cumpleTodo, nombradas, valoresDe, type Valores } from "../src/arbol/condiciones.ts";
 import { condicionesDe } from "../src/gestion/condiciones.ts";
-import { CON_REQUISITOS, ISLAS, NODOS } from "../src/arbol/nodos.ts";
+import { CON_REQUISITOS, HORIZONTE, ISLAS, NODOS } from "../src/arbol/nodos.ts";
 import { CONFIG_GESTION as cfg } from "../src/gestion/config.ts";
-import { aplicar, crearPartida, restaurar, serializar } from "../src/gestion/partida.ts";
+import { aplicar, crearPartida, grandeza, restaurar, serializar } from "../src/gestion/partida.ts";
 import { AZUL, ROJO } from "../src/motor.ts";
 
 // El catalogo: ids unicos, todo sale de algo que existe y las seis islas tienen las cuatro ramas.
@@ -40,7 +40,7 @@ for (const [i, c] of CAMINOS.entries()) {
 
 // Se avanza desde la moneda. La rama del rival se ve, y la convergencia aparece recien al unir las dos.
 // Estas pruebas miran los caminos: todas las condiciones estan cumplidas de sobra.
-const TODO: Valores = Object.fromEntries(NODOS.flatMap((n) => [...(n.pide ?? []), ...(n.revela ?? [])].flatMap(nombradas)).map((id) => [id, 1e6]));
+const TODO: Valores = Object.fromEntries([HORIZONTE.de, ...NODOS.flatMap((n) => [...(n.pide ?? []), ...(n.revela ?? [])].flatMap(nombradas))].map((id) => [id, 1e6]));
 const ver = (a: Arbol, id: string, b: 0 | 1 = AZUL, v = TODO) => estadoDe(a, b, nodoDe(id)!, v);
 const sumar = (a: Arbol, ids: string[], b: 0 | 1 = AZUL) => ids.reduce((x, id) => {
   const r = marcar(x, b, id, true, TODO);
@@ -101,8 +101,9 @@ assert.deepEqual([ver(guerra, forja.id, ROJO, {}), ver(guerra, forja.id, AZUL, {
 assert.equal(ver(marcar(guerra, AZUL, forja.id, true, { "edificio/herreria": 1 })!, forja.id, AZUL, {}), "investigado");
 
 // Un acontecimiento hace aparecer un nodo, y se recuerda. Probar numeros en el arbol no lo deja anotado.
+const LEJOS: Valores = { [HORIZONTE.de]: 1e6 };
 const secreta = "inteligencia/sabotaje";
-assert.deepEqual([ver(plantar(), secreta, AZUL, {}), ver(plantar(), secreta, AZUL, { perdidos: 1 }), ver(plantar([secreta]), secreta, AZUL, {})], ["oculto", "visible", "visible"]);
+assert.deepEqual([ver(plantar(), secreta, AZUL, LEJOS), ver(plantar(), secreta, AZUL, { ...LEJOS, perdidos: 1 }), ver(plantar([secreta]), secreta, AZUL, LEJOS), ver(plantar(), secreta, AZUL, { perdidos: 1 })], ["oculto", "visible", "visible", "niebla"]);
 assert.deepEqual(marcar(plantar(), AZUL, "inteligencia/informantes", true, { perdidos: 1 })!.vistos, []);
 
 // Desde la partida: un edificio cuenta por su nivel mas alto y solo para su duenio.
@@ -114,11 +115,33 @@ assert.ok(v[0].grandeza > v[1].grandeza && v[0]["grandeza-conjunta"] === v[0].gr
 // Perder un edificio en el mapa revela el sabotaje, y la Grandeza guarda su maximo.
 conHerreria.hechos.push({ turno: 1, tipo: "batalla", bando: ROJO, zona: "Valdepuente", lugar: 0, contra: AZUL, defensa: 0, gasto: 1, gana: true, segundos: 1, destruye: true, recupera: 0, botin: 0 });
 conHerreria.reinos[AZUL].zona = "Valdepuente";
+conHerreria.grandeza = [1e3, 0]; // que la niebla no tape la isla
 const despues = aplicar(conHerreria, { tipo: "esperar" }, cfg);
 assert.equal(despues.error, undefined);
 assert.ok(despues.eventos.some((e) => e.tipo === "revelacion" && e.nodo === secreta) && despues.estado.arbol.vistos.includes(secreta));
 assert.ok(despues.estado.grandeza[AZUL] >= v[0].grandeza);
 const { grandeza: _g, ...sinGrandeza } = despues.estado;
-assert.deepEqual(restaurar(JSON.stringify(sinGrandeza), cfg).grandeza, [0, 0]);
+assert.deepEqual(restaurar(JSON.stringify(sinGrandeza), cfg).grandeza, [AZUL, ROJO].map((b) => grandeza(despues.estado, b as 0 | 1, cfg)));
+
+// El horizonte: crece parejo, tapa lo que esta afuera aunque se haya llegado, y nunca lo ya investigado.
+const con = (n: number): Valores => ({ ...TODO, [HORIZONTE.de]: n });
+assert.equal(horizonte(con(HORIZONTE.cada)) - horizonte(con(0)), HORIZONTE.crece);
+assert.deepEqual(["estudios", "medicina", "antidotos"].map((n) => ver(cero, Q(n), AZUL, con(0))), ["disponible", "visible", "niebla"]);
+const cerca = sumar(cero, [Q("estudios"), Q("medicina")]);
+assert.equal(marcar(cerca, AZUL, Q("antidotos"), true, con(0)), null);
+const hace = proximo(cerca, AZUL, con(0))!;
+assert.deepEqual([ver(cerca, Q("antidotos"), AZUL, con(hace - 1)), ver(cerca, Q("antidotos"), AZUL, con(hace)), ver(total, Q("dosis-justa"), AZUL, con(0))], ["niebla", "disponible", "investigado"]);
+assert.deepEqual([seAmplio(cerca, AZUL, con(0), con(hace - 1)), seAmplio(cerca, AZUL, con(0), con(hace)), seAmplio(cerca, AZUL, con(hace), con(0)), proximo(cerca, AZUL, TODO)], [false, true, false, null]);
+// Se ve salir el camino, no el que sigue mas adentro, y una convergencia sin descubrir no se delata.
+const camino = (a: Arbol, id: string) => estadoDelCamino(a, AZUL, CAMINOS.find((c) => c.hasta.id === Q(id))!, con(0)).visible;
+assert.deepEqual([camino(cero, "antidotos"), camino(cero, "unguentos"), camino(cero, "dosis-justa")], ["niebla", "oculto", "oculto"]);
+// En la partida lo amplian los dos: el villano dejo la niebla casi al limite y una obra del heroe la corre. Se avisa una sola vez.
+const obra = structuredClone(conHerreria);
+obra.zonas.Valdepuente[0].edificio!.niveles.pop();
+obra.grandeza = [0, hace - 1 - grandeza(obra, AZUL, cfg)];
+Object.assign(obra.zonas.Valdepuente[0], { obra: { tipo: "herreria", nivel: { por: AZUL, mejora: "x" }, faltan: 1 } });
+const cruza = aplicar(obra, { tipo: "esperar" }, cfg);
+const avisos = (p: typeof cruza) => p.eventos.flatMap((e) => (e.tipo === "horizonte" ? [e.ahora] : []));
+assert.deepEqual([avisos(cruza).length, avisos(cruza)[0] >= hace, avisos(aplicar(cruza.estado, { tipo: "esperar" }, cfg)).length], [1, true, 0]);
 console.log(`Condiciones: ${lista.length}, bien.`);
 console.log(`Árbol: ${NODOS.length} nodos y ${CAMINOS.length} caminos, sin cruces, bien.`);

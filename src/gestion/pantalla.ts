@@ -96,6 +96,8 @@ export function crearCampania({ contenedor, pelear, repetir, pensar, salir }: En
   let consulta: { tipo: IdEdificio; vuelve: Panel | null } | null = null;
   /** Sinergias recien descubiertas que faltan anunciar. */
   let hallazgos: Extract<Evento, { tipo: "sinergia" }>[] = [];
+  /** El horizonte se amplio y falta anunciarlo. */
+  let expansion: { antes: number; ahora: number } | null = null;
   /** La era cuya tumba se esta mirando. */
   let tumba = 0;
   /** El nombre que va a tener el proximo mundo. */
@@ -122,6 +124,7 @@ export function crearCampania({ contenedor, pelear, repetir, pensar, salir }: En
     }
     const conRuina = ZONAS.filter((z) => estado!.zonas[z].some((l) => l.ruina));
     hallazgos = [];
+    expansion = null;
     vista = "Valdepuente";
     elegido = seleccionInicial(vista);
     panel = null;
@@ -146,6 +149,7 @@ export function crearCampania({ contenedor, pelear, repetir, pensar, salir }: En
       estado = paso.estado;
       if (panel !== "cuartel") panel = proyecto = null;
       aviso = contar(paso.eventos);
+      for (const e of paso.eventos) if (e.tipo === "horizonte") expansion = { antes: expansion?.antes ?? e.antes, ahora: e.ahora };
       hallazgos.push(...paso.eventos.filter((e) => e.tipo === "sinergia").filter((e) => e.nivel === 1));
       guardar();
     }
@@ -405,12 +409,13 @@ export function crearCampania({ contenedor, pelear, repetir, pensar, salir }: En
     return lado;
   }
 
-  function verArbol(): void {
+  function verArbol(antes?: number): void {
     contenedor.querySelectorAll<HTMLElement>(":scope > *").forEach((e) => (e.inert = true));
     contenedor.append(mostrarArbol({
       arbol: () => estado!.arbol,
       nombres: estado!.nombres,
       bando: estado!.activo,
+      antes,
       condiciones: (b) => condicionesDe(estado!, b, cfg),
       marcar(bando, nodo, si, valores) {
         const paso = aplicar(estado!, { tipo: "marcar", bando, nodo, si, valores }, cfg);
@@ -427,7 +432,7 @@ export function crearCampania({ contenedor, pelear, repetir, pensar, salir }: En
   function pie(): HTMLElement {
     return h("footer", "mapa-pie marco",
       boton("", () => abrir("cuartel"), undefined, icono("armas"), "Cuartel"),
-      boton("", verArbol, undefined, icono("balanza"), "Tecnología"),
+      boton("", () => verArbol(), undefined, icono("balanza"), "Tecnología"),
       boton("", () => abrir("glosario"), undefined, icono("libro"), "Glosario"),
       boton("", () => abrir("legado"), undefined, icono("laurel"), "Legado"),
       boton("", salir, undefined, icono("pergamino"), "Simulador"),
@@ -478,6 +483,17 @@ export function crearCampania({ contenedor, pelear, repetir, pensar, salir }: En
           mostrar();
         }, undefined, hallazgos.length > 1 ? `Siguiente (${hallazgos.length - 1} más)` : "Continuar"));
       c.firstElementChild!.classList.add("hallazgo", TONOS[id[0]]);
+      return c;
+    }
+    if (fase === "turno" && expansion) {
+      const { antes, ahora } = expansion;
+      const seguir = (ver: boolean) => () => {
+        expansion = null;
+        mostrar();
+        if (ver) verArbol(antes);
+      };
+      const c = cartel("El horizonte del conocimiento se expandió", `La Grandeza de ambos reinos llegó a ${ahora}. Nuevos conocimientos esperan ser descubiertos.`,
+        boton("oro", seguir(true), undefined, "Ver el árbol"), boton("chico", seguir(false), undefined, "Continuar"));
       return c;
     }
     if (fase === "giro") {

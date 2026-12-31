@@ -1,7 +1,7 @@
 /** Las reglas del arbol. Puro: no dibuja ni sabe de turnos o puntos de investigacion, que se conectan despues. */
 import type { Bando } from "../motor.ts";
 import { cumpleTodo, type Valores } from "./condiciones.ts";
-import { ISLAS, NODOS, type Nodo, type Rama, type Visibilidad } from "./nodos.ts";
+import { HORIZONTE, ISLAS, NODOS, type Nodo, type Rama, type Visibilidad } from "./nodos.ts";
 
 export interface Arbol {
   /** Lo que investigo cada bando en esta era. */
@@ -30,22 +30,44 @@ function alcanzable(n: Nodo, sabe: Set<string>): boolean {
   return n.rama === "convergencia" ? n.desde.every((d) => sabe.has(d)) : VECINOS.get(n.id)!.some((v) => sabe.has(v));
 }
 
-/** trabado: se llego hasta el, pero le faltan condiciones. */
-export type EstadoNodo = Visibilidad | "trabado" | "disponible" | "investigado";
+/** El chico llena su hexagono y el grande es la mitad mas ancho. En hexagonos. */
+export const RADIOS = { chico: 0.511, grande: 0.7665 };
+/** Hasta donde llega el horizonte, en hexagonos desde la moneda. Es el mismo para los dos personajes. */
+export const horizonte = (valores: Valores): number => HORIZONTE.inicio + ((valores[HORIZONTE.de] ?? 0) / HORIZONTE.cada) * HORIZONTE.crece;
+export const lejos = (n: Nodo): number => Math.hypot(...centro(hexDe(n)));
+/** Un nodo sale de la niebla cuando el circulo lo contiene entero. */
+const borde = (n: Nodo): number => lejos(n) + RADIOS[n.tamanio] - 1e-9;
+/** Cuanto hace falta juntar para que la niebla deje ver el proximo nodo. null: no queda ninguno que se intuya. */
+export function proximo(arbol: Arbol, bando: Bando, valores: Valores): number | null {
+  const tapados = NODOS.filter((n) => estadoDe(arbol, bando, n, valores) === "niebla").map(borde);
+  return tapados.length ? Math.ceil(((Math.min(...tapados) - HORIZONTE.inicio) / HORIZONTE.crece) * HORIZONTE.cada) : null;
+}
+/** Algun nodo salio de la niebla entre un momento y otro? */
+export const seAmplio = (arbol: Arbol, bando: Bando, antes: Valores, ahora: Valores): boolean =>
+  horizonte(ahora) > horizonte(antes) && NODOS.some((n) => estadoDe(arbol, bando, n, { ...ahora, [HORIZONTE.de]: antes[HORIZONTE.de] ?? 0 }) === "niebla" && estadoDe(arbol, bando, n, ahora) !== "niebla");
+
+/** niebla: hay algo, pero esta mas alla del horizonte. trabado: se llego hasta el, pero le faltan condiciones. */
+export type EstadoNodo = Visibilidad | "niebla" | "trabado" | "disponible" | "investigado";
 export function estadoDe({ sabe, vistos }: Arbol, bando: Bando, n: Nodo, valores: Valores): EstadoNodo {
   const propios = new Set(sabe[bando]);
   if (propios.has(n.id)) return "investigado";
   // Lo que revelo un acontecimiento queda a la vista; una convergencia olvidada, en silueta.
   if (n.revela && !vistos.includes(n.id) && !cumpleTodo(n.revela, valores)) return "oculto";
-  if (alcanzable(n, propios)) return cumpleTodo(n.pide, valores) ? "disponible" : "trabado";
-  return n.visibilidad === "oculto" && vistos.includes(n.id) ? "silueta" : n.visibilidad;
+  const llega = alcanzable(n, propios);
+  if (!llega && n.visibilidad === "oculto" && !vistos.includes(n.id)) return "oculto";
+  if (borde(n) > horizonte(valores)) return "niebla";
+  if (llega) return cumpleTodo(n.pide, valores) ? "disponible" : "trabado";
+  return n.visibilidad === "oculto" ? "silueta" : n.visibilidad;
 }
 
-export type EstadoCamino = { visible: Visibilidad; /** null: sin conectar. */ color: Exclude<Rama, "tronco"> | null };
+/** Un camino en la niebla se ve salir, pero no a donde llega. */
+export type EstadoCamino = { visible: Visibilidad | "niebla"; /** null: sin conectar. */ color: Exclude<Rama, "tronco"> | null };
 export function estadoDelCamino(arbol: Arbol, bando: Bando, { desde, hasta }: Camino, valores: Valores): EstadoCamino {
   const puntas = [desde, hasta].flatMap((n) => (n ? [n] : []));
   const estados = puntas.map((n) => estadoDe(arbol, bando, n, valores));
   const conectado = estados.every((e) => e === "investigado");
+  const tapadas = estados.filter((e) => e === "niebla").length;
+  if (tapadas && !estados.includes("oculto")) return { visible: tapadas < estados.length ? "niebla" : "oculto", color: null };
   const visible = conectado ? "visible" : hasta.camino ?? (estados.includes("oculto") ? "oculto" : estados.includes("silueta") ? "silueta" : "visible");
   if (!conectado) return { visible, color: null };
   const rama = puntas.map((n) => n.rama).sort((a, b) => PESO[b] - PESO[a])[0];
@@ -55,7 +77,7 @@ const PESO: Record<Rama, number> = { tronco: 0, astral: 1, umbral: 1, convergenc
 
 /** Anota lo que acaba de aparecer para ese bando. Devuelve el mismo arbol si no hay nada nuevo. */
 export function descubrir(arbol: Arbol, bando: Bando, valores: Valores, cuales: (n: Nodo) => boolean = () => true): Arbol {
-  const nuevos = NODOS.filter((n) => cuales(n) && (n.revela || n.visibilidad === "oculto") && !arbol.vistos.includes(n.id) && estadoDe(arbol, bando, n, valores) !== "oculto").map((n) => n.id);
+  const nuevos = NODOS.filter((n) => cuales(n) && (n.revela || n.visibilidad === "oculto") && !arbol.vistos.includes(n.id) && !["oculto", "niebla"].includes(estadoDe(arbol, bando, n, valores))).map((n) => n.id);
   return nuevos.length ? { ...arbol, vistos: [...arbol.vistos, ...nuevos] } : arbol;
 }
 

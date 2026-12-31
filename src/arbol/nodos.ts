@@ -186,16 +186,23 @@ const CONTENIDO: Record<IdIsla, Isla> = {
   },
 };
 
+/**
+ * El horizonte del conocimiento: el circulo que limita lo que se puede saber en esta era. Crece parejo con una condicion.
+ * Las medidas van en hexagonos desde la moneda. Con `inicio` 8.5 empieza a la vista lo primero de cada rama, y todo
+ * el arbol entra en 15.8. Con estos numeros, 100 de Grandeza conjunta agrandan el circulo un hexagono y medio.
+ */
+export const HORIZONTE = { de: "grandeza-conjunta", inicio: 8.5, cada: 100, crece: 1.5 };
+
 const tener = (edificio: string, min = 1): Requisito => ({ de: `edificio/${edificio}`, min });
 const llegar = (de: string, min = 1): Requisito => ({ de, min });
 /** Los nombres de las condiciones estan en src/gestion/condiciones.ts. */
 const PIDE: Record<string, Requisito[]> = {
   "guerra/forja-de-armas": [{ alguno: [tener("herreria"), tener("forja-volcanica")] }],
   "guerra/puntas-templadas": [tener("herreria", 2)],
-  "guerra/guardia-real": [tener("cuartel", 3), llegar("grandeza-conjunta", 300)],
+  "guerra/guardia-real": [tener("cuartel", 3), tener("herreria")],
   "guerra/carga-brutal": [tener("establo")],
   "economia/administracion": [llegar("regiones")],
-  "economia/grandes-obras": [tener("taller", 2), llegar("grandeza-conjunta", 150)],
+  "economia/grandes-obras": [tener("taller", 2), llegar("regiones", 2)],
   "tactica/gran-maniobra": [tener("academia-militar", 2)],
   "inteligencia/contrainteligencia": [{ alguno: [tener("gremio-de-espias"), tener("campanario")] }],
   "inteligencia/saqueo-de-archivos": [llegar("conquistas")],

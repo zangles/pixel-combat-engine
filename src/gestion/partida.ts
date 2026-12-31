@@ -2,7 +2,7 @@
  * Reglas de la campania. Puro: un estado, una accion y el estado que resulta. No conoce pantallas, reloj ni guardado,
  * y no modifica lo que recibe. La misma semilla y las mismas acciones dan siempre la misma partida.
  */
-import { descubrir as descubrirNodos, marcar, nodoDe, plantar, type Arbol } from "../arbol/arbol.ts";
+import { descubrir as descubrirNodos, seAmplio, marcar, nodoDe, plantar, type Arbol } from "../arbol/arbol.ts";
 import { valoresDe, type Valores } from "../arbol/condiciones.ts";
 import { crearAzar } from "../azar.ts";
 import { agrupar, type Modificador } from "../modificadores.ts";
@@ -120,6 +120,8 @@ export type Evento =
   | { tipo: "batalla"; /** El edificio por el que se peleo, y su nivel. */ edificio?: IdEdificio; nivel?: number; bando: Bando; zona: IdZona; lugar: number; contra: Faccion; defensa: number; gasto: number; gana: boolean; segundos: number; destruye: boolean; /** PR y oro que devuelven las sinergias. */ recupera: number; botin: number }
   /** nivel 1: recien descubierta. */
   | { tipo: "sinergia"; bando: Bando; zona: IdZona; id: IdSinergia; nivel: number }
+  /** El horizonte del conocimiento se amplio y dejo ver algo. Los numeros son la Grandeza conjunta. */
+  | { tipo: "horizonte"; antes: number; ahora: number }
   /** Aparecio un nodo del arbol que estaba oculto. */
   | { tipo: "revelacion"; bando: Bando; nodo: string }
   | { tipo: "cara"; bando: Bando };
@@ -409,12 +411,17 @@ export function aplicar(previo: Estado, accion: Accion, cfg: Config, resolver: R
     // Lo que se inaugura es del turno que se abre; lo demas, del que se estaba jugando.
     for (const e of eventos) if (e.tipo === "obra" || e.tipo === "batalla" || e.tipo === "sinergia" || e.tipo === "demolicion") estado.hechos.push({ turno: e.tipo === "obra" ? estado.turno : previo.turno, ...e });
     // Con la memoria al dia, se mira hasta donde llego el reino y si algo nuevo aparecio en el arbol.
-    if (estado.fase === "turno" && accion.tipo !== "marcar") {
+    if (accion.tipo !== "marcar" && accion.tipo !== "era" && ["turno", "giro", "decision"].includes(estado.fase)) {
       const yo = estado.activo;
-      estado.grandeza[yo] = Math.max(estado.grandeza[yo], grandeza(estado, yo, cfg));
-      const antes = estado.arbol.vistos;
-      estado.arbol = descubrirNodos(estado.arbol, yo, valoresDe(condicionesDe(estado, yo, cfg)));
-      eventos = [...eventos, ...estado.arbol.vistos.slice(antes.length).map((nodo): Evento => ({ tipo: "revelacion", bando: yo, nodo }))];
+      const total = ([a, b]: [number, number]) => a + b;
+      const antes = valoresDe(condicionesDe(previo, yo, cfg));
+      for (const b of [AZUL, ROJO] as const) estado.grandeza[b] = Math.max(estado.grandeza[b], grandeza(estado, b, cfg));
+      const ahora = valoresDe(condicionesDe(estado, yo, cfg));
+      if (seAmplio(estado.arbol, yo, antes, ahora)) eventos = [...eventos, { tipo: "horizonte", antes: total(previo.grandeza), ahora: total(estado.grandeza) }];
+      if (estado.fase !== "turno") return { estado, eventos };
+      const vistos = estado.arbol.vistos;
+      estado.arbol = descubrirNodos(estado.arbol, yo, ahora);
+      eventos = [...eventos, ...estado.arbol.vistos.slice(vistos.length).map((nodo): Evento => ({ tipo: "revelacion", bando: yo, nodo }))];
     }
     return { estado, eventos };
   };
@@ -573,7 +580,6 @@ export function restaurar(texto: string, cfg: Config): Estado {
   estado.hechos ??= [];
   estado.eras ??= [];
   estado.restos ??= [];
-  estado.grandeza ??= [0, 0];
   estado.arbol ??= plantar();
   // El catalogo del arbol todavia cambia: lo que ya no esta se olvida.
   estado.arbol.sabe = estado.arbol.sabe.map((s) => s.filter(nodoDe)) as Arbol["sabe"];
@@ -587,5 +593,6 @@ export function restaurar(texto: string, cfg: Config): Estado {
   estado.sinergias = Object.fromEntries(Object.entries(estado.sinergias ?? {}).filter(([id]) => id in SINERGIAS && disponible(id as IdSinergia)));
   const tipos = Object.values(estado.zonas).flat().flatMap((l) => [l.edificio?.tipo, l.obra?.tipo, l.ruina?.tipo]);
   if (tipos.some((t) => t && !(t in EDIFICIOS))) throw new Error("La partida tiene un edificio que ya no existe");
+  estado.grandeza ??= [grandeza(estado, AZUL, cfg), grandeza(estado, ROJO, cfg)];
   return estado;
 }

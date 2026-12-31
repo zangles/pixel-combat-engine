@@ -626,6 +626,8 @@ main.en-mapa>:not(#campania),#campania[hidden]{display:none}
 #campania .arbol-barra>*{pointer-events:auto}
 #campania .arbol-barra h2{font-size:1.5em;margin-right:auto;color:#ffdf89}
 #campania .arbol .personaje{position:static;transform:none;border-color:var(--lado);color:var(--lado)}
+#campania .arbol-horizonte{position:absolute;left:1em;top:3.6em;margin:0;line-height:1.35;color:#d8cdf5;pointer-events:none;text-shadow:0 0 .4em #050d14,0 0 .4em #050d14}
+#campania .arbol-horizonte b{display:block;color:#e9bd59}
 #campania .arbol-islas{position:absolute;inset:auto 0 0;display:flex;justify-content:safe center;gap:.5em;padding:.8em 1em;overflow-x:auto;scrollbar-width:none;pointer-events:none}
 #campania .arbol-islas button{pointer-events:auto;flex:none}
 #campania .arbol-zoom{position:absolute;right:1em;bottom:4.6em;display:grid;gap:.4em}
@@ -662,6 +664,7 @@ main.en-mapa>:not(#campania),#campania[hidden]{display:none}
   #campania .arbol-barra .personaje{margin-right:auto}
   #campania .arbol-islas{justify-content:flex-start;padding:.6em}
   #campania .arbol-zoom{right:.6em}
+  #campania .arbol-horizonte{left:.7em;top:3.9em;font-size:.92em}
   #campania .condiciones{right:.6em;top:auto;height:52%}
   #campania .arbol-barra button{padding:.4em .6em;font-size:.92em}
   #campania .ficha{left:.6em;width:calc(100% - 5em)}
@@ -1452,10 +1455,10 @@ var Terreno = class _Terreno {
     const centro2 = x >= 0 && y >= 0 && x < this.columnas * CASILLA && y < this.filas * CASILLA ? this.indice(x, y) : -1;
     for (let f = 0; f < this.filas; f++) for (let c = 0; c < this.columnas; c++) {
       const i = f * this.columnas + c;
-      const lejos = i === centro2 ? 0 : Math.max(0, largo((c + 0.5) * CASILLA - x, (f + 0.5) * CASILLA - y) - radio2);
-      if (lejos === 0) this.alturas[i] = nivel;
+      const lejos2 = i === centro2 ? 0 : Math.max(0, largo((c + 0.5) * CASILLA - x, (f + 0.5) * CASILLA - y) - radio2);
+      if (lejos2 === 0) this.alturas[i] = nivel;
       else if (suave2) {
-        const margen = Math.ceil(lejos / CASILLA);
+        const margen = Math.ceil(lejos2 / CASILLA);
         this.alturas[i] = Math.min(ALTURA_MAXIMA, nivel + margen, Math.max(0, nivel - margen, this.alturas[i]));
       }
     }
@@ -2490,16 +2493,16 @@ var Batalla = class {
   tapado(a, ux, uy) {
     const { activos, x, y, bando } = this;
     const i = activos[a];
-    const lejos = this.cfg.separacion * 1.25;
+    const lejos2 = this.cfg.separacion * 1.25;
     for (const sentido of [-1, 1]) {
       for (let b = a + sentido; b >= 0 && b < activos.length; b += sentido) {
         const j = activos[b];
         const ey = y[j] - y[i];
-        if (Math.abs(ey) >= lejos) break;
+        if (Math.abs(ey) >= lejos2) break;
         if (bando[j] !== bando[i] || this.firme[j]) continue;
         const ex = x[j] - x[i];
         const d2 = ex * ex + ey * ey;
-        if (d2 > 0 && d2 < lejos * lejos && ex * ux + ey * uy > 0.7 * Math.sqrt(d2)) return true;
+        if (d2 > 0 && d2 < lejos2 * lejos2 && ex * ux + ey * uy > 0.7 * Math.sqrt(d2)) return true;
       }
     }
     return false;
@@ -2749,10 +2752,10 @@ function muro(g, desde, largo2, alto, lado) {
   }
   g.restore();
 }
-function tablero(ctx, calzada, largo2, ancho, borde) {
+function tablero(ctx, calzada, largo2, ancho, borde2) {
   const azar = crearAzar("adoquines");
   const limite = Math.min(0.48, largo2 * 0.15);
-  const inicio = borde * 0.22;
+  const inicio = borde2 * 0.22;
   ctx.fillStyle = calzada;
   ctx.fillRect(limite, inicio, largo2 - 2 * limite, ancho - inicio);
   for (const lado of [-1, 1]) {
@@ -2809,20 +2812,20 @@ function dibujarPuentes(ctx, t, l, calzada, editor) {
     const fondo = y + p2.ancho;
     const margen = Math.min(0.36, p2.largo * 0.1);
     const largo2 = p2.largo + 2 * margen;
-    const borde = Math.min(0.85, p2.ancho * 0.44, largo2 * 0.17);
+    const borde2 = Math.min(0.85, p2.ancho * 0.44, largo2 * 0.17);
     ctx.save();
     ctx.translate(x, y);
-    tablero(ctx, calzada, p2.largo, p2.ancho, borde);
-    ctx.drawImage(piedra, 0, 0, 310, 51, -margen, -borde * 0.55, largo2, borde * 1.55);
+    tablero(ctx, calzada, p2.largo, p2.ancho, borde2);
+    ctx.drawImage(piedra, 0, 0, 310, 51, -margen, -borde2 * 0.55, largo2, borde2 * 1.55);
     const escala = vano ? vano.ancho / PIEDRA.luz : largo2 / 310;
     const radio2 = PIEDRA.eje * escala;
     const alto = PIEDRA.alto * escala;
     const inicio = centro2 - radio2;
     const fin = centro2 + radio2;
-    const remate = Math.min(borde, 36 * escala);
+    const remate = Math.min(borde2, 36 * escala);
     ctx.translate(0, p2.ancho);
     ctx.beginPath();
-    ctx.rect(-margen, -borde, largo2, borde);
+    ctx.rect(-margen, -borde2, largo2, borde2);
     ctx.clip();
     fachada2(ctx);
     ctx.restore();
@@ -2854,7 +2857,7 @@ function juntoAlPuente(t, x, y) {
 function forma(t, dentro2, nivel = 0) {
   const caras = [];
   const punto2 = ([x, y]) => elevar(x, y, nivel);
-  const area = new Path2D(), borde = new Path2D();
+  const area = new Path2D(), borde2 = new Path2D();
   const tramos = [];
   const azar = crearAzar("contornos");
   const valor = (x, y) => !(nivel && (x >= t.columnas || y >= t.filas)) && dentro2(
@@ -2882,7 +2885,7 @@ function forma(t, dentro2, nivel = 0) {
         area.lineTo(...punto2(esquinas[k]));
         if (!v[(k + 1) % 4]) {
           const salida = medios[k];
-          borde.moveTo(...punto2(entrada));
+          borde2.moveTo(...punto2(entrada));
           const perfil = [entrada];
           const dx = salida[0] - entrada[0], dy = salida[1] - entrada[1];
           for (let n = 1; n <= 6; n++) {
@@ -2892,7 +2895,7 @@ function forma(t, dentro2, nivel = 0) {
             const y2 = entrada[1] + n * dy / 6 + dx * ruido2;
             perfil.push([x2, y2]);
             const p2 = punto2([x2, y2]);
-            borde.lineTo(...p2);
+            borde2.lineTo(...p2);
           }
           if (nivel && dx * DY - dy * DX > 0) {
             let base = 0, cima = ALTURA_MAXIMA;
@@ -2910,7 +2913,7 @@ function forma(t, dentro2, nivel = 0) {
       }
     }
   }
-  return { area, borde, tramos, caras };
+  return { area, borde: borde2, tramos, caras };
 }
 function paisaje(ctx, t, e, plano, editor) {
   const l = CASILLA * e;
@@ -2990,11 +2993,11 @@ function paisaje(ctx, t, e, plano, editor) {
       ctx.fill(forma(t, (i) => t.alturas[i] === z).area);
       continue;
     }
-    const { area, borde, caras } = forma(t, (i) => t.alturas[i] >= z, z);
+    const { area, borde: borde2, caras } = forma(t, (i) => t.alturas[i] >= z, z);
     ctx.save();
     ctx.translate(DX + 0.11, DY + 0.14);
-    trazar(borde, "#12180c28", 0.69);
-    trazar(borde, "#12120655", 0.34);
+    trazar(borde2, "#12180c28", 0.69);
+    trazar(borde2, "#12120655", 0.34);
     ctx.fillStyle = "#14170357";
     ctx.fill(area);
     ctx.restore();
@@ -3031,15 +3034,15 @@ function paisaje(ctx, t, e, plano, editor) {
     ctx.fill(sombras);
     trazar(grietas, "#231317a0", 0.065);
     trazar(pies, "#2e202071", 0.08);
-    trazar(borde, "#37260e", 0.14, 0.045);
-    trazar(borde, "#6f7212", 0.1, 0.015);
+    trazar(borde2, "#37260e", 0.14, 0.045);
+    trazar(borde2, "#6f7212", 0.1, 0.015);
     ctx.save();
     ctx.clip(area);
     ctx.drawImage(plano, -DX * z, -DY * z, w, h2);
     ctx.fillStyle = tonos[z];
     ctx.fillRect(0, 0, w, h2);
-    trazar(borde, "#a0b928a3", 0.35);
-    trazar(borde, "#fff993de", 0.135);
+    trazar(borde2, "#a0b928a3", 0.35);
+    trazar(borde2, "#fff993de", 0.135);
     ctx.restore();
     for (const [x, y] of detritos) poner2(13, x, y, 0.47 + musgo() * 0.45);
     for (const { perfil, cima } of caras) {
@@ -3539,9 +3542,9 @@ var Dibujo = class {
     ctx.lineWidth = 3 * densidad;
     ctx.strokeStyle = "#ffcf49";
     ctx.setLineDash([8 * densidad, 6 * densidad]);
-    for (const { lado: borde, medio, fondo } of flancos) {
+    for (const { lado: borde2, medio, fondo } of flancos) {
       ctx.beginPath();
-      for (const p2 of [{ x: 44, y: borde === "norte" ? 12 : CONFIG.alto - 12 }, medio, fondo]) {
+      for (const p2 of [{ x: 44, y: borde2 === "norte" ? 12 : CONFIG.alto - 12 }, medio, fondo]) {
         const [x, y] = proyectar(this.relieve, lado(p2.x), p2.y);
         ctx.lineTo(x * e, y * e);
       }
@@ -3697,13 +3700,13 @@ var Dibujo = class {
     });
   }
   /** Un numero o un "?" dentro de un circulo. */
-  letra(texto, x, y, tam, bando, borde) {
+  letra(texto, x, y, tam, bando, borde2) {
     const { ctx, densidad } = this;
     ctx.save();
     ctx.setLineDash([]);
     ctx.globalAlpha = 1;
     ctx.fillStyle = bando === AZUL ? "#061522" : "#220e0a";
-    ctx.strokeStyle = borde;
+    ctx.strokeStyle = borde2;
     ctx.lineWidth = 2 * densidad;
     ctx.beginPath();
     ctx.arc(x, y, tam / 2, 0, 7);
@@ -3716,7 +3719,7 @@ var Dibujo = class {
     ctx.fillText(texto, x, y);
     ctx.restore();
   }
-  icono(trazo3, x, y, tam, bando, orientar, borde) {
+  icono(trazo3, x, y, tam, bando, orientar, borde2) {
     const { ctx } = this;
     ctx.save();
     ctx.globalAlpha = 1;
@@ -3725,8 +3728,8 @@ var Dibujo = class {
     ctx.beginPath();
     ctx.arc(0, 0, tam / 2, 0, 7);
     ctx.fill();
-    if (borde) {
-      ctx.strokeStyle = borde;
+    if (borde2) {
+      ctx.strokeStyle = borde2;
       ctx.lineWidth = tam * 0.045;
       ctx.stroke();
     }
@@ -3855,14 +3858,14 @@ function aplicar(t, e, nivel, rojo, azar) {
   const aca = Math.floor(f0) * t.columnas + Math.floor(c0);
   const suelo2 = t.alturas[aca];
   const lugar2 = { c: c0, f: f0 };
-  const lejos = (c, f) => largo(c + 0.5 - c0, f + 0.5 - f0);
+  const lejos2 = (c, f) => largo(c + 0.5 - c0, f + 0.5 - f0);
   const antes = t.casillas.join("") + t.alturas.join("");
   switch (e.tipo) {
     case "elevar": {
       const cima = Math.min(ALTURA_MAXIMA, suelo2 + enNivel(e.altura, nivel));
       const radio2 = enNivel(e.radio, nivel);
       cada(t, (i, c, f) => {
-        if (t.casillas[i] !== RIO) poner(t, i, Math.max(t.alturas[i], cima - Math.ceil(Math.max(0, lejos(c, f) - radio2))));
+        if (t.casillas[i] !== RIO) poner(t, i, Math.max(t.alturas[i], cima - Math.ceil(Math.max(0, lejos2(c, f) - radio2))));
       });
       break;
     }
@@ -3870,7 +3873,7 @@ function aplicar(t, e, nivel, rojo, azar) {
       const fondo = suelo2 - enNivel(e.altura, nivel);
       const radio2 = enNivel(e.radio, nivel);
       cada(t, (i, c, f) => {
-        const d = Math.max(0, lejos(c, f) - radio2);
+        const d = Math.max(0, lejos2(c, f) - radio2);
         if (e.escarpado) {
           if (d === 0) poner(t, i, fondo);
           else if (fondo < 0 && d <= 1) poner(t, i, suelo2 - fondo);
@@ -3904,13 +3907,13 @@ function aplicar(t, e, nivel, rojo, azar) {
     }
     case "cubrir":
       cada(t, (i, c, f) => {
-        if (lejos(c, f) <= enNivel(e.radio, nivel) && t.casillas[i] !== RIO && t.casillas[i] !== PUENTE) t.casillas[i] = e.con;
+        if (lejos2(c, f) <= enNivel(e.radio, nivel) && t.casillas[i] !== RIO && t.casillas[i] !== PUENTE) t.casillas[i] = e.con;
       });
       break;
     case "talar": {
       const arboles = [];
       cada(t, (i, c, f) => {
-        if (t.casillas[i] === BOSQUE && c < t.columnas / 2 !== rojo) arboles.push([lejos(c, f), i]);
+        if (t.casillas[i] === BOSQUE && c < t.columnas / 2 !== rojo) arboles.push([lejos2(c, f), i]);
       });
       arboles.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
       for (const [, i] of arboles.slice(0, Math.round(arboles.length * enNivel(e.porcentaje, nivel) / 100))) t.casillas[i] = SUELO;
@@ -4035,9 +4038,9 @@ function bultos(t, azar, cantidad, nivel, elevar2) {
     const radio2 = 1 + azar() * 3;
     const alargado = 0.65 + azar() * 0.7;
     const tendido = 1 + azar() * 0.9;
-    const borde = ruido(azar, t, 5);
+    const borde2 = ruido(azar, t, 5);
     cada2(t, (i, c, f) => {
-      const d = largo((c + 0.5 - x) * alargado, (f + 0.5 - y) / alargado) + (borde(c, f) - 0.5) * 3;
+      const d = largo((c + 0.5 - x) * alargado, (f + 0.5 - y) / alargado) + (borde2(c, f) - 0.5) * 3;
       const escalones = Math.ceil(Math.max(0, d - radio2) / tendido);
       t.alturas[i] = elevar2 ? Math.max(t.alturas[i], cumbre - escalones) : Math.min(t.alturas[i], cumbre + escalones);
     });
@@ -4760,15 +4763,16 @@ var CONTENIDO = {
     convergencia: [["Penumbra", "Los magos pueden alternar entre dañar y proteger."], ["Eclipse", "Habilita el edificio híbrido Templo del eclipse.", "balanza"]]
   }
 };
+var HORIZONTE = { de: "grandeza-conjunta", inicio: 8.5, cada: 100, crece: 1.5 };
 var tener = (edificio, min = 1) => ({ de: `edificio/${edificio}`, min });
 var llegar = (de, min = 1) => ({ de, min });
 var PIDE = {
   "guerra/forja-de-armas": [{ alguno: [tener("herreria"), tener("forja-volcanica")] }],
   "guerra/puntas-templadas": [tener("herreria", 2)],
-  "guerra/guardia-real": [tener("cuartel", 3), llegar("grandeza-conjunta", 300)],
+  "guerra/guardia-real": [tener("cuartel", 3), tener("herreria")],
   "guerra/carga-brutal": [tener("establo")],
   "economia/administracion": [llegar("regiones")],
-  "economia/grandes-obras": [tener("taller", 2), llegar("grandeza-conjunta", 150)],
+  "economia/grandes-obras": [tener("taller", 2), llegar("regiones", 2)],
   "tactica/gran-maniobra": [tener("academia-militar", 2)],
   "inteligencia/contrainteligencia": [{ alguno: [tener("gremio-de-espias"), tener("campanario")] }],
   "inteligencia/saqueo-de-archivos": [llegar("conquistas")],
@@ -4803,17 +4807,31 @@ function alcanzable(n, sabe) {
   if (!n.desde.length) return true;
   return n.rama === "convergencia" ? n.desde.every((d) => sabe.has(d)) : VECINOS2.get(n.id).some((v) => sabe.has(v));
 }
+var RADIOS = { chico: 0.511, grande: 0.7665 };
+var horizonte = (valores) => HORIZONTE.inicio + (valores[HORIZONTE.de] ?? 0) / HORIZONTE.cada * HORIZONTE.crece;
+var lejos = (n) => Math.hypot(...centro(hexDe(n)));
+var borde = (n) => lejos(n) + RADIOS[n.tamanio] - 1e-9;
+function proximo(arbol, bando, valores) {
+  const tapados = NODOS.filter((n) => estadoDe(arbol, bando, n, valores) === "niebla").map(borde);
+  return tapados.length ? Math.ceil((Math.min(...tapados) - HORIZONTE.inicio) / HORIZONTE.crece * HORIZONTE.cada) : null;
+}
+var seAmplio = (arbol, bando, antes, ahora) => horizonte(ahora) > horizonte(antes) && NODOS.some((n) => estadoDe(arbol, bando, n, { ...ahora, [HORIZONTE.de]: antes[HORIZONTE.de] ?? 0 }) === "niebla" && estadoDe(arbol, bando, n, ahora) !== "niebla");
 function estadoDe({ sabe, vistos: vistos2 }, bando, n, valores) {
   const propios = new Set(sabe[bando]);
   if (propios.has(n.id)) return "investigado";
   if (n.revela && !vistos2.includes(n.id) && !cumpleTodo(n.revela, valores)) return "oculto";
-  if (alcanzable(n, propios)) return cumpleTodo(n.pide, valores) ? "disponible" : "trabado";
-  return n.visibilidad === "oculto" && vistos2.includes(n.id) ? "silueta" : n.visibilidad;
+  const llega = alcanzable(n, propios);
+  if (!llega && n.visibilidad === "oculto" && !vistos2.includes(n.id)) return "oculto";
+  if (borde(n) > horizonte(valores)) return "niebla";
+  if (llega) return cumpleTodo(n.pide, valores) ? "disponible" : "trabado";
+  return n.visibilidad === "oculto" ? "silueta" : n.visibilidad;
 }
 function estadoDelCamino(arbol, bando, { desde, hasta }, valores) {
   const puntas = [desde, hasta].flatMap((n) => n ? [n] : []);
   const estados = puntas.map((n) => estadoDe(arbol, bando, n, valores));
   const conectado = estados.every((e) => e === "investigado");
+  const tapadas = estados.filter((e) => e === "niebla").length;
+  if (tapadas && !estados.includes("oculto")) return { visible: tapadas < estados.length ? "niebla" : "oculto", color: null };
   const visible = conectado ? "visible" : hasta.camino ?? (estados.includes("oculto") ? "oculto" : estados.includes("silueta") ? "silueta" : "visible");
   if (!conectado) return { visible, color: null };
   const rama = puntas.map((n) => n.rama).sort((a, b) => PESO[b] - PESO[a])[0];
@@ -4821,7 +4839,7 @@ function estadoDelCamino(arbol, bando, { desde, hasta }, valores) {
 }
 var PESO = { tronco: 0, astral: 1, umbral: 1, convergencia: 2 };
 function descubrir(arbol, bando, valores, cuales = () => true) {
-  const nuevos = NODOS.filter((n) => cuales(n) && (n.revela || n.visibilidad === "oculto") && !arbol.vistos.includes(n.id) && estadoDe(arbol, bando, n, valores) !== "oculto").map((n) => n.id);
+  const nuevos = NODOS.filter((n) => cuales(n) && (n.revela || n.visibilidad === "oculto") && !arbol.vistos.includes(n.id) && !["oculto", "niebla"].includes(estadoDe(arbol, bando, n, valores))).map((n) => n.id);
   return nuevos.length ? { ...arbol, vistos: [...arbol.vistos, ...nuevos] } : arbol;
 }
 function marcar(arbol, bando, id2, si, valores) {
@@ -5416,12 +5434,17 @@ function aplicar2(previo, accion, cfg, resolver = pelear) {
   const listo = (eventos = []) => {
     if (estado.fase === "turno") eventos = [...eventos, ...descubrir2(estado)];
     for (const e of eventos) if (e.tipo === "obra" || e.tipo === "batalla" || e.tipo === "sinergia" || e.tipo === "demolicion") estado.hechos.push({ turno: e.tipo === "obra" ? estado.turno : previo.turno, ...e });
-    if (estado.fase === "turno" && accion.tipo !== "marcar") {
+    if (accion.tipo !== "marcar" && accion.tipo !== "era" && ["turno", "giro", "decision"].includes(estado.fase)) {
       const yo = estado.activo;
-      estado.grandeza[yo] = Math.max(estado.grandeza[yo], grandeza(estado, yo, cfg));
-      const antes = estado.arbol.vistos;
-      estado.arbol = descubrir(estado.arbol, yo, valoresDe(condicionesDe(estado, yo, cfg)));
-      eventos = [...eventos, ...estado.arbol.vistos.slice(antes.length).map((nodo) => ({ tipo: "revelacion", bando: yo, nodo }))];
+      const total = ([a, b]) => a + b;
+      const antes = valoresDe(condicionesDe(previo, yo, cfg));
+      for (const b of [AZUL, ROJO]) estado.grandeza[b] = Math.max(estado.grandeza[b], grandeza(estado, b, cfg));
+      const ahora = valoresDe(condicionesDe(estado, yo, cfg));
+      if (seAmplio(estado.arbol, yo, antes, ahora)) eventos = [...eventos, { tipo: "horizonte", antes: total(previo.grandeza), ahora: total(estado.grandeza) }];
+      if (estado.fase !== "turno") return { estado, eventos };
+      const vistos2 = estado.arbol.vistos;
+      estado.arbol = descubrir(estado.arbol, yo, ahora);
+      eventos = [...eventos, ...estado.arbol.vistos.slice(vistos2.length).map((nodo) => ({ tipo: "revelacion", bando: yo, nodo }))];
     }
     return { estado, eventos };
   };
@@ -5580,7 +5603,6 @@ function restaurar(texto, cfg) {
   estado.hechos ??= [];
   estado.eras ??= [];
   estado.restos ??= [];
-  estado.grandeza ??= [0, 0];
   estado.arbol ??= plantar();
   estado.arbol.sabe = estado.arbol.sabe.map((s) => s.filter(nodoDe));
   estado.mundo ??= sortearMundo(estado.eras[0]?.semilla ?? estado.semilla);
@@ -5590,6 +5612,7 @@ function restaurar(texto, cfg) {
   estado.sinergias = Object.fromEntries(Object.entries(estado.sinergias ?? {}).filter(([id2]) => id2 in SINERGIAS && disponible2(id2)));
   const tipos = Object.values(estado.zonas).flat().flatMap((l) => [l.edificio?.tipo, l.obra?.tipo, l.ruina?.tipo]);
   if (tipos.some((t) => t && !(t in EDIFICIOS2))) throw new Error("La partida tiene un edificio que ya no existe");
+  estado.grandeza ??= [grandeza(estado, AZUL, cfg), grandeza(estado, ROJO, cfg)];
   return estado;
 }
 
@@ -6349,7 +6372,8 @@ function narrar({ narrador, partes: partes2 }, nombres, idioma) {
 // src/arbol/vista.ts
 var PASO = 64;
 var LADO2 = PASO / Math.sqrt(3);
-var RADIO = { chico: LADO2 * 0.885, grande: LADO2 * 0.885 * 1.5 };
+var RADIO = { chico: RADIOS.chico * PASO, grande: RADIOS.grande * PASO };
+var AVANCE = 4;
 var MONEDA = PASO * 2.35;
 var TINTA = {
   astral: { linea: "#3ea6ff", sombra: "#0c3a63", fondo: "#123f68", borde: "#7cd0ff" },
@@ -6359,16 +6383,16 @@ var TINTA = {
   nada: { linea: "#8a5a33", sombra: "#2e1c0f", fondo: "#1a1712", borde: "#8a5a33" }
 };
 var NOMBRE_RAMA = { tronco: "Tronco común", astral: "Rama astral", umbral: "Rama umbral", convergencia: "Convergencia" };
-var ESTADO = { oculto: "", silueta: "Descubierta en otra era", visible: "Todavía no se puede investigar", trabado: "Falta cumplir lo que pide", disponible: "Se puede investigar", investigado: "Investigada" };
-var secreto = (n) => n.visibilidad === "oculto" || !!n.revela;
-var USADAS = new Set(NODOS.flatMap((n) => [...n.pide ?? [], ...n.revela ?? []].flatMap(nombradas)));
+var ESTADO = { oculto: "", niebla: "", silueta: "Descubierta en otra era", visible: "Todavía no se puede investigar", trabado: "Falta cumplir lo que pide", disponible: "Se puede investigar", investigado: "Investigada" };
+var seVe = (e) => e !== "oculto" && e !== "niebla";
+var USADAS = /* @__PURE__ */ new Set([HORIZONTE.de, ...NODOS.flatMap((n) => [...n.pide ?? [], ...n.revela ?? []].flatMap(nombradas))]);
 var LUGAR = new Map(NODOS.map((n) => [n, centro(hexDe(n)).map((v) => v * PASO)]));
 var CARTEL = Object.fromEntries(ISLAS.map((isla) => [isla, centro(hexDe({ isla, en: [9.4, 0] })).map((v) => v * PASO)]));
 function hexagonos() {
   const p2 = new Path2D();
-  const lejos = Math.ceil(ALCANCE) + 4;
-  for (let q = -lejos; q <= lejos; q++) for (let r = -lejos; r <= lejos; r++) {
-    if (Math.abs(q + r) > lejos) continue;
+  const fin = Math.ceil(ALCANCE) + 4;
+  for (let q = -fin; q <= fin; q++) for (let r = -fin; r <= fin; r++) {
+    if (Math.abs(q + r) > fin) continue;
     const [x, y] = centro([q, r]).map((v) => v * PASO);
     if (Math.hypot(x, y) < MONEDA) continue;
     for (let i = 0; i <= 6; i++) {
@@ -6404,6 +6428,11 @@ function mostrarArbol(enlace) {
     valores = { ...valoresDe(reales[bando]), ...probados[bando] };
   };
   leer();
+  const TOPE2 = Math.max(...NODOS.map(lejos)) + 1.4;
+  const llega = () => Math.min(TOPE2, horizonte(valores));
+  let radio2 = enlace.antes === void 0 ? llega() : Math.min(TOPE2, horizonte({ [HORIZONTE.de]: enlace.antes }));
+  let anterior = 0;
+  const cuenta = h2("p", "arbol-horizonte");
   const lienzo2 = document.createElement("canvas");
   lienzo2.tabIndex = 0;
   lienzo2.setAttribute("role", "img");
@@ -6428,6 +6457,7 @@ function mostrarArbol(enlace) {
     h2("div", "arbol-barra", h2("h2", "", "Árbol tecnológico"), cambiar, abrirPanel, boton2("cerrar", "Volver al mapa", "", () => cerrar())),
     h2("div", "arbol-islas", ...ISLAS.map((i) => boton2("", NOMBRE_ISLA[i], "", () => irA(i)))),
     h2("div", "arbol-zoom", boton2("", "+", "Acercar", () => acercar(1.35)), boton2("", "−", "Alejar", () => acercar(1 / 1.35)), boton2("", "⌂", "Ver todo", () => encuadrar())),
+    cuenta,
     panel,
     ficha2
   );
@@ -6438,14 +6468,15 @@ function mostrarArbol(enlace) {
   let meta = null;
   let ancho = 1, alto = 1;
   const medida = () => ALCANCE * PASO + RADIO.grande * 1.6;
-  const entero2 = () => Math.min(ancho / (2 * medida()), (alto - 90) / (2 * medida() * 0.93));
+  const entero2 = (m = medida()) => Math.min(ancho / (2 * m), (alto - 90) / (2 * m * 0.93));
+  const conocido = () => Math.min(medida(), (llega() + 1.8) * PASO);
   const minimo = () => Math.min(entero2(), 0.4) * 0.8;
   const MAXIMO = 2.2;
   const limitar = (c) => {
     c.z = Math.max(minimo(), Math.min(MAXIMO, c.z));
-    const borde = medida();
-    c.x = Math.max(-borde, Math.min(borde, c.x));
-    c.y = Math.max(-borde, Math.min(borde, c.y));
+    const borde2 = medida();
+    c.x = Math.max(-borde2, Math.min(borde2, c.x));
+    c.y = Math.max(-borde2, Math.min(borde2, c.y));
     return c;
   };
   const quieto = matchMedia("(prefers-reduced-motion: reduce)").matches || document.documentElement.hasAttribute("data-reduce-motion");
@@ -6457,7 +6488,7 @@ function mostrarArbol(enlace) {
     }
     pedir();
   };
-  const encuadrar = () => viajar({ x: 0, y: 0, z: entero2() });
+  const encuadrar = () => viajar({ x: 0, y: 0, z: entero2(conocido()) });
   const irA = (isla) => {
     const [x, y] = CARTEL[isla];
     viajar({ x: x * 1.05, y: y * 1.05, z: Math.min(1.1, Math.min(ancho, alto) / (PASO * 11.5)) });
@@ -6524,6 +6555,7 @@ function mostrarArbol(enlace) {
     g.lineWidth = Math.max(1, 0.7 / z);
     g.stroke(grilla);
     g.globalAlpha = 1;
+    niebla(ahora);
     const pulso = quieto ? 0.6 : 0.5 + 0.5 * Math.sin(ahora / 420);
     const entrada = (n) => quieto ? 1 : Math.max(0, Math.min(1, (ahora - (nacio.get(n.id) ?? -1e9)) / 550));
     for (const isla of ISLAS) {
@@ -6538,8 +6570,22 @@ function mostrarArbol(enlace) {
       const b = LUGAR.get(c.hasta);
       const t = TINTA[e.color ?? "nada"];
       const apagado = !e.color && ajena(c.hasta, bando);
-      const k = secreto(c.hasta) ? entrada(c.hasta) : 1;
+      const k = e.visible === "niebla" ? 1 : entrada(c.hasta);
       const punta = [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k];
+      if (e.visible === "niebla") {
+        const [cerca, fin] = c.desde && !seVe(estadoDe(arbol, bando, c.desde, valores)) ? [b, a] : [a, b];
+        const pierde = g.createLinearGradient(cerca[0], cerca[1], fin[0], fin[1]);
+        pierde.addColorStop(0.5, "#b07a48");
+        pierde.addColorStop(1, "#b07a4800");
+        g.globalAlpha = apagado ? 0.5 : 1;
+        g.strokeStyle = pierde;
+        g.lineWidth = 4.5;
+        g.beginPath();
+        g.moveTo(cerca[0], cerca[1]);
+        g.lineTo(fin[0], fin[1]);
+        g.stroke();
+        continue;
+      }
       g.globalAlpha = apagado ? 0.45 : e.visible === "silueta" ? 0.4 : 1;
       g.setLineDash(e.visible === "silueta" ? [6, 13] : []);
       if (e.color) {
@@ -6554,12 +6600,13 @@ function mostrarArbol(enlace) {
     g.globalAlpha = 1;
     for (const n of NODOS) {
       const estado = estadoDe(arbol, bando, n, valores);
-      if (estado === "oculto") continue;
+      if (!seVe(estado)) continue;
       const [nx, ny] = LUGAR.get(n);
       const deOtro = ajena(n, bando);
       const listo = estado === "investigado";
       const t = listo ? TINTA[n.rama] : TINTA.nada;
-      const k = secreto(n) ? entrada(n) : 1;
+      const k = entrada(n);
+      if (!k) continue;
       const r = RADIO[n.tamanio] * Math.max(0.3, k < 1 ? 1 - (1 - k) ** 3 * Math.cos(k * 5) : 1);
       const grande = n.tamanio === "grande";
       if (estado === "disponible" || listo) {
@@ -6610,13 +6657,46 @@ function mostrarArbol(enlace) {
     }
     for (const n of NODOS) {
       const estado = estadoDe(arbol, bando, n, valores);
-      if (estado === "oculto" || estado === "silueta" || z < (n.tamanio === "grande" ? 0.62 : 0.9) && n !== elegido2 && n !== sobre) continue;
+      if (!seVe(estado) || !entrada(n) || estado === "silueta" || z < (n.tamanio === "grande" ? 0.62 : 0.9) && n !== elegido2 && n !== sobre) continue;
       const [nx, ny] = LUGAR.get(n);
       g.globalAlpha = estado === "visible" ? 0.7 : 1;
       letra(n.nombre, nx, ny + RADIO[n.tamanio] + 15, Math.max(n.tamanio === "grande" ? 17 : 14, 12 / z), estado === "investigado" ? "#fff3cf" : "#dccba6");
     }
     g.globalAlpha = 1;
     moneda(ahora);
+  }
+  function niebla(ahora) {
+    const pasa = Math.min(0.1, (ahora - anterior) / 1e3);
+    anterior = ahora;
+    const falta = llega() - radio2;
+    radio2 = quieto ? llega() : radio2 + Math.sign(falta) * Math.min(Math.abs(falta), pasa * AVANCE);
+    const r = radio2 * PASO;
+    const lejania = medida() * 2;
+    const bruma = g.createRadialGradient(0, 0, r, 0, 0, r + PASO * 5);
+    bruma.addColorStop(0, "#1b1a4a66");
+    bruma.addColorStop(0.35, "#17123ccc");
+    bruma.addColorStop(1, "#0b0920");
+    g.fillStyle = bruma;
+    g.beginPath();
+    g.arc(0, 0, lejania, 0, 2 * Math.PI);
+    g.moveTo(r, 0);
+    g.arc(0, 0, r, 0, 2 * Math.PI);
+    g.fill("evenodd");
+    g.strokeStyle = "#8f7cff";
+    g.globalAlpha = 0.18;
+    g.lineWidth = 16;
+    circulo(0, 0, r);
+    g.stroke();
+    g.globalAlpha = 0.9;
+    g.strokeStyle = "#e9bd59";
+    g.lineWidth = 2.5;
+    g.stroke();
+    g.setLineDash([3, 29]);
+    g.lineDashOffset = quieto ? 0 : -ahora / 90;
+    g.lineWidth = 11;
+    g.stroke();
+    g.setLineDash([]);
+    g.globalAlpha = 1;
   }
   function candado(x, y) {
     circulo(x, y, 13);
@@ -6686,7 +6766,7 @@ function mostrarArbol(enlace) {
     const dpr = Math.min(2, devicePixelRatio || 1);
     lienzo2.width = ancho * dpr;
     lienzo2.height = alto * dpr;
-    if (primera) camara.z = Math.max(entero2(), 0.36);
+    if (primera) camara.z = Math.max(entero2(conocido()), 0.36);
     pedir();
   });
   tamanio.observe(raiz);
@@ -6695,7 +6775,7 @@ function mostrarArbol(enlace) {
   const tocado = (px, py) => {
     const [x, y] = enArbol(px, py);
     const arbol = enlace.arbol();
-    const cerca = NODOS.map((n) => ({ n, d: Math.hypot(LUGAR.get(n)[0] - x, LUGAR.get(n)[1] - y) })).filter(({ n, d }) => d <= Math.max(RADIO[n.tamanio], 14 / camara.z) && estadoDe(arbol, bando, n, valores) !== "oculto");
+    const cerca = NODOS.map((n) => ({ n, d: Math.hypot(LUGAR.get(n)[0] - x, LUGAR.get(n)[1] - y) })).filter(({ n, d }) => d <= Math.max(RADIO[n.tamanio], 14 / camara.z) && seVe(estadoDe(arbol, bando, n, valores)));
     return cerca.sort((a, b) => a.d - b.d)[0]?.n ?? null;
   };
   const donde = (e) => {
@@ -6766,12 +6846,18 @@ function mostrarArbol(enlace) {
     e.preventDefault();
   };
   document.addEventListener("keydown", teclas, true);
-  function recordar(estrenar2) {
+  function recordar(estrenar2, con2 = valores) {
     const arbol = enlace.arbol();
-    for (const n of NODOS) if (secreto(n) && estadoDe(arbol, bando, n, valores) !== "oculto" && !conocidos.has(`${bando}/${n.id}`)) {
-      conocidos.add(`${bando}/${n.id}`);
-      if (estrenar2) nacio.set(n.id, performance.now());
+    for (const n of NODOS) {
+      const clave = `${bando}/${n.id}`;
+      if (!seVe(estadoDe(arbol, bando, n, con2))) conocidos.delete(clave);
+      else if (!conocidos.has(clave)) {
+        conocidos.add(clave);
+        if (estrenar2) nacio.set(n.id, performance.now() + Math.max(0, lejos(n) + RADIOS[n.tamanio] - radio2) / AVANCE * 1e3);
+      }
     }
+    const [hay, pide] = [valores[HORIZONTE.de] ?? 0, proximo(arbol, bando, valores)];
+    cuenta.replaceChildren(h2("b", "", "Horizonte del conocimiento"), `Grandeza conjunta: ${hay}. ${pide === null ? "No queda nada en la niebla." : `La niebla retrocede a los ${pide}.`}`);
   }
   function elegir2(n) {
     elegido2 = n;
@@ -6782,7 +6868,7 @@ function mostrarArbol(enlace) {
       const deOtro = ajena(n, bando);
       const listo = estado === "investigado";
       const secreta = estado === "silueta";
-      const falta = estado !== "visible" && !secreta ? "" : n.rama === "convergencia" ? `Pide ${n.desde.map((d) => NODOS.find((x) => x.id === d)).map((x) => estadoDe(arbol, bando, x, valores) === "oculto" || estadoDe(arbol, bando, x, valores) === "silueta" ? "algo sin descubrir" : x.nombre).join(" y ")}.` : `Antes hay que llegar por ${n.desde.map((d) => NODOS.find((x) => x.id === d).nombre).join(" o ")}.`;
+      const falta = estado !== "visible" && !secreta ? "" : n.rama === "convergencia" ? `Pide ${n.desde.map((d) => NODOS.find((x) => x.id === d)).map((x) => !seVe(estadoDe(arbol, bando, x, valores)) || estadoDe(arbol, bando, x, valores) === "silueta" ? "algo sin descubrir" : x.nombre).join(" y ")}.` : `Antes hay que llegar por ${n.desde.map((d) => NODOS.find((x) => x.id === d).nombre).join(" o ")}.`;
       const probar2 = boton2("oro", listo ? "Quitar" : "Investigar", "", () => {
         if (!enlace.marcar(bando, n.id, !listo, valores)) return;
         recordar(true);
@@ -6807,8 +6893,8 @@ function mostrarArbol(enlace) {
   function renglon(r) {
     const lee = (x) => "alguno" in x ? x.alguno.map(lee).join(" o ") : reales[bando].find((c) => c.id === x.de)?.pedir(x.min ?? 1) ?? x.de;
     const si = cumple(r, valores);
-    const cuenta = !si && "de" in r && (r.min ?? 1) > 1 ? ` (tenés ${valores[r.de] ?? 0})` : "";
-    const fila = h2("li", si ? "si" : "no", h2("span", "", si ? "✓" : "✗"), `${lee(r)}${cuenta}`);
+    const cuenta2 = !si && "de" in r && (r.min ?? 1) > 1 ? ` (tenés ${valores[r.de] ?? 0})` : "";
+    const fila = h2("li", si ? "si" : "no", h2("span", "", si ? "✓" : "✗"), `${lee(r)}${cuenta2}`);
     fila.firstElementChild.setAttribute("aria-label", si ? "Cumplido:" : "Falta:");
     return fila;
   }
@@ -6817,7 +6903,7 @@ function mostrarArbol(enlace) {
   const refrescar = () => {
     leer();
     recordar(true);
-    elegir2(elegido2 && estadoDe(enlace.arbol(), bando, elegido2, valores) !== "oculto" ? elegido2 : null);
+    elegir2(elegido2 && seVe(estadoDe(enlace.arbol(), bando, elegido2, valores)) ? elegido2 : null);
   };
   function listar() {
     const arriba = panel.scrollTop;
@@ -6891,7 +6977,7 @@ function mostrarArbol(enlace) {
     if (!panel.hidden) listar();
     recordar(false);
     rotular();
-    elegir2(elegido2 && estadoDe(enlace.arbol(), bando, elegido2, valores) !== "oculto" ? elegido2 : null);
+    elegir2(elegido2 && seVe(estadoDe(enlace.arbol(), bando, elegido2, valores)) ? elegido2 : null);
   }
   function cerrar() {
     tamanio.disconnect();
@@ -6899,7 +6985,11 @@ function mostrarArbol(enlace) {
     raiz.remove();
     enlace.cerrar();
   }
-  recordar(false);
+  if (enlace.antes === void 0) recordar(false);
+  else {
+    recordar(false, { ...valores, [HORIZONTE.de]: enlace.antes });
+    recordar(true);
+  }
   rotular();
   elegir2(null);
   requestAnimationFrame(() => lienzo2.focus({ preventScroll: true }));
@@ -7002,11 +7092,11 @@ function energia(tono) {
   const medio = c.height / 2;
   function rayo(ancho, alto) {
     const n = 14;
-    const borde = 14;
+    const borde2 = 14;
     g.beginPath();
-    g.moveTo(borde, medio);
-    for (let i = 1; i < n; i++) g.lineTo(borde + (c.width - 2 * borde) * i / n, medio + (Math.random() * 2 - 1) * alto * Math.sin(Math.PI * i / n));
-    g.lineTo(c.width - borde, medio);
+    g.moveTo(borde2, medio);
+    for (let i = 1; i < n; i++) g.lineTo(borde2 + (c.width - 2 * borde2) * i / n, medio + (Math.random() * 2 - 1) * alto * Math.sin(Math.PI * i / n));
+    g.lineTo(c.width - borde2, medio);
     for (const [grosor, tinta2, brillo] of [[ancho * 3, color2, 0.3], [ancho, color2, 1], [ancho * 0.4, "#ffffff", 1]]) {
       g.globalAlpha = brillo;
       g.lineWidth = grosor;
@@ -7112,6 +7202,7 @@ function crearCampania({ contenedor, pelear: pelear2, repetir, pensar: pensar2, 
   let proyecto = null;
   let consulta = null;
   let hallazgos = [];
+  let expansion = null;
   let tumba = 0;
   let nombreMundo = sortearMundo(semillaNueva());
   let preparando = null;
@@ -7132,6 +7223,7 @@ function crearCampania({ contenedor, pelear: pelear2, repetir, pensar: pensar2, 
     }
     const conRuina = ZONAS2.filter((z) => estado.zonas[z].some((l) => l.ruina));
     hallazgos = [];
+    expansion = null;
     vista = "Valdepuente";
     elegido2 = seleccionInicial(vista);
     panel = null;
@@ -7153,6 +7245,7 @@ function crearCampania({ contenedor, pelear: pelear2, repetir, pensar: pensar2, 
       estado = paso.estado;
       if (panel !== "cuartel") panel = proyecto = null;
       aviso = contar(paso.eventos);
+      for (const e of paso.eventos) if (e.tipo === "horizonte") expansion = { antes: expansion?.antes ?? e.antes, ahora: e.ahora };
       hallazgos.push(...paso.eventos.filter((e) => e.tipo === "sinergia").filter((e) => e.nivel === 1));
       guardar2();
     }
@@ -7468,12 +7561,13 @@ function crearCampania({ contenedor, pelear: pelear2, repetir, pensar: pensar2, 
     }
     return lado;
   }
-  function verArbol() {
+  function verArbol(antes) {
     contenedor.querySelectorAll(":scope > *").forEach((e) => e.inert = true);
     contenedor.append(mostrarArbol({
       arbol: () => estado.arbol,
       nombres: estado.nombres,
       bando: estado.activo,
+      antes,
       condiciones: (b) => condicionesDe(estado, b, CONFIG_GESTION),
       marcar(bando, nodo, si, valores) {
         const paso = aplicar2(estado, { tipo: "marcar", bando, nodo, si, valores }, CONFIG_GESTION);
@@ -7492,7 +7586,7 @@ function crearCampania({ contenedor, pelear: pelear2, repetir, pensar: pensar2, 
       "footer",
       "mapa-pie marco",
       boton("", () => abrir("cuartel"), void 0, icono("armas"), "Cuartel"),
-      boton("", verArbol, void 0, icono("balanza"), "Tecnología"),
+      boton("", () => verArbol(), void 0, icono("balanza"), "Tecnología"),
       boton("", () => abrir("glosario"), void 0, icono("libro"), "Glosario"),
       boton("", () => abrir("legado"), void 0, icono("laurel"), "Legado"),
       boton("", salir, void 0, icono("pergamino"), "Simulador"),
@@ -7548,6 +7642,21 @@ function crearCampania({ contenedor, pelear: pelear2, repetir, pensar: pensar2, 
         }, void 0, hallazgos.length > 1 ? `Siguiente (${hallazgos.length - 1} más)` : "Continuar")
       );
       c.firstElementChild.classList.add("hallazgo", TONOS[id2[0]]);
+      return c;
+    }
+    if (fase === "turno" && expansion) {
+      const { antes, ahora } = expansion;
+      const seguir = (ver) => () => {
+        expansion = null;
+        mostrar();
+        if (ver) verArbol(antes);
+      };
+      const c = cartel(
+        "El horizonte del conocimiento se expandió",
+        `La Grandeza de ambos reinos llegó a ${ahora}. Nuevos conocimientos esperan ser descubiertos.`,
+        boton("oro", seguir(true), void 0, "Ver el árbol"),
+        boton("chico", seguir(false), void 0, "Continuar")
+      );
       return c;
     }
     if (fase === "giro") {
@@ -8149,15 +8258,15 @@ async function pensando(tarea) {
     pagina.inert = false;
   }
 }
-var proximo = null;
+var proximo2 = null;
 function adelantar() {
   const para = `${suyo()}/${mejorasIA()}/${JSON.stringify(pedido.edificios ?? {})}`;
-  if (proximo?.para !== para) {
+  if (proximo2?.para !== para) {
     let semilla = semillaNueva();
     if (semilla === pedido.semilla) semilla = String((Number(semilla) + 1) % 1e6);
-    proximo = { para, encuentro: repartirPruebas(prepararEncuentro(semilla, efectos[suyo()], pedido.edificios, suyo())) };
+    proximo2 = { para, encuentro: repartirPruebas(prepararEncuentro(semilla, efectos[suyo()], pedido.edificios, suyo())) };
   }
-  return proximo.encuentro;
+  return proximo2.encuentro;
 }
 function abrirEncuentro(encuentro, propios = []) {
   conocida = false;
@@ -9204,7 +9313,7 @@ $("desplegar-ia").addEventListener("click", async () => {
 $("generar").addEventListener("click", async () => {
   if (agarre || punto || trazando) return;
   const listo = await pensando(adelantar());
-  proximo = null;
+  proximo2 = null;
   abrirEncuentro(listo);
 });
 espejo.addEventListener("click", () => {

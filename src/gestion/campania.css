@@ -345,6 +345,8 @@ main.en-mapa>:not(#campania),#campania[hidden]{display:none}
 #campania .arbol-barra>*{pointer-events:auto}
 #campania .arbol-barra h2{font-size:1.5em;margin-right:auto;color:#ffdf89}
 #campania .arbol .personaje{position:static;transform:none;border-color:var(--lado);color:var(--lado)}
+#campania .arbol-horizonte{position:absolute;left:1em;top:3.6em;margin:0;line-height:1.35;color:#d8cdf5;pointer-events:none;text-shadow:0 0 .4em #050d14,0 0 .4em #050d14}
+#campania .arbol-horizonte b{display:block;color:#e9bd59}
 #campania .arbol-islas{position:absolute;inset:auto 0 0;display:flex;justify-content:safe center;gap:.5em;padding:.8em 1em;overflow-x:auto;scrollbar-width:none;pointer-events:none}
 #campania .arbol-islas button{pointer-events:auto;flex:none}
 #campania .arbol-zoom{position:absolute;right:1em;bottom:4.6em;display:grid;gap:.4em}
@@ -381,6 +383,7 @@ main.en-mapa>:not(#campania),#campania[hidden]{display:none}
   #campania .arbol-barra .personaje{margin-right:auto}
   #campania .arbol-islas{justify-content:flex-start;padding:.6em}
   #campania .arbol-zoom{right:.6em}
+  #campania .arbol-horizonte{left:.7em;top:3.9em;font-size:.92em}
   #campania .condiciones{right:.6em;top:auto;height:52%}
   #campania .arbol-barra button{padding:.4em .6em;font-size:.92em}
   #campania .ficha{left:.6em;width:calc(100% - 5em)}

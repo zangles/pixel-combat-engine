@@ -1,14 +1,15 @@
 /** El arbol en pantalla completa: se arrastra, se acerca y se toca. Dibuja lo que dicen arbol.ts y nodos.ts. */
 import type { Bando } from "../motor.ts";
-import { ajena, ALCANCE, CAMINOS, centro, estadoDe, estadoDelCamino, hexDe, RAMA_DE, type Arbol, type EstadoNodo } from "./arbol.ts";
+import { ajena, ALCANCE, CAMINOS, centro, estadoDe, estadoDelCamino, hexDe, horizonte, lejos, proximo, RADIOS, RAMA_DE, type Arbol, type EstadoNodo } from "./arbol.ts";
 import { cumple, nombradas, valoresDe, type Condicion, type Requisito, type Valores } from "./condiciones.ts";
-import { ISLAS, NODOS, NOMBRE_ISLA, type Dibujo, type IdIsla, type Nodo, type Rama } from "./nodos.ts";
+import { HORIZONTE, ISLAS, NODOS, NOMBRE_ISLA, type Dibujo, type IdIsla, type Nodo, type Rama } from "./nodos.ts";
 
 /** Un hexagono de punta a punta mide PASO; todo lo demas sale de ahi. */
 const PASO = 64;
 const LADO = PASO / Math.sqrt(3);
-/** El chico llena su hexagono y el grande es la mitad mas ancho. */
-const RADIO = { chico: LADO * 0.885, grande: LADO * 0.885 * 1.5 };
+const RADIO = { chico: RADIOS.chico * PASO, grande: RADIOS.grande * PASO };
+/** Cuantos hexagonos por segundo avanza el horizonte al ampliarse. */
+const AVANCE = 4;
 const MONEDA = PASO * 2.35;
 const TINTA = {
   astral: { linea: "#3ea6ff", sombra: "#0c3a63", fondo: "#123f68", borde: "#7cd0ff" },
@@ -18,7 +19,7 @@ const TINTA = {
   nada: { linea: "#8a5a33", sombra: "#2e1c0f", fondo: "#1a1712", borde: "#8a5a33" },
 };
 const NOMBRE_RAMA: Record<Rama, string> = { tronco: "Tronco común", astral: "Rama astral", umbral: "Rama umbral", convergencia: "Convergencia" };
-const ESTADO: Record<EstadoNodo, string> = { oculto: "", silueta: "Descubierta en otra era", visible: "Todavía no se puede investigar", trabado: "Falta cumplir lo que pide", disponible: "Se puede investigar", investigado: "Investigada" };
+const ESTADO: Record<EstadoNodo, string> = { oculto: "", niebla: "", silueta: "Descubierta en otra era", visible: "Todavía no se puede investigar", trabado: "Falta cumplir lo que pide", disponible: "Se puede investigar", investigado: "Investigada" };
 
 export interface Enlace {
   arbol(): Arbol;
@@ -27,6 +28,8 @@ export interface Enlace {
   bando: Bando;
   /** Todo lo que el arbol sabe del juego, ya traducido. */
   condiciones(b: Bando): Condicion[];
+  /** Si el horizonte se acaba de ampliar, el numero de antes: se lo ve crecer. */
+  antes?: number;
   /** Guarda el cambio. false si no se pudo. */
   marcar(bando: Bando, id: string, si: boolean, valores: Valores): boolean;
   icono(d: Dibujo): HTMLCanvasElement;
@@ -34,9 +37,9 @@ export interface Enlace {
   cerrar(): void;
 }
 
-const secreto = (n: Nodo): boolean => n.visibilidad === "oculto" || !!n.revela;
-/** Las condiciones que alguna tecnologia mira. */
-const USADAS = new Set(NODOS.flatMap((n) => [...(n.pide ?? []), ...(n.revela ?? [])].flatMap(nombradas)));
+const seVe = (e: EstadoNodo): boolean => e !== "oculto" && e !== "niebla";
+/** Las condiciones que mira el horizonte o alguna tecnologia. */
+const USADAS = new Set([HORIZONTE.de, ...NODOS.flatMap((n) => [...(n.pide ?? []), ...(n.revela ?? [])].flatMap(nombradas))]);
 
 const LUGAR = new Map(NODOS.map((n) => [n, centro(hexDe(n)).map((v) => v * PASO) as [number, number]]));
 /** El hueco entre las dos ramas, donde va el nombre de la isla. */
@@ -44,9 +47,9 @@ const CARTEL = Object.fromEntries(ISLAS.map((isla) => [isla, centro(hexDe({ isla
 
 function hexagonos(): Path2D {
   const p = new Path2D();
-  const lejos = Math.ceil(ALCANCE) + 4;
-  for (let q = -lejos; q <= lejos; q++) for (let r = -lejos; r <= lejos; r++) {
-    if (Math.abs(q + r) > lejos) continue;
+  const fin = Math.ceil(ALCANCE) + 4;
+  for (let q = -fin; q <= fin; q++) for (let r = -fin; r <= fin; r++) {
+    if (Math.abs(q + r) > fin) continue;
     const [x, y] = centro([q, r]).map((v) => v * PASO);
     if (Math.hypot(x, y) < MONEDA) continue;
     for (let i = 0; i <= 6; i++) {
@@ -80,6 +83,12 @@ export function mostrarArbol(enlace: Enlace): HTMLElement {
   let valores: Valores = {};
   const leer = () => { valores = { ...valoresDe(reales[bando]), ...probados[bando] }; };
   leer();
+  /** El circulo que se ve, que va detras del verdadero. No se aleja mas de lo que ocupa el arbol. */
+  const TOPE = Math.max(...NODOS.map(lejos)) + 1.4;
+  const llega = () => Math.min(TOPE, horizonte(valores));
+  let radio = enlace.antes === undefined ? llega() : Math.min(TOPE, horizonte({ [HORIZONTE.de]: enlace.antes }));
+  let anterior = 0;
+  const cuenta = h("p", "arbol-horizonte");
   const lienzo = document.createElement("canvas");
   lienzo.tabIndex = 0;
   lienzo.setAttribute("role", "img");
@@ -101,7 +110,7 @@ export function mostrarArbol(enlace: Enlace): HTMLElement {
     h("div", "arbol-barra", h("h2", "", "Árbol tecnológico"), cambiar, abrirPanel, boton("cerrar", "Volver al mapa", "", () => cerrar())),
     h("div", "arbol-islas", ...ISLAS.map((i) => boton("", NOMBRE_ISLA[i], "", () => irA(i)))),
     h("div", "arbol-zoom", boton("", "+", "Acercar", () => acercar(1.35)), boton("", "−", "Alejar", () => acercar(1 / 1.35)), boton("", "⌂", "Ver todo", () => encuadrar())),
-    panel, ficha);
+    cuenta, panel, ficha);
   raiz.setAttribute("role", "dialog");
   raiz.setAttribute("aria-modal", "true");
   raiz.setAttribute("aria-label", "Árbol tecnológico");
@@ -111,7 +120,9 @@ export function mostrarArbol(enlace: Enlace): HTMLElement {
   let meta: typeof camara | null = null;
   let ancho = 1, alto = 1;
   const medida = () => ALCANCE * PASO + RADIO.grande * 1.6;
-  const entero = () => Math.min(ancho / (2 * medida()), (alto - 90) / (2 * medida() * 0.93));
+  /** Lo que se encuadra es lo conocido y un poco de niebla. */
+  const entero = (m = medida()) => Math.min(ancho / (2 * m), (alto - 90) / (2 * m * 0.93));
+  const conocido = () => Math.min(medida(), (llega() + 1.8) * PASO);
   const minimo = () => Math.min(entero(), 0.4) * 0.8;
   const MAXIMO = 2.2;
   const limitar = (c: typeof camara) => {
@@ -128,7 +139,7 @@ export function mostrarArbol(enlace: Enlace): HTMLElement {
     pedir();
   };
   /** En una pantalla chica entero no se lee: se empieza mas cerca, sobre la moneda. */
-  const encuadrar = () => viajar({ x: 0, y: 0, z: entero() });
+  const encuadrar = () => viajar({ x: 0, y: 0, z: entero(conocido()) });
   const irA = (isla: IdIsla) => {
     const [x, y] = CARTEL[isla];
     viajar({ x: x * 1.05, y: y * 1.05, z: Math.min(1.1, Math.min(ancho, alto) / (PASO * 11.5)) });
@@ -203,8 +214,10 @@ export function mostrarArbol(enlace: Enlace): HTMLElement {
     g.stroke(grilla);
     g.globalAlpha = 1;
 
+    niebla(ahora);
+
     const pulso = quieto ? 0.6 : 0.5 + 0.5 * Math.sin(ahora / 420);
-    /** Una rama recien descubierta entra en medio segundo. */
+    /** Lo recien descubierto entra en medio segundo. */
     const entrada = (n: Nodo) => (quieto ? 1 : Math.max(0, Math.min(1, (ahora - (nacio.get(n.id) ?? -1e9)) / 550)));
 
     for (const isla of ISLAS) {
@@ -221,8 +234,23 @@ export function mostrarArbol(enlace: Enlace): HTMLElement {
       const b = LUGAR.get(c.hasta)!;
       const t = TINTA[e.color ?? "nada"];
       const apagado = !e.color && ajena(c.hasta, bando);
-      const k = secreto(c.hasta) ? entrada(c.hasta) : 1;
+      const k = e.visible === "niebla" ? 1 : entrada(c.hasta);
       const punta = [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k];
+      if (e.visible === "niebla") {
+        // Sale del nodo conocido y se pierde: hay algo, pero no se sabe que.
+        const [cerca, fin] = c.desde && !seVe(estadoDe(arbol, bando, c.desde, valores)) ? [b, a] : [a, b];
+        const pierde = g.createLinearGradient(cerca[0], cerca[1], fin[0], fin[1]);
+        pierde.addColorStop(0.5, "#b07a48");
+        pierde.addColorStop(1, "#b07a4800");
+        g.globalAlpha = apagado ? 0.5 : 1;
+        g.strokeStyle = pierde;
+        g.lineWidth = 4.5;
+        g.beginPath();
+        g.moveTo(cerca[0], cerca[1]);
+        g.lineTo(fin[0], fin[1]);
+        g.stroke();
+        continue;
+      }
       g.globalAlpha = apagado ? 0.45 : e.visible === "silueta" ? 0.4 : 1;
       g.setLineDash(e.visible === "silueta" ? [6, 13] : []);
       if (e.color) {
@@ -238,12 +266,13 @@ export function mostrarArbol(enlace: Enlace): HTMLElement {
 
     for (const n of NODOS) {
       const estado = estadoDe(arbol, bando, n, valores);
-      if (estado === "oculto") continue;
+      if (!seVe(estado)) continue;
       const [nx, ny] = LUGAR.get(n)!;
       const deOtro = ajena(n, bando);
       const listo = estado === "investigado";
       const t = listo ? TINTA[n.rama] : TINTA.nada;
-      const k = secreto(n) ? entrada(n) : 1;
+      const k = entrada(n);
+      if (!k) continue;
       // Empieza de un punto y se pasa apenas antes de asentarse.
       const r = RADIO[n.tamanio] * Math.max(0.3, k < 1 ? 1 - (1 - k) ** 3 * Math.cos(k * 5) : 1);
       const grande = n.tamanio === "grande";
@@ -298,13 +327,49 @@ export function mostrarArbol(enlace: Enlace): HTMLElement {
     // Los nombres van al final, para que ningun camino los tape.
     for (const n of NODOS) {
       const estado = estadoDe(arbol, bando, n, valores);
-      if (estado === "oculto" || estado === "silueta" || (z < (n.tamanio === "grande" ? 0.62 : 0.9) && n !== elegido && n !== sobre)) continue;
+      if (!seVe(estado) || !entrada(n) || estado === "silueta" || (z < (n.tamanio === "grande" ? 0.62 : 0.9) && n !== elegido && n !== sobre)) continue;
       const [nx, ny] = LUGAR.get(n)!;
       g.globalAlpha = estado === "visible" ? 0.7 : 1;
       letra(n.nombre, nx, ny + RADIO[n.tamanio] + 15, Math.max(n.tamanio === "grande" ? 17 : 14, 12 / z), estado === "investigado" ? "#fff3cf" : "#dccba6");
     }
     g.globalAlpha = 1;
     moneda(ahora);
+  }
+
+  /** El horizonte: adentro se ve, afuera hay niebla. Falta el dibujo fino. */
+  function niebla(ahora: number): void {
+    const pasa = Math.min(0.1, (ahora - anterior) / 1000);
+    anterior = ahora;
+    const falta = llega() - radio;
+    radio = quieto ? llega() : radio + Math.sign(falta) * Math.min(Math.abs(falta), pasa * AVANCE);
+    const r = radio * PASO;
+    const lejania = medida() * 2;
+    const bruma = g.createRadialGradient(0, 0, r, 0, 0, r + PASO * 5);
+    bruma.addColorStop(0, "#1b1a4a66");
+    bruma.addColorStop(0.35, "#17123ccc");
+    bruma.addColorStop(1, "#0b0920");
+    g.fillStyle = bruma;
+    g.beginPath();
+    g.arc(0, 0, lejania, 0, 2 * Math.PI);
+    g.moveTo(r, 0);
+    g.arc(0, 0, r, 0, 2 * Math.PI);
+    g.fill("evenodd");
+    // El aro, con marcas que giran despacio.
+    g.strokeStyle = "#8f7cff";
+    g.globalAlpha = 0.18;
+    g.lineWidth = 16;
+    circulo(0, 0, r);
+    g.stroke();
+    g.globalAlpha = 0.9;
+    g.strokeStyle = "#e9bd59";
+    g.lineWidth = 2.5;
+    g.stroke();
+    g.setLineDash([3, 29]);
+    g.lineDashOffset = quieto ? 0 : -ahora / 90;
+    g.lineWidth = 11;
+    g.stroke();
+    g.setLineDash([]);
+    g.globalAlpha = 1;
   }
 
   /** Se llego hasta el nodo, pero falta algo de afuera. */
@@ -380,7 +445,7 @@ export function mostrarArbol(enlace: Enlace): HTMLElement {
     const dpr = Math.min(2, devicePixelRatio || 1);
     lienzo.width = ancho * dpr;
     lienzo.height = alto * dpr;
-    if (primera) camara.z = Math.max(entero(), 0.36);
+    if (primera) camara.z = Math.max(entero(conocido()), 0.36);
     pedir();
   });
   tamanio.observe(raiz);
@@ -392,7 +457,7 @@ export function mostrarArbol(enlace: Enlace): HTMLElement {
     const [x, y] = enArbol(px, py);
     const arbol = enlace.arbol();
     // De lejos los nodos son chiquitos: se perdona hasta 14 pixeles.
-    const cerca = NODOS.map((n) => ({ n, d: Math.hypot(LUGAR.get(n)![0] - x, LUGAR.get(n)![1] - y) })).filter(({ n, d }) => d <= Math.max(RADIO[n.tamanio], 14 / camara.z) && estadoDe(arbol, bando, n, valores) !== "oculto");
+    const cerca = NODOS.map((n) => ({ n, d: Math.hypot(LUGAR.get(n)![0] - x, LUGAR.get(n)![1] - y) })).filter(({ n, d }) => d <= Math.max(RADIO[n.tamanio], 14 / camara.z) && seVe(estadoDe(arbol, bando, n, valores)));
     return cerca.sort((a, b) => a.d - b.d)[0]?.n ?? null;
   };
   const donde = (e: MouseEvent): [number, number] => {
@@ -463,12 +528,19 @@ export function mostrarArbol(enlace: Enlace): HTMLElement {
   document.addEventListener("keydown", teclas, true);
 
   // --- Ficha y personaje
-  function recordar(estrenar: boolean): void {
+  function recordar(estrenar: boolean, con = valores): void {
     const arbol = enlace.arbol();
-    for (const n of NODOS) if (secreto(n) && estadoDe(arbol, bando, n, valores) !== "oculto" && !conocidos.has(`${bando}/${n.id}`)) {
-      conocidos.add(`${bando}/${n.id}`);
-      if (estrenar) nacio.set(n.id, performance.now());
+    for (const n of NODOS) {
+      const clave = `${bando}/${n.id}`;
+      if (!seVe(estadoDe(arbol, bando, n, con))) conocidos.delete(clave);
+      else if (!conocidos.has(clave)) {
+        conocidos.add(clave);
+        // Si lo destapa el horizonte, aparece cuando el circulo le pasa por encima.
+        if (estrenar) nacio.set(n.id, performance.now() + (Math.max(0, lejos(n) + RADIOS[n.tamanio] - radio) / AVANCE) * 1000);
+      }
     }
+    const [hay, pide] = [valores[HORIZONTE.de] ?? 0, proximo(arbol, bando, valores)];
+    cuenta.replaceChildren(h("b", "", "Horizonte del conocimiento"), `Grandeza conjunta: ${hay}. ${pide === null ? "No queda nada en la niebla." : `La niebla retrocede a los ${pide}.`}`);
   }
   function elegir(n: Nodo | null): void {
     elegido = n;
@@ -480,7 +552,7 @@ export function mostrarArbol(enlace: Enlace): HTMLElement {
       const listo = estado === "investigado";
       const secreta = estado === "silueta";
       const falta = estado !== "visible" && !secreta ? "" : n.rama === "convergencia"
-        ? `Pide ${n.desde.map((d) => NODOS.find((x) => x.id === d)!).map((x) => (estadoDe(arbol, bando, x, valores) === "oculto" || estadoDe(arbol, bando, x, valores) === "silueta" ? "algo sin descubrir" : x.nombre)).join(" y ")}.`
+        ? `Pide ${n.desde.map((d) => NODOS.find((x) => x.id === d)!).map((x) => (!seVe(estadoDe(arbol, bando, x, valores)) || estadoDe(arbol, bando, x, valores) === "silueta" ? "algo sin descubrir" : x.nombre)).join(" y ")}.`
         : `Antes hay que llegar por ${n.desde.map((d) => NODOS.find((x) => x.id === d)!.nombre).join(" o ")}.`;
       const probar = boton("oro", listo ? "Quitar" : "Investigar", "", () => {
         if (!enlace.marcar(bando, n.id, !listo, valores)) return;
@@ -518,7 +590,7 @@ export function mostrarArbol(enlace: Enlace): HTMLElement {
   const refrescar = () => {
     leer();
     recordar(true);
-    elegir(elegido && estadoDe(enlace.arbol(), bando, elegido, valores) !== "oculto" ? elegido : null);
+    elegir(elegido && seVe(estadoDe(enlace.arbol(), bando, elegido, valores)) ? elegido : null);
   };
   function listar(): void {
     const arriba = panel.scrollTop;
@@ -587,7 +659,7 @@ export function mostrarArbol(enlace: Enlace): HTMLElement {
     if (!panel.hidden) listar();
     recordar(false);
     rotular();
-    elegir(elegido && estadoDe(enlace.arbol(), bando, elegido, valores) !== "oculto" ? elegido : null);
+    elegir(elegido && seVe(estadoDe(enlace.arbol(), bando, elegido, valores)) ? elegido : null);
   }
   function cerrar(): void {
     tamanio.disconnect();
@@ -595,7 +667,11 @@ export function mostrarArbol(enlace: Enlace): HTMLElement {
     raiz.remove();
     enlace.cerrar();
   }
-  recordar(false);
+  if (enlace.antes === undefined) recordar(false);
+  else {
+    recordar(false, { ...valores, [HORIZONTE.de]: enlace.antes });
+    recordar(true);
+  }
   rotular();
   elegir(null);
   requestAnimationFrame(() => lienzo.focus({ preventScroll: true }));

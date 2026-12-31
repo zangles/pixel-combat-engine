@@ -5,7 +5,7 @@ import { AZUL, ROJO, type Bando } from "../motor.ts";
 import { avatar, escenas, icono, mapa, miniatura, pendon, postal, sitio, type Icono } from "./arte.ts";
 import { semillaNueva } from "../azar.ts";
 import { NOMBRES } from "../unidades.ts";
-import { AJUSTES, CONFIG_GESTION as cfg, EDIFICIOS, esPaso, IDS_EDIFICIOS, IDS_SINERGIAS, SINERGIAS, sinergiasDe, ZONAS, type Efecto, type FichaEdificio, type FichaSinergia, type IdEdificio, type IdSinergia, type IdZona, type Pendiente } from "./config.ts";
+import { AJUSTES, CONFIG_GESTION as cfg, EDIFICIOS, esPaso, IDS_EDIFICIOS, IDS_SINERGIAS, SINERGIAS, sinergiasDe, ZONAS, type Efecto, type FichaEdificio, type IdEdificio, type IdSinergia, type IdZona } from "./config.ts";
 import { energia, type Tono } from "./energia.ts";
 import { aplicar, beneficios, claseDe, crearPartida, duenioDeZona, efectosDeSinergias, encargo, guarnicion, influye, ingresos, nivelSinergia, precioObra, precioPR, produccion, restaurar, serializar, sinergiasEn, turnosObra, vedado, VERDE, type Accion, type Clase, type Estado, type Evento, type Faccion, type Lugar, type Saber } from "./partida.ts";
 import { costo, type Batallon, type Encargo } from "./pelea.ts";
@@ -23,21 +23,13 @@ const grupoDe = (id: IdEdificio): string => {
 };
 type Panel = "cuartel" | "glosario" | "legado" | "mejora" | "obras" | "demoler" | "parejas" | "sinergias";
 const TONOS: Record<string, Tono> = { C: "comun", A: "astral", U: "umbral", R: "regional", X: "cruzada" };
-const FALTA: Record<Pendiente, string> = {
-  tecnologia: "Va a servir cuando esté la tecnología.",
-  incursiones: "Va a servir cuando los goblins hagan incursiones.",
-  combate: "Va a servir cuando el combate tenga esa mecánica.",
-};
 const estrellas = (nivel: number): HTMLElement => {
   const e = h("span", "estrellas", "★".repeat(nivel), h("i", "", "★".repeat(cfg.experiencia.length - nivel)));
   e.setAttribute("role", "img");
   e.setAttribute("aria-label", `Nivel ${nivel} de ${cfg.experiencia.length}`);
   return e;
 };
-const parrafos = (id: IdSinergia, nivel: number): HTMLElement[] => {
-  const { efectos, beneficio, pendiente }: FichaSinergia = SINERGIAS[id];
-  return pendiente ? [h("b", "", beneficio!), h("small", "", FALTA[pendiente])] : efectos.map((e) => h("b", "", textoEfecto(e, nivel)));
-};
+const parrafos = (id: IdSinergia, nivel: number): HTMLElement[] => SINERGIAS[id].efectos.map((e) => h("b", "", textoEfecto(e, nivel)));
 const seleccionInicial = (zona: IdZona) => zona === "Valdepuente" ? 2 : 0;
 
 type Hijo = Node | string | null | false | undefined;

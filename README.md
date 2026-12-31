@@ -90,7 +90,7 @@ Cinco zonas con cinco lugares cada una, que empiezan ocupados por goblins. Viaja
 
 Una batalla de campaña se despliega en el simulador y, al volver al mapa, se juega otra vez sin dibujar para aplicar el resultado: con la misma semilla y el mismo despliegue sale igual.
 
-Hay 20 sinergias que se descubren y suben de nivel, pero todavía no hacen nada, y el juego lo aclara. En `sinergias.ts` son las que usan `espera`: 7 dependen de la tecnología, 2 de las incursiones goblins y 11 de mecánicas que el combate no tiene, como críticos, veneno o penetración.
+Si una sinergia depende de una tecnología, se descubre recién cuando están los dos edificios y la tecnología. Hoy hay 18 así, y otras 2 que esperan las incursiones goblins: no se anuncian ni suman EXP. En `sinergias.ts` son las que usan `espera`.
 
 **Para el balance fino.** Los números de `config.ts` solo sirven para probar las mecánicas. Lo que hay que revisar:
 

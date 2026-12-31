@@ -130,10 +130,13 @@ export function produccion(e: Edificio): { oro: number; pr: number } {
 
 export const nivelSinergia = (exp: number, cfg: Config): number => Math.max(1, cfg.experiencia.filter((n) => exp >= n).length);
 
+/** Las que dependen de algo que el juego todavia no tiene. Con el arbol, aca se mirara si el bando tiene la tecnologia. */
+const disponible = (id: IdSinergia): boolean => !(SINERGIAS[id] as FichaSinergia).requiere;
+
 /** Las parejas que un bando tiene completas en una zona. Un edificio en ampliacion cuenta; uno que todavia no se termino, no. */
 export function sinergiasEn(lugares: Lugar[], bando: Bando): IdSinergia[] {
   const tipos = new Set(lugares.flatMap((l) => (l.duenio === bando && l.edificio ? [l.edificio.tipo] : [])));
-  return tipos.size < 2 ? [] : IDS_SINERGIAS.filter((id) => SINERGIAS[id].partes.every((p) => tipos.has(p)));
+  return tipos.size < 2 ? [] : IDS_SINERGIAS.filter((id) => disponible(id) && SINERGIAS[id].partes.every((p) => tipos.has(p)));
 }
 
 /** Los efectos de las sinergias de un bando, uno por zona que la tenga. */
@@ -404,7 +407,8 @@ export function restaurar(texto: string, cfg: Config): Estado {
   const estado = JSON.parse(texto) as Estado;
   if (estado.version !== cfg.version) throw new Error("La partida es de otra versión del balance");
   // Las partidas de antes de las sinergias no traen el registro: lo que ya tengan armado se descubre al seguir.
-  estado.sinergias ??= {};
+  // Y las que se anotaron antes de tiempo se olvidan: se descubriran con su tecnologia.
+  estado.sinergias = Object.fromEntries(Object.entries(estado.sinergias ?? {}).filter(([id]) => id in SINERGIAS && disponible(id as IdSinergia)));
   const tipos = Object.values(estado.zonas).flat().flatMap((l) => [l.edificio?.tipo, l.obra?.tipo]);
   if (tipos.some((t) => t && !(t in EDIFICIOS))) throw new Error("La partida tiene un edificio que ya no existe");
   return estado;

@@ -5,19 +5,20 @@
 import { ARQUERO as A, CABALLERIA as C, INFANTERIA as I, MAGO as M } from "../tipos.ts";
 import { ajuste, oro, pelea, pr, type Efecto, type IdEdificio } from "./edificios.ts";
 
-/** Por que una sinergia se descubre y sube de nivel pero todavia no hace nada: falta la mecanica que mejora. */
-export type Pendiente = "tecnologia" | "incursiones" | "combate";
+/** Lo que le falta al juego para que una sinergia se pueda descubrir, ademas de sus edificios. */
+export type Requisito = "tecnologia" | "incursiones";
 export interface FichaSinergia {
   nombre: string;
   partes: [IdEdificio, IdEdificio];
-  /** Con que beneficio se la anuncia si todavia no tiene efecto. */
+  /** Sin esto no se descubre, no suma EXP y no hace nada, aunque esten los dos edificios. */
+  requiere?: Requisito;
+  /** Lo que va a dar cuando tenga su requisito. */
   beneficio?: string;
-  pendiente?: Pendiente;
   /** Lo que suma cada nivel, por cada zona que la tiene. */
   efectos: Efecto[];
 }
 const da = (nombre: string, a: IdEdificio, b: IdEdificio, ...efectos: Efecto[]): FichaSinergia => ({ nombre, partes: [a, b], efectos });
-const espera = (nombre: string, a: IdEdificio, b: IdEdificio, pendiente: Pendiente, beneficio: string): FichaSinergia => ({ nombre, partes: [a, b], efectos: [], pendiente, beneficio });
+const espera = (nombre: string, a: IdEdificio, b: IdEdificio, requiere: Requisito, beneficio: string): FichaSinergia => ({ nombre, partes: [a, b], efectos: [], requiere, beneficio });
 
 /** La letra del id dice el grupo: Comun, Astral, Umbral, Regional o cruzada (X). */
 export const SINERGIAS = {
@@ -28,7 +29,7 @@ export const SINERGIAS = {
   C05: da("Caballería real", "cuartel", "establo", pelea("vida", 4, C)),
   C06: da("Arqueros montados", "establo", "campo-de-tiro", pelea("velocidad", 4, A)),
   C07: da("Posición elevada", "campo-de-tiro", "torre", pelea("alcance", 3, A)),
-  C08: espera("Red de vigilancia", "torre", "gremio-de-espias", "combate", "Contraespionaje"),
+  C08: espera("Red de vigilancia", "torre", "gremio-de-espias", "tecnologia", "Contraespionaje"),
   C09: espera("Robo intelectual", "gremio-de-espias", "laboratorio", "tecnologia", "PI por conquistas"),
   C10: da("Ingeniería avanzada", "laboratorio", "taller", ajuste("ritmo", 20)),
   C11: da("Producción artesanal", "taller", "mercado", ajuste("ampliar", 5)),
@@ -40,7 +41,7 @@ export const SINERGIAS = {
   A05: espera("Sabiduría celestial", "santuario-solar", "laboratorio", "tecnologia", "PI por turno"),
   A06: da("Gracia solar", "santuario-solar", "catedral", pelea("regeneracion", 0.3)),
   A07: da("Doctrina militar", "biblioteca", "academia-militar", pelea("defensa", 4, I)),
-  A08: espera("Archivos secretos", "biblioteca", "gremio-de-espias", "combate", "Contraespionaje"),
+  A08: espera("Archivos secretos", "biblioteca", "gremio-de-espias", "tecnologia", "Contraespionaje"),
   A09: da("Cruzada sagrada", "orden-de-paladines", "establo", pelea("defensa", 4, C)),
   A10: da("Juramento de lealtad", "orden-de-paladines", "cuartel", pr(1)),
   A11: da("Flechas de luz", "prisma-astral", "campo-de-tiro", pelea("cadencia", 4, A)),
@@ -58,12 +59,12 @@ export const SINERGIAS = {
   U06: da("Noche eterna", "santuario-lunar", "nido-de-sombras", pelea("ataque", 4, M)),
   U07: da("Industria infernal", "fundicion-infernal", "taller", ajuste("ritmo", 20)),
   U08: da("Legión ardiente", "fundicion-infernal", "academia-militar", pelea("ataque", 4, I)),
-  U09: espera("Flechas envenenadas", "laboratorio-alquimico", "campo-de-tiro", "combate", "Las flechas envenenan"),
-  U10: espera("Peste negra", "laboratorio-alquimico", "necropolis", "combate", "El rival se cura menos"),
+  U09: espera("Flechas envenenadas", "laboratorio-alquimico", "campo-de-tiro", "tecnologia", "Las flechas envenenan"),
+  U10: espera("Peste negra", "laboratorio-alquimico", "necropolis", "tecnologia", "El rival se cura menos"),
   U11: da("Ojos en la oscuridad", "gremio-de-asesinos", "gremio-de-espias", pelea("espionaje", 1)),
   U12: da("Mercado negro", "gremio-de-asesinos", "mercado", ajuste("botin", 2)),
   U13: da("Emboscada", "nido-de-sombras", "torre", ajuste("emboscada", 5)),
-  U14: espera("Golpe silencioso", "nido-de-sombras", "gremio-de-asesinos", "combate", "Probabilidad de golpe crítico"),
+  U14: espera("Golpe silencioso", "nido-de-sombras", "gremio-de-asesinos", "tecnologia", "Probabilidad de golpe crítico"),
   U15: da("Jinetes del apocalipsis", "foso-de-entrenamiento", "establo", pelea("ataque", 4, C)),
   U16: da("Bautismo de fuego", "foso-de-entrenamiento", "fundicion-infernal", pelea("cadencia", 4, I)),
 
@@ -74,7 +75,7 @@ export const SINERGIAS = {
   R05: da("Maestros carpinteros", "aserradero", "taller", ajuste("construir", 5)),
   R06: da("Madera flexible", "aserradero", "campo-de-tiro", pelea("ataque", 4, A)),
   R07: espera("Producción de papel", "aserradero", "biblioteca", "tecnologia", "PI por turno"),
-  R08: espera("Extractos naturales", "aserradero", "laboratorio-alquimico", "combate", "Efectos negativos más fuertes"),
+  R08: espera("Extractos naturales", "aserradero", "laboratorio-alquimico", "tecnologia", "Efectos negativos más fuertes"),
   R09: da("Ruta comercial", "puente", "mercado", oro(3)),
   R10: da("Paso fortificado", "puente", "torre", ajuste("muralla", 5)),
   R11: da("Puerta del reino", "puente", "bastion", pelea("defensa", 4, I)),
@@ -83,19 +84,19 @@ export const SINERGIAS = {
   R14: da("Herramientas de precisión", "mina", "taller", ajuste("ampliar", 5)),
   // Potencia magica: por ahora, el area de los hechizos, para que no repita el ataque de magos.
   R15: da("Cristales puros", "mina", "prisma-astral", pelea("area", 4)),
-  R16: espera("Metal maldito", "mina", "fundicion-infernal", "combate", "Los golpes ignoran parte de la defensa"),
+  R16: espera("Metal maldito", "mina", "fundicion-infernal", "tecnologia", "Los golpes ignoran parte de la defensa"),
   R17: da("Armas volcánicas", "forja-volcanica", "academia-militar", pelea("ataque", 4, I)),
   R18: espera("Investigación geotérmica", "forja-volcanica", "laboratorio", "tecnologia", "PI por turno"),
-  R19: espera("Prueba de fe", "forja-volcanica", "orden-de-paladines", "combate", "Resistencia a la magia"),
+  R19: espera("Prueba de fe", "forja-volcanica", "orden-de-paladines", "tecnologia", "Resistencia a la magia"),
   R20: da("Corazón del abismo", "forja-volcanica", "santuario-lunar", pelea("ataque", 4, M)),
 
-  X01: espera("Ciclo eterno", "catedral", "necropolis", "combate", "Probabilidad de evitar una muerte, una vez por soldado"),
+  X01: espera("Ciclo eterno", "catedral", "necropolis", "tecnologia", "Probabilidad de evitar una muerte, una vez por soldado"),
   X02: da("Fortaleza infernal", "bastion", "fundicion-infernal", pelea("espinas", 4)),
   X03: da("Eclipse", "santuario-solar", "santuario-lunar", pelea("ataque", 3, M), pelea("alcance", 2, M)),
   X04: da("Transfusión", "hospital", "altar-de-sangre", pelea("vampirismo", 2)),
   X05: espera("Sabiduría prohibida", "biblioteca", "laboratorio-alquimico", "tecnologia", "Investigaciones más baratas"),
-  X06: espera("Justicia implacable", "orden-de-paladines", "gremio-de-asesinos", "combate", "Daño de los golpes críticos"),
-  X07: espera("Luz negra", "prisma-astral", "nido-de-sombras", "combate", "Los golpes ignoran parte de la defensa"),
+  X06: espera("Justicia implacable", "orden-de-paladines", "gremio-de-asesinos", "tecnologia", "Daño de los golpes críticos"),
+  X07: espera("Luz negra", "prisma-astral", "nido-de-sombras", "tecnologia", "Los golpes ignoran parte de la defensa"),
   X08: da("Marcha del juicio", "campanario", "foso-de-entrenamiento", pelea("velocidad", 3), pelea("cadencia", 3)),
 } satisfies Record<string, FichaSinergia>;
 export type IdSinergia = keyof typeof SINERGIAS;

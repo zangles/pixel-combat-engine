@@ -149,7 +149,7 @@ assert.equal(hacer(justo, [{ tipo: "atacar", lugar: 0, ejercito: uno, destruir: 
 // Sinergias. El catalogo: 71 parejas distintas, y las que no hacen nada todavia dicen por que.
 const fichas = IDS_SINERGIAS.map((id): FichaSinergia => SINERGIAS[id]);
 assert.equal(new Set(fichas.map((f) => [...f.partes].sort().join())).size, 71);
-assert.ok(fichas.every((f) => (f.efectos.length > 0) !== (f.pendiente !== undefined && f.beneficio !== undefined)));
+assert.ok(fichas.every((f) => (f.efectos.length > 0) !== (f.requiere !== undefined && f.beneficio !== undefined)));
 assert.deepEqual(sinergiasDe("herreria"), ["C02", "C03", "A04", "U04", "R13"]);
 const edificio = (tipo: IdEdificio, duenio: 0 | 1 = AZUL) => ({ duenio, obra: null, guarnicion: 6, edificio: { tipo, niveles: [{ por: duenio, mejora: "base" as const }] } });
 const con = (zonas: Partial<Estado["zonas"]>, extra: Partial<Estado> = {}): Estado => ({ ...limpio, zonas: { ...crearPartida(cfg, "1", AZUL).estado.zonas, ...zonas }, ...extra });
@@ -187,6 +187,11 @@ assert.deepEqual(aplicar({ ...cruce, sinergias: { X02: 9 } }, { tipo: "atacar", 
 assert.deepEqual(crearPartida(cfg, "2", ROJO, tomo.estado.sinergias).estado.sinergias, { X02: 0 });
 const { sinergias: _, ...vieja } = doble;
 assert.deepEqual(Object.keys(hacer(restaurar(JSON.stringify(vieja), cfg), [{ tipo: "comprarPR", cantidad: 1 }]).sinergias), ["C01"]);
+// Si depende de una tecnologia, los edificios solos no alcanzan: ni se anuncia ni suma. Lo anotado antes de tiempo se olvida.
+const sinTecnologia = con({ Umbra: cinco("gremio-de-espias", "torre", "laboratorio", "biblioteca") });
+const nada = aplicar(sinTecnologia, { tipo: "esperar" }, cfg, gana);
+assert.deepEqual([nada.eventos.filter((e) => e.tipo === "sinergia"), nada.estado.sinergias], [[], {}]);
+assert.deepEqual(restaurar(serializar({ ...sinTecnologia, sinergias: { C08: 12, C01: 3 } }), cfg).sinergias, { C01: 3 });
 // Las que cambian reglas: precios, ritmo, guarnicion, botin y PR que vuelven. A nivel 5.
 const experta = (id: IdSinergia, lugar = 0): Estado => con({ Valdepuente: SINERGIAS[id].partes.map((t) => edificio(t)).concat([vacio, vacio, vacio] as never[]).map((l, k) => (k === 3 ? { duenio: VERDE, obra: null, guarnicion: 8, edificio: null } : l)) }, { sinergias: { [id]: cfg.experiencia[4] }, activo: lugar ? ROJO : AZUL });
 assert.deepEqual([precioObra(experta("R05"), cfg, "catedral", 1), precioObra(experta("C11"), cfg, "catedral", 2), precioPR(experta("R04"), cfg, 5)], [30, 60, 15]);

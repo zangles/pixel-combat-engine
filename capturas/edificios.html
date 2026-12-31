@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="es">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Edificios de campaña · Anverso</title>
+<link rel="stylesheet" href="edificios.css">
+<style>
+  nav { flex-wrap:wrap; gap:.5em }
+  [data-grupo] { flex:1 1 28%; min-width:min(100%,155px); font-size:clamp(14px,1.6vw,17px) }
+  [role=group] { display:flex; flex:auto; flex-wrap:wrap; gap:.4em; align-items:center }
+  [role=group] span { color:#e6bd5f; font-size:.9em }
+  [role=group] button { white-space:nowrap; font-size:clamp(14px,1.6vw,17px) }
+  section button { background:none; border:0; padding:0; width:23%; height:26% }
+  section .puente { width:33%; height:39% }
+  section button img { margin:0; width:100%; height:100% }
+  section button:is(:hover,:focus-visible) { filter:drop-shadow(0 0 5px #ffcc42) }
+  p { margin:.7em 0; font-size:.95em }
+  .muestras { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(160px,45%),1fr)); gap:8px }
+  .muestras button { font-size:clamp(14px,1.6vw,17px) }
+  .muestras img { width:85% }
+  .muestras small { display:block; margin-top:.35em; color:#ffdc71; font-weight:normal }
+</style>
+<main>
+  <h1>Edificios de campaña</h1>
+  <nav aria-label="Grupo de edificios">
+    <button data-grupo="regionales">Regionales e híbridos</button>
+    <button data-grupo="necropolis">Necrópolis a Fundición infernal</button>
+    <button data-grupo="alquimia">Laboratorio alquímico a Foso de entrenamiento</button>
+    <button data-grupo="catedral">Catedral a Hospital</button>
+    <button data-grupo="biblioteca">Biblioteca a Campanario</button>
+    <button data-grupo="establo">Establo a Taller</button>
+  </nav>
+  <nav aria-label="Vista previa">
+    <div role="group" aria-label="Zona">
+      <span>Zona</span>
+      <button data-zona="albor" aria-pressed="true">Albor</button>
+      <button data-zona="fresneda">Fresneda</button>
+      <button data-zona="valdepuente">Valdepuente</button>
+      <button data-zona="risco">Risco Alto</button>
+      <button data-zona="umbra" aria-pressed="false">Umbra</button>
+    </div>
+    <div role="group" aria-label="Influencia de todos los edificios">
+      <span>Influencia</span>
+      <button data-bando="astral">Astral</button>
+      <button data-bando="umbral">Umbral</button>
+    </div>
+  </nav>
+  <section aria-label="Mapa de edificios"></section>
+  <p>Tocá un edificio para cambiar solo su influencia.</p>
+  <div class="muestras"></div>
+</main>
+<script>
+  const regionales = {
+    albor: ["molino", "Molino", "Albor"],
+    fresneda: ["aserradero", "Aserradero", "Fresneda"],
+    valdepuente: ["puente", "Puente", "Valdepuente"],
+    risco: ["mina", "Mina", "Risco Alto"],
+    umbra: ["forja-volcanica", "Forja volcánica", "Umbra"],
+  };
+  const hibridos = [
+    ["panteon-de-las-almas", "Panteón de las almas", "Catedral + Necrópolis"],
+    ["templo-del-eclipse", "Templo del eclipse", "Santuario solar + Santuario lunar"],
+    ["archivo-prohibido", "Archivo prohibido", "Biblioteca + Laboratorio alquímico"],
+  ];
+  const grupos = {
+    necropolis: [
+      ["necropolis", "Necrópolis"], ["altar-de-sangre", "Altar de sangre"],
+      ["santuario-lunar", "Santuario lunar"], ["fundicion-infernal", "Fundición infernal"],
+    ],
+    alquimia: [
+      ["laboratorio-alquimico", "Laboratorio alquímico"], ["gremio-de-asesinos", "Gremio de asesinos"],
+      ["nido-de-sombras", "Nido de sombras"], ["foso-de-entrenamiento", "Foso de entrenamiento"],
+    ],
+    catedral: [
+      ["catedral", "Catedral"], ["bastion", "Bastión"],
+      ["santuario-solar", "Santuario solar"], ["hospital", "Hospital"],
+    ],
+    biblioteca: [
+      ["biblioteca", "Biblioteca"], ["orden-de-paladines", "Orden de paladines"],
+      ["prisma-astral", "Prisma astral"], ["campanario", "Campanario"],
+    ],
+    establo: [
+      ["establo", "Establo"], ["campo-de-tiro", "Campo de tiro"],
+      ["academia-militar", "Academia militar"], ["gremio-de-espias", "Gremio de espías"],
+      ["taller", "Taller"],
+    ],
+  };
+  const posiciones = {
+    albor: [[22,49], [84,41], [55,21], [45,76], [81,73]],
+    fresneda: [[18,47], [68,22], [29,21], [69,72]],
+    valdepuente: [[49.3,45], [80,24], [21,24], [21,73]],
+    risco: [[28,22], [72,21], [68,49], [26,75]],
+    umbra: [[15,48], [82,21], [63,45], [18,21], [39,71]],
+  };
+  let grupo = "regionales";
+  let edificios = [];
+  let zona = "albor";
+  let bando = "astral";
+  const mapa = document.querySelector("section");
+  const muestras = document.querySelector(".muestras");
+  const selector = document.querySelectorAll("[data-grupo]");
+  const bandos = document.querySelectorAll("[data-bando]");
+  const zonas = document.querySelectorAll("[data-zona]");
+  function crearBoton(contenedor, edificio, rotulo) {
+    const b = document.createElement("button");
+    const img = new Image();
+    img.alt = "";
+    b.append(img, rotulo);
+    b.onclick = () => {
+      edificio.bando = edificio.bando === "astral" ? "umbral" : "astral";
+      actualizar();
+    };
+    contenedor.append(b);
+    return b;
+  }
+  function actualizar() {
+    for (const e of edificios) {
+      for (const b of [e.sitio, e.muestra]) {
+        b.querySelector("img").src = `../src/arte/pixel/${e.id}/${e.bando}.png`;
+        b.title = `${e.nombre} · ${e.bando}`;
+        b.setAttribute("aria-label", b.title + ". Cambiar influencia");
+      }
+    }
+    for (const b of bandos) {
+      b.setAttribute("aria-pressed", edificios.every(e => e.bando === b.dataset.bando));
+    }
+  }
+  function mostrar(nuevoGrupo, nuevaZona) {
+    grupo = nuevoGrupo;
+    zona = nuevaZona;
+    const regional = grupo === "regionales";
+    const disponible = id => regional || id === "albor" || id === "umbra";
+    if (!disponible(zona)) zona = "albor";
+    for (const b of zonas) {
+      b.hidden = !disponible(b.dataset.zona);
+      b.setAttribute("aria-pressed", b.dataset.zona === zona);
+    }
+    for (const b of selector) b.setAttribute("aria-pressed", b.dataset.grupo === grupo);
+    mapa.style.backgroundImage = `url(../src/arte/${zona}.png)`;
+    mapa.replaceChildren();
+    muestras.replaceChildren();
+    const lista = regional ? [regionales[zona], ...hibridos] : grupos[grupo];
+    edificios = lista.map(([id, nombre, nota], i) => {
+      const previo = edificios.find(e => e.id === id);
+      const e = { id, nombre, bando: previo?.bando ?? bando };
+      e.sitio = crearBoton(mapa, e, "");
+      const [x, y] = posiciones[zona][id === "forja-volcanica" ? 4 : i];
+      e.sitio.style.left = x + "%";
+      e.sitio.style.top = y + "%";
+      if (id === "puente") e.sitio.className = "puente";
+      e.muestra = crearBoton(muestras, e, nombre);
+      if (nota) {
+        const detalle = document.createElement("small");
+        detalle.textContent = nota;
+        e.muestra.append(detalle);
+      }
+      return e;
+    });
+    actualizar();
+  }
+  for (const b of selector) b.onclick = () => mostrar(b.dataset.grupo, zona);
+  for (const b of zonas) b.onclick = () => mostrar(grupo, b.dataset.zona);
+  for (const b of bandos) b.onclick = () => {
+    bando = b.dataset.bando;
+    for (const e of edificios) e.bando = bando;
+    actualizar();
+  };
+  mostrar(grupo, zona);
+</script>
+</html>

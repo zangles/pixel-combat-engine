@@ -13,7 +13,7 @@ export interface Efecto {
   pr?: number;
   /** Mejora para todas las batallas del bando. */
   combate?: { atributo: IdAtributo; valor: number; tipo?: Tipo };
-  /** Cambia una regla de la campania. Hoy solo los dan las sinergias. */
+  /** Cambia una regla de la campania. Los dan las sinergias y la tecnologia. */
   ajuste?: { id: IdAjuste; valor: number };
 }
 /** Como se lee cada ajuste, con {} en lugar del valor. */
@@ -27,6 +27,10 @@ export const AJUSTES = {
   emboscada: "+{} % ataque de tus guarniciones",
   bajas: "Recuperás en PR el {} % de tus bajas al atacar",
   cosecha: "Ganás en PR el {} % de las bajas enemigas al atacar",
+  tropa: "+{} nivel de tropa",
+  obras: "+{} obra a la vez en cada región",
+  apuro: "−{} turno por obra, con mínimo uno",
+  reconstruir: "−{} % de oro al reconstruir ruinas",
 } as const;
 export type IdAjuste = keyof typeof AJUSTES;
 /** comun: los dos. heroe y villano: solo ese bando, aunque el otro puede conquistarlo. regional: solo en su zona. reserva: no se construye por ahora; si una partida guardada ya tiene uno, sigue andando. */

@@ -6,14 +6,14 @@ import { generar } from "../generador.ts";
 import { nivelOrden } from "../modificadores.ts";
 import { AZUL, CONFIG, ROJO, type Bando, type Bloque } from "../motor.ts";
 import { ZONAS, type Config, type IdZona } from "./config.ts";
-import { mejoras, type Estado } from "./partida.ts";
+import { mejoras, nivelTropa, type Estado } from "./partida.ts";
 import { costo, costoEjercito, EJERCITOS, nivelPara, ordenar, soldados, type Batallon, type Encargo } from "./pelea.ts";
 
 /** Con cuanto pelea un bando: lo que ahorro, hasta el tope. Aunque no tenga nada, siempre le queda un batallon. */
 export function presupuestoFinal(estado: Estado, cfg: Config, bando: Bando): number {
   return Math.max(costo(0, 1), Math.min(cfg.tope.final, estado.reinos[bando].pr));
 }
-export const nivelFinal = (estado: Estado, cfg: Config, bando: Bando): number => nivelPara(estado.reinos[bando].nivelTropa, presupuestoFinal(estado, cfg, bando));
+export const nivelFinal = (estado: Estado, cfg: Config, bando: Bando): number => nivelPara(nivelTropa(estado, bando, cfg), presupuestoFinal(estado, cfg, bando));
 
 /** Donde se pelea. Sale de la semilla de la era: volver a entrar no lo cambia. */
 export function campoFinal(estado: Estado): { zona: IdZona; mapa: string } {

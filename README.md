@@ -120,13 +120,21 @@ Si una sinergia depende de una tecnología, se descubre recién cuando están lo
 
 ### Árbol tecnológico
 
-Se abre con **Tecnología**. Se arrastra, se acerca con la rueda, con dos dedos o con los botones, y tocar la moneda cambia de personaje. Por ahora es un modo de prueba: investigar no cuesta ni tiene efecto, y los nombres son de ejemplo.
+Se abre con **Tecnología**. Se arrastra, se acerca con la rueda, con dos dedos o con los botones, y tocar la moneda cambia de personaje. Por ahora es un modo de prueba: investigar no cuesta nada, pero sus bonus ya valen en la partida, y los nombres son de ejemplo.
 
 - `src/arbol/nodos.ts`: todo el contenido. Cada nodo tiene isla, rama, tamaño, posición, de qué nodos sale y visibilidad (`oculto`, `silueta` o `visible`). El camino toma la visibilidad de sus puntas, salvo que se le ponga una propia.
 - `src/arbol/arbol.ts`: las reglas. Un nodo se puede investigar si tiene al lado uno investigado; uno de convergencia, si tiene todos los que pide, y hasta entonces no se ve. Las convergencias descubiertas pasan a la era siguiente en silueta.
 - `src/arbol/condiciones.ts`: lo único que el árbol sabe del juego, una lista de condiciones con nombre y número. No sabe de dónde salen, igual que el combate con sus modificadores.
 - `src/gestion/condiciones.ts`: traduce la partida a esa lista (Grandeza, regiones, edificios por nivel, sinergias e historia de la era). Para que un nodo pueda pedir algo nuevo alcanza con agregar una línea acá.
 - `src/arbol/vista.ts`: el dibujo y el manejo. El panel **Condiciones** muestra la lista y deja cambiar los números para probar, sin tocar la campaña.
+
+**La salida** es otra lista, la de bonus, y el árbol tampoco sabe quién la usa:
+
+- `src/arbol/bonus.ts`: qué es un bonus (nombre, número, tipo de tropa y, si hace falta, una condición que lo multiplica) y la suma de todo lo investigado.
+- `DA`, en `nodos.ts`: lo que da cada nodo. El que no figura ahí todavía es una idea y no hace nada.
+- `src/gestion/bonus.ts`: los traduce a los mismos efectos que dan los edificios y las sinergias. `oro` y `pr` son por turno, `combate/...` lleva un atributo de `modificadores.ts` y `regla/...`, un ajuste de `edificios.ts`. Para un efecto nuevo se agrega el ajuste y se lo usa donde corresponda.
+
+Lo que da el árbol no suma Grandeza: si no, investigar agrandaría solo el horizonte.
 
 Un nodo usa las condiciones de dos maneras: `pide`, lo que hace falta para investigarlo, y `revela`, lo que hace falta para que aparezca. En una lista se cumplen todas, y `{ alguno: [...] }` se cumple con cualquiera. Se miran solo al investigar: perder el edificio después no quita lo aprendido. La Grandeza que cuenta es la mayor que se alcanzó en la era, y todavía no suma equipo ni investigación.
 

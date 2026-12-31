@@ -1,6 +1,7 @@
 /** El arbol en pantalla completa: se arrastra, se acerca y se toca. Dibuja lo que dicen arbol.ts y nodos.ts. */
 import type { Bando } from "../motor.ts";
 import { ajena, ALCANCE, CAMINOS, centro, estadoDe, estadoDelCamino, hexDe, horizonte, lejos, proximo, RADIOS, RAMA_DE, type Arbol, type EstadoNodo } from "./arbol.ts";
+import { bonusDe, type Bonus } from "./bonus.ts";
 import { cumple, nombradas, valoresDe, type Condicion, type Requisito, type Valores } from "./condiciones.ts";
 import { HORIZONTE, ISLAS, NODOS, NOMBRE_ISLA, type Dibujo, type IdIsla, type Nodo, type Rama } from "./nodos.ts";
 
@@ -28,6 +29,8 @@ export interface Enlace {
   bando: Bando;
   /** Todo lo que el arbol sabe del juego, ya traducido. */
   condiciones(b: Bando): Condicion[];
+  /** A donde va un bonus y como se lee. El arbol no lo sabe. */
+  leer(b: Bonus): { destino: string; texto: string };
   /** Si el horizonte se acaba de ampliar, el numero de antes: se lo ve crecer. */
   antes?: number;
   /** Guarda el cambio. false si no se pudo. */
@@ -103,14 +106,24 @@ export function mostrarArbol(enlace: Enlace): HTMLElement {
     panel.hidden = !panel.hidden;
     abrirPanel.setAttribute("aria-expanded", String(!panel.hidden));
     if (!panel.hidden) listar();
+    if (!panel.hidden && !salida.hidden) abrirSalida.click();
   });
   abrirPanel.setAttribute("aria-expanded", "false");
+  const salida = h("aside", "condiciones salida");
+  salida.hidden = true;
+  salida.setAttribute("aria-label", "Bonus");
+  const abrirSalida = boton("", "Bonus", "", () => {
+    salida.hidden = !salida.hidden;
+    abrirSalida.setAttribute("aria-expanded", String(!salida.hidden));
+    if (!salida.hidden && !panel.hidden) abrirPanel.click();
+  });
+  abrirSalida.setAttribute("aria-expanded", "false");
   const cambiar = boton("personaje", "", "", () => girar());
   const raiz = h("div", "arbol", lienzo,
-    h("div", "arbol-barra", h("h2", "", "Árbol tecnológico"), cambiar, abrirPanel, boton("cerrar", "Volver al mapa", "", () => cerrar())),
+    h("div", "arbol-barra", h("h2", "", "Árbol tecnológico"), cambiar, abrirPanel, abrirSalida, boton("cerrar", "Volver al mapa", "", () => cerrar())),
     h("div", "arbol-islas", ...ISLAS.map((i) => boton("", NOMBRE_ISLA[i], "", () => irA(i)))),
     h("div", "arbol-zoom", boton("", "+", "Acercar", () => acercar(1.35)), boton("", "−", "Alejar", () => acercar(1 / 1.35)), boton("", "⌂", "Ver todo", () => encuadrar())),
-    cuenta, panel, ficha);
+    cuenta, panel, salida, ficha);
   raiz.setAttribute("role", "dialog");
   raiz.setAttribute("aria-modal", "true");
   raiz.setAttribute("aria-label", "Árbol tecnológico");
@@ -516,7 +529,7 @@ export function mostrarArbol(enlace: Enlace): HTMLElement {
     const flecha: Record<string, [number, number]> = { ArrowLeft: [-paso, 0], ArrowRight: [paso, 0], ArrowUp: [0, -paso], ArrowDown: [0, paso] };
     // En un campo o un boton del panel, solo Escape es del arbol.
     if (panel.contains(e.target as Node) && e.key !== "Escape") return;
-    if (e.key === "Escape") !panel.hidden ? abrirPanel.click() : elegido ? elegir(null) : cerrar();
+    if (e.key === "Escape") !panel.hidden ? abrirPanel.click() : !salida.hidden ? abrirSalida.click() : elegido ? elegir(null) : cerrar();
     else if (flecha[e.key]) { const base = meta ?? camara; viajar({ x: base.x + flecha[e.key][0], y: base.y + flecha[e.key][1], z: base.z }); }
     else if (e.key === "+" || e.key === "=") acercar(1.25);
     else if (e.key === "-") acercar(0.8);
@@ -544,6 +557,7 @@ export function mostrarArbol(enlace: Enlace): HTMLElement {
   }
   function elegir(n: Nodo | null): void {
     elegido = n;
+    entregar();
     ficha.hidden = !n;
     if (n) {
       const arbol = enlace.arbol();
@@ -564,16 +578,33 @@ export function mostrarArbol(enlace: Enlace): HTMLElement {
         boton("cerrar-ficha", "×", "Cerrar", () => elegir(null)),
         h("small", n.rama, `${NOMBRE_ISLA[n.isla]} · ${NOMBRE_RAMA[n.rama]}`),
         h("h3", "", secreta ? "Sin recordar" : n.nombre),
-        h("p", "", secreta ? "Sabés que acá hay algo. Hay que volver a unir las dos ramas." : n.efecto),
+        h("p", "", secreta ? "Sabés que acá hay algo. Hay que volver a unir las dos ramas." : n.da ? n.da.map(leerBonus).join(". ") + "." : n.efecto),
+        ...(!n.da && !secreta ? [h("small", "prueba", "Es una idea: todavía no hace nada.")] : []),
         h("p", "estado", ESTADO[estado]),
         ...(n.pide && !secreta && !listo ? [h("ul", "pide", ...n.pide.map(renglon))] : []),
         ...(falta ? [h("small", "", falta)] : []),
         ...(deOtro && !listo ? [h("small", "", `Es del ${bando === 0 ? "villano" : "héroe"}: se va a aprender conquistando sus edificios.`)] : []),
         probar,
-        h("small", "prueba", "Modo de prueba: no cuesta nada ni tiene efecto."));
+        h("small", "prueba", "Modo de prueba: investigar no cuesta nada."));
     }
     pedir();
   }
+  /** Un bonus con su texto, y de que depende si se multiplica. */
+  const leerBonus = (b: Bonus): string => {
+    const por = b.por && reales[bando].find((c) => c.id === b.por)?.pedir(1).replace(/^1 /, "");
+    return enlace.leer(b).texto + (por ? ` por cada ${por}` : "");
+  };
+  /** Lo que el arbol le entrega al resto del juego, ya sumado. */
+  function entregar(): void {
+    const lista = bonusDe(enlace.arbol(), bando, () => valores).map(enlace.leer);
+    abrirSalida.textContent = lista.length ? `Bonus (${lista.length})` : "Bonus";
+    salida.replaceChildren(
+      boton("cerrar-ficha", "×", "Cerrar", () => abrirSalida.click()),
+      h("h3", "", "Bonus"),
+      h("p", "", lista.length ? `Lo que el árbol le entrega a ${enlace.nombres[bando]}, todo sumado.` : `${enlace.nombres[bando]} todavía no investigó nada que dé un bonus.`),
+      ...[...new Set(lista.map((b) => b.destino))].flatMap((d) => [h("h4", "", d), h("ul", "", ...lista.filter((b) => b.destino === d).map((b) => h("li", "", b.texto)))]));
+  }
+
   /** Lo que pide un nodo, con lo que hay ahora si todavia falta. */
   function renglon(r: Requisito): HTMLElement {
     const lee = (x: Requisito): string => ("alguno" in x ? x.alguno.map(lee).join(" o ") : reales[bando].find((c) => c.id === x.de)?.pedir(x.min ?? 1) ?? x.de);

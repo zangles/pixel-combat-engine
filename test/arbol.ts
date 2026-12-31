@@ -1,11 +1,13 @@
 /** Arbol tecnologico. node test/arbol.ts */
 import assert from "node:assert/strict";
 import { ajena, CAMINOS, centro, estadoDe, estadoDelCamino, hexDe, horizonte, marcar, nodoDe, plantar, proximo, seAmplio, type Arbol } from "../src/arbol/arbol.ts";
+import { bonusDe } from "../src/arbol/bonus.ts";
+import { traducir } from "../src/gestion/bonus.ts";
 import { cumple, cumpleTodo, nombradas, valoresDe, type Valores } from "../src/arbol/condiciones.ts";
 import { condicionesDe } from "../src/gestion/condiciones.ts";
-import { CON_REQUISITOS, HORIZONTE, ISLAS, NODOS } from "../src/arbol/nodos.ts";
+import { CON_DATOS, HORIZONTE, ISLAS, NODOS } from "../src/arbol/nodos.ts";
 import { CONFIG_GESTION as cfg } from "../src/gestion/config.ts";
-import { aplicar, crearPartida, grandeza, restaurar, serializar } from "../src/gestion/partida.ts";
+import { aplicar, crearPartida, encargo, grandeza, ingresos, mejoras, nivelTropa, precioPR, turnosObra, restaurar, serializar } from "../src/gestion/partida.ts";
 import { AZUL, ROJO } from "../src/motor.ts";
 
 // El catalogo: ids unicos, todo sale de algo que existe y las seis islas tienen las cuatro ramas.
@@ -82,7 +84,7 @@ assert.deepEqual(restaurar(JSON.stringify(vieja), cfg).arbol, plantar());
 const nueva = crearPartida(cfg, "1", AZUL).estado;
 const lista = condicionesDe(nueva, AZUL, cfg);
 assert.equal(new Set(lista.map((c) => c.id)).size, lista.length);
-for (const id of CON_REQUISITOS) assert.ok(nodoDe(id), id);
+for (const id of CON_DATOS) assert.ok(nodoDe(id), id);
 for (const n of NODOS) for (const r of [...(n.pide ?? []), ...(n.revela ?? [])]) for (const id of nombradas(r)) {
   const c = lista.find((x) => x.id === id);
   assert.ok(c, `${n.id} pide ${id}, que no existe`);
@@ -143,5 +145,34 @@ Object.assign(obra.zonas.Valdepuente[0], { obra: { tipo: "herreria", nivel: { po
 const cruza = aplicar(obra, { tipo: "esperar" }, cfg);
 const avisos = (p: typeof cruza) => p.eventos.flatMap((e) => (e.tipo === "horizonte" ? [e.ahora] : []));
 assert.deepEqual([avisos(cruza).length, avisos(cruza)[0] >= hace, avisos(aplicar(cruza.estado, { tipo: "esperar" }, cfg)).length], [1, true, 0]);
+
+// Los bonus: alguien entiende cada uno, y lo que multiplica existe.
+for (const n of NODOS) for (const b of n.da ?? []) {
+  assert.ok(traducir(b), `${n.id} da ${b.id}, que nadie entiende`);
+  assert.ok(!b.por || lista.some((c) => c.id === b.por), `${n.id} se multiplica por ${b.por}`);
+}
+assert.equal(traducir({ id: "combate/nada", valor: 1 }), null);
+const sabiendo = (...ids: string[]) => ({ ...plantar(), sabe: [ids, []] as [string[], string[]] });
+assert.deepEqual(bonusDe(sabiendo("economia/comercio", "economia/caminos-reales", "tactica/senales-de-ruta", "tactica/rutas-encadenadas"), AZUL, () => ({ regiones: 3 })), [{ id: "oro", valor: 5 }, { id: "combate/ruta", valor: 2 }]);
+assert.deepEqual(bonusDe(sabiendo("economia/caminos-reales"), AZUL, () => ({ regiones: 0 })), []);
+// En la campania rinden como los de un edificio, solo para quien investigo y sin sumar Grandeza.
+const sabia = { ...structuredClone(conHerreria), arbol: sabiendo("economia/comercio", "economia/trabajo-forzado", "economia/mercado-gris", "guerra/tropa-veterana", "guerra/forja-de-armas", "tactica/caceria") };
+const LADOS = [AZUL, ROJO] as const;
+assert.deepEqual(LADOS.map((b) => ingresos(sabia, b, cfg).oro - ingresos(conHerreria, b, cfg).oro), [2, 0]);
+assert.deepEqual(LADOS.map((b) => nivelTropa(sabia, b, cfg)), [2, 1]);
+assert.deepEqual([precioPR(sabia, cfg, 10), turnosObra(sabia, cfg, "herreria"), turnosObra(sabia, cfg, "granero")], [Math.ceil(10 * cfg.precioPR * 0.75), turnosObra(conHerreria, cfg, "herreria") - 1, 1]);
+assert.equal(grandeza(sabia, AZUL, cfg), grandeza(conHerreria, AZUL, cfg));
+// Y al combate llegan en la lista de siempre, sumados con los de los edificios.
+const van = encargo(sabia, cfg, 1, []).atacante.mejoras;
+const [conArbol, sinArbol] = [van, mejoras(conHerreria, AZUL, cfg)].map((ms) => ms.find((m) => m.atributo === "ataque" && m.tipo === 0)?.valor ?? 0);
+assert.equal(conArbol - sinArbol, 4);
+assert.ok(van.some((m) => m.atributo === "caceria"));
+// Dos obras a la vez en la misma region.
+const obrero = structuredClone(nueva);
+obrero.reinos[AZUL] = { ...obrero.reinos[AZUL], zona: "Albor", oro: 500, pr: 500 };
+for (const l of obrero.zonas.Albor) Object.assign(l, { duenio: null, guarnicion: 0 });
+const obras = (e: typeof obrero) => [0, 1, 2].reduce((x, lugar) => aplicar(x, { tipo: "construir", zona: "Albor", lugar, edificio: "granero", mejora: "base" }, cfg).estado, e).zonas.Albor.filter((l) => l.obra).length;
+assert.deepEqual([obras(obrero), obras({ ...obrero, arbol: sabiendo("economia/administracion") })], [1, 2]);
+console.log(`Bonus: ${NODOS.filter((n) => n.da).length} nodos ya hacen algo, bien.`);
 console.log(`Condiciones: ${lista.length}, bien.`);
 console.log(`Árbol: ${NODOS.length} nodos y ${CAMINOS.length} caminos, sin cruces, bien.`);

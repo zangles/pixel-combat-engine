@@ -6,6 +6,7 @@ import { narrar, nombreDeEra, textos } from "../textos/index.ts";
 import { relatar } from "./cronica.ts";
 import { nodoDe } from "../arbol/arbol.ts";
 import { mostrarArbol } from "../arbol/vista.ts";
+import { traducir } from "./bonus.ts";
 import { condicionesDe } from "./condiciones.ts";
 import { archivoDe, libro } from "./libro.ts";
 import { LARGO_MUNDO, leerMundo, sortearMundo } from "./personajes.ts";
@@ -14,7 +15,7 @@ import { semillaNueva } from "../azar.ts";
 import { NOMBRES } from "../unidades.ts";
 import { AJUSTES, CONFIG_GESTION as cfg, EDIFICIOS, esPaso, IDS_EDIFICIOS, IDS_SINERGIAS, SINERGIAS, sinergiasDe, ZONAS, type Efecto, type FichaEdificio, type IdEdificio, type IdSinergia, type IdZona } from "./config.ts";
 import { energia, type Tono } from "./energia.ts";
-import { aplicar, beneficios, claseDe, crearPartida, duenioDeZona, efectosDeSinergias, encargo, guarnicion, influye, ingresos, nivelSinergia, nivelEn, precioObra, precioPR, precioRuina, produccion, restaurar, serializar, sinergiasEn, topeDe, turnosObra, vedado, VERDE, type Accion, type Clase, type Estado, type Evento, type Faccion, type Lugar } from "./partida.ts";
+import { aplicar, beneficios, claseDe, crearPartida, duenioDeZona, efectosDeSinergias, encargo, guarnicion, influye, ingresos, nivelSinergia, nivelEn, nivelTropa, precioObra, precioPR, precioRuina, produccion, restaurar, serializar, sinergiasEn, topeDe, turnosObra, vedado, VERDE, type Accion, type Clase, type Estado, type Evento, type Faccion, type Lugar } from "./partida.ts";
 import type { Tanda } from "../encuentro.ts";
 import { campoFinal, encargoFinal, nivelFinal, prepararFinal, presupuestoFinal } from "./final.ts";
 import { costo, type Batallon, type Encargo } from "./pelea.ts";
@@ -70,7 +71,8 @@ function textoEfecto({ oro, pr, combate, ajuste }: Efecto, veces = 1): string {
   if (pr) return `${signo(pr * veces)} PR por turno`;
   if (!combate) return "";
   const { nombre, unidad } = ATRIBUTOS[combate.atributo];
-  return `${signo(combate.valor * veces)}${unidad === "puntos" ? "" : ` ${unidad}`}${unidad === "% por s" ? " de" : ""} ${nombre.toLowerCase()}${combate.tipo === undefined ? "" : ` de ${NOMBRES[combate.tipo].toLowerCase()}`}`;
+  if (unidad === "permiso") return `Habilita ${nombre}`;
+  return `${signo(combate.valor * veces)}${unidad === "puntos" ? "" : ` ${unidad}`}${unidad === "% por s" ? " de" : ""} ${(unidad === "puntos" && Math.abs(combate.valor * veces) === 1 ? nombre.replace("Puntos", "Punto") : nombre).toLowerCase()}${combate.tipo === undefined ? "" : ` de ${NOMBRES[combate.tipo].toLowerCase()}`}`;
 }
 
 export interface Enlace {
@@ -226,7 +228,7 @@ export function crearCampania({ contenedor, pelear, repetir, pensar, salir }: En
       h("div", "quien", pendon(yo), avatar(yo), h("div", "", h("b", "", e.nombres[yo]), h("small", "", PERSONAJE[yo] + " · " + (r.zona ? "En " + r.zona : "En su cuartel")))),
       h("div", "saldos",
         saldo("oro", r.oro + " oro", signo(renta.oro) + " de oro por turno"),
-        saldo("libro", "Nv. " + r.nivelTropa, "Nivel de tropa"),
+        saldo("libro", "Nv. " + nivelTropa(e, yo, cfg), "Nivel de tropa"),
         saldo("casco", r.pr + " PR", signo(renta.pr) + " PR por turno")),
       h("h1", "", "ANVERSO"),
       h("div", "turnos", h("b", "", "Turno " + ((e.turno - 1) % largo + 1) + " / " + largo),
@@ -416,6 +418,10 @@ export function crearCampania({ contenedor, pelear, repetir, pensar, salir }: En
       nombres: estado!.nombres,
       bando: estado!.activo,
       antes,
+      leer(bonus) {
+        const t = traducir(bonus);
+        return { destino: t?.destino === "combate" ? "Van al combate" : "Van a la campaña", texto: t ? textoEfecto(t.efecto) : bonus.id };
+      },
       condiciones: (b) => condicionesDe(estado!, b, cfg),
       marcar(bando, nodo, si, valores) {
         const paso = aplicar(estado!, { tipo: "marcar", bando, nodo, si, valores }, cfg);
@@ -580,7 +586,7 @@ export function crearCampania({ contenedor, pelear, repetir, pensar, salir }: En
           const total = ZONAS.filter(z => duenioDeZona(e.zonas[z]) === f).length;
           const posesiones = ZONAS.flatMap(z => e.zonas[z]).filter(l => l.duenio === f).length;
           return h("div", "resumen-reino", pendon(f), h("h3", "", PERSONAJE[f]), h("p", "", total + " regiones · " + posesiones + " lugares"),
-            h("small", "", "Tropas de nivel " + reinos[f].nivelTropa));
+            h("small", "", "Tropas de nivel " + nivelTropa(estado!, f, cfg)));
         }), e.eras.length > 0 && eras(), volver());
     }
     if (panel === "demoler") {

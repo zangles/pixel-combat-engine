@@ -367,6 +367,9 @@ main.en-mapa>:not(#campania),#campania[hidden]{display:none}
 #campania .condiciones .acciones{display:flex;flex-wrap:wrap;gap:.5em}
 #campania .condiciones .acciones button{font-size:.9em}
 #campania .condiciones summary{cursor:pointer;padding:.8em 0 .35em;color:#ffdf89;font-weight:bold}
+#campania .salida h4{margin:.8em 0 .3em;color:#ffdf89;font-size:1em}
+#campania .salida ul{margin:0;padding-left:1.1em;display:grid;gap:.35em;line-height:1.35}
+#campania .salida{bottom:auto;max-height:calc(100% - 9em)}
 #campania .condicion{display:grid;grid-template-columns:1fr 2.3em 2.8em 2.3em;align-items:center;gap:.3em;padding:.15em 0;color:#9fb0bd}
 #campania .condicion.tiene{color:#fff3cf}
 #campania .condicion.probada output{color:#7fe0b0;text-decoration:underline dotted}
@@ -384,7 +387,8 @@ main.en-mapa>:not(#campania),#campania[hidden]{display:none}
   #campania .arbol-islas{justify-content:flex-start;padding:.6em}
   #campania .arbol-zoom{right:.6em}
   #campania .arbol-horizonte{left:.7em;top:3.9em;font-size:.92em}
-  #campania .condiciones{right:.6em;top:auto;height:52%}
-  #campania .arbol-barra button{padding:.4em .6em;font-size:.92em}
+  #campania .condiciones{right:.6em;top:auto;bottom:4.6em;height:52%}
+  #campania .salida{height:auto;max-height:52%}
+  #campania .arbol-barra button{padding:.4em .55em;font-size:.82em}
   #campania .ficha{left:.6em;width:calc(100% - 5em)}
 }

@@ -8,6 +8,7 @@ import { crearAzar } from "../azar.ts";
 import { agrupar, type Modificador } from "../modificadores.ts";
 import { AZUL, ROJO, VERSION_MOTOR, type Bando } from "../motor.ts";
 import { EDIFICIOS, esPaso, IDS_SINERGIAS, porteDe, SINERGIAS, ZONAS, type Config, type Efecto, type FichaEdificio, type FichaSinergia, type IdAjuste, type IdEdificio, type IdSinergia, type IdZona } from "./config.ts";
+import { efectosDelArbol } from "./bonus.ts";
 import { condicionesDe } from "./condiciones.ts";
 import { encargoFinal, nivelFinal, presupuestoFinal } from "./final.ts";
 import { sortearMundo, sortearNombres } from "./personajes.ts";
@@ -211,11 +212,13 @@ export function efectosDeSinergias(estado: Estado, bando: Bando, cfg: Config, zo
   return zonas.flatMap((z) => sinergiasEn(estado.zonas[z], bando)).flatMap((id) =>
     (SINERGIAS[id] as FichaSinergia).efectos.map((efecto) => ({ efecto, veces: nivelSinergia(estado.sinergias[id] ?? 0, cfg) })));
 }
+/** Todo lo que un bando tiene ademas de sus edificios. El que recibe no sabe si vino de una sinergia o del arbol. */
+const efectosDe = (estado: Estado, bando: Bando, cfg: Config) => [...efectosDeSinergias(estado, bando, cfg), ...efectosDelArbol(estado, bando, cfg)];
 const sumaAjuste = (estado: Estado, bando: Bando, cfg: Config, id: IdAjuste): number =>
-  efectosDeSinergias(estado, bando, cfg).reduce((s, { efecto, veces }) => (efecto.ajuste?.id === id ? s + efecto.ajuste.valor * veces : s), 0);
+  efectosDe(estado, bando, cfg).reduce((s, { efecto, veces }) => (efecto.ajuste?.id === id ? s + efecto.ajuste.valor * veces : s), 0);
 /** Un precio del bando activo con su descuento. */
-const rebajar = (estado: Estado, cfg: Config, id: IdAjuste, precio: number): number =>
-  Math.ceil((precio * (100 - Math.min(cfg.descuentoMaximo, sumaAjuste(estado, estado.activo, cfg, id)))) / 100);
+const rebajar = (estado: Estado, cfg: Config, ids: IdAjuste[], precio: number): number =>
+  Math.ceil((precio * (100 - Math.min(cfg.descuentoMaximo, ids.reduce((s, id) => s + sumaAjuste(estado, estado.activo, cfg, id), 0)))) / 100);
 
 /** Todas las copias de un edificio producen, y todas las de una sinergia. */
 export function ingresos(estado: Estado, bando: Bando, cfg: Config): { oro: number; pr: number } {
@@ -225,16 +228,16 @@ export function ingresos(estado: Estado, bando: Bando, cfg: Config): { oro: numb
     total.oro += oro;
     total.pr += pr;
   }
-  for (const { efecto, veces } of efectosDeSinergias(estado, bando, cfg)) {
+  for (const { efecto, veces } of efectosDe(estado, bando, cfg)) {
     total.oro += (efecto.oro ?? 0) * veces;
     total.pr += (efecto.pr ?? 0) * veces;
   }
   return total;
 }
 
-/** Los efectos con los que pelea un bando: los de todos sus edificios y sinergias, sumados. */
+/** Los efectos con los que pelea un bando: los de sus edificios, sinergias y tecnologias, sumados. */
 export function mejoras(estado: Estado, bando: Bando, cfg: Config): Modificador[] {
-  const efectos = [...edificiosDe(estado, bando).flatMap(beneficios), ...efectosDeSinergias(estado, bando, cfg)];
+  const efectos = [...edificiosDe(estado, bando).flatMap(beneficios), ...efectosDe(estado, bando, cfg)];
   return agrupar(efectos.flatMap(({ efecto: { combate }, veces }) => (combate ? [{ ...combate, valor: combate.valor * veces }] : [])));
 }
 /**
@@ -242,6 +245,8 @@ export function mejoras(estado: Estado, bando: Bando, cfg: Config): Modificador[
  * que todavia no cuesta nada.
  */
 export function grandeza(estado: Estado, bando: Bando, cfg: Config): number {
+  // Lo que da el arbol no cuenta: si no, investigar agrandaria solo el horizonte.
+  estado = { ...estado, arbol: plantar() };
   const territorio = 30 * ZONAS.filter((z) => duenioDeZona(estado.zonas[z]) === bando).length;
   const niveles = edificiosDe(estado, bando).reduce((s, e) => s + e.niveles.length, 0);
   const renta = ingresos(estado, bando, cfg);
@@ -252,13 +257,13 @@ export function grandeza(estado: Estado, bando: Bando, cfg: Config): number {
 
 /** Lo que le sale al bando activo llevar un edificio a ese nivel, con sus descuentos. */
 export const precioObra = (estado: Estado, cfg: Config, tipo: IdEdificio, nivel: number): number =>
-  rebajar(estado, cfg, nivel === 1 ? "construir" : "ampliar", EDIFICIOS[tipo].oro * nivel);
+  rebajar(estado, cfg, [nivel === 1 ? "construir" : "ampliar"], EDIFICIOS[tipo].oro * nivel);
 /** Reconstruir cuesta una parte de todo el oro que llevo el edificio. */
 export const precioRuina = (estado: Estado, cfg: Config, { tipo, niveles }: Edificio): number =>
-  rebajar(estado, cfg, "construir", (EDIFICIOS[tipo].oro * niveles.reduce((s, _, i) => s + i + 1, 0) * cfg.reconstruir) / 100);
+  rebajar(estado, cfg, ["construir", "reconstruir"], (EDIFICIOS[tipo].oro * niveles.reduce((s, _, i) => s + i + 1, 0) * cfg.reconstruir) / 100);
 export const turnosObra = (estado: Estado, cfg: Config, tipo: IdEdificio): number =>
-  Math.ceil(EDIFICIOS[tipo].turnos / (1 + sumaAjuste(estado, estado.activo, cfg, "ritmo") / 100));
-export const precioPR = (estado: Estado, cfg: Config, cantidad: number): number => rebajar(estado, cfg, "reclutar", cantidad * cfg.precioPR);
+  Math.max(1, Math.ceil(EDIFICIOS[tipo].turnos / (1 + sumaAjuste(estado, estado.activo, cfg, "ritmo") / 100)) - sumaAjuste(estado, estado.activo, cfg, "apuro"));
+export const precioPR = (estado: Estado, cfg: Config, cantidad: number): number => rebajar(estado, cfg, ["reclutar"], cantidad * cfg.precioPR);
 
 /** Por que un bando no puede levantar ese edificio en ese lugar, aparte de lo que cuesta. null: puede. */
 export function vedado(estado: Estado, zona: IdZona, lugar: number, id: IdEdificio): string | null {
@@ -273,8 +278,10 @@ export function vedado(estado: Estado, zona: IdZona, lugar: number, id: IdEdific
 
 /** Los PR que se pueden mandar, como mucho, a la batalla por un lugar. Por un edificio, los mismos que pago quien lo defiende. */
 export const topeDe = (cfg: Config, { duenio, guarnicion: pr }: Lugar, lugar: number): number => (duenio === VERDE ? cfg.tope.goblins[lugar] : pr);
+/** Lo grandes que son los batallones de un bando, de 1 a 5. Sube con la tecnologia. */
+export const nivelTropa = (estado: Estado, bando: Bando, cfg: Config): number => Math.min(5, estado.reinos[bando].nivelTropa + sumaAjuste(estado, bando, cfg, "tropa"));
 /** El nivel de los batallones con los que un bando pelea por ese lugar. */
-export const nivelEn = (estado: Estado, cfg: Config, bando: Bando, l: Lugar, lugar: number): number => nivelPara(estado.reinos[bando].nivelTropa, topeDe(cfg, l, lugar));
+export const nivelEn = (estado: Estado, cfg: Config, bando: Bando, l: Lugar, lugar: number): number => nivelPara(nivelTropa(estado, bando, cfg), topeDe(cfg, l, lugar));
 
 /** La batalla que habria que pelear para quedarse con un lugar de la zona donde esta el personaje. */
 export function encargo(estado: Estado, cfg: Config, lugar: number, ejercito: Batallon[]): Encargo {
@@ -365,11 +372,11 @@ function pasarMoneda(estado: Estado): void {
 
 const FASE: Partial<Record<Accion["tipo"], Fase>> = { entrar: "giro", seguir: "decision", final: "decision", era: "fin", terminar: "fin" };
 
-function balance(estado: Estado, bando: Bando): Balance {
-  const { oro, pr, nivelTropa } = estado.reinos[bando];
+function balance(estado: Estado, bando: Bando, cfg: Config): Balance {
+  const { oro, pr } = estado.reinos[bando];
   const edificios = edificiosDe(estado, bando);
   return {
-    oro, pr, nivelTropa, lugares: edificios.length,
+    oro, pr, nivelTropa: nivelTropa(estado, bando, cfg), lugares: edificios.length,
     zonas: ZONAS.filter((z) => duenioDeZona(estado.zonas[z]) === bando).length,
     niveles: edificios.reduce((s, e) => s + e.niveles.length, 0),
   };
@@ -429,8 +436,8 @@ export function aplicar(previo: Estado, accion: Accion, cfg: Config, resolver: R
     const l = estado.zonas[zona]?.[lugar];
     return l?.duenio === estado.activo ? l : null;
   };
-  // Una obra por zona y por bando.
-  const ocupada = (zona: IdZona): boolean => estado.zonas[zona].some((l) => l.duenio === estado.activo && l.obra);
+  // Una obra por zona y por bando, y las que sume la tecnologia.
+  const ocupada = (zona: IdZona): boolean => estado.zonas[zona].filter((l) => l.duenio === estado.activo && l.obra).length > sumaAjuste(estado, estado.activo, cfg, "obras");
 
   switch (accion.tipo) {
     case "entrar":
@@ -555,7 +562,7 @@ export function aplicar(previo: Estado, accion: Accion, cfg: Config, resolver: R
       const vencedor: Bando = gana ? jugador : jugador === AZUL ? ROJO : AZUL;
       estado.eras.push({
         semilla: estado.semilla, primero: estado.primero, turnos: estado.turno, vencedor, nombres: estado.nombres,
-        reinos: [balance(estado, AZUL), balance(estado, ROJO)], hechos: estado.hechos,
+        reinos: [balance(estado, AZUL, cfg), balance(estado, ROJO, cfg)], hechos: estado.hechos,
         final: { encargo, motor: VERSION_MOTOR, segundos, ...(bajas ? { bajas } : {}) },
       });
       estado.hechos = [];

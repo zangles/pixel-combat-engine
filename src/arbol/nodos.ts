@@ -1,11 +1,12 @@
 /**
  * Todo el contenido del arbol tecnologico. Para cambiarlo alcanza con este archivo: el dibujo y las reglas lo leen.
- * Los nombres, efectos y requisitos son de ejemplo. Los efectos todavia no hacen nada en el juego.
+ * Los nombres, bonus y requisitos son de ejemplo. Lo que da un nodo esta en DA; el que no figura ahi todavia no hace nada.
  *
  * Cada isla se describe acostada, como si saliera de la moneda hacia la derecha, y despues se gira a su lado.
  * `en: [adelante, costado]` cuenta hexagonos. Adelante se aleja de la moneda. El costado va en diagonal: positivo
  * para la rama astral y negativo para la umbral.
  */
+import type { Bonus } from "./bonus.ts";
 import type { Requisito } from "./condiciones.ts";
 
 export type Rama = "tronco" | "astral" | "umbral" | "convergencia";
@@ -17,7 +18,9 @@ export type Dibujo = "oro" | "casco" | "libro" | "escudo" | "armas" | "pergamino
 export interface Nodo {
   id: string;
   nombre: string;
+  /** La idea de lo que hace. Con `da`, en pantalla se lee lo que da de verdad. */
   efecto: string;
+  da?: Bonus[];
   isla: IdIsla;
   rama: Rama;
   tamanio: Tamanio;
@@ -213,16 +216,49 @@ const PIDE: Record<string, Requisito[]> = {
   "mistica/ofrenda": [{ alguno: [tener("necropolis"), tener("altar-de-sangre")] }],
   "mistica/eclipse": [tener("santuario-solar"), tener("santuario-lunar")],
 };
+const da = (id: string, valor: number, resto: Partial<Bonus> = {}): Bonus => ({ id, valor, ...resto });
+const INFANTERIA = 0;
+/** Los nombres de los bonus estan en src/gestion/bonus.ts. */
+const DA: Record<string, Bonus[]> = {
+  "economia/comercio": [da("oro", 2)],
+  "economia/caminos-reales": [da("oro", 1, { por: "regiones" })],
+  "economia/administracion": [da("regla/obras", 1)],
+  "economia/graneros-comunes": [da("pr", 1)],
+  "economia/arqueologia": [da("regla/reconstruir", 50)],
+  "economia/tributo": [da("regla/botin", 3)],
+  "economia/trabajo-forzado": [da("regla/apuro", 1)],
+  "economia/mercado-gris": [da("regla/reclutar", 25)],
+  "guerra/tropa-veterana": [da("regla/tropa", 1)],
+  "guerra/escudos-altos": [da("combate/defensa", 4, { tropa: INFANTERIA })],
+  "guerra/guardia-real": [da("regla/tropa", 1)],
+  "guerra/forja-de-armas": [da("combate/ataque", 4, { tropa: INFANTERIA })],
+  "tactica/senales-de-ruta": [da("combate/ruta", 1)],
+  "tactica/guardia": [da("combate/guardia", 1)],
+  "tactica/rutas-encadenadas": [da("combate/ruta", 1)],
+  "tactica/gran-maniobra": [da("combate/ruta", 1)],
+  "tactica/caceria": [da("combate/caceria", 1)],
+  "tactica/paso-ligero": [da("combate/ruta", 1)],
+  "tactica/marcha-forzada": [da("combate/marcha", 1)],
+  "inteligencia/informantes": [da("combate/espionaje", 1)],
+  "inteligencia/ojo-que-todo-lo-ve": [da("combate/espionaje", 2)],
+  "inteligencia/agentes-dobles": [da("combate/espionaje", 1)],
+  "quimica/medicina": [da("combate/regeneracion", 0.5)],
+  "quimica/unguentos": [da("regla/bajas", 10)],
+  "mistica/canalizacion": [da("combate/area", 5)],
+  "mistica/sed": [da("combate/vampirismo", 5)],
+  "mistica/eco-de-los-caidos": [da("regla/cosecha", 10)],
+};
 const REVELA: Record<string, Requisito[]> = {
   "economia/arqueologia": [llegar("ruinas")],
   "inteligencia/sabotaje": [llegar("perdidos")],
   "mistica/intuicion-arquitectonica": [llegar("sinergias", 5)],
 };
 /** Para que las pruebas avisen si quedo un id mal escrito. */
-export const CON_REQUISITOS = [...Object.keys(PIDE), ...Object.keys(REVELA)];
+export const CON_DATOS = [...Object.keys(PIDE), ...Object.keys(REVELA), ...Object.keys(DA)];
 
 export const NODOS: Nodo[] = ISLAS.flatMap((isla) => armar(isla, CONTENIDO[isla])).map((n) => ({
   ...n,
+  ...(DA[n.id] ? { da: DA[n.id] } : {}),
   ...(PIDE[n.id] ? { pide: PIDE[n.id] } : {}),
   ...(REVELA[n.id] ? { revela: REVELA[n.id] } : {}),
 }));

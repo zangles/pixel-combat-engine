@@ -5,7 +5,7 @@ import { AZUL, ROJO, type Bando } from "../motor.ts";
 import { avatar, escenas, icono, mapa, miniatura, pendon, postal, sitio, type Icono } from "./arte.ts";
 import { semillaNueva } from "../azar.ts";
 import { NOMBRES } from "../unidades.ts";
-import { CONFIG_GESTION as cfg, EDIFICIOS, esPaso, IDS_EDIFICIOS, partesDe, ZONAS, type Efecto, type FichaEdificio, type IdEdificio, type IdZona } from "./config.ts";
+import { CONFIG_GESTION as cfg, EDIFICIOS, esPaso, IDS_EDIFICIOS, ZONAS, type Efecto, type FichaEdificio, type IdEdificio, type IdZona } from "./config.ts";
 import { aplicar, beneficios, claseDe, crearPartida, duenioDeZona, encargo, guarnicion, influye, ingresos, precioObra, produccion, restaurar, serializar, vedado, VERDE, type Accion, type Clase, type Estado, type Evento, type Faccion, type Lugar } from "./partida.ts";
 import { costo, type Batallon, type Encargo } from "./pelea.ts";
 
@@ -18,7 +18,7 @@ const iconoDe = ({ oro, pr, combate }: Efecto): Icono =>
   oro ? "oro" : pr ? "casco" : combate?.atributo === "espionaje" ? "libro" : ["defensa", "vida", "regeneracion", "espinas"].includes(combate?.atributo ?? "") ? "escudo" : "armas";
 const grupoDe = (id: IdEdificio): string => {
   const { grupo }: FichaEdificio = EDIFICIOS[id];
-  return grupo === "comun" ? "Comunes" : grupo === "heroe" ? "Del héroe" : grupo === "villano" ? "Del villano" : "zona" in grupo ? "De la región" : "Híbridos";
+  return grupo === "comun" ? "Comunes" : grupo === "heroe" ? "Del héroe" : grupo === "villano" ? "Del villano" : "De la región";
 };
 type Panel = "cuartel" | "glosario" | "legado" | "mejora" | "obras" | "demoler";
 const seleccionInicial = (zona: IdZona) => zona === "Valdepuente" ? 2 : 0;
@@ -347,8 +347,7 @@ export function crearCampania({ contenedor, pelear, salir }: Enlace): { mostrar(
       return cartel("Glosario", "Los PR son puntos de reclutamiento. Se usan para reunir tropas y defender edificios.",
         h("p", "", "Viajar termina el turno. Atacar no lo gasta. Tras derrotar a los goblins, construí en el lugar libre para ocuparlo."),
         h("p", "", "Con tres de los cinco lugares dominás una región. El estandarte indica quién la controla. La influencia de un edificio cuenta cuántos niveles pagó cada bando, y su aspecto es el del que más pagó."),
-        h("p", "", "Hay edificios que solo construye el héroe o el villano. El otro puede conquistarlos."),
-        h("h3", "grupo", "Híbridos"), ...IDS_EDIFICIOS.flatMap(id => { const p = partesDe(id); return p ? [h("p", "receta", miniatura(id, activo), h("span", "", h("b", "", EDIFICIOS[id].nombre), h("small", "", p.map(x => EDIFICIOS[x].nombre).join(" + ") + " en la misma zona")))] : []; }), volver());
+        h("p", "", "Hay edificios que solo construye el héroe o el villano. El otro puede conquistarlos."), volver());
     }
     if (panel === "legado") {
       const e = estado;
@@ -392,11 +391,8 @@ export function crearCampania({ contenedor, pelear, salir }: Enlace): { mostrar(
           ...elegir(tipo, mejora => ({ tipo: "construir", zona: vista, lugar: elegido, edificio: tipo, mejora })),
           boton("chico", () => abrir("obras"), undefined, "Elegir otro"));
       }
-      // De los hibridos se muestran los que ya tienen una de sus partes en la zona; el resto, solo lo que se puede levantar ahi.
-      const posibles = IDS_EDIFICIOS.filter(id => vedado(e, vista, elegido, id) === null
-        || (!esPaso(vista, elegido) && partesDe(id)?.some(p => e.zonas[vista].some(o => o.duenio === activo && o.edificio?.tipo === p))));
-      // Los hibridos van primero: son los que cuesta habilitar.
-      const grupos = [...new Set([...posibles.filter(partesDe), ...posibles].map(grupoDe))];
+      const posibles = IDS_EDIFICIOS.filter(id => vedado(e, vista, elegido, id) === null);
+      const grupos = [...new Set(posibles.map(grupoDe))];
       const c = cartel("Construir", "Elegí un edificio. Después elegís su primer beneficio.", ...grupos.flatMap(g => [
         h("h3", "grupo", g),
         ...posibles.filter(id => grupoDe(id) === g).map(id => {

@@ -1,6 +1,6 @@
 /** Reglas de la campania. node test/gestion.ts */
 import assert from "node:assert/strict";
-import { CONFIG_GESTION as cfg, EDIFICIOS, IDS_EDIFICIOS, partesDe, type IdEdificio } from "../src/gestion/config.ts";
+import { CONFIG_GESTION as cfg, IDS_EDIFICIOS, type IdEdificio } from "../src/gestion/config.ts";
 import { aplicar, claseDe, crearPartida, duenioDeZona, encargo, guarnicion, influye, ingresos, mejoras, restaurar, serializar, VERDE, type Accion, type Estado } from "../src/gestion/partida.ts";
 import { armar, costo, costoEjercito, guarnecer, soldados, type Batallon, type Resolver } from "../src/gestion/pelea.ts";
 import { ARQUERO, AZUL, CONFIG, INFANTERIA, MAGO, ROJO, TIPOS } from "../src/motor.ts";
@@ -108,7 +108,7 @@ assert.deepEqual([conNiveles(1, 0), conNiveles(1, 0, 0, 1), conNiveles(1, 0, 1),
 const deEntrada = hacer(dos, [{ tipo: "construir", zona: "Albor", lugar: 0, edificio: "mercado", mejora: "propia" }, ...esperar(2)]);
 assert.deepEqual([ingresos(deEntrada, AZUL, cfg).oro, mejoras(deEntrada, AZUL)], [cfg.renta.oro, [{ atributo: "defensa", valor: 3 }]]);
 
-// Grupos: exclusivos de cada bando, regionales, el lugar del rio y los hibridos.
+// Grupos: exclusivos de cada bando, regionales y el lugar del rio.
 const rico: Estado = { ...hacer(crearPartida(cfg, "1", AZUL).estado, [{ tipo: "viajar", zona: "Valdepuente" }]) };
 rico.reinos = rico.reinos.map((r) => ({ ...r, oro: 9999, pr: 9999, zona: "Valdepuente" as const })) as Estado["reinos"];
 const limpio = hacer(rico, [0, 1, 2, 3].map((lugar): Accion => ({ tipo: "atacar", lugar, ejercito: uno })));
@@ -119,14 +119,9 @@ rechaza(limpio, levantar(0, "molino"), /Solo se construye en Albor/);
 rechaza(limpio, levantar(2, "mercado"), /solo va el Puente/);
 rechaza(limpio, levantar(0, "puente"), /sobre el río/);
 assert.equal(hacer(limpio, [levantar(2, "puente"), ...esperar(2)]).zonas.Valdepuente[2].edificio?.tipo, "puente");
-rechaza(limpio, levantar(0, "panteon-de-las-almas"), /Catedral y Necrópolis/);
-// La Necropolis la hace el villano y el heroe la toma: recien ahi puede levantar el Panteon.
-let cruce = hacer(limpio, [levantar(0, "catedral"), ...esperar(19), { tipo: "entrar" }, levantar(1, "necropolis"), ...esperar(20), { tipo: "seguir" }, { tipo: "entrar" }]);
-rechaza(cruce, levantar(3, "panteon-de-las-almas"), /acá: Necrópolis$/);
-cruce = hacer(cruce, [{ tipo: "atacar", lugar: 1, ejercito: uno }, levantar(3, "panteon-de-las-almas"), ...esperar(3)]);
-assert.equal(cruce.zonas.Valdepuente[3].edificio?.tipo, "panteon-de-las-almas");
-assert.equal(IDS_EDIFICIOS.length, 36);
-assert.ok(IDS_EDIFICIOS.every((id) => (partesDe(id) ?? []).every((p) => p in EDIFICIOS)));
+// Los hibridos todavia no estan en el juego, y una partida guardada que tenga uno se descarta.
+assert.equal(IDS_EDIFICIOS.length, 33);
+assert.throws(() => restaurar(serializar(limpio).replace('"edificio":null', '"edificio":{"tipo":"panteon-de-las-almas","niveles":[]}'), cfg), /ya no existe/);
 
 // Una obra empezada en el 20 espera la cara rival y termina en el 42.
 let tarde = hacer(dos, esperar(18));

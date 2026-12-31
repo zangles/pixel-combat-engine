@@ -4,7 +4,7 @@
  */
 import type { Modificador } from "../modificadores.ts";
 import { AZUL, ROJO, type Bando, type Tipo } from "../motor.ts";
-import { EDIFICIOS, esPaso, partesDe, ZONAS, type Config, type Efecto, type FichaEdificio, type IdEdificio, type IdZona } from "./config.ts";
+import { EDIFICIOS, esPaso, ZONAS, type Config, type Efecto, type FichaEdificio, type IdEdificio, type IdZona } from "./config.ts";
 import { costoEjercito, pelear, type Batallon, type Encargo, type Resolver } from "./pelea.ts";
 
 export const VERDE = 2;
@@ -154,8 +154,7 @@ export function vedado(estado: Estado, zona: IdZona, lugar: number, id: IdEdific
   if (grupo === "heroe" && estado.activo !== AZUL) return "Solo lo construye el héroe";
   if (grupo === "villano" && estado.activo !== ROJO) return "Solo lo construye el villano";
   if (typeof grupo === "object" && "zona" in grupo && grupo.zona !== zona) return `Solo se construye en ${grupo.zona}`;
-  const faltan = partesDe(id)?.filter((p) => !estado.zonas[zona].some((l) => l.duenio === estado.activo && l.edificio?.tipo === p)) ?? [];
-  return faltan.length ? `Falta tener acá: ${faltan.map((p) => EDIFICIOS[p].nombre).join(" y ")}` : null;
+  return null;
 }
 
 /** La batalla que habria que pelear para quedarse con un lugar de la zona donde esta el personaje. */
@@ -345,5 +344,7 @@ export const serializar = (estado: Estado): string => JSON.stringify(estado);
 export function restaurar(texto: string, cfg: Config): Estado {
   const estado = JSON.parse(texto) as Estado;
   if (estado.version !== cfg.version) throw new Error("La partida es de otra versión del balance");
+  const tipos = Object.values(estado.zonas).flat().flatMap((l) => [l.edificio?.tipo, l.obra?.tipo]);
+  if (tipos.some((t) => t && !(t in EDIFICIOS))) throw new Error("La partida tiene un edificio que ya no existe");
   return estado;
 }

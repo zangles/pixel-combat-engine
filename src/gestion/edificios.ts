@@ -1,4 +1,5 @@
-/** Catalogo de edificios de la campania. Los efectos y precios son provisorios; los grupos y las recetas, no. */
+/** Catalogo de edificios de la campania. Los efectos y precios son provisorios; los grupos, no.
+ * Los hibridos (panteon-de-las-almas, templo-del-eclipse, archivo-prohibido) quedan para el endgame: ya tienen dibujo, pero no estan en el juego. */
 import type { IdAtributo } from "../modificadores.ts";
 import { ARQUERO as A, CABALLERIA as C, INFANTERIA as I, MAGO as M, type Tipo } from "../tipos.ts";
 
@@ -13,8 +14,8 @@ export interface Efecto {
   /** Mejora para todas las batallas del bando. */
   combate?: { atributo: IdAtributo; valor: number; tipo?: Tipo };
 }
-/** comun: los dos. heroe y villano: solo ese bando, aunque el otro puede conquistarlo. regional: solo en su zona. hibrido: con sus dos partes en la misma zona. */
-export type Grupo = "comun" | "heroe" | "villano" | { zona: IdZona } | { partes: [string, string] };
+/** comun: los dos. heroe y villano: solo ese bando, aunque el otro puede conquistarlo. regional: solo en su zona. */
+export type Grupo = "comun" | "heroe" | "villano" | { zona: IdZona };
 export interface FichaEdificio {
   nombre: string;
   grupo: Grupo;
@@ -69,16 +70,6 @@ export const EDIFICIOS = {
   puente: ficha("Puente", { zona: "Valdepuente" }, 25, 2, oro(5), pelea("defensa", 4), pelea("velocidad", 4)),
   mina: ficha("Mina", { zona: "Risco Alto" }, 25, 2, oro(7), pelea("defensa", 4, I), pelea("ataque", 4, I)),
   "forja-volcanica": ficha("Forja volcánica", { zona: "Umbra" }, 25, 2, pelea("ataque", 5), pelea("defensa", 5), pelea("embestida", 15)),
-
-  "panteon-de-las-almas": ficha("Panteón de las almas", { partes: ["catedral", "necropolis"] }, 60, 3, pelea("vida", 10), pelea("regeneracion", 1), pelea("vampirismo", 6)),
-  "templo-del-eclipse": ficha("Templo del eclipse", { partes: ["santuario-solar", "santuario-lunar"] }, 60, 3, pelea("ataque", 10), pelea("defensa", 10), pelea("cadencia", 8)),
-  "archivo-prohibido": ficha("Archivo prohibido", { partes: ["biblioteca", "laboratorio-alquimico"] }, 60, 3, pelea("area", 12), pelea("alcance", 8, M), pelea("ataque", 12, M)),
 } satisfies Record<string, FichaEdificio>;
 export type IdEdificio = keyof typeof EDIFICIOS;
 export const IDS_EDIFICIOS = Object.keys(EDIFICIOS) as IdEdificio[];
-
-/** Las dos partes de un hibrido, o null si no lo es. */
-export function partesDe(id: IdEdificio): [IdEdificio, IdEdificio] | null {
-  const { grupo }: FichaEdificio = EDIFICIOS[id];
-  return typeof grupo === "object" && "partes" in grupo ? (grupo.partes as [IdEdificio, IdEdificio]) : null;
-}

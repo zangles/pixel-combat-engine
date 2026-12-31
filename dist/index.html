@@ -528,8 +528,6 @@ main.en-mapa>:not(#campania),#campania[hidden]{display:none}
 #campania .plano .motivo{color:#ffb58b}
 #campania .cartel>.opciones>.miniatura{width:9em;height:6.5em;flex:0 0 auto}
 #campania .cartel.ancho .opciones{justify-content:flex-start}
-#campania .receta{flex:1 0 100%;display:flex;align-items:center;gap:.6em;text-align:left;margin:0}
-#campania .receta .miniatura{width:4.6em;height:3.3em}
 
 </style>
 </head>
@@ -4458,16 +4456,9 @@ var EDIFICIOS2 = {
   aserradero: ficha("Aserradero", { zona: "Fresneda" }, 25, 2, oro(6), pelea("ataque", 4, ARQUERO), pelea("terreno", 10)),
   puente: ficha("Puente", { zona: "Valdepuente" }, 25, 2, oro(5), pelea("defensa", 4), pelea("velocidad", 4)),
   mina: ficha("Mina", { zona: "Risco Alto" }, 25, 2, oro(7), pelea("defensa", 4, INFANTERIA), pelea("ataque", 4, INFANTERIA)),
-  "forja-volcanica": ficha("Forja volcánica", { zona: "Umbra" }, 25, 2, pelea("ataque", 5), pelea("defensa", 5), pelea("embestida", 15)),
-  "panteon-de-las-almas": ficha("Panteón de las almas", { partes: ["catedral", "necropolis"] }, 60, 3, pelea("vida", 10), pelea("regeneracion", 1), pelea("vampirismo", 6)),
-  "templo-del-eclipse": ficha("Templo del eclipse", { partes: ["santuario-solar", "santuario-lunar"] }, 60, 3, pelea("ataque", 10), pelea("defensa", 10), pelea("cadencia", 8)),
-  "archivo-prohibido": ficha("Archivo prohibido", { partes: ["biblioteca", "laboratorio-alquimico"] }, 60, 3, pelea("area", 12), pelea("alcance", 8, MAGO), pelea("ataque", 12, MAGO))
+  "forja-volcanica": ficha("Forja volcánica", { zona: "Umbra" }, 25, 2, pelea("ataque", 5), pelea("defensa", 5), pelea("embestida", 15))
 };
 var IDS_EDIFICIOS = Object.keys(EDIFICIOS2);
-function partesDe(id) {
-  const { grupo } = EDIFICIOS2[id];
-  return typeof grupo === "object" && "partes" in grupo ? grupo.partes : null;
-}
 
 // src/gestion/config.ts
 var CONFIG_GESTION = {
@@ -4647,8 +4638,7 @@ function vedado(estado, zona, lugar2, id) {
   if (grupo === "heroe" && estado.activo !== AZUL) return "Solo lo construye el héroe";
   if (grupo === "villano" && estado.activo !== ROJO) return "Solo lo construye el villano";
   if (typeof grupo === "object" && "zona" in grupo && grupo.zona !== zona) return `Solo se construye en ${grupo.zona}`;
-  const faltan = partesDe(id)?.filter((p) => !estado.zonas[zona].some((l) => l.duenio === estado.activo && l.edificio?.tipo === p)) ?? [];
-  return faltan.length ? `Falta tener acá: ${faltan.map((p) => EDIFICIOS2[p].nombre).join(" y ")}` : null;
+  return null;
 }
 function encargo(estado, cfg, lugar2, ejercito) {
   const { activo } = estado;
@@ -4819,6 +4809,8 @@ var serializar = (estado) => JSON.stringify(estado);
 function restaurar(texto, cfg) {
   const estado = JSON.parse(texto);
   if (estado.version !== cfg.version) throw new Error("La partida es de otra versión del balance");
+  const tipos = Object.values(estado.zonas).flat().flatMap((l) => [l.edificio?.tipo, l.obra?.tipo]);
+  if (tipos.some((t) => t && !(t in EDIFICIOS2))) throw new Error("La partida tiene un edificio que ya no existe");
   return estado;
 }
 
@@ -5025,7 +5017,7 @@ var CLASE = { base: "Base", astral: "Astral", umbral: "Umbral" };
 var iconoDe = ({ oro: oro2, pr: pr2, combate }) => oro2 ? "oro" : pr2 ? "casco" : combate?.atributo === "espionaje" ? "libro" : ["defensa", "vida", "regeneracion", "espinas"].includes(combate?.atributo ?? "") ? "escudo" : "armas";
 var grupoDe = (id) => {
   const { grupo } = EDIFICIOS2[id];
-  return grupo === "comun" ? "Comunes" : grupo === "heroe" ? "Del héroe" : grupo === "villano" ? "Del villano" : "zona" in grupo ? "De la región" : "Híbridos";
+  return grupo === "comun" ? "Comunes" : grupo === "heroe" ? "Del héroe" : grupo === "villano" ? "Del villano" : "De la región";
 };
 var seleccionInicial = (zona) => zona === "Valdepuente" ? 2 : 0;
 function h(etiqueta, clase, ...hijos) {
@@ -5406,11 +5398,6 @@ function crearCampania({ contenedor, pelear: pelear2, salir }) {
         h("p", "", "Viajar termina el turno. Atacar no lo gasta. Tras derrotar a los goblins, construí en el lugar libre para ocuparlo."),
         h("p", "", "Con tres de los cinco lugares dominás una región. El estandarte indica quién la controla. La influencia de un edificio cuenta cuántos niveles pagó cada bando, y su aspecto es el del que más pagó."),
         h("p", "", "Hay edificios que solo construye el héroe o el villano. El otro puede conquistarlos."),
-        h("h3", "grupo", "Híbridos"),
-        ...IDS_EDIFICIOS.flatMap((id) => {
-          const p = partesDe(id);
-          return p ? [h("p", "receta", miniatura2(id, activo), h("span", "", h("b", "", EDIFICIOS2[id].nombre), h("small", "", p.map((x) => EDIFICIOS2[x].nombre).join(" + ") + " en la misma zona")))] : [];
-        }),
         volver()
       );
     }
@@ -5488,8 +5475,8 @@ function crearCampania({ contenedor, pelear: pelear2, salir }) {
           boton("chico", () => abrir("obras"), void 0, "Elegir otro")
         );
       }
-      const posibles = IDS_EDIFICIOS.filter((id) => vedado(e, vista, elegido2, id) === null || !esPaso(vista, elegido2) && partesDe(id)?.some((p) => e.zonas[vista].some((o) => o.duenio === activo && o.edificio?.tipo === p)));
-      const grupos = [...new Set([...posibles.filter(partesDe), ...posibles].map(grupoDe))];
+      const posibles = IDS_EDIFICIOS.filter((id) => vedado(e, vista, elegido2, id) === null);
+      const grupos = [...new Set(posibles.map(grupoDe))];
       const c = cartel("Construir", "Elegí un edificio. Después elegís su primer beneficio.", ...grupos.flatMap((g) => [
         h("h3", "grupo", g),
         ...posibles.filter((id) => grupoDe(id) === g).map((id) => {

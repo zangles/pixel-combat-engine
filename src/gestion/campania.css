@@ -247,5 +247,3 @@ main.en-mapa>:not(#campania),#campania[hidden]{display:none}
 #campania .plano .motivo{color:#ffb58b}
 #campania .cartel>.opciones>.miniatura{width:9em;height:6.5em;flex:0 0 auto}
 #campania .cartel.ancho .opciones{justify-content:flex-start}
-#campania .receta{flex:1 0 100%;display:flex;align-items:center;gap:.6em;text-align:left;margin:0}
-#campania .receta .miniatura{width:4.6em;height:3.3em}

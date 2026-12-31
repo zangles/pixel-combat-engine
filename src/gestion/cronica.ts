@@ -5,10 +5,11 @@
 import { crearAzar } from "../azar.ts";
 import { AZUL, ROJO, type Bando } from "../motor.ts";
 import type { IdEdificio, IdSinergia, IdZona } from "./config.ts";
+import { personalidadDe, type Personalidad } from "./personajes.ts";
 import { VERDE, type Balance, type Era, type Hecho } from "./partida.ts";
 import { costoEjercito } from "./pelea.ts";
 
-/** Siempre desde el vencedor, que es quien cuenta. "propio" y "suyo" son del vencedor y del vencido. */
+/** Siempre vistos desde el vencedor, tambien cuando los cuenta el historiador. */
 export type Momento =
   | { tipo: "apertura" }
   /** Un lugar que cambio de duenio dos veces o mas. */
@@ -39,7 +40,7 @@ export type Momento =
   | { tipo: "epitafioGrande" };
 export type TipoMomento = Momento["tipo"];
 
-/** Que tan poderoso llego un personaje a su ultima batalla, de 0 a 4. */
+/** Que tan poderoso llego un personaje a su ultima batalla, de 0 a 4. Provisorio: solo elige el tono del epitafio y no se muestra. */
 export function poder({ pr, lugares, niveles }: Balance): number {
   const parte = (n: number, tope: number) => Math.min(1, n / tope);
   const puntos = 30 * parte(pr, 100) + 35 * parte(lugares, 15) + 35 * parte(niveles, 45);
@@ -101,9 +102,11 @@ function desenlace({ vencedor, final: { encargo, bajas } }: Era): Momento {
   return { tipo: perdio < 0.4 ? "aplastante" : perdio > 0.75 ? "pareja" : "final", zona };
 }
 
+/** Quien cuenta: cada tumba, su vencedor; el mundo entero, el historiador. */
+export type Narrador = Personalidad | "historiador";
 /** Los momentos de una era, en orden y sin las repeticiones de forma que ya tuvo el mundo. */
 export interface Relato {
-  narrador: Bando;
+  narrador: Narrador;
   partes: { momento: Momento; /** Cual de las formas de contarlo; se usa el resto si hay menos. */ variante: number }[];
 }
 const momentosDe = (era: Era): Momento[] => {
@@ -112,13 +115,45 @@ const momentosDe = (era: Era): Momento[] => {
   return [{ tipo: "apertura" }, ...elegir(era.hechos, era.vencedor), desenlace(era), { tipo: valia < 2 ? "epitafioMenor" : valia > 2 ? "epitafioGrande" : "epitafio" }];
 };
 
-export function relatar(eras: Era[], cual: number): Relato {
+export function relatar(eras: Era[], cual: number, historiador = false): Relato {
   const era = eras[cual];
+  const quien = (e: Era): Narrador => (historiador ? "historiador" : personalidadDe(e.vencedor));
+  const narrador = quien(era);
   // Cada forma avanza una por cada vez que el mismo narrador ya conto algo asi, y el punto de partida lo da el mundo.
-  const antes = eras.slice(0, cual).filter((e) => e.vencedor === era.vencedor).flatMap((e) => momentosDe(e).map((m) => m.tipo));
+  const antes = eras.slice(0, cual).filter((e) => quien(e) === narrador).flatMap((e) => momentosDe(e).map((m) => m.tipo));
   const partes = momentosDe(era).map((momento) => ({
     momento,
-    variante: Math.floor(crearAzar(eras[0].semilla, `cronica/${era.vencedor}/${momento.tipo}`)() * 60) + antes.filter((t) => t === momento.tipo).length,
+    variante: Math.floor(crearAzar(eras[0].semilla, `cronica/${narrador}/${momento.tipo}`)() * 60) + antes.filter((t) => t === momento.tipo).length,
   }));
-  return { narrador: era.vencedor, partes };
+  return { narrador, partes };
+}
+
+/** Las eras llevan el nombre de quien las gana. Cual es entre las suyas, desde 1. */
+export const ordenDeEra = (eras: Era[], cual: number): number => eras.slice(0, cual + 1).filter((e) => e.vencedor === eras[cual].vencedor).length;
+
+/** El mundo entero en numeros, para el prologo y el cierre del historiador. */
+export interface Mundo {
+  /** Cuantas eras gano cada bando. */
+  eras: [number, number];
+  batallas: number;
+  sinergias: number;
+  /** Donde cayeron mas personajes, si cayeron dos o mas en un mismo lugar. */
+  cementerio: { zona: IdZona; caidos: number } | null;
+  /** El primero y el ultimo en vencer. */
+  primero: string;
+  ultimo: string;
+  semilla: string;
+}
+export function resumir(eras: Era[], sinergias: number): Mundo {
+  const caidos = new Map<IdZona, number>();
+  for (const { final: { encargo: { zona } } } of eras) caidos.set(zona, (caidos.get(zona) ?? 0) + 1);
+  const [zona, cuantos] = [...caidos].reduce((m, x) => (x[1] > m[1] ? x : m));
+  const nombre = (e: Era) => e.nombres[e.vencedor];
+  return {
+    eras: [AZUL, ROJO].map((b) => eras.filter((e) => e.vencedor === b).length) as [number, number],
+    // Cada era suma su batalla final.
+    batallas: eras.reduce((s, e) => s + 1 + e.hechos.filter((h) => h.tipo === "batalla").length, 0),
+    sinergias, cementerio: cuantos > 1 ? { zona, caidos: cuantos } : null,
+    primero: nombre(eras[0]), ultimo: nombre(eras.at(-1)!), semilla: eras[0].semilla,
+  };
 }

@@ -75,6 +75,7 @@ El código de campaña se encuentra en `src/gestion/`.
 - `final.ts`: la batalla que cierra la era y el ejército que arma la IA para pelearla.
 - `personajes.ts`: los nombres y la personalidad de quienes pelean cada era.
 - `cronica.ts`: elige qué contar de una era. No tiene textos.
+- `libro.ts`: arma la historia del mundo en un solo archivo HTML.
 - `estrategia.ts`: un jugador automático simple.
 - `pantalla.ts` dibuja el mapa y convierte los toques en acciones.
 - `arte.ts` y `campania.css` componen la escena y la interfaz a partir de las [ilustraciones de campaña](src/arte/campania.md).
@@ -90,8 +91,10 @@ Cinco zonas con cinco lugares cada una, que empiezan ocupados por goblins. Viaja
 - **Beneficios:** los de todos los edificios y sinergias se suman, también los de copias en distintas zonas.
 - **Sinergias:** dos edificios de una pareja, terminados, en la misma zona y del mismo dueño, dan un beneficio extra. Se descubren al terminar una obra o al tomar un edificio, y se anuncian una vez. Cada zona que las tiene suma 1 de EXP al cerrar el turno propio, y el beneficio crece del nivel 1 al 5. Lo aprendido es del jugador, no del personaje: vale para los dos bandos, no se pierde al romper la pareja y pasa a la era siguiente. Las consultas están en la ficha de cada edificio, en la de la zona y en el Glosario.
 - **Batalla final:** al completar una vuelta se puede cerrar la era. Se elige con quién pelear y la IA maneja al otro. Cada uno usa los PR que ahorró, hasta 100, con su nivel de tropa y sus mejoras. El campo sale de la semilla de la era y el empate es de la IA. Después se elige entre una era nueva, que conserva las sinergias, o terminar el mundo.
-- **Tumbas:** cada era trae un héroe y un villano con nombre nuevo. El que pierde la batalla final queda en la piedra azul de la región donde cayó. Ahí se ve qué tan poderoso fue, la crónica que cuenta el vencedor y su última batalla, que se puede volver a mirar mientras no cambie `VERSION_MOTOR`.
+- **Tumbas:** cada era trae un héroe y un villano con nombre nuevo. El que pierde la batalla final queda en la piedra azul de la región donde cayó. Ahí se ve con qué llegó, la crónica que cuenta el vencedor y su última batalla, que se puede volver a mirar mientras no cambie `VERSION_MOTOR`.
 - **Crónicas:** se guarda lo que pasó, nunca el texto. `cronica.ts` elige hasta cuatro momentos de la era y `src/textos/` los pone en palabras con la voz del vencedor: orgulloso el héroe, cruel el villano. Dentro de un mundo no se repite una forma de contar algo hasta haberlas usado todas.
+- **Nombres de las eras:** una era es Astral si la gana el héroe y Umbral si la gana el villano. Cada bando numera las suyas: Era Astral, Era Astral II. Mientras se juega está en disputa.
+- **Fin del mundo:** al terminarlo se puede leer o descargar su historia. Es un HTML que se abre sin conexión, narrado por un historiador que no toma partido, con un capítulo por era, el epitafio que dejó cada vencedor y cómo quedó cada región.
 - **Ruinas:** al empezar otra era, en cada región queda en ruinas uno de los edificios que tuvo, en su mismo lugar y tapado por goblins. Se sortea entre todos los que existieron, también los demolidos. Conserva sus niveles, mejoras e influencia. Una vez limpio, cualquiera de los dos bandos puede reconstruirlo, por la mitad del oro que costó y su guarnición completa, o levantar otra cosa y perderlo.
 - **Memoria:** `hechos` anota las obras, batallas, demoliciones y sinergias de la era en curso. Al cerrarla pasan a `eras`, junto con cómo llegó cada bando y la batalla final completa, que se puede repetir mientras no cambie `VERSION_MOTOR`.
 - **Batallones:** tienen cinco niveles y el quinto es el completo del simulador. En una batalla chica se usan los del mayor nivel en el que entren tres de infantería.
@@ -99,6 +102,8 @@ Cinco zonas con cinco lugares cada una, que empiezan ocupados por goblins. Viaja
 Una batalla de campaña se despliega en el simulador y, al volver al mapa, se juega otra vez sin dibujar para aplicar el resultado: con la misma semilla y el mismo despliegue sale igual.
 
 Si una sinergia depende de una tecnología, se descubre recién cuando están los dos edificios y la tecnología. Hoy hay 18 así, y otras 2 que esperan las incursiones goblins: no se anuncian ni suman EXP. En `sinergias.ts` son las que usan `espera`.
+
+**Falta definir** cómo se mide el poder de cada bando. Hoy `poder`, en `cronica.ts`, es provisorio: solo elige el tono del epitafio. Con esa medida se van a poder calificar los personajes y las batallas finales.
 
 **Para el balance fino.** Los números de `config.ts` solo sirven para probar las mecánicas. Lo que hay que revisar:
 
@@ -114,7 +119,7 @@ Si una sinergia depende de una tecnología, se descubre recién cuando están lo
 
 ### Agregar un idioma
 
-Las tumbas y las crónicas ya toman sus textos de `src/textos/`. Para sumar otro idioma se copia `es.ts`, se traduce y se agrega en `index.ts`. Cada frase es completa, para que cada idioma arme su propia gramática, y si falta alguna no compila. El resto del juego todavía tiene sus textos en el código, en español.
+Las eras, las tumbas, las crónicas y el libro del mundo ya toman sus textos de `src/textos/`. Para sumar otro idioma se copia `es.ts`, se traduce y se agrega en `index.ts`. Cada frase es completa, para que cada idioma arme su propia gramática, y si falta alguna no compila. El resto del juego todavía tiene sus textos en el código, en español.
 
 ## Cómo decide la IA
 

@@ -156,6 +156,24 @@ export function sitio(zona: IdZona, l: Lugar, k: number) {
   return copia(figura(zona, l, k), "edificio");
 }
 
+/** Una region como quedo al terminar el mundo, en una sola imagen para el libro. */
+export function panoramaFinal(zona: IdZona, lugares: Lugar[]): string {
+  const c = lienzo(1000, 618);
+  const g = c.getContext("2d")!;
+  g.drawImage(escenas[zona].fondo, 0, 0, c.width, c.height);
+  // De arriba hacia abajo, para que los de adelante tapen a los de atras.
+  const orden = lugares.map((l, k) => ({ l, k, donde: escenas[zona].lugares[k] })).sort((a, b) => a.donde[1] - b.donde[1]);
+  for (const { l, k, donde: [x, y] } of orden) {
+    const pieza = figura(zona, l, k);
+    const paso = esPaso(zona, k);
+    const [w, h] = [c.width * (paso ? 0.32 : 0.23), c.height * (paso ? 0.27 : 0.27)];
+    const escala = Math.min(w / pieza.width, h / pieza.height);
+    const [ancho, alto] = paso ? [w, h] : [pieza.width * escala, pieza.height * escala];
+    g.drawImage(pieza, (x * c.width) / 100 - ancho / 2, (y * c.height) / 100 - alto / 2, ancho, alto);
+  }
+  return c.toDataURL("image/jpeg", 0.84);
+}
+
 // Encuadre de la ficha con el paisaje de la región y el edificio seleccionado.
 export function postal(zona: IdZona, l: Lugar, k: number) {
   const c = lienzo(524, 244);

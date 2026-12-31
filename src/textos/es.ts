@@ -14,6 +14,17 @@ const Numero = (n: number) => numero(n)[0].toUpperCase() + numero(n).slice(1);
 const veces = (n: number) => (n === 1 ? "una vez" : `${numero(n)} veces`);
 const Veces = (n: number) => veces(n)[0].toUpperCase() + veces(n).slice(1);
 
+const cuantas = (n: number) => (n === 1 ? "Una era" : `${Numero(n)} eras`);
+const lista = (partes: (string | 0)[]) => {
+  const hay = partes.filter((p) => p) as string[];
+  return hay.length < 2 ? hay.join("") : `${hay.slice(0, -1).join(", ")} y ${hay.at(-1)}`;
+};
+function romano(n: number): string {
+  let texto = "";
+  for (const [valor, letra] of [[50, "L"], [40, "XL"], [10, "X"], [9, "IX"], [5, "V"], [4, "IV"], [1, "I"]] as const) for (; n >= valor; n -= valor) texto += letra;
+  return texto;
+}
+
 /** El heroe: gano porque es el mejor, y quiere que conste. */
 const orgulloso: Voz = {
   apertura: [
@@ -227,17 +238,170 @@ const cruel: Voz = {
   ],
 };
 
+/** El historiador: llego despues de todos, no toma partido y sabe mas de lo que dice. */
+const historiador: Voz = {
+  apertura: [
+    (_, { yo, rival }) => `Dos nombres abren este capítulo, ${yo} y ${rival}. Solo uno lo cierra.`,
+    (_, { yo, rival }) => `Los registros de esta era son incompletos. Lo que sigue es lo que coincide en todos: que existieron ${yo} y ${rival}, y que el mundo les quedaba chico a los dos.`,
+    (_, { yo, rival }) => `De este tiempo quedan más canciones que documentos. Casi todas hablan de ${yo}. Algunas, en voz baja, de ${rival}.`,
+    (_, { yo, rival }) => `Cuando empezó esta era nadie conocía los nombres de ${yo} y ${rival}. Cuando terminó, nadie podía decir uno sin pensar en el otro.`,
+  ],
+  disputado: [
+    (m) => `${El(m.edificio)} de ${m.zona} cambió de manos ${veces(m.veces)}. Los vecinos terminaron por guardar los dos estandartes en el mismo baúl.`,
+    (m) => `Ningún lugar costó tanto como ${el(m.edificio)} de ${m.zona}, que cambió de dueño ${veces(m.veces)}. Las paredes todavía muestran las capas.`,
+    (m) => `Quien quiera entender esta era tiene que visitar ${el(m.edificio)} de ${m.zona}. ${Veces(m.veces)} cambió de dueño, y cada uno creyó que era la última.`,
+  ],
+  conquista: [
+    (m, { yo }) => `${yo} tomó ${el(m.edificio)} de ${m.zona} sin destruir${lo(m.edificio)}. Las fuentes de los dos bandos coinciden en que algo cambió ese día.`,
+    (m, { yo, rival }) => `Cuando ${yo} entró en ${el(m.edificio)} de ${m.zona}, ${rival} perdió algo más que un edificio, aunque tardó en saberlo.`,
+    (m, { yo }) => `La toma ${del(m.edificio)} de ${m.zona} figura en todos los relatos. En los de ${yo} ocupa una página; en los otros, una línea.`,
+  ],
+  perdida: [
+    (m, { rival }) => `${rival} llegó a quedarse con ${el(m.edificio)} de ${m.zona}. Durante un tiempo pareció que este capítulo iba a llevar otro nombre.`,
+    (m, { yo }) => `Hubo un momento en que ${yo} iba perdiendo. Fue cuando cayó ${el(m.edificio)} de ${m.zona}, y conviene no olvidarlo.`,
+    (m, { yo }) => `La pérdida ${del(m.edificio)} de ${m.zona} golpeó a ${yo} más de lo que admitió después. Sus cartas de esos días son breves.`,
+  ],
+  destruccion: [
+    (m, { yo }) => `Donde estuvo ${el(m.edificio)} de ${m.zona} quedó un terreno vacío. ${yo} dio la orden y nunca explicó por qué.`,
+    (m, { yo }) => `${yo} pudo conservar ${el(m.edificio)} de ${m.zona} y eligió derribar${lo(m.edificio)}. Los historiadores discuten el motivo. Los que vivían cerca, no.`,
+    (m, { yo }) => `Del final ${del(m.edificio)} de ${m.zona} se conserva una sola piedra. Está en una vitrina, y la etiqueta nombra a ${yo}.`,
+  ],
+  arrasado: [
+    (m, { rival }) => `${rival} no dejó nada en pie ${del(m.edificio)} de ${m.zona}. Fue una victoria, y como tantas de esa era, no alcanzó.`,
+    (m, { yo }) => `El humo ${del(m.edificio)} de ${m.zona} se vio durante días. ${yo} pidió que nadie limpiara el lugar hasta el final de la guerra.`,
+    (m, { rival }) => `Por orden de ${rival} desapareció ${el(m.edificio)} de ${m.zona}. Los mapas de la época todavía ${lo(m.edificio)} muestran.`,
+  ],
+  hazania: [
+    (m, { yo }) => `En ${m.zona}, los de ${yo} eran menos y ganaron igual. Las crónicas exageran la diferencia, pero no demasiado.`,
+    (m, { yo }) => `De la batalla de ${m.zona} se sabe que ${yo} tenía las de perder. Todo lo demás son versiones.`,
+    (m) => `${m.zona} fue tomada por un grupo tan chico que al principio nadie creyó la noticia.`,
+  ],
+  derrota: [
+    (m, { yo }) => `No todo le salió bien a ${yo}. En ${m.zona} perdió, y los nombres de los que quedaron ahí no figuran en su versión.`,
+    (m, { yo }) => `${yo} fracasó en ${m.zona}. Es un dato que las estatuas no mencionan.`,
+    (m) => `La derrota de ${m.zona} pudo haber cambiado el resultado. Casi siempre hay una así, y casi siempre se olvida.`,
+  ],
+  resistencia: [
+    (m, { rival }) => `${rival} atacó ${el(m.edificio)} de ${m.zona} y no pudo entrar. La guarnición era pequeña. Sus nombres se perdieron.`,
+    (m) => `${El(m.edificio)} de ${m.zona} resistió un asalto que debía haber perdido. Todavía se festeja la fecha, aunque ya nadie recuerda por qué.`,
+    (m, { yo }) => `Mientras ${yo} estaba lejos, los suyos sostuvieron ${el(m.edificio)} de ${m.zona}. Las eras también se ganan así.`,
+  ],
+  sinergia: [
+    (m, { yo }) => `Se atribuye a ${yo} el hallazgo de ${SINERGIAS[m.id].nombre}, en ${m.zona}. Es lo único de este capítulo que sigue sirviendo hoy.`,
+    (m) => `En ${m.zona} se descubrió ${SINERGIAS[m.id].nombre}. Las guerras pasan; las buenas ideas, a veces, quedan.`,
+    (m) => `Entre tanta espada, un hecho silencioso: en ${m.zona} alguien entendió por primera vez ${SINERGIAS[m.id].nombre}.`,
+  ],
+  ruina: [
+    (m, { yo }) => `${yo} reconstruyó ${el(m.edificio)} de ${m.zona} sobre las ruinas de una era anterior. Los cimientos, si se mira bien, son de otras manos.`,
+    (m) => `${El(m.edificio)} de ${m.zona} ya había caído una vez. Que volviera a levantarse dice algo de este mundo, aunque no sabría decir qué.`,
+    (m, { yo }) => `Al levantar otra vez ${el(m.edificio)} de ${m.zona}, ${yo} heredó una historia que no era suya. Pasa más seguido de lo que se cree.`,
+  ],
+  cumbre: [
+    (m) => `En esos años ${el(m.edificio)} de ${m.zona} alcanzó su forma final. Los viajeros se desviaban solo para ver${lo(m.edificio)}.`,
+    (m, { yo }) => `${yo} llevó ${el(m.edificio)} de ${m.zona} tan lejos como permitían las piedras. Fue, quizás, su mejor obra.`,
+    (m) => `Si algo de esta era merecía durar, era ${el(m.edificio)} de ${m.zona}. Nunca se volvió a construir algo así.`,
+  ],
+  goblins: [
+    (m) => `Antes de la guerra hubo otra, de la que se habla poco: ${numero(m.cuantos)} campamentos goblins desaparecieron en esos años. No dejaron su versión.`,
+    (m, { yo }) => `${yo} expulsó a los goblins de ${numero(m.cuantos)} lugares. Ellos habían llegado primero. Ese detalle suele omitirse.`,
+    (m) => `La tierra no estaba vacía. ${Numero(m.cuantos)} campamentos goblins ocupaban lo que después se llamó territorio recuperado.`,
+  ],
+  quietud: [
+    (_, { yo }) => `No hay registro de una sola batalla de ${yo} antes de la última. Algunos lo llaman prudencia.`,
+    (_, { yo }) => `${yo} esperó. Es difícil escribir sobre alguien que espera, y más difícil todavía es vencerlo.`,
+    (_, { yo }) => `Los cronistas de ${yo} no tuvieron trabajo hasta el último día. Ese día les alcanzó para todo el libro.`,
+  ],
+  aplastante: [
+    (m, { yo, rival }) => `La batalla final se peleó en ${m.zona}. Duró menos que los discursos. ${yo} venció y ${rival} quedó ahí.`,
+    (m, { rival }) => `En ${m.zona} no hubo sorpresas. Los que acompañaban a ${rival} lo sabían al salir, y salieron igual.`,
+    (m, { yo }) => `${m.zona} vio la victoria más clara de ${yo}. Quienes la presenciaron prefieren hablar de otra cosa.`,
+  ],
+  pareja: [
+    (m, { yo, rival }) => `Lo de ${m.zona} pudo ser de cualquiera. Fue de ${yo}, por tan poco que todavía hay quienes cuentan que ganó ${rival}.`,
+    (m, { yo }) => `En ${m.zona} casi no quedó nadie para contar el final. ${yo} salió caminando, solo, y así empieza su leyenda.`,
+    (m, { yo, rival }) => `La última batalla fue en ${m.zona}. Si ${rival} hubiera tenido un puñado más de hombres, este capítulo llevaría otro nombre. No los tuvo, y ganó ${yo}.`,
+  ],
+  final: [
+    (m, { yo, rival }) => `Se encontraron en ${m.zona}. ${rival} no volvió. ${yo}, según dicen, tampoco volvió del todo.`,
+    (m, { yo }) => `En ${m.zona} terminó la era. Al atardecer ya había un solo estandarte, y era el de ${yo}.`,
+    (m, { rival }) => `${m.zona} fue el último nombre que ${rival} escribió en su diario. Al lado había puesto la palabra «mañana».`,
+  ],
+  epitafioMenor: [
+    (_, { rival }) => `De ${rival} se conserva poco. Un nombre en una piedra, y este párrafo.`,
+    (_, { rival }) => `La historia no fue generosa con ${rival}. Llegó con casi nada y se fue con menos.`,
+    (_, { rival }) => `Hay quienes dicen que ${rival} nunca tuvo una oportunidad. Él no lo supo, o no le importó.`,
+  ],
+  epitafio: [
+    (_, { rival }) => `${rival} fue enterrado donde cayó. Alguien deja flores una vez al año, y nunca se averiguó quién.`,
+    (_, { rival }) => `A ${rival} lo recuerdan más de lo que su vencedor hubiera querido.`,
+    (_, { rival }) => `Sobre ${rival} hay opiniones para todos los gustos. Eso ya es una forma de seguir acá.`,
+  ],
+  epitafioGrande: [
+    (_, { rival }) => `Cuando cayó, ${rival} tenía más que nadie en su tiempo. Es la parte de la historia que los poderosos se saltean.`,
+    (_, { rival }) => `Se necesitó una era entera para vencer a ${rival}. Después de eso el mundo quedó, por un rato, demasiado callado.`,
+    (_, { rival }) => `La tumba de ${rival} es la más visitada de todas. No siempre la gana quien gana.`,
+  ],
+};
+
 const personaje = { heroe: "Héroe", villano: "Villano" };
 const es: Textos = {
-  voces: { orgulloso, cruel },
-  poder: ["Apenas una sombra", "Digno de recordar", "Temible", "Formidable", "Leyenda"],
+  voces: { orgulloso, cruel, historiador },
+  eras: {
+    nombre: (ganador, orden) => `Era ${ganador === "heroe" ? "Astral" : "Umbral"}${orden > 1 ? ` ${romano(orden)}` : ""}`,
+    enCurso: "Era en disputa",
+  },
+  mundo: {
+    idioma: "es",
+    titulo: "Historia de un mundo",
+    archivo: "Anverso - Historia de un mundo.html",
+    subtitulo: ({ eras: [a, u] }) => (a && u ? `${cuantas(a)} ${a === 1 ? "astral" : "astrales"} y ${numero(u) === "un" ? "una" : numero(u)} ${u === 1 ? "umbral" : "umbrales"}` : `${cuantas(a + u)} ${a ? "astral" : "umbral"}${a + u > 1 ? "es" : ""}`),
+    prologo: [
+      ({ batallas }) => `Llegué cuando ya no quedaba nadie a quien preguntarle. Lo que sigue lo armé con piedras, con cartas y con lo que callaban los que me atendieron. Hubo ${batallas} batallas. Las conté dos veces.`,
+      ({ primero, ultimo }) => `Me pidieron que escribiera la historia de este mundo y que fuera justo. Empieza con ${primero} y termina con ${ultimo}. Lo justo, me temo, no lo encontré en el medio.`,
+      ({ batallas }) => `Ningún mundo se cuenta a sí mismo. Alguien tiene que venir después, caminar entre lo que quedó y ponerle un orden. Este tuvo ${batallas} batallas y ningún testigo imparcial. Voy a intentar serlo.`,
+    ],
+    cierre: {
+      astral: [
+        () => `Si hay que elegir una luz para este mundo, fue la del sol sobre los estandartes azules. No siempre calentó, pero estuvo casi siempre.`,
+        () => `Al final pesó más el lado astral. No porque fuera mejor, que de eso no hay documentos, sino porque estuvo de pie más veces.`,
+      ],
+      umbral: [
+        () => `Este fue, sobre todo, un mundo de noche. Hubo gente que vivió y murió en él sin quejarse, y otra que aprendió a ver en la oscuridad.`,
+        () => `Al final pesó más el lado umbral. Los libros de otros mundos lo llamarían tragedia. Acá lo llamaron costumbre.`,
+      ],
+      pareja: [
+        () => `Ninguno de los dos lados pudo quedarse con este mundo. Cada victoria preparó la siguiente derrota, con una paciencia que casi parece un plan.`,
+        () => `Luz y sombra terminaron a mano. Es el resultado más raro y el que menos conforma a los dos.`,
+      ],
+    },
+    cementerio: [
+      ({ zona, caidos }) => `${zona} guarda a ${numero(caidos)} de los que cayeron. No es un lugar maldito. Es que ahí se cruzan todos los caminos.`,
+      ({ zona, caidos }) => `Quien pase por ${zona} va a ver una piedra azul con ${numero(caidos)} nombres. Conviene leerlos en voz alta.`,
+    ],
+    despedida: [
+      ({ ultimo }) => `Después de ${ultimo} no vino nadie. El pasto está creciendo sobre los caminos y las ruinas ya no se distinguen de las piedras. Dejo este libro acá, por si alguien vuelve a empezar.`,
+      () => `Acá termina lo que se sabe. Lo que no se sabe es mucho más, y queda enterrado con los que podían contarlo. Que descansen los dos bandos.`,
+      () => `Cierro el libro. Afuera está amaneciendo sobre un mundo que ya no le pertenece a nadie, y es la primera vez que lo veo en paz.`,
+    ],
+    vencedor: "Venció",
+    caido: "Cayó",
+    enLaPiedra: (vencedor) => `${vencedor} hizo grabar en su tumba:`,
+    comoQuedo: "Cómo quedó el mundo",
+    enPie: (edificios) => `${edificios.length === 1 ? "Quedó" : "Quedaron"} en pie ${lista(edificios.map(el))}.`,
+    vacia: "No quedó nada en pie.",
+    cayeron: (nombres) => (nombres.length === 1 ? `Acá cayó ${nombres[0]}.` : `Acá cayeron ${lista(nombres)}.`),
+    firma: "El historiador",
+    leer: "Leer su historia",
+    descargar: "Descargarla",
+    cerrar: "Cerrar",
+  },
   tumbas: {
     titulo: (zona) => `Caídos en ${zona}`,
     vacio: "Todavía nadie cayó en esta tierra. La piedra espera.",
     caidos: (n) => (n === 1 ? "1 caído" : `${n} caídos`),
-    epoca: (p, era) => `${personaje[p]} de la era ${era}`,
+    epoca: (p, era) => `${personaje[p]} de la ${era}`,
     llego: (lugares, pr) => `Llegó a su última batalla con ${lugares === 1 ? "1 edificio" : `${lugares} edificios`} y ${pr} PR.`,
-    firma: (n, era) => `${n}, vencedor de la era ${era}`,
+    firma: (n, era) => `${n}, vencedor de la ${era}`,
     verBatalla: "Ver su última batalla",
     otraVersion: "El combate cambió desde entonces y ya no saldría igual",
     volver: "Volver",

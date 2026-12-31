@@ -320,3 +320,9 @@ main.en-mapa>:not(#campania),#campania[hidden]{display:none}
 #campania .lapida{gap:.6em;padding-bottom:0}
 /* La cronica puede ser mas larga que la pantalla: los botones quedan siempre a la vista. */
 #campania .lapida .opciones>button{position:sticky;bottom:.8em;margin-bottom:.8em;z-index:1;box-shadow:0 0 0 .5em #041322}
+
+/* El libro del mundo */
+#campania .velo.lectura{position:fixed;z-index:20;background:#120d09;grid-template-rows:auto 1fr;place-items:stretch}
+#campania .lectura iframe{width:100%;height:100%;border:0;background:#120d09}
+#campania .lectura>button{justify-self:end;margin:.6em;font-size:max(14px,1.2em)}
+#campania a.boton{display:flex;align-items:center;font-size:1.14em;padding:.57em 1em;color:var(--marfil);text-decoration:none;border:1.5px solid var(--filete);border-radius:.4em;background:#12283a}

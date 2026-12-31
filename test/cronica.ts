@@ -1,12 +1,12 @@
 /** Tumbas y cronicas. node test/cronica.ts [--leer] muestra tres eras contadas. */
 import assert from "node:assert/strict";
 import { CONFIG_GESTION as cfg, IDS_EDIFICIOS } from "../src/gestion/config.ts";
-import { poder, relatar, type Momento } from "../src/gestion/cronica.ts";
+import { ordenDeEra, poder, relatar, resumir, type Momento, type Narrador } from "../src/gestion/cronica.ts";
 import { jugarCara, jugarFinal, type Politica } from "../src/gestion/estrategia.ts";
 import { aplicar, crearPartida, restaurar, serializar, type Era, type Hecho } from "../src/gestion/partida.ts";
-import { personalidadDe, sortearNombres } from "../src/gestion/personajes.ts";
+import { sortearNombres } from "../src/gestion/personajes.ts";
 import { AZUL, ROJO } from "../src/motor.ts";
-import { narrar, textos } from "../src/textos/index.ts";
+import { narrar, nombreDeEra, textos } from "../src/textos/index.ts";
 
 // Nombres: siempre los mismos para una semilla, sin repetir mientras queden y despues tambien hay.
 assert.deepEqual(sortearNombres("a", []), sortearNombres("a", []));
@@ -46,8 +46,8 @@ const aperturas = mundo.map((_, i) => narrar(relatar(mundo, i), { yo: "Kael", ri
 assert.equal(new Set(aperturas).size, 4);
 
 // Todas las frases, con todos los edificios: completas, sin huecos y sin una frase repetida.
-for (const b of [AZUL, ROJO] as const) {
-  const voz = textos().voces[personalidadDe(b)];
+for (const quien of Object.keys(textos().voces) as Narrador[]) {
+  const voz = textos().voces[quien];
   const todas = Object.entries(voz).flatMap(([tipo, formas]) => {
     assert.ok(formas.length >= 3, `${tipo} necesita al menos tres formas`);
     return IDS_EDIFICIOS.flatMap((edificio) => formas.map((f) => (f as (m: Momento, n: object) => string)({ tipo, edificio, zona: "Umbra", veces: 3, nivel: 4, gasto: 12, defensa: 20, id: "C01", cuantos: 11 } as never, { yo: "Kael", rival: "Varek" })));
@@ -55,6 +55,23 @@ for (const b of [AZUL, ROJO] as const) {
   for (const frase of todas) assert.ok(/^[A-ZÁÉÍÓÚÑ¿¡].*[.?!]$/.test(frase) && !/undefined|null|NaN|\[object|  /.test(frase), frase);
   assert.ok(todas.every((f) => !/ de el | a el /.test(f)), "contracciones");
 }
+
+// Las eras llevan el nombre de quien las gana, y cada bando cuenta las suyas.
+const varias = ([AZUL, AZUL, ROJO, AZUL, ROJO] as const).map((vencedor) => era([pelea(3, 0, true)], { vencedor }));
+assert.deepEqual(varias.map((_, i) => nombreDeEra(varias, i)), ["Era Astral", "Era Astral II", "Era Umbral", "Era Astral III", "Era Umbral II"]);
+assert.equal(ordenDeEra(varias, 4), 2);
+assert.equal(textos().eras.nombre("villano", 14), "Era Umbral XIV");
+// El historiador cuenta los mismos momentos con su voz, y tampoco repite una forma entre eras seguidas.
+assert.deepEqual(relatar(varias, 2, true).partes.map((x) => x.momento), relatar(varias, 2).partes.map((x) => x.momento));
+const cuenta = varias.map((_, i) => narrar(relatar(varias, i, true), { yo: "Kael", rival: "Varek" })[0]);
+assert.equal(new Set(cuenta.slice(0, 4)).size, 4);
+const mundoEntero = resumir(varias, 7);
+assert.deepEqual([mundoEntero.eras, mundoEntero.batallas, mundoEntero.cementerio], [[3, 2], 10, { zona: "Umbra", caidos: 5 }]);
+assert.equal(resumir(varias.slice(0, 1), 0).cementerio, null);
+const { mundo: m } = textos();
+const sub = (a: number, u: number) => m.subtitulo({ ...mundoEntero, eras: [a, u] });
+assert.deepEqual([sub(1, 0), sub(0, 2), sub(2, 1), sub(1, 3)], ["Una era astral", "Dos eras umbrales", "Dos eras astrales y una umbral", "Una era astral y tres umbrales"]);
+for (const f of [...m.prologo, ...Object.values(m.cierre).flat(), ...m.despedida]) assert.match(f(mundoEntero), /^[A-ZÁÉÍÓÚ].*\.$/);
 
 // Un mundo de verdad: tres eras jugadas solas, guardadas y contadas. Volver a abrirlas cuenta lo mismo.
 const politicas: Politica[] = [
@@ -78,5 +95,5 @@ const { nombres: _, ...vieja } = estado;
 const sinNombres = JSON.stringify({ ...vieja, eras: vieja.eras.map(({ nombres: _n, ...e }) => e) });
 assert.deepEqual(restaurar(sinNombres, cfg).nombres, restaurar(sinNombres, cfg).nombres);
 assert.ok(restaurar(sinNombres, cfg).eras.every((e) => e.nombres.length === 2));
-if (total > 1) contar(estado.eras).forEach((c, i) => console.log(`\n— Era ${i + 1} —\n${c.join("\n")}`));
+if (total > 1) contar(estado.eras).forEach((c, i) => console.log(`\n— ${nombreDeEra(estado.eras, i)} —\n${c.join("\n")}\n\nEl historiador:\n${narrar(relatar(estado.eras, i, true), { yo: estado.eras[i].nombres[estado.eras[i].vencedor], rival: estado.eras[i].nombres[estado.eras[i].vencedor ? 0 : 1] }).join("\n")}`));
 console.log("Crónicas: nombres, momentos, voces y tumbas, bien.");

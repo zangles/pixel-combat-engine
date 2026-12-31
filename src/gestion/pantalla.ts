@@ -2,8 +2,9 @@
 import { panorama } from "../arte.ts";
 import { ATRIBUTOS } from "../modificadores.ts";
 import { AZUL, ROJO, VERSION_MOTOR, type Bando } from "../motor.ts";
-import { narrar, textos } from "../textos/index.ts";
-import { poder, relatar } from "./cronica.ts";
+import { narrar, nombreDeEra, textos } from "../textos/index.ts";
+import { relatar } from "./cronica.ts";
+import { libro } from "./libro.ts";
 import { avatar, escenas, icono, mapa, miniatura, pendon, postal, sitio, type Icono } from "./arte.ts";
 import { semillaNueva } from "../azar.ts";
 import { NOMBRES } from "../unidades.ts";
@@ -213,7 +214,7 @@ export function crearCampania({ contenedor, pelear, repetir, pensar, salir }: En
         saldo("casco", r.pr + " PR", signo(renta.pr) + " PR por turno")),
       h("h1", "", "ANVERSO"),
       h("div", "turnos", h("b", "", "Turno " + ((e.turno - 1) % largo + 1) + " / " + largo),
-        h("small", "", (e.eras.length ? "Era " + (e.eras.length + (e.fase === "fin" || e.fase === "mundo" ? 0 : 1)) + " · " : "") + "Vuelta " + (Math.floor((e.turno - 1) / (largo * 2)) + 1))),
+        h("small", "", (e.fase === "fin" || e.fase === "mundo" ? nombreDeEra(e.eras, e.eras.length - 1) : textos().eras.enCurso) + " · Vuelta " + (Math.floor((e.turno - 1) / (largo * 2)) + 1))),
     ];
     return h("header", "mapa-cabecera" + (yo === ROJO ? " villano" : ""), ...(yo === ROJO ? partes.reverse() : partes));
   }
@@ -455,7 +456,7 @@ export function crearCampania({ contenedor, pelear, repetir, pensar, salir }: En
     if (fase === "fin") {
       const { vencedor, nombres, final: { encargo: { zona } }, reinos: r } = estado.eras.at(-1)!;
       const vencido: Bando = vencedor === AZUL ? ROJO : AZUL;
-      return cartel(`Venció ${nombres[vencedor]}`, `${nombres[vencido]}, el ${PERSONAJE[vencido].toLowerCase()}, cayó en ${zona}. Termina la era ${estado.eras.length}.`,
+      return cartel(`Venció ${nombres[vencedor]}`, `${nombres[vencido]}, el ${PERSONAJE[vencido].toLowerCase()}, cayó en ${zona}. Termina la ${nombreDeEra(estado.eras, estado.eras.length - 1)}.`,
         h("div", "resumen-reino", avatar(vencedor), h("b", "", nombres[vencedor]), h("small", "", edificios(r[vencedor].lugares))),
         h("div", "resumen-reino caido", avatar(vencido), h("b", "", nombres[vencido]), h("small", "", edificios(r[vencido].lugares))),
         boton("chico", () => {
@@ -466,7 +467,13 @@ export function crearCampania({ contenedor, pelear, repetir, pensar, salir }: En
         boton("", () => hacer({ tipo: "terminar" }), undefined, "Terminar el mundo", h("small", "", "Cierra esta historia")));
     }
     if (fase === "mundo") {
-      return cartel("El mundo terminó", estado.eras.length === 1 ? "Duró una sola era." : `Duró ${estado.eras.length} eras.`, eras(), nueva("Empezar otro mundo"), boton("chico", salir, undefined, "Volver al simulador"));
+      const m = textos().mundo;
+      const historia = libro(estado);
+      const bajar = h("a", "boton", m.descargar) as HTMLAnchorElement;
+      bajar.href = URL.createObjectURL(new Blob([historia], { type: "text/html" }));
+      bajar.download = m.archivo;
+      return cartel("El mundo terminó", estado.eras.length === 1 ? "Duró una sola era." : `Duró ${estado.eras.length} eras.`, eras(),
+        boton("oro", () => leer(historia), undefined, icono("libro"), m.leer), bajar, nueva("Empezar otro mundo"), boton("chico", salir, undefined, "Volver al simulador"));
     }
     const cerrar = () => abrir(null);
     const volver = () => boton("chico", cerrar, undefined, "Cerrar");
@@ -582,7 +589,7 @@ export function crearCampania({ contenedor, pelear, repetir, pensar, salir }: En
     const { eras, fase } = estado!;
     const t = textos().tumbas;
     const caido = (b: Bando): Bando => (b === AZUL ? ROJO : AZUL);
-    const epoca = (i: number) => t.epoca(caido(eras[i].vencedor) === AZUL ? "heroe" : "villano", i + 1);
+    const epoca = (i: number) => t.epoca(caido(eras[i].vencedor) === AZUL ? "heroe" : "villano", nombreDeEra(eras, i));
     const visitar = (i: number) => {
       tumba = i;
       abrir("tumba");
@@ -592,15 +599,15 @@ export function crearCampania({ contenedor, pelear, repetir, pensar, salir }: En
       return cartel(t.titulo(vista), aca.length ? "" : t.vacio,
         ...aca.map((i) => {
           const b = caido(eras[i].vencedor);
-          return boton("pareja caido", () => visitar(i), undefined, avatar(b), h("div", "", h("b", "", eras[i].nombres[b]), h("small", "", epoca(i))), h("small", "", textos().poder[poder(eras[i].reinos[b])]));
+          return boton("pareja caido", () => visitar(i), undefined, avatar(b), h("div", "", h("b", "", eras[i].nombres[b]), h("small", "", epoca(i))));
         }), boton("chico", () => abrir(null), undefined, t.cerrar));
     }
     const { vencedor, nombres, reinos, final } = eras[tumba];
     const b = caido(vencedor);
     const frases = narrar(relatar(eras, tumba), { yo: nombres[vencedor], rival: nombres[b] });
-    const c = cartel(nombres[b], `${epoca(tumba)} · ${textos().poder[poder(reinos[b])]}`,
+    const c = cartel(nombres[b], epoca(tumba),
       h("div", "caido retrato", avatar(b), h("small", "", t.llego(reinos[b].lugares, reinos[b].pr))),
-      h("blockquote", vencedor === AZUL ? "astral" : "umbral", ...frases.map((f) => h("p", "", f)), h("footer", "", avatar(vencedor), "— " + t.firma(nombres[vencedor], tumba + 1))),
+      h("blockquote", vencedor === AZUL ? "astral" : "umbral", ...frases.map((f) => h("p", "", f)), h("footer", "", avatar(vencedor), "— " + t.firma(nombres[vencedor], nombreDeEra(eras, tumba)))),
       boton("oro", async () => {
         await repetir(final.encargo);
         mostrar();
@@ -611,8 +618,20 @@ export function crearCampania({ contenedor, pelear, repetir, pensar, salir }: En
     return c;
   }
 
+  /** El libro por encima de todo, en su propio documento para que los estilos no se mezclen. */
+  function leer(historia: string): void {
+    const m = textos().mundo;
+    const hoja = h("iframe", "") as HTMLIFrameElement;
+    hoja.title = m.titulo;
+    hoja.srcdoc = historia;
+    const cerrar = boton("", () => velo.remove(), undefined, m.cerrar);
+    const velo = h("div", "velo lectura", cerrar, hoja);
+    contenedor.append(velo);
+    cerrar.focus();
+  }
+
   /** Quien gano cada era cerrada. */
-  const eras = (): HTMLElement => h("div", "eras", ...estado!.eras.map(({ vencedor, nombres, final }, i) => h("p", "dato", pendon(vencedor), `Era ${i + 1}: ${nombres[vencedor]} venció a ${nombres[vencedor === AZUL ? ROJO : AZUL]} en ${final.encargo.zona}`)));
+  const eras = (): HTMLElement => h("div", "eras", ...estado!.eras.map(({ vencedor, nombres, final }, i) => h("p", "dato", pendon(vencedor), `${nombreDeEra(estado!.eras, i)}: ${nombres[vencedor]} venció a ${nombres[vencedor === AZUL ? ROJO : AZUL]} en ${final.encargo.zona}`)));
 
   function mostrar(): void {
     const p = pregunta();

@@ -602,6 +602,12 @@ main.en-mapa>:not(#campania),#campania[hidden]{display:none}
 /* La cronica puede ser mas larga que la pantalla: los botones quedan siempre a la vista. */
 #campania .lapida .opciones>button{position:sticky;bottom:.8em;margin-bottom:.8em;z-index:1;box-shadow:0 0 0 .5em #041322}
 
+/* El libro del mundo */
+#campania .velo.lectura{position:fixed;z-index:20;background:#120d09;grid-template-rows:auto 1fr;place-items:stretch}
+#campania .lectura iframe{width:100%;height:100%;border:0;background:#120d09}
+#campania .lectura>button{justify-self:end;margin:.6em;font-size:max(14px,1.2em)}
+#campania a.boton{display:flex;align-items:center;font-size:1.14em;padding:.57em 1em;color:var(--marfil);text-decoration:none;border:1.5px solid var(--filete);border-radius:.4em;background:#12283a}
+
 </style>
 </head>
 <body>
@@ -1436,35 +1442,35 @@ var Terreno = class _Terreno {
     if (!this.casillas.includes(PUENTE)) return;
     const w = this.columnas;
     let extendido = false;
-    for (const { planta: p, indices } of this.grupos(PUENTE)) {
-      if (indices.length === p.largo * p.ancho) continue;
+    for (const { planta: p2, indices } of this.grupos(PUENTE)) {
+      if (indices.length === p2.largo * p2.ancho) continue;
       const grupo = new Set(indices);
-      const fin = p.x + p.largo, sur = p.y + p.ancho;
+      const fin = p2.x + p2.largo, sur = p2.y + p2.ancho;
       let firme = true;
-      for (let f = p.y; f < sur; f++) for (let c = p.x; c < fin; c++) {
+      for (let f = p2.y; f < sur; f++) for (let c = p2.x; c < fin; c++) {
         const tipo = this.casillas[f * w + c];
         if (!grupo.has(f * w + c) && tipo !== SUELO) firme = false;
       }
       this.version++;
       if (completar && firme) {
         extendido = true;
-        for (let f = p.y; f < sur; f++) this.casillas.fill(PUENTE, f * w + p.x, f * w + fin);
+        for (let f = p2.y; f < sur; f++) this.casillas.fill(PUENTE, f * w + p2.x, f * w + fin);
         continue;
       }
       let mejor = { x: 0, y: 0, largo: 0, ancho: 0 };
-      for (let y = p.y; y < sur; y++) {
-        const libres2 = new Uint8Array(p.largo).fill(1);
+      for (let y = p2.y; y < sur; y++) {
+        const libres2 = new Uint8Array(p2.largo).fill(1);
         for (let f = y; f < sur; f++) {
-          let inicio = p.x;
-          for (let c = p.x; c < fin; c++) {
-            if (!grupo.has(f * w + c)) libres2[c - p.x] = 0;
-            if (!libres2[c - p.x]) inicio = c + 1;
+          let inicio = p2.x;
+          for (let c = p2.x; c < fin; c++) {
+            if (!grupo.has(f * w + c)) libres2[c - p2.x] = 0;
+            if (!libres2[c - p2.x]) inicio = c + 1;
             const largo2 = c - inicio + 1, ancho = f - y + 1;
             if (largo2 * ancho > mejor.largo * mejor.ancho) mejor = { x: inicio, y, largo: largo2, ancho };
           }
         }
       }
-      for (let f = p.y; f < sur; f++) for (let c = p.x; c < fin; c++) {
+      for (let f = p2.y; f < sur; f++) for (let c = p2.x; c < fin; c++) {
         if (c >= mejor.x && c < mejor.x + mejor.largo && f >= mejor.y && f < mejor.y + mejor.ancho) continue;
         if (grupo.has(f * w + c)) this.casillas[f * w + c] = SUELO;
       }
@@ -1590,10 +1596,10 @@ var petalos = flores.getContext("2d");
 petalos.drawImage(sprites[14], 0, 0);
 var color = petalos.getImageData(0, 0, flores.width, flores.height);
 for (let i = 0; i < color.data.length; i += 4) {
-  const p = color.data;
-  if (p[i] > 180 && p[i] > p[i + 1] && p[i + 2] < 115) {
-    p[i + 2] = 175;
-    p[i + 1] *= 0.45;
+  const p2 = color.data;
+  if (p2[i] > 180 && p2[i] > p2[i + 1] && p2[i + 2] < 115) {
+    p2[i + 2] = 175;
+    p2[i + 1] *= 0.45;
   }
 }
 petalos.putImageData(color, 0, 0);
@@ -1626,9 +1632,9 @@ async function codificar(datos) {
   return PREFIJO + btoa(Array.from(bytes, (b) => String.fromCharCode(b)).join("")).replaceAll("+", "-").replaceAll("/", "_").replaceAll("=", "");
 }
 async function decodificar(codigo) {
-  const limpio = codigo.replace(/\s/g, "");
-  if (!limpio.startsWith(PREFIJO)) throw new Error("No es un codigo de combate");
-  const texto = atob(limpio.slice(PREFIJO.length).replaceAll("-", "+").replaceAll("_", "/"));
+  const limpio2 = codigo.replace(/\s/g, "");
+  if (!limpio2.startsWith(PREFIJO)) throw new Error("No es un codigo de combate");
+  const texto = atob(limpio2.slice(PREFIJO.length).replaceAll("-", "+").replaceAll("_", "/"));
   const bytes = await pasar(Uint8Array.from(texto, (c) => c.charCodeAt(0)), new DecompressionStream("deflate-raw"));
   return JSON.parse(new TextDecoder().decode(bytes));
 }
@@ -1722,17 +1728,17 @@ function aplicarModificadores(base, modificadores, esADistancia) {
     };
   });
 }
-function agrupar(lista) {
+function agrupar(lista2) {
   const juntos = /* @__PURE__ */ new Map();
-  for (const m of lista) {
+  for (const m of lista2) {
     const clave = `${m.atributo}/${m.tipo ?? ""}`;
     juntos.set(clave, { ...m, valor: (juntos.get(clave)?.valor ?? 0) + m.valor });
   }
   return [...juntos.values()].filter((m) => m.valor !== 0);
 }
-function leerModificadores(lista) {
-  if (!Array.isArray(lista)) return [];
-  const leidos = lista.filter((m) => m && Object.hasOwn(ATRIBUTOS, m.atributo) && Number.isFinite(m.valor) && (m.tipo === void 0 || TIPOS.includes(m.tipo))).map(({ atributo, valor, tipo }) => ({ atributo, valor, ...tipo === void 0 ? {} : { tipo } }));
+function leerModificadores(lista2) {
+  if (!Array.isArray(lista2)) return [];
+  const leidos = lista2.filter((m) => m && Object.hasOwn(ATRIBUTOS, m.atributo) && Number.isFinite(m.valor) && (m.tipo === void 0 || TIPOS.includes(m.tipo))).map(({ atributo, valor, tipo }) => ({ atributo, valor, ...tipo === void 0 ? {} : { tipo } }));
   const ordenes = IDS_ORDENES.map((atributo) => {
     const propios = leidos.filter((m) => m.atributo === atributo);
     const total = (t) => propios.reduce((n, m) => m.tipo === void 0 || m.tipo === t ? n + m.valor : n, 0);
@@ -1801,11 +1807,11 @@ function calcularFlujo(terreno2, tipo, metas, dominio = 0) {
   const meter = (c, i) => {
     let k = costos2.length;
     while (k > 0) {
-      const p = k - 1 >> 1;
-      if (costos2[p] <= c) break;
-      costos2[k] = costos2[p];
-      quienes[k] = quienes[p];
-      k = p;
+      const p2 = k - 1 >> 1;
+      if (costos2[p2] <= c) break;
+      costos2[k] = costos2[p2];
+      quienes[k] = quienes[p2];
+      k = p2;
     }
     costos2[k] = c;
     quienes[k] = i;
@@ -1882,10 +1888,10 @@ function calcularFlujo(terreno2, tipo, metas, dominio = 0) {
 function regiones(terreno2, tipo) {
   const { columnas, filas } = terreno2;
   const region = new Int32Array(columnas * filas).fill(-1);
-  let cuantas = 0;
+  let cuantas2 = 0;
   for (let i = 0; i < region.length; i++) {
     if (region[i] >= 0) continue;
-    region[i] = cuantas;
+    region[i] = cuantas2;
     const cola2 = [i];
     for (const j of cola2) {
       const c = j % columnas;
@@ -1894,11 +1900,11 @@ function regiones(terreno2, tipo) {
         if (c + vx < 0 || f + vy < 0 || c + vx >= columnas || f + vy >= filas) continue;
         const k = j + vy * columnas + vx;
         if (region[k] >= 0 || !terreno2.comunica(j, k, tipo)) continue;
-        region[k] = cuantas;
+        region[k] = cuantas2;
         cola2.push(k);
       }
     }
-    cuantas++;
+    cuantas2++;
   }
   return region;
 }
@@ -2245,7 +2251,7 @@ var Batalla = class {
         if (d <= tope) candidatos.push([d * recargo(tipo[j]), j]);
       }
     }
-    candidatos.sort((p, q) => p[0] - q[0] || p[1] - q[1]);
+    candidatos.sort((p2, q) => p2[0] - q[0] || p2[1] - q[1]);
     return candidatos.find(([, j]) => this.aTiro(i, j))?.[1] ?? preferido;
   }
   moverYAtacar() {
@@ -2613,19 +2619,19 @@ function lugarSugerido(bando, tropa, cfg) {
 
 // src/vano.ts
 var PIEDRA = { eje: 155, luz: 114, corte: 87, alto: 109 };
-function abertura(t, p) {
-  const sur = p.y + p.ancho;
-  const libres2 = new Uint8Array(p.largo).fill(1);
-  const margen = Math.min(0.36, p.largo * 0.1);
+function abertura(t, p2) {
+  const sur = p2.y + p2.ancho;
+  const libres2 = new Uint8Array(p2.largo).fill(1);
+  const margen = Math.min(0.36, p2.largo * 0.1);
   const radio2 = PIEDRA.eje / PIEDRA.luz;
-  const maximo = Math.min(2.55, (p.largo / 2 + margen) / radio2);
+  const maximo = Math.min(2.55, (p2.largo / 2 + margen) / radio2);
   let mejor = null;
   let valor = 0;
   for (let f = sur; f < Math.min(t.filas, sur + Math.ceil(maximo * PIEDRA.alto / PIEDRA.luz)); f++) {
     const profundidad = f - sur + 1;
     let inicio = 0;
-    for (let c = 0; c < p.largo; c++) {
-      if (t.casillas[f * t.columnas + p.x + c] !== RIO) libres2[c] = 0;
+    for (let c = 0; c < p2.largo; c++) {
+      if (t.casillas[f * t.columnas + p2.x + c] !== RIO) libres2[c] = 0;
       if (!libres2[c]) {
         inicio = c + 1;
         continue;
@@ -2636,10 +2642,10 @@ function abertura(t, p) {
         fin - inicio,
         profundidad * PIEDRA.luz / PIEDRA.alto,
         (fin + margen) / (radio2 + 0.5),
-        (p.largo - inicio + margen) / (radio2 + 0.5)
+        (p2.largo - inicio + margen) / (radio2 + 0.5)
       );
-      const centro = Math.max(inicio + ancho / 2, Math.min(fin - ancho / 2, p.largo / 2));
-      const puntos = ancho / (1 + Math.abs(centro - p.largo / 2) * 0.18);
+      const centro = Math.max(inicio + ancho / 2, Math.min(fin - ancho / 2, p2.largo / 2));
+      const puntos = ancho / (1 + Math.abs(centro - p2.largo / 2) * 0.18);
       if (puntos > valor) {
         mejor = { centro, ancho, profundidad };
         valor = puntos;
@@ -2729,25 +2735,25 @@ function tablero(ctx, calzada, largo2, ancho, borde) {
 function dibujarPuentes(ctx, t, l, calzada, editor) {
   const arcos = [];
   const piedra = sprites[15];
-  for (const p of t.puentes()) {
+  for (const p2 of t.puentes()) {
     let fachada2 = function(g) {
       muro(g, 0, inicio + 14 * escala, alto, 1);
-      muro(g, p.largo, p.largo - fin + 14 * escala, alto, -1);
+      muro(g, p2.largo, p2.largo - fin + 14 * escala, alto, -1);
       g.drawImage(piedra, 0, 51, 310, 36, inicio, -remate, 2 * radio2, remate + 0.01);
       g.drawImage(piedra, 0, PIEDRA.corte, 310, PIEDRA.alto, inicio, 0, 2 * radio2, alto);
     };
     var fachada = fachada2;
-    const vano = abertura(t, p);
-    const centro = vano?.centro ?? p.largo / 2;
-    const z = editor ? 0 : t.alturas[(p.y + p.ancho - 1) * t.columnas + p.x + Math.floor(centro)];
-    const [x, y] = elevar(p.x, p.y, z);
-    const fondo = y + p.ancho;
-    const margen = Math.min(0.36, p.largo * 0.1);
-    const largo2 = p.largo + 2 * margen;
-    const borde = Math.min(0.85, p.ancho * 0.44, largo2 * 0.17);
+    const vano = abertura(t, p2);
+    const centro = vano?.centro ?? p2.largo / 2;
+    const z = editor ? 0 : t.alturas[(p2.y + p2.ancho - 1) * t.columnas + p2.x + Math.floor(centro)];
+    const [x, y] = elevar(p2.x, p2.y, z);
+    const fondo = y + p2.ancho;
+    const margen = Math.min(0.36, p2.largo * 0.1);
+    const largo2 = p2.largo + 2 * margen;
+    const borde = Math.min(0.85, p2.ancho * 0.44, largo2 * 0.17);
     ctx.save();
     ctx.translate(x, y);
-    tablero(ctx, calzada, p.largo, p.ancho, borde);
+    tablero(ctx, calzada, p2.largo, p2.ancho, borde);
     ctx.drawImage(piedra, 0, 0, 310, 51, -margen, -borde * 0.55, largo2, borde * 1.55);
     const escala = vano ? vano.ancho / PIEDRA.luz : largo2 / 310;
     const radio2 = PIEDRA.eje * escala;
@@ -2755,7 +2761,7 @@ function dibujarPuentes(ctx, t, l, calzada, editor) {
     const inicio = centro - radio2;
     const fin = centro + radio2;
     const remate = Math.min(borde, 36 * escala);
-    ctx.translate(0, p.ancho);
+    ctx.translate(0, p2.ancho);
     ctx.beginPath();
     ctx.rect(-margen, -borde, largo2, borde);
     ctx.clip();
@@ -2770,7 +2776,7 @@ function dibujarPuentes(ctx, t, l, calzada, editor) {
       penumbra.addColorStop(0, "#041425ce");
       penumbra.addColorStop(1, "#00152600");
       g.fillStyle = penumbra;
-      g.fillRect(0, 0, p.largo, alto);
+      g.fillRect(0, 0, p2.largo, alto);
       fachada2(g);
       arcos.push({ x: Math.round((x - margen) * l), y: Math.round(fondo * l), frente, velo: lienzo(frente.width, frente.height) });
     }
@@ -2826,8 +2832,8 @@ function forma(t, dentro2, nivel = 0) {
             const x2 = entrada[0] + n * dx / 6 - dy * ruido2;
             const y2 = entrada[1] + n * dy / 6 + dx * ruido2;
             perfil.push([x2, y2]);
-            const p = punto2([x2, y2]);
-            borde.lineTo(...p);
+            const p2 = punto2([x2, y2]);
+            borde.lineTo(...p2);
           }
           if (nivel && dx * DY - dy * DX > 0) {
             let base = 0, cima = ALTURA_MAXIMA;
@@ -2946,9 +2952,9 @@ function paisaje(ctx, t, e, plano, editor) {
       const bajo = perfil.map(([x, y]) => elevar(x, y, base));
       if (z === cima && cima - base > 1 && musgo() < 0.28) detritos.push(bajo[3]);
       cara.moveTo(...alto[0]);
-      for (const p of alto) cara.lineTo(...p);
+      for (const p2 of alto) cara.lineTo(...p2);
       pies.moveTo(...bajo[0]);
-      for (const p of bajo) pies.lineTo(...p);
+      for (const p2 of bajo) pies.lineTo(...p2);
       for (let k = bajo.length - 1; k >= 0; k--) cara.lineTo(...bajo[k]);
       cara.closePath();
       roca.addPath(cara);
@@ -3081,9 +3087,9 @@ function miniatura(id, e, goblin) {
     ];
     const ficha2 = lienzo(11, filas.length);
     const g = ficha2.getContext("2d");
-    filas.forEach((fila, y) => [...fila].forEach((p, x) => {
-      if (p !== ".") {
-        g.fillStyle = colores[p];
+    filas.forEach((fila, y) => [...fila].forEach((p2, x) => {
+      if (p2 !== ".") {
+        g.fillStyle = colores[p2];
         g.fillRect(x, y, 1, 1);
       }
     }));
@@ -3476,15 +3482,15 @@ var Dibujo = class {
     ctx.setLineDash([8 * densidad, 6 * densidad]);
     for (const { lado: borde, medio, fondo } of flancos) {
       ctx.beginPath();
-      for (const p of [{ x: 44, y: borde === "norte" ? 12 : CONFIG.alto - 12 }, medio, fondo]) {
-        const [x, y] = proyectar(this.relieve, lado(p.x), p.y);
+      for (const p2 of [{ x: 44, y: borde === "norte" ? 12 : CONFIG.alto - 12 }, medio, fondo]) {
+        const [x, y] = proyectar(this.relieve, lado(p2.x), p2.y);
         ctx.lineTo(x * e, y * e);
       }
       ctx.stroke();
     }
     ctx.setLineDash([]);
-    const etiqueta = (p, texto) => {
-      const [x, y] = proyectar(this.relieve, lado(p.x), p.y);
+    const etiqueta = (p2, texto) => {
+      const [x, y] = proyectar(this.relieve, lado(p2.x), p2.y);
       ctx.font = `600 ${13 * densidad}px system-ui, sans-serif`;
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
@@ -3495,7 +3501,7 @@ var Dibujo = class {
       ctx.fillStyle = "#ffcf49";
       ctx.fillText(texto, cx, y * e);
     };
-    for (const p of pasos) etiqueta(p, `Paso, ${p.ancho} m`);
+    for (const p2 of pasos) etiqueta(p2, `Paso, ${p2.ancho} m`);
     for (const a of alturas) etiqueta(a, `Altura, +${a.ventaja.toLocaleString("es", { maximumFractionDigits: 1 })}`);
     for (const f of flancos) etiqueta(f.medio, f.demora < 1.1 ? "Flanco libre" : `Flanco, ${Math.round((f.demora - 1) * 100)} % más lento`);
     ctx.restore();
@@ -3710,17 +3716,17 @@ function evaluarCruce(t, y, ancho) {
   if (!tramos.length) return null;
   let costo2 = 0;
   let ultimo2 = -2;
-  for (const p of tramos.sort((a, b) => a.x - b.x)) {
-    if (p.ancho !== ancho || p.x <= ultimo2 + 1) return null;
-    ultimo2 = p.x + p.largo - 1;
-    const centro = p.x + p.largo / 2;
+  for (const p2 of tramos.sort((a, b) => a.x - b.x)) {
+    if (p2.ancho !== ancho || p2.x <= ultimo2 + 1) return null;
+    ultimo2 = p2.x + p2.largo - 1;
+    const centro = p2.x + p2.largo / 2;
     const altura = t.alturas[y * t.columnas + Math.floor(centro)];
     let tierra = 0;
     for (let f = y; f < y + ancho; f++) {
-      for (let c = Math.max(0, p.x - 1); c <= Math.min(ultimo2 + 1, t.columnas - 1); c++) {
+      for (let c = Math.max(0, p2.x - 1); c <= Math.min(ultimo2 + 1, t.columnas - 1); c++) {
         const i = f * t.columnas + c;
         if (t.casillas[i] === PUENTE) return null;
-        if (c < p.x || c > ultimo2) continue;
+        if (c < p2.x || c > ultimo2) continue;
         if (t.casillas[i] === SUELO) tierra++;
         else if (t.casillas[i] !== RIO) return null;
         if (t.alturas[i] !== altura) costo2 += 2;
@@ -3729,7 +3735,7 @@ function evaluarCruce(t, y, ancho) {
     costo2 += tierra / ancho;
     for (const f of [y - 1, y + ancho, y + ancho + 1]) {
       let agua = 0, suma2 = 0;
-      for (let c = p.x; c <= ultimo2; c++) {
+      for (let c = p2.x; c <= ultimo2; c++) {
         const tipo = t.casillas[f * t.columnas + c];
         if (tipo === PUENTE && f !== y + ancho + 1) return null;
         if (tipo === RIO) {
@@ -3743,7 +3749,7 @@ function evaluarCruce(t, y, ancho) {
       }
       const desvio = Math.abs(suma2 / agua - centro);
       const margen = agua / 2 - desvio;
-      costo2 += desvio + 3 * Math.max(0, Math.min(1, p.largo / 2) - margen);
+      costo2 += desvio + 3 * Math.max(0, Math.min(1, p2.largo / 2) - margen);
     }
   }
   return { tramos, costo: costo2 };
@@ -3771,14 +3777,14 @@ function emplazarPuente(t, anchos, nivel, f0) {
     }
   }
   if (!mejor.length) return null;
-  for (const p2 of mejor) {
-    for (let f = p2.y; f < p2.y + p2.ancho; f++) {
-      const inicio = f * t.columnas + p2.x;
-      t.casillas.fill(PUENTE, inicio, inicio + p2.largo);
+  for (const p3 of mejor) {
+    for (let f = p3.y; f < p3.y + p3.ancho; f++) {
+      const inicio = f * t.columnas + p3.x;
+      t.casillas.fill(PUENTE, inicio, inicio + p3.largo);
     }
   }
-  const p = mejor[0];
-  return { c: p.x + p.largo / 2, f: p.y + p.ancho / 2 };
+  const p2 = mejor[0];
+  return { c: p2.x + p2.largo / 2, f: p2.y + p2.ancho / 2 };
 }
 function aplicar(t, e, nivel, rojo, azar) {
   const sorteoC = azar();
@@ -3820,7 +3826,7 @@ function aplicar(t, e, nivel, rojo, azar) {
       for (let f = 0; f < t.filas; f++) {
         const k = (f + 0.5 - f0 + medio) / (medio * 2);
         if (k < 0 || k > 1) continue;
-        const enPuerta = Array.from({ length: puertas }, (_, p) => (p + 1) / (puertas + 1)).some((p) => Math.abs(k - p) * medio * 2 < 1.5);
+        const enPuerta = Array.from({ length: puertas }, (_, p2) => (p2 + 1) / (puertas + 1)).some((p2) => Math.abs(k - p2) * medio * 2 < 1.5);
         const i = f * t.columnas + c;
         if (!enPuerta && t.casillas[i] !== RIO) poner(t, i, t.alturas[i] + enNivel(e.altura, nivel));
       }
@@ -3852,10 +3858,10 @@ function aplicar(t, e, nivel, rojo, azar) {
       break;
     }
     case "camino": {
-      const limpio = new Terreno(t.columnas * CASILLA, t.filas * CASILLA, void 0, t.alturas);
+      const limpio2 = new Terreno(t.columnas * CASILLA, t.filas * CASILLA, void 0, t.alturas);
       const fila = (s) => Math.floor((0.2 + s * 0.6) * t.filas) * t.columnas;
       const meta = fila(sorteoC) + t.columnas - 5;
-      const { siguiente } = calcularFlujo(limpio, CABALLERIA, /* @__PURE__ */ new Map([[meta, 0]]));
+      const { siguiente } = calcularFlujo(limpio2, CABALLERIA, /* @__PURE__ */ new Map([[meta, 0]]));
       const radio2 = enNivel(e.ancho, nivel) / 2;
       let i = fila(sorteoF) + 4;
       for (let pasos = 0; pasos < t.casillas.length; pasos++) {
@@ -3992,7 +3998,7 @@ var PASOS = {
       const nivel = r.base >= 3 ? 0 : ALTURA_MAXIMA;
       cada2(t, (i, c, f) => {
         const cerca = Math.abs(c + 0.5 - linea[f]);
-        const enPaso = pasos.some((p) => Math.abs(f + 0.5 - p) < 2);
+        const enPaso = pasos.some((p2) => Math.abs(f + 0.5 - p2) < 2);
         if (enPaso && cerca < grosor + 4) t.alturas[i] = r.base;
         else if (cerca < grosor) t.alturas[i] = nivel;
       });
@@ -4012,15 +4018,15 @@ var PASOS = {
       cada2(t, (i) => t.alturas[i] = Math.min(t.alturas[i], Math.ceil(orilla[i])));
     }
     if (!cantidad) return;
-    for (const p of filasSeparadas(azar, t, entero(azar, r.puente), 8)) {
+    for (const p2 of filasSeparadas(azar, t, entero(azar, r.puente), 8)) {
       cada2(t, (i, _c, f) => {
-        if (t.casillas[i] === RIO && Math.abs(f + 0.5 - p) < 1.6) t.casillas[i] = PUENTE;
+        if (t.casillas[i] === RIO && Math.abs(f + 0.5 - p2) < 1.6) t.casillas[i] = PUENTE;
       });
     }
     t.rectificarPuentes(true);
   },
   bosques: (t, r, azar) => {
-    const cuantas = Math.round(entre(azar, r.bosque) / 100 * t.casillas.length);
+    const cuantas2 = Math.round(entre(azar, r.bosque) / 100 * t.casillas.length);
     const manchas = ruido(azar, t, 6);
     const detalle = ruido(azar, t, 2.5);
     const libres2 = [];
@@ -4030,7 +4036,7 @@ var PASOS = {
       if (!agua) libres2.push([manchas(c, f) * 0.75 + detalle(c, f) * 0.25, i]);
     });
     libres2.sort((a, b) => b[0] - a[0] || a[1] - b[1]);
-    for (const [, i] of libres2.slice(0, cuantas)) {
+    for (const [, i] of libres2.slice(0, cuantas2)) {
       if (t.casillas[i] !== PUENTE) t.casillas[i] = BOSQUE;
     }
   }
@@ -4106,8 +4112,8 @@ function proponerJugadas(t, { pasos, alturas, flancos }, mejoras2) {
       if (por.length > puntos) return;
       const b = { tipo, soldados: CONFIG.soldadosPorBloque[tipo], x, y, comportamiento: hace };
       if (!ubicar(azules, AZUL, b, x, y, CONFIG, COSTOS)) return;
-      const ruta = por.map((p) => ({ ...p, modo: marcha ? modo2 : "pelear" }));
-      if (![...ruta, { x: CONFIG.ancho * 0.875, y: CONFIG.alto / 2 }].every((p) => conectados(tipo, b, p))) return;
+      const ruta = por.map((p2) => ({ ...p2, modo: marcha ? modo2 : "pelear" }));
+      if (![...ruta, { x: CONFIG.ancho * 0.875, y: CONFIG.alto / 2 }].every((p2) => conectados(tipo, b, p2))) return;
       if (ruta.length) b.ruta = ruta;
     }
     if (disponible(azules, COSTOS) < Math.min(...COSTOS)) planes.push({ nombre: nombre2, azules });
@@ -4127,28 +4133,28 @@ function proponerJugadas(t, { pasos, alturas, flancos }, mejoras2) {
     const [a, b] = flancos.map((f) => ({ tipo: CABALLERIA, x: 44, y: f.lado === "norte" ? 8 : CONFIG.alto - 8, hace: caceria, por: vuelta(f) }));
     sumar("Pinza de caballería", [a, b, { tipo: INFANTERIA, x: 43.6, y: 28.8 }, { tipo: INFANTERIA, x: 43.6, y: 56 }, { tipo: INFANTERIA, x: 43.6, y: 83.2 }, { tipo: ARQUERO, x: 26.8, y: 56 }]);
   }
-  if (puntos && guardia) for (const p of pasos) {
-    if (p.x < 66 || p.x > 130) continue;
-    const linea = p.x - 12;
+  if (puntos && guardia) for (const p2 of pasos) {
+    if (p2.x < 66 || p2.x > 130) continue;
+    const linea = p2.x - 12;
     const cerrar = (tipo, x, dy) => {
-      const por = dentro({ x: linea - x, y: p.y + dy });
+      const por = dentro({ x: linea - x, y: p2.y + dy });
       return { tipo, x: x ? 27 : 43.6, y: por.y, hace: "guardia", por: [por] };
     };
     sumar("Cerrar el paso", [cerrar(INFANTERIA, 0, -14), cerrar(INFANTERIA, 0, 14), cerrar(MAGO, 13, 0), cerrar(ARQUERO, 15, 24)]);
     sumar("Cerrar el paso", [cerrar(INFANTERIA, 0, 0), cerrar(INFANTERIA, 0, 27), cerrar(ARQUERO, 14, -14), cerrar(ARQUERO, 14, 14), cerrar(ARQUERO, 24, 0)]);
   }
   if (puntos && pasos.length > 1) {
-    const [p, q] = [...pasos].sort((a, b) => a.y - b.y);
+    const [p2, q] = [...pasos].sort((a, b) => a.y - b.y);
     const cruzar = (tipo, x, donde, dy = 0) => ({ tipo, x, y: dentro({ x, y: donde.y + dy }).y, por: [dentro({ x: donde.x, y: donde.y })], modo: "pelear" });
-    sumar("Avance en dos columnas", [cruzar(INFANTERIA, 43.6, p), cruzar(INFANTERIA, 43.6, q), cruzar(MAGO, 28, p), cruzar(ARQUERO, 28, q)]);
-    sumar("Avance en dos columnas", [cruzar(INFANTERIA, 43.6, p), cruzar(INFANTERIA, 43.6, q), cruzar(INFANTERIA, 30, q, 20), cruzar(CABALLERIA, 30, p), cruzar(CABALLERIA, 30, p, 20), cruzar(ARQUERO, 14, q)]);
+    sumar("Avance en dos columnas", [cruzar(INFANTERIA, 43.6, p2), cruzar(INFANTERIA, 43.6, q), cruzar(MAGO, 28, p2), cruzar(ARQUERO, 28, q)]);
+    sumar("Avance en dos columnas", [cruzar(INFANTERIA, 43.6, p2), cruzar(INFANTERIA, 43.6, q), cruzar(INFANTERIA, 30, q, 20), cruzar(CABALLERIA, 30, p2), cruzar(CABALLERIA, 30, p2, 20), cruzar(ARQUERO, 14, q)]);
   }
   if (guardia) for (const a of alturas) {
     const cerca = a.x <= 36;
     if (!cerca && !puntos) continue;
     const tomar = (tipo, dx, dy) => {
-      const p = dentro({ x: a.x + dx, y: a.y + dy });
-      return { tipo, x: cerca ? p.x : tipo === INFANTERIA ? 43.6 : 27 + dx / 2, y: p.y, hace: "guardia", por: cerca ? [] : [p] };
+      const p2 = dentro({ x: a.x + dx, y: a.y + dy });
+      return { tipo, x: cerca ? p2.x : tipo === INFANTERIA ? 43.6 : 27 + dx / 2, y: p2.y, hace: "guardia", por: cerca ? [] : [p2] };
     };
     sumar("Tomar la altura", [tomar(ARQUERO, 0, 0), tomar(ARQUERO, 0, 27), tomar(ARQUERO, 0, -27), tomar(INFANTERIA, 14, -14), tomar(INFANTERIA, 14, 14)]);
     sumar("Tomar la altura", [tomar(MAGO, 0, 0), tomar(ARQUERO, -2, a.y > 56 ? -24 : 24), tomar(INFANTERIA, 14, -14), tomar(INFANTERIA, 14, 14)]);
@@ -4434,9 +4440,9 @@ function repartir() {
   if (hayObreros()) {
     while (libres.length && cola.length) {
       const w = libres.pop();
-      const p = cola.shift();
-      encurso.set(w, p);
-      w.postMessage(p.encargo);
+      const p2 = cola.shift();
+      encurso.set(w, p2);
+      w.postMessage(p2.encargo);
     }
     return;
   }
@@ -4821,8 +4827,8 @@ function sortearNombres(semilla, anteriores) {
   return [0, 1].map((b) => {
     const usados = new Set(anteriores.map((n) => n[b]));
     const libres2 = NOMBRES2[b].filter((n) => !usados.has(n));
-    const lista = libres2.length ? libres2 : NOMBRES2[b];
-    return lista[Math.floor(crearAzar(semilla, `nombre/${b}`)() * lista.length)];
+    const lista2 = libres2.length ? libres2 : NOMBRES2[b];
+    return lista2[Math.floor(crearAzar(semilla, `nombre/${b}`)() * lista2.length)];
   });
 }
 
@@ -4877,7 +4883,7 @@ var nivelSinergia = (exp, cfg) => Math.max(1, cfg.experiencia.filter((n) => exp 
 var disponible2 = (id) => !SINERGIAS[id].requiere;
 function sinergiasEn(lugares, bando) {
   const tipos = new Set(lugares.flatMap((l) => l.duenio === bando && l.edificio ? [l.edificio.tipo] : []));
-  return tipos.size < 2 ? [] : IDS_SINERGIAS.filter((id) => disponible2(id) && SINERGIAS[id].partes.every((p) => tipos.has(p)));
+  return tipos.size < 2 ? [] : IDS_SINERGIAS.filter((id) => disponible2(id) && SINERGIAS[id].partes.every((p2) => tipos.has(p2)));
 }
 function efectosDeSinergias(estado, bando, cfg, zonas2 = ZONAS2) {
   return zonas2.flatMap((z) => sinergiasEn(estado.zonas[z], bando)).flatMap((id) => SINERGIAS[id].efectos.map((efecto) => ({ efecto, veces: nivelSinergia(estado.sinergias[id] ?? 0, cfg) })));
@@ -5403,6 +5409,21 @@ function figura(zona, l, k) {
 function sitio(zona, l, k) {
   return copia(figura(zona, l, k), "edificio");
 }
+function panoramaFinal(zona, lugares) {
+  const c = lienzo(1e3, 618);
+  const g = c.getContext("2d");
+  g.drawImage(escenas[zona].fondo, 0, 0, c.width, c.height);
+  const orden = lugares.map((l, k) => ({ l, k, donde: escenas[zona].lugares[k] })).sort((a, b) => a.donde[1] - b.donde[1]);
+  for (const { l, k, donde: [x, y] } of orden) {
+    const pieza = figura(zona, l, k);
+    const paso = esPaso(zona, k);
+    const [w, h2] = [c.width * (paso ? 0.32 : 0.23), c.height * (paso ? 0.27 : 0.27)];
+    const escala = Math.min(w / pieza.width, h2 / pieza.height);
+    const [ancho, alto] = paso ? [w, h2] : [pieza.width * escala, pieza.height * escala];
+    g.drawImage(pieza, x * c.width / 100 - ancho / 2, y * c.height / 100 - alto / 2, ancho, alto);
+  }
+  return c.toDataURL("image/jpeg", 0.84);
+}
 function postal(zona, l, k) {
   const c = lienzo(524, 244);
   c.className = "postal";
@@ -5424,6 +5445,93 @@ function postal(zona, l, k) {
   return c;
 }
 
+// src/gestion/cronica.ts
+function poder({ pr: pr2, lugares, niveles: niveles2 }) {
+  const parte = (n, tope) => Math.min(1, n / tope);
+  const puntos = 30 * parte(pr2, 100) + 35 * parte(lugares, 15) + 35 * parte(niveles2, 45);
+  return [15, 32, 52, 75].filter((n) => puntos >= n).length;
+}
+var CUANTOS = 4;
+function elegir(hechos, yo) {
+  const otro = yo === AZUL ? ROJO : AZUL;
+  const posibles = [];
+  const sumar = (turno, interes, momento) => posibles.push({ turno, interes, momento });
+  const batallas = hechos.flatMap((h2) => h2.tipo === "batalla" ? [h2] : []);
+  const obras3 = hechos.flatMap((h2) => h2.tipo === "obra" ? [h2] : []);
+  const mayor = (lista2, valor) => lista2.reduce((m, x) => m === void 0 || valor(x) > valor(m) ? x : m, void 0);
+  const manos = /* @__PURE__ */ new Map();
+  for (const b of batallas) if (b.gana && !b.destruye && b.contra !== VERDE && b.edificio) {
+    const clave = `${b.zona}/${b.lugar}/${b.edificio}`;
+    manos.set(clave, [...manos.get(clave) ?? [], b]);
+  }
+  const disputa = mayor([...manos.values()].filter((l) => l.length > 1), (l) => l.length);
+  if (disputa) sumar(disputa.at(-1).turno, 8 + disputa.length, { tipo: "disputado", edificio: disputa[0].edificio, zona: disputa[0].zona, veces: disputa.length });
+  const contado = (b) => disputa?.[0].zona === b.zona && disputa[0].lugar === b.lugar;
+  const contraRival = batallas.filter((b) => b.contra !== VERDE && b.edificio && b.gana && !contado(b));
+  for (const [quien, destruye, tipo] of [[yo, false, "conquista"], [otro, false, "perdida"], [yo, true, "destruccion"], [otro, true, "arrasado"]]) {
+    const b = mayor(contraRival.filter((x) => x.bando === quien && x.destruye === destruye && x.nivel), (x) => x.nivel);
+    if (b) sumar(b.turno, 4 + b.nivel, { tipo, edificio: b.edificio, zona: b.zona, nivel: b.nivel });
+  }
+  const mias = batallas.filter((b) => b.bando === yo);
+  const hazania = mayor(mias.filter((b) => b.gana && b.gasto <= b.defensa * 0.75), (b) => b.defensa - b.gasto);
+  if (hazania) sumar(hazania.turno, 3 + (hazania.defensa - hazania.gasto) / 3, { tipo: "hazania", zona: hazania.zona, gasto: hazania.gasto, defensa: hazania.defensa });
+  const derrota = mayor(mias.filter((b) => !b.gana), (b) => b.gasto);
+  if (derrota) sumar(derrota.turno, 3 + derrota.gasto / 8, { tipo: "derrota", zona: derrota.zona, gasto: derrota.gasto });
+  const resistencia = mayor(batallas.filter((b) => b.bando === otro && b.contra === yo && !b.gana && b.edificio), (b) => b.gasto);
+  if (resistencia) sumar(resistencia.turno, 6, { tipo: "resistencia", edificio: resistencia.edificio, zona: resistencia.zona });
+  const sinergia = hechos.find((h2) => h2.tipo === "sinergia" && h2.bando === yo && h2.nivel === 1);
+  if (sinergia?.tipo === "sinergia") sumar(sinergia.turno, 4.5, { tipo: "sinergia", id: sinergia.id, zona: sinergia.zona });
+  const ruina = mayor(obras3.filter((o) => o.bando === yo && o.reconstruido), (o) => o.nivel);
+  if (ruina) sumar(ruina.turno, 7, { tipo: "ruina", edificio: ruina.edificio, zona: ruina.zona });
+  const cumbre = obras3.find((o) => o.bando === yo && o.nivel === 5 && !o.reconstruido);
+  if (cumbre) sumar(cumbre.turno, 7.5, { tipo: "cumbre", edificio: cumbre.edificio, zona: cumbre.zona });
+  const goblins = mias.filter((b) => b.contra === VERDE && b.gana);
+  if (goblins.length > 2) sumar(goblins[0].turno, 2 + goblins.length / 10, { tipo: "goblins", cuantos: goblins.length });
+  if (!mias.length) sumar(0, 9, { tipo: "quietud" });
+  return posibles.sort((a, b) => b.interes - a.interes).slice(0, CUANTOS).sort((a, b) => a.turno - b.turno).map((p2) => p2.momento);
+}
+function desenlace({ vencedor, final: { encargo: encargo2, bajas } }) {
+  const { zona, atacante, defensor } = encargo2;
+  if (!bajas) return { tipo: "final", zona };
+  const ataco = atacante.bando === vencedor;
+  const total = ataco ? costoEjercito(atacante.ejercito, atacante.nivelTropa) : defensor.pr;
+  const perdio = (ataco ? bajas.propias : bajas.rivales) / Math.max(1, total);
+  return { tipo: perdio < 0.4 ? "aplastante" : perdio > 0.75 ? "pareja" : "final", zona };
+}
+var momentosDe = (era) => {
+  const caido = era.vencedor === AZUL ? ROJO : AZUL;
+  const valia = poder(era.reinos[caido]);
+  return [{ tipo: "apertura" }, ...elegir(era.hechos, era.vencedor), desenlace(era), { tipo: valia < 2 ? "epitafioMenor" : valia > 2 ? "epitafioGrande" : "epitafio" }];
+};
+function relatar(eras, cual, historiador2 = false) {
+  const era = eras[cual];
+  const quien = (e) => historiador2 ? "historiador" : personalidadDe(e.vencedor);
+  const narrador = quien(era);
+  const antes = eras.slice(0, cual).filter((e) => quien(e) === narrador).flatMap((e) => momentosDe(e).map((m) => m.tipo));
+  const partes2 = momentosDe(era).map((momento) => ({
+    momento,
+    variante: Math.floor(crearAzar(eras[0].semilla, `cronica/${narrador}/${momento.tipo}`)() * 60) + antes.filter((t) => t === momento.tipo).length
+  }));
+  return { narrador, partes: partes2 };
+}
+var ordenDeEra = (eras, cual) => eras.slice(0, cual + 1).filter((e) => e.vencedor === eras[cual].vencedor).length;
+function resumir(eras, sinergias) {
+  const caidos = /* @__PURE__ */ new Map();
+  for (const { final: { encargo: { zona: zona2 } } } of eras) caidos.set(zona2, (caidos.get(zona2) ?? 0) + 1);
+  const [zona, cuantos] = [...caidos].reduce((m, x) => x[1] > m[1] ? x : m);
+  const nombre2 = (e) => e.nombres[e.vencedor];
+  return {
+    eras: [AZUL, ROJO].map((b) => eras.filter((e) => e.vencedor === b).length),
+    // Cada era suma su batalla final.
+    batallas: eras.reduce((s, e) => s + 1 + e.hechos.filter((h2) => h2.tipo === "batalla").length, 0),
+    sinergias,
+    cementerio: cuantos > 1 ? { zona, caidos: cuantos } : null,
+    primero: nombre2(eras[0]),
+    ultimo: nombre2(eras.at(-1)),
+    semilla: eras[0].semilla
+  };
+}
+
 // src/textos/es.ts
 var FEMENINOS = ["herreria", "torre", "academia-militar", "catedral", "biblioteca", "orden-de-paladines", "necropolis", "fundicion-infernal", "mina", "forja-volcanica"];
 var ella = (id) => FEMENINOS.includes(id);
@@ -5437,6 +5545,16 @@ var numero = (n) => NUMEROS[n] ?? "más de veinte";
 var Numero = (n) => numero(n)[0].toUpperCase() + numero(n).slice(1);
 var veces = (n) => n === 1 ? "una vez" : `${numero(n)} veces`;
 var Veces = (n) => veces(n)[0].toUpperCase() + veces(n).slice(1);
+var cuantas = (n) => n === 1 ? "Una era" : `${Numero(n)} eras`;
+var lista = (partes2) => {
+  const hay = partes2.filter((p2) => p2);
+  return hay.length < 2 ? hay.join("") : `${hay.slice(0, -1).join(", ")} y ${hay.at(-1)}`;
+};
+function romano(n) {
+  let texto = "";
+  for (const [valor, letra] of [[50, "L"], [40, "XL"], [10, "X"], [9, "IX"], [5, "V"], [4, "IV"], [1, "I"]]) for (; n >= valor; n -= valor) texto += letra;
+  return texto;
+}
 var orgulloso = {
   apertura: [
     (_, { yo }) => `Soy ${yo}, y esta tierra sigue en pie porque yo no me arrodillé.`,
@@ -5646,17 +5764,168 @@ var cruel = {
     (_, { rival: rival2 }) => `Medio mundo lloró a ${rival2}. Lo oí desde mi ventana. La dejé abierta toda la noche.`
   ]
 };
+var historiador = {
+  apertura: [
+    (_, { yo, rival: rival2 }) => `Dos nombres abren este capítulo, ${yo} y ${rival2}. Solo uno lo cierra.`,
+    (_, { yo, rival: rival2 }) => `Los registros de esta era son incompletos. Lo que sigue es lo que coincide en todos: que existieron ${yo} y ${rival2}, y que el mundo les quedaba chico a los dos.`,
+    (_, { yo, rival: rival2 }) => `De este tiempo quedan más canciones que documentos. Casi todas hablan de ${yo}. Algunas, en voz baja, de ${rival2}.`,
+    (_, { yo, rival: rival2 }) => `Cuando empezó esta era nadie conocía los nombres de ${yo} y ${rival2}. Cuando terminó, nadie podía decir uno sin pensar en el otro.`
+  ],
+  disputado: [
+    (m) => `${El(m.edificio)} de ${m.zona} cambió de manos ${veces(m.veces)}. Los vecinos terminaron por guardar los dos estandartes en el mismo baúl.`,
+    (m) => `Ningún lugar costó tanto como ${el(m.edificio)} de ${m.zona}, que cambió de dueño ${veces(m.veces)}. Las paredes todavía muestran las capas.`,
+    (m) => `Quien quiera entender esta era tiene que visitar ${el(m.edificio)} de ${m.zona}. ${Veces(m.veces)} cambió de dueño, y cada uno creyó que era la última.`
+  ],
+  conquista: [
+    (m, { yo }) => `${yo} tomó ${el(m.edificio)} de ${m.zona} sin destruir${lo(m.edificio)}. Las fuentes de los dos bandos coinciden en que algo cambió ese día.`,
+    (m, { yo, rival: rival2 }) => `Cuando ${yo} entró en ${el(m.edificio)} de ${m.zona}, ${rival2} perdió algo más que un edificio, aunque tardó en saberlo.`,
+    (m, { yo }) => `La toma ${del(m.edificio)} de ${m.zona} figura en todos los relatos. En los de ${yo} ocupa una página; en los otros, una línea.`
+  ],
+  perdida: [
+    (m, { rival: rival2 }) => `${rival2} llegó a quedarse con ${el(m.edificio)} de ${m.zona}. Durante un tiempo pareció que este capítulo iba a llevar otro nombre.`,
+    (m, { yo }) => `Hubo un momento en que ${yo} iba perdiendo. Fue cuando cayó ${el(m.edificio)} de ${m.zona}, y conviene no olvidarlo.`,
+    (m, { yo }) => `La pérdida ${del(m.edificio)} de ${m.zona} golpeó a ${yo} más de lo que admitió después. Sus cartas de esos días son breves.`
+  ],
+  destruccion: [
+    (m, { yo }) => `Donde estuvo ${el(m.edificio)} de ${m.zona} quedó un terreno vacío. ${yo} dio la orden y nunca explicó por qué.`,
+    (m, { yo }) => `${yo} pudo conservar ${el(m.edificio)} de ${m.zona} y eligió derribar${lo(m.edificio)}. Los historiadores discuten el motivo. Los que vivían cerca, no.`,
+    (m, { yo }) => `Del final ${del(m.edificio)} de ${m.zona} se conserva una sola piedra. Está en una vitrina, y la etiqueta nombra a ${yo}.`
+  ],
+  arrasado: [
+    (m, { rival: rival2 }) => `${rival2} no dejó nada en pie ${del(m.edificio)} de ${m.zona}. Fue una victoria, y como tantas de esa era, no alcanzó.`,
+    (m, { yo }) => `El humo ${del(m.edificio)} de ${m.zona} se vio durante días. ${yo} pidió que nadie limpiara el lugar hasta el final de la guerra.`,
+    (m, { rival: rival2 }) => `Por orden de ${rival2} desapareció ${el(m.edificio)} de ${m.zona}. Los mapas de la época todavía ${lo(m.edificio)} muestran.`
+  ],
+  hazania: [
+    (m, { yo }) => `En ${m.zona}, los de ${yo} eran menos y ganaron igual. Las crónicas exageran la diferencia, pero no demasiado.`,
+    (m, { yo }) => `De la batalla de ${m.zona} se sabe que ${yo} tenía las de perder. Todo lo demás son versiones.`,
+    (m) => `${m.zona} fue tomada por un grupo tan chico que al principio nadie creyó la noticia.`
+  ],
+  derrota: [
+    (m, { yo }) => `No todo le salió bien a ${yo}. En ${m.zona} perdió, y los nombres de los que quedaron ahí no figuran en su versión.`,
+    (m, { yo }) => `${yo} fracasó en ${m.zona}. Es un dato que las estatuas no mencionan.`,
+    (m) => `La derrota de ${m.zona} pudo haber cambiado el resultado. Casi siempre hay una así, y casi siempre se olvida.`
+  ],
+  resistencia: [
+    (m, { rival: rival2 }) => `${rival2} atacó ${el(m.edificio)} de ${m.zona} y no pudo entrar. La guarnición era pequeña. Sus nombres se perdieron.`,
+    (m) => `${El(m.edificio)} de ${m.zona} resistió un asalto que debía haber perdido. Todavía se festeja la fecha, aunque ya nadie recuerda por qué.`,
+    (m, { yo }) => `Mientras ${yo} estaba lejos, los suyos sostuvieron ${el(m.edificio)} de ${m.zona}. Las eras también se ganan así.`
+  ],
+  sinergia: [
+    (m, { yo }) => `Se atribuye a ${yo} el hallazgo de ${SINERGIAS[m.id].nombre}, en ${m.zona}. Es lo único de este capítulo que sigue sirviendo hoy.`,
+    (m) => `En ${m.zona} se descubrió ${SINERGIAS[m.id].nombre}. Las guerras pasan; las buenas ideas, a veces, quedan.`,
+    (m) => `Entre tanta espada, un hecho silencioso: en ${m.zona} alguien entendió por primera vez ${SINERGIAS[m.id].nombre}.`
+  ],
+  ruina: [
+    (m, { yo }) => `${yo} reconstruyó ${el(m.edificio)} de ${m.zona} sobre las ruinas de una era anterior. Los cimientos, si se mira bien, son de otras manos.`,
+    (m) => `${El(m.edificio)} de ${m.zona} ya había caído una vez. Que volviera a levantarse dice algo de este mundo, aunque no sabría decir qué.`,
+    (m, { yo }) => `Al levantar otra vez ${el(m.edificio)} de ${m.zona}, ${yo} heredó una historia que no era suya. Pasa más seguido de lo que se cree.`
+  ],
+  cumbre: [
+    (m) => `En esos años ${el(m.edificio)} de ${m.zona} alcanzó su forma final. Los viajeros se desviaban solo para ver${lo(m.edificio)}.`,
+    (m, { yo }) => `${yo} llevó ${el(m.edificio)} de ${m.zona} tan lejos como permitían las piedras. Fue, quizás, su mejor obra.`,
+    (m) => `Si algo de esta era merecía durar, era ${el(m.edificio)} de ${m.zona}. Nunca se volvió a construir algo así.`
+  ],
+  goblins: [
+    (m) => `Antes de la guerra hubo otra, de la que se habla poco: ${numero(m.cuantos)} campamentos goblins desaparecieron en esos años. No dejaron su versión.`,
+    (m, { yo }) => `${yo} expulsó a los goblins de ${numero(m.cuantos)} lugares. Ellos habían llegado primero. Ese detalle suele omitirse.`,
+    (m) => `La tierra no estaba vacía. ${Numero(m.cuantos)} campamentos goblins ocupaban lo que después se llamó territorio recuperado.`
+  ],
+  quietud: [
+    (_, { yo }) => `No hay registro de una sola batalla de ${yo} antes de la última. Algunos lo llaman prudencia.`,
+    (_, { yo }) => `${yo} esperó. Es difícil escribir sobre alguien que espera, y más difícil todavía es vencerlo.`,
+    (_, { yo }) => `Los cronistas de ${yo} no tuvieron trabajo hasta el último día. Ese día les alcanzó para todo el libro.`
+  ],
+  aplastante: [
+    (m, { yo, rival: rival2 }) => `La batalla final se peleó en ${m.zona}. Duró menos que los discursos. ${yo} venció y ${rival2} quedó ahí.`,
+    (m, { rival: rival2 }) => `En ${m.zona} no hubo sorpresas. Los que acompañaban a ${rival2} lo sabían al salir, y salieron igual.`,
+    (m, { yo }) => `${m.zona} vio la victoria más clara de ${yo}. Quienes la presenciaron prefieren hablar de otra cosa.`
+  ],
+  pareja: [
+    (m, { yo, rival: rival2 }) => `Lo de ${m.zona} pudo ser de cualquiera. Fue de ${yo}, por tan poco que todavía hay quienes cuentan que ganó ${rival2}.`,
+    (m, { yo }) => `En ${m.zona} casi no quedó nadie para contar el final. ${yo} salió caminando, solo, y así empieza su leyenda.`,
+    (m, { yo, rival: rival2 }) => `La última batalla fue en ${m.zona}. Si ${rival2} hubiera tenido un puñado más de hombres, este capítulo llevaría otro nombre. No los tuvo, y ganó ${yo}.`
+  ],
+  final: [
+    (m, { yo, rival: rival2 }) => `Se encontraron en ${m.zona}. ${rival2} no volvió. ${yo}, según dicen, tampoco volvió del todo.`,
+    (m, { yo }) => `En ${m.zona} terminó la era. Al atardecer ya había un solo estandarte, y era el de ${yo}.`,
+    (m, { rival: rival2 }) => `${m.zona} fue el último nombre que ${rival2} escribió en su diario. Al lado había puesto la palabra «mañana».`
+  ],
+  epitafioMenor: [
+    (_, { rival: rival2 }) => `De ${rival2} se conserva poco. Un nombre en una piedra, y este párrafo.`,
+    (_, { rival: rival2 }) => `La historia no fue generosa con ${rival2}. Llegó con casi nada y se fue con menos.`,
+    (_, { rival: rival2 }) => `Hay quienes dicen que ${rival2} nunca tuvo una oportunidad. Él no lo supo, o no le importó.`
+  ],
+  epitafio: [
+    (_, { rival: rival2 }) => `${rival2} fue enterrado donde cayó. Alguien deja flores una vez al año, y nunca se averiguó quién.`,
+    (_, { rival: rival2 }) => `A ${rival2} lo recuerdan más de lo que su vencedor hubiera querido.`,
+    (_, { rival: rival2 }) => `Sobre ${rival2} hay opiniones para todos los gustos. Eso ya es una forma de seguir acá.`
+  ],
+  epitafioGrande: [
+    (_, { rival: rival2 }) => `Cuando cayó, ${rival2} tenía más que nadie en su tiempo. Es la parte de la historia que los poderosos se saltean.`,
+    (_, { rival: rival2 }) => `Se necesitó una era entera para vencer a ${rival2}. Después de eso el mundo quedó, por un rato, demasiado callado.`,
+    (_, { rival: rival2 }) => `La tumba de ${rival2} es la más visitada de todas. No siempre la gana quien gana.`
+  ]
+};
 var personaje = { heroe: "Héroe", villano: "Villano" };
 var es = {
-  voces: { orgulloso, cruel },
-  poder: ["Apenas una sombra", "Digno de recordar", "Temible", "Formidable", "Leyenda"],
+  voces: { orgulloso, cruel, historiador },
+  eras: {
+    nombre: (ganador, orden) => `Era ${ganador === "heroe" ? "Astral" : "Umbral"}${orden > 1 ? ` ${romano(orden)}` : ""}`,
+    enCurso: "Era en disputa"
+  },
+  mundo: {
+    idioma: "es",
+    titulo: "Historia de un mundo",
+    archivo: "Anverso - Historia de un mundo.html",
+    subtitulo: ({ eras: [a, u] }) => a && u ? `${cuantas(a)} ${a === 1 ? "astral" : "astrales"} y ${numero(u) === "un" ? "una" : numero(u)} ${u === 1 ? "umbral" : "umbrales"}` : `${cuantas(a + u)} ${a ? "astral" : "umbral"}${a + u > 1 ? "es" : ""}`,
+    prologo: [
+      ({ batallas }) => `Llegué cuando ya no quedaba nadie a quien preguntarle. Lo que sigue lo armé con piedras, con cartas y con lo que callaban los que me atendieron. Hubo ${batallas} batallas. Las conté dos veces.`,
+      ({ primero, ultimo: ultimo2 }) => `Me pidieron que escribiera la historia de este mundo y que fuera justo. Empieza con ${primero} y termina con ${ultimo2}. Lo justo, me temo, no lo encontré en el medio.`,
+      ({ batallas }) => `Ningún mundo se cuenta a sí mismo. Alguien tiene que venir después, caminar entre lo que quedó y ponerle un orden. Este tuvo ${batallas} batallas y ningún testigo imparcial. Voy a intentar serlo.`
+    ],
+    cierre: {
+      astral: [
+        () => `Si hay que elegir una luz para este mundo, fue la del sol sobre los estandartes azules. No siempre calentó, pero estuvo casi siempre.`,
+        () => `Al final pesó más el lado astral. No porque fuera mejor, que de eso no hay documentos, sino porque estuvo de pie más veces.`
+      ],
+      umbral: [
+        () => `Este fue, sobre todo, un mundo de noche. Hubo gente que vivió y murió en él sin quejarse, y otra que aprendió a ver en la oscuridad.`,
+        () => `Al final pesó más el lado umbral. Los libros de otros mundos lo llamarían tragedia. Acá lo llamaron costumbre.`
+      ],
+      pareja: [
+        () => `Ninguno de los dos lados pudo quedarse con este mundo. Cada victoria preparó la siguiente derrota, con una paciencia que casi parece un plan.`,
+        () => `Luz y sombra terminaron a mano. Es el resultado más raro y el que menos conforma a los dos.`
+      ]
+    },
+    cementerio: [
+      ({ zona, caidos }) => `${zona} guarda a ${numero(caidos)} de los que cayeron. No es un lugar maldito. Es que ahí se cruzan todos los caminos.`,
+      ({ zona, caidos }) => `Quien pase por ${zona} va a ver una piedra azul con ${numero(caidos)} nombres. Conviene leerlos en voz alta.`
+    ],
+    despedida: [
+      ({ ultimo: ultimo2 }) => `Después de ${ultimo2} no vino nadie. El pasto está creciendo sobre los caminos y las ruinas ya no se distinguen de las piedras. Dejo este libro acá, por si alguien vuelve a empezar.`,
+      () => `Acá termina lo que se sabe. Lo que no se sabe es mucho más, y queda enterrado con los que podían contarlo. Que descansen los dos bandos.`,
+      () => `Cierro el libro. Afuera está amaneciendo sobre un mundo que ya no le pertenece a nadie, y es la primera vez que lo veo en paz.`
+    ],
+    vencedor: "Venció",
+    caido: "Cayó",
+    enLaPiedra: (vencedor) => `${vencedor} hizo grabar en su tumba:`,
+    comoQuedo: "Cómo quedó el mundo",
+    enPie: (edificios2) => `${edificios2.length === 1 ? "Quedó" : "Quedaron"} en pie ${lista(edificios2.map(el))}.`,
+    vacia: "No quedó nada en pie.",
+    cayeron: (nombres) => nombres.length === 1 ? `Acá cayó ${nombres[0]}.` : `Acá cayeron ${lista(nombres)}.`,
+    firma: "El historiador",
+    leer: "Leer su historia",
+    descargar: "Descargarla",
+    cerrar: "Cerrar"
+  },
   tumbas: {
     titulo: (zona) => `Caídos en ${zona}`,
     vacio: "Todavía nadie cayó en esta tierra. La piedra espera.",
     caidos: (n) => n === 1 ? "1 caído" : `${n} caídos`,
-    epoca: (p, era) => `${personaje[p]} de la era ${era}`,
+    epoca: (p2, era) => `${personaje[p2]} de la ${era}`,
     llego: (lugares, pr2) => `Llegó a su última batalla con ${lugares === 1 ? "1 edificio" : `${lugares} edificios`} y ${pr2} PR.`,
-    firma: (n, era) => `${n}, vencedor de la era ${era}`,
+    firma: (n, era) => `${n}, vencedor de la ${era}`,
     verBatalla: "Ver su última batalla",
     otraVersion: "El combate cambió desde entonces y ya no saldría igual",
     volver: "Volver",
@@ -5668,80 +5937,87 @@ var es_default = es;
 // src/textos/index.ts
 var IDIOMAS = { es: es_default };
 var textos = (idioma = "es") => IDIOMAS[idioma];
+var nombreDeEra = (eras, cual, idioma) => textos(idioma).eras.nombre(eras[cual].vencedor === 0 ? "heroe" : "villano", ordenDeEra(eras, cual));
 function narrar({ narrador, partes: partes2 }, nombres, idioma) {
-  const voz = textos(idioma).voces[personalidadDe(narrador)];
+  const voz = textos(idioma).voces[narrador];
   return partes2.map(({ momento, variante }) => {
     const formas = voz[momento.tipo];
     return formas[variante % formas.length](momento, nombres);
   });
 }
 
-// src/gestion/cronica.ts
-function poder({ pr: pr2, lugares, niveles: niveles2 }) {
-  const parte = (n, tope) => Math.min(1, n / tope);
-  const puntos = 30 * parte(pr2, 100) + 35 * parte(lugares, 15) + 35 * parte(niveles2, 45);
-  return [15, 32, 52, 75].filter((n) => puntos >= n).length;
-}
-var CUANTOS = 4;
-function elegir(hechos, yo) {
-  const otro = yo === AZUL ? ROJO : AZUL;
-  const posibles = [];
-  const sumar = (turno, interes, momento) => posibles.push({ turno, interes, momento });
-  const batallas = hechos.flatMap((h2) => h2.tipo === "batalla" ? [h2] : []);
-  const obras3 = hechos.flatMap((h2) => h2.tipo === "obra" ? [h2] : []);
-  const mayor = (lista, valor) => lista.reduce((m, x) => m === void 0 || valor(x) > valor(m) ? x : m, void 0);
-  const manos = /* @__PURE__ */ new Map();
-  for (const b of batallas) if (b.gana && !b.destruye && b.contra !== VERDE && b.edificio) {
-    const clave = `${b.zona}/${b.lugar}/${b.edificio}`;
-    manos.set(clave, [...manos.get(clave) ?? [], b]);
-  }
-  const disputa = mayor([...manos.values()].filter((l) => l.length > 1), (l) => l.length);
-  if (disputa) sumar(disputa.at(-1).turno, 8 + disputa.length, { tipo: "disputado", edificio: disputa[0].edificio, zona: disputa[0].zona, veces: disputa.length });
-  const contado = (b) => disputa?.[0].zona === b.zona && disputa[0].lugar === b.lugar;
-  const contraRival = batallas.filter((b) => b.contra !== VERDE && b.edificio && b.gana && !contado(b));
-  for (const [quien, destruye, tipo] of [[yo, false, "conquista"], [otro, false, "perdida"], [yo, true, "destruccion"], [otro, true, "arrasado"]]) {
-    const b = mayor(contraRival.filter((x) => x.bando === quien && x.destruye === destruye && x.nivel), (x) => x.nivel);
-    if (b) sumar(b.turno, 4 + b.nivel, { tipo, edificio: b.edificio, zona: b.zona, nivel: b.nivel });
-  }
-  const mias = batallas.filter((b) => b.bando === yo);
-  const hazania = mayor(mias.filter((b) => b.gana && b.gasto <= b.defensa * 0.75), (b) => b.defensa - b.gasto);
-  if (hazania) sumar(hazania.turno, 3 + (hazania.defensa - hazania.gasto) / 3, { tipo: "hazania", zona: hazania.zona, gasto: hazania.gasto, defensa: hazania.defensa });
-  const derrota = mayor(mias.filter((b) => !b.gana), (b) => b.gasto);
-  if (derrota) sumar(derrota.turno, 3 + derrota.gasto / 8, { tipo: "derrota", zona: derrota.zona, gasto: derrota.gasto });
-  const resistencia = mayor(batallas.filter((b) => b.bando === otro && b.contra === yo && !b.gana && b.edificio), (b) => b.gasto);
-  if (resistencia) sumar(resistencia.turno, 6, { tipo: "resistencia", edificio: resistencia.edificio, zona: resistencia.zona });
-  const sinergia = hechos.find((h2) => h2.tipo === "sinergia" && h2.bando === yo && h2.nivel === 1);
-  if (sinergia?.tipo === "sinergia") sumar(sinergia.turno, 4.5, { tipo: "sinergia", id: sinergia.id, zona: sinergia.zona });
-  const ruina = mayor(obras3.filter((o) => o.bando === yo && o.reconstruido), (o) => o.nivel);
-  if (ruina) sumar(ruina.turno, 7, { tipo: "ruina", edificio: ruina.edificio, zona: ruina.zona });
-  const cumbre = obras3.find((o) => o.bando === yo && o.nivel === 5 && !o.reconstruido);
-  if (cumbre) sumar(cumbre.turno, 7.5, { tipo: "cumbre", edificio: cumbre.edificio, zona: cumbre.zona });
-  const goblins = mias.filter((b) => b.contra === VERDE && b.gana);
-  if (goblins.length > 2) sumar(goblins[0].turno, 2 + goblins.length / 10, { tipo: "goblins", cuantos: goblins.length });
-  if (!mias.length) sumar(0, 9, { tipo: "quietud" });
-  return posibles.sort((a, b) => b.interes - a.interes).slice(0, CUANTOS).sort((a, b) => a.turno - b.turno).map((p) => p.momento);
-}
-function desenlace({ vencedor, final: { encargo: encargo2, bajas } }) {
-  const { zona, atacante, defensor } = encargo2;
-  if (!bajas) return { tipo: "final", zona };
-  const ataco = atacante.bando === vencedor;
-  const total = ataco ? costoEjercito(atacante.ejercito, atacante.nivelTropa) : defensor.pr;
-  const perdio = (ataco ? bajas.propias : bajas.rivales) / Math.max(1, total);
-  return { tipo: perdio < 0.4 ? "aplastante" : perdio > 0.75 ? "pareja" : "final", zona };
-}
-var momentosDe = (era) => {
-  const caido = era.vencedor === AZUL ? ROJO : AZUL;
-  const valia = poder(era.reinos[caido]);
-  return [{ tipo: "apertura" }, ...elegir(era.hechos, era.vencedor), desenlace(era), { tipo: valia < 2 ? "epitafioMenor" : valia > 2 ? "epitafioGrande" : "epitafio" }];
-};
-function relatar(eras, cual) {
-  const era = eras[cual];
-  const antes = eras.slice(0, cual).filter((e) => e.vencedor === era.vencedor).flatMap((e) => momentosDe(e).map((m) => m.tipo));
-  const partes2 = momentosDe(era).map((momento) => ({
-    momento,
-    variante: Math.floor(crearAzar(eras[0].semilla, `cronica/${era.vencedor}/${momento.tipo}`)() * 60) + antes.filter((t) => t === momento.tipo).length
-  }));
-  return { narrador: era.vencedor, partes: partes2 };
+// src/gestion/libro.ts
+var limpio = (t) => t.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
+var p = (t, clase = "") => `<p${clase && ` class="${clase}"`}>${limpio(t)}</p>`;
+function libro({ eras, zonas: zonas2, sinergias }) {
+  const t = textos();
+  const m = t.mundo;
+  const mundo = resumir(eras, Object.keys(sinergias).length);
+  const una = (formas, para) => formas[Math.floor(crearAzar(mundo.semilla, `libro/${para}`)() * formas.length)];
+  const caras = [AZUL, ROJO].map((b) => avatar(b).toDataURL());
+  const retrato2 = (b, nombre2, rol, cayo) => `<figure class="${cayo ? "caido" : ""}"><img src="${caras[b]}" alt=""><figcaption><b>${limpio(nombre2)}</b><small>${limpio(rol)}</small></figcaption></figure>`;
+  const capitulos = eras.map((era, i) => {
+    const { vencedor, nombres } = era;
+    const caido = vencedor === AZUL ? ROJO : AZUL;
+    const quienes = { yo: nombres[vencedor], rival: nombres[caido] };
+    const grabado = narrar(relatar(eras, i), quienes).at(-1);
+    return `<section class="era ${vencedor === AZUL ? "astral" : "umbral"}"><h2>${limpio(nombreDeEra(eras, i))}</h2>
+<div class="rivales">${retrato2(vencedor, nombres[vencedor], m.vencedor, false)}${retrato2(caido, nombres[caido], m.caido, true)}</div>
+${narrar(relatar(eras, i, true), quienes).map((f) => p(f)).join("\n")}
+<blockquote>${p(m.enLaPiedra(nombres[vencedor]), "grabo")}${p(`«${grabado}»`)}</blockquote></section>`;
+  });
+  const [a, u] = mundo.eras;
+  const regiones2 = ZONAS2.map((zona) => {
+    const edificios2 = [...new Set(zonas2[zona].flatMap((l) => l.edificio ? [l.edificio.tipo] : []))];
+    const caidos = eras.flatMap((e, i) => e.final.encargo.zona === zona ? [`${e.nombres[e.vencedor === AZUL ? ROJO : AZUL]} (${nombreDeEra(eras, i)})`] : []);
+    return `<figure class="region"><img src="${panoramaFinal(zona, zonas2[zona])}" alt=""><figcaption><h3>${limpio(zona)}</h3>${p(edificios2.length ? m.enPie(edificios2) : m.vacia)}${caidos.length ? p(m.cayeron(caidos)) : ""}</figcaption></figure>`;
+  });
+  return `<!doctype html>
+<html lang="${m.idioma}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${limpio(m.titulo)}</title><style>
+:root{color-scheme:light;--papel:#f3e7cb;--tinta:#33261a;--oro:#a8792c;--tono:#a8792c}
+*{box-sizing:border-box}
+body{margin:0;background:#120d09;color:var(--tinta);font:1.12rem/1.72 "Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif}
+main{max-width:50rem;margin:0 auto;background:var(--papel);box-shadow:0 0 5rem #000;padding:0 clamp(1.2rem,8vw,6rem) 4rem}
+h1,h2,h3{font-weight:normal;line-height:1.15;text-wrap:balance}
+header{min-height:92vh;display:grid;align-content:center;justify-items:center;text-align:center;gap:1.4rem}
+h1{font-size:clamp(2.6rem,9vw,4.6rem);margin:0}
+header p{margin:0;font-style:italic;font-size:1.3rem;color:var(--oro)}
+.escudos{display:flex;align-items:center;gap:1.4rem}
+.escudos img{height:6.5rem;image-rendering:pixelated}
+.escudos i{width:1px;height:5rem;background:var(--oro)}
+.prologo{font-size:1.2rem;font-style:italic;padding-bottom:3rem}
+.era{padding:3.4rem 0 1rem;border-top:1px solid #a8792c66}
+.astral{--tono:#245f9c}.umbral{--tono:#9c2430}
+h2{margin:0 0 1.6rem;text-align:center;font-size:2.5rem;color:var(--tono)}
+.rivales{display:flex;justify-content:center;gap:clamp(1.5rem,8vw,5rem);margin-bottom:2rem}
+figure{margin:0;text-align:center}
+.rivales img{height:6.5rem;image-rendering:pixelated}
+.rivales b{display:block;font-size:1.3rem;font-weight:normal}
+.rivales small{color:var(--tono);font-style:italic;font-size:1rem}
+.caido img{filter:grayscale(1) opacity(.62)}
+.caido small{color:inherit}
+.era>p{margin:0 0 1rem}
+.era>.rivales+p{display:flow-root}
+.era>.rivales+p::first-letter{float:left;font-size:3.7em;line-height:.82;padding:.06em .1em 0 0;color:var(--tono)}
+blockquote{margin:2rem 0 1.4rem;padding:1.1rem 1.6rem;border:1px solid #a8792c88;background:#e8d8b4;text-align:center;font-style:italic}
+blockquote p{margin:0}
+.grabo{font-style:normal;font-size:.95rem;color:var(--tono);margin-bottom:.4rem}
+.mundo{border-top:1px solid #a8792c66;padding-top:3.4rem}
+.mundo h2{color:var(--oro)}
+.region{margin:0 0 2.6rem;break-inside:avoid}
+.region img{width:100%;height:auto;display:block;border:1px solid var(--tinta)}
+.region h3{margin:.9rem 0 .2rem;font-size:1.6rem}
+.region p{margin:0;font-size:1.05rem}
+.fin{font-size:1.2rem;font-style:italic;border-top:1px solid #a8792c66;padding-top:2.4rem}
+.fin p:last-child{text-align:right;color:var(--oro)}
+@media print{body,main{background:none;box-shadow:none}main{max-width:none;padding:0}header{min-height:0;height:85vh}.era,.mundo{break-before:page;border:0}*{print-color-adjust:exact}}
+</style></head><body><main>
+<header><div class="escudos"><img src="${caras[AZUL]}" alt=""><i></i><img src="${caras[ROJO]}" alt=""></div><h1>${limpio(m.titulo)}</h1>${p(m.subtitulo(mundo))}</header>
+<div class="prologo">${p(una(m.prologo, "prologo")(mundo))}</div>
+${capitulos.join("\n")}
+<section class="mundo"><h2>${limpio(m.comoQuedo)}</h2>${regiones2.join("\n")}</section>
+<div class="fin">${p(una(m.cierre[a > u ? "astral" : u > a ? "umbral" : "pareja"], "cierre")(mundo))}${mundo.cementerio ? p(una(m.cementerio, "cementerio")(mundo.cementerio)) : ""}${p(una(m.despedida, "despedida")(mundo))}${p(`— ${m.firma}`)}</div>
+</main></body></html>`;
 }
 
 // src/gestion/energia.ts
@@ -5792,11 +6068,11 @@ function energia(tono) {
     rayo(3, 38);
     rayo(6, 16);
     for (let i = 0; i < 16; i++) {
-      const p = (t / 900 + i / 16) % 1;
+      const p2 = (t / 900 + i / 16) % 1;
       const lado = i % 2 ? 1 : -1;
-      g.globalAlpha = 1 - p * 0.6;
+      g.globalAlpha = 1 - p2 * 0.6;
       g.fillStyle = color2;
-      g.fillRect(c.width / 2 + lado * (1 - p) * 140, medio + Math.sin(i * 7 + p * 5) * 34 * Math.sin(Math.PI * p), 4, 4);
+      g.fillRect(c.width / 2 + lado * (1 - p2) * 140, medio + Math.sin(i * 7 + p2 * 5) * 34 * Math.sin(Math.PI * p2), 4, 4);
     }
     g.globalCompositeOperation = "source-over";
   }
@@ -5943,8 +6219,8 @@ function crearCampania({ contenedor, pelear: pelear2, repetir, pensar: pensar2, 
     if (ejercito) hacer({ tipo: "final", jugador, ejercitos: con2(ejercito) });
     else mostrar();
   }
-  function abrir(p) {
-    panel = p;
+  function abrir(p2) {
+    panel = p2;
     proyecto = null;
     aviso = "";
     mostrar();
@@ -5990,7 +6266,7 @@ function crearCampania({ contenedor, pelear: pelear2, repetir, pensar: pensar2, 
         "div",
         "turnos",
         h("b", "", "Turno " + ((e.turno - 1) % largo2 + 1) + " / " + largo2),
-        h("small", "", (e.eras.length ? "Era " + (e.eras.length + (e.fase === "fin" || e.fase === "mundo" ? 0 : 1)) + " · " : "") + "Vuelta " + (Math.floor((e.turno - 1) / (largo2 * 2)) + 1))
+        h("small", "", (e.fase === "fin" || e.fase === "mundo" ? nombreDeEra(e.eras, e.eras.length - 1) : textos().eras.enCurso) + " · Vuelta " + (Math.floor((e.turno - 1) / (largo2 * 2)) + 1))
       )
     ];
     return h("header", "mapa-cabecera" + (yo === ROJO ? " villano" : ""), ...yo === ROJO ? partes2.reverse() : partes2);
@@ -6020,9 +6296,9 @@ function crearCampania({ contenedor, pelear: pelear2, repetir, pensar: pensar2, 
     const duenio = duenioDeZona(lugares);
     let oro2 = 0, pr2 = 0;
     for (const l of lugares) if (l.duenio === e.activo && l.edificio) {
-      const p = produccion(l.edificio);
-      oro2 += p.oro;
-      pr2 += p.pr;
+      const p2 = produccion(l.edificio);
+      oro2 += p2.oro;
+      pr2 += p2.pr;
     }
     const parejas = sinergiasEn(lugares, e.activo);
     for (const { efecto, veces: veces2 } of efectosDeSinergias(e, e.activo, CONFIG_GESTION, [vista])) {
@@ -6309,7 +6585,7 @@ function crearCampania({ contenedor, pelear: pelear2, repetir, pensar: pensar2, 
       const vencido = vencedor === AZUL ? ROJO : AZUL;
       return cartel(
         `Venció ${nombres[vencedor]}`,
-        `${nombres[vencido]}, el ${PERSONAJE[vencido].toLowerCase()}, cayó en ${zona}. Termina la era ${estado.eras.length}.`,
+        `${nombres[vencido]}, el ${PERSONAJE[vencido].toLowerCase()}, cayó en ${zona}. Termina la ${nombreDeEra(estado.eras, estado.eras.length - 1)}.`,
         h("div", "resumen-reino", avatar(vencedor), h("b", "", nombres[vencedor]), h("small", "", edificios(r[vencedor].lugares))),
         h("div", "resumen-reino caido", avatar(vencido), h("b", "", nombres[vencido]), h("small", "", edificios(r[vencido].lugares))),
         boton("chico", () => {
@@ -6321,7 +6597,20 @@ function crearCampania({ contenedor, pelear: pelear2, repetir, pensar: pensar2, 
       );
     }
     if (fase === "mundo") {
-      return cartel("El mundo terminó", estado.eras.length === 1 ? "Duró una sola era." : `Duró ${estado.eras.length} eras.`, eras(), nueva("Empezar otro mundo"), boton("chico", salir, void 0, "Volver al simulador"));
+      const m = textos().mundo;
+      const historia = libro(estado);
+      const bajar = h("a", "boton", m.descargar);
+      bajar.href = URL.createObjectURL(new Blob([historia], { type: "text/html" }));
+      bajar.download = m.archivo;
+      return cartel(
+        "El mundo terminó",
+        estado.eras.length === 1 ? "Duró una sola era." : `Duró ${estado.eras.length} eras.`,
+        eras(),
+        boton("oro", () => leer(historia), void 0, icono("libro"), m.leer),
+        bajar,
+        nueva("Empezar otro mundo"),
+        boton("chico", salir, void 0, "Volver al simulador")
+      );
     }
     const cerrar = () => abrir(null);
     const volver = () => boton("chico", cerrar, void 0, "Cerrar");
@@ -6351,7 +6640,7 @@ function crearCampania({ contenedor, pelear: pelear2, repetir, pensar: pensar2, 
       return cartel(
         "Sinergias de " + vista,
         "Suman 1 de EXP al cerrar cada turno tuyo.",
-        ...sinergiasEn(lugares, activo).map((id) => renglon(id, ...SINERGIAS[id].partes.map((p) => miniatura2(p, influye(lugares.find((l) => l.edificio?.tipo === p)))))),
+        ...sinergiasEn(lugares, activo).map((id) => renglon(id, ...SINERGIAS[id].partes.map((p2) => miniatura2(p2, influye(lugares.find((l) => l.edificio?.tipo === p2)))))),
         volver()
       );
     }
@@ -6363,7 +6652,7 @@ function crearCampania({ contenedor, pelear: pelear2, repetir, pensar: pensar2, 
         EDIFICIOS2[tipo].nombre,
         `Descubriste ${sabidas.length} de sus ${suyas.length} sinergias.`,
         ...sabidas.map((id) => {
-          const otro = SINERGIAS[id].partes.find((p) => p !== tipo);
+          const otro = SINERGIAS[id].partes.find((p2) => p2 !== tipo);
           const dibujo2 = miniatura2(otro, activo);
           return renglon(id, h("figure", "", dibujo2, h("figcaption", "", EDIFICIOS2[otro].nombre)));
         }),
@@ -6484,7 +6773,7 @@ function crearCampania({ contenedor, pelear: pelear2, repetir, pensar: pensar2, 
     const { eras: eras2, fase } = estado;
     const t = textos().tumbas;
     const caido = (b2) => b2 === AZUL ? ROJO : AZUL;
-    const epoca = (i) => t.epoca(caido(eras2[i].vencedor) === AZUL ? "heroe" : "villano", i + 1);
+    const epoca = (i) => t.epoca(caido(eras2[i].vencedor) === AZUL ? "heroe" : "villano", nombreDeEra(eras2, i));
     const visitar = (i) => {
       tumba = i;
       abrir("tumba");
@@ -6496,7 +6785,7 @@ function crearCampania({ contenedor, pelear: pelear2, repetir, pensar: pensar2, 
         aca.length ? "" : t.vacio,
         ...aca.map((i) => {
           const b2 = caido(eras2[i].vencedor);
-          return boton("pareja caido", () => visitar(i), void 0, avatar(b2), h("div", "", h("b", "", eras2[i].nombres[b2]), h("small", "", epoca(i))), h("small", "", textos().poder[poder(eras2[i].reinos[b2])]));
+          return boton("pareja caido", () => visitar(i), void 0, avatar(b2), h("div", "", h("b", "", eras2[i].nombres[b2]), h("small", "", epoca(i))));
         }),
         boton("chico", () => abrir(null), void 0, t.cerrar)
       );
@@ -6506,9 +6795,9 @@ function crearCampania({ contenedor, pelear: pelear2, repetir, pensar: pensar2, 
     const frases = narrar(relatar(eras2, tumba), { yo: nombres[vencedor], rival: nombres[b] });
     const c = cartel(
       nombres[b],
-      `${epoca(tumba)} · ${textos().poder[poder(reinos[b])]}`,
+      epoca(tumba),
       h("div", "caido retrato", avatar(b), h("small", "", t.llego(reinos[b].lugares, reinos[b].pr))),
-      h("blockquote", vencedor === AZUL ? "astral" : "umbral", ...frases.map((f) => h("p", "", f)), h("footer", "", avatar(vencedor), "— " + t.firma(nombres[vencedor], tumba + 1))),
+      h("blockquote", vencedor === AZUL ? "astral" : "umbral", ...frases.map((f) => h("p", "", f)), h("footer", "", avatar(vencedor), "— " + t.firma(nombres[vencedor], nombreDeEra(eras2, tumba)))),
       boton("oro", async () => {
         await repetir(final.encargo);
         mostrar();
@@ -6519,17 +6808,27 @@ function crearCampania({ contenedor, pelear: pelear2, repetir, pensar: pensar2, 
     c.firstElementChild.classList.add("ancho", "lapida");
     return c;
   }
-  const eras = () => h("div", "eras", ...estado.eras.map(({ vencedor, nombres, final }, i) => h("p", "dato", pendon(vencedor), `Era ${i + 1}: ${nombres[vencedor]} venció a ${nombres[vencedor === AZUL ? ROJO : AZUL]} en ${final.encargo.zona}`)));
+  function leer(historia) {
+    const m = textos().mundo;
+    const hoja = h("iframe", "");
+    hoja.title = m.titulo;
+    hoja.srcdoc = historia;
+    const cerrar = boton("", () => velo.remove(), void 0, m.cerrar);
+    const velo = h("div", "velo lectura", cerrar, hoja);
+    contenedor.append(velo);
+    cerrar.focus();
+  }
+  const eras = () => h("div", "eras", ...estado.eras.map(({ vencedor, nombres, final }, i) => h("p", "dato", pendon(vencedor), `${nombreDeEra(estado.eras, i)}: ${nombres[vencedor]} venció a ${nombres[vencedor === AZUL ? ROJO : AZUL]} en ${final.encargo.zona}`)));
   function mostrar() {
-    const p = pregunta();
+    const p2 = pregunta();
     const contenido = estado ? [cabecera(), tira(), h("div", "mapa-cuerpo", izquierda(), centro(), derecha()), pie()] : [h("div", "portada", mapa("Valdepuente"))];
-    if (p) {
+    if (p2) {
       contenido.forEach((el2) => el2.inert = true);
-      p.firstElementChild.setAttribute("role", "dialog");
-      p.firstElementChild.setAttribute("aria-modal", "true");
+      p2.firstElementChild.setAttribute("role", "dialog");
+      p2.firstElementChild.setAttribute("aria-modal", "true");
     }
-    contenedor.replaceChildren(...contenido, ...p ? [p] : []);
-    if (estado && !p) {
+    contenedor.replaceChildren(...contenido, ...p2 ? [p2] : []);
+    if (estado && !p2) {
       requestAnimationFrame(() => {
         const zonas2 = contenedor.querySelector(".zonas");
         const actual = zonas2?.querySelector(".elegida");
@@ -6538,13 +6837,13 @@ function crearCampania({ contenedor, pelear: pelear2, repetir, pensar: pensar2, 
         }
       });
     }
-    if (p) {
-      const dialogo = p.querySelector(".cartel");
+    if (p2) {
+      const dialogo = p2.querySelector(".cartel");
       dialogo.tabIndex = -1;
       dialogo.focus({ preventScroll: true });
     }
     clearTimeout(mensaje);
-    if (aviso && !p && estado) {
+    if (aviso && !p2 && estado) {
       const nota = h("div", "aviso", aviso);
       nota.setAttribute("role", "status");
       contenedor.append(nota);
@@ -6732,7 +7031,7 @@ function leerDespliegue(leido2) {
         if (!TIPOS.includes(tipo) || !Number.isFinite(x) || !Number.isFinite(y)) return null;
         const b = batallon(tipo);
         if (Object.hasOwn(COMPORTAMIENTOS, comportamiento ?? "")) b.comportamiento = comportamiento;
-        const valido = (p) => Number.isFinite(p?.x) && Number.isFinite(p?.y);
+        const valido = (p2) => Number.isFinite(p2?.x) && Number.isFinite(p2?.y);
         if (Array.isArray(ruta)) {
           const tramos = ruta.filter(valido).slice(0, TRAMOS_MAXIMOS).map(({ x: x2, y: y2, modo: modo2 }) => ({ x: x2, y: y2, modo: modo2 === "pelear" ? "pelear" : "marchar" }));
           if (tramos.length) b.ruta = tramos;
@@ -6751,16 +7050,16 @@ function leerDespliegue(leido2) {
 }
 function recuperarPartida() {
   try {
-    const p = JSON.parse(localStorage.getItem(GUARDADO_PARTIDA));
-    const ia = typeof p.contraIA === "boolean" ? p.contraIA ? AZUL : null : p.ia;
+    const p2 = JSON.parse(localStorage.getItem(GUARDADO_PARTIDA));
+    const ia = typeof p2.contraIA === "boolean" ? p2.contraIA ? AZUL : null : p2.ia;
     if (ia !== AZUL && ia !== ROJO && ia !== null) return null;
     return {
       ia,
-      creativo: p.creativo === true,
-      conocida: p.conocida === true,
-      plan: String(p.plan ?? ""),
-      huella: String(p.huella ?? ""),
-      propios: leerDespliegue(ia === ROJO ? [[], p.propios ?? []] : [p.propios ?? [], []])?.[ia === ROJO ? ROJO : AZUL] ?? []
+      creativo: p2.creativo === true,
+      conocida: p2.conocida === true,
+      plan: String(p2.plan ?? ""),
+      huella: String(p2.huella ?? ""),
+      propios: leerDespliegue(ia === ROJO ? [[], p2.propios ?? []] : [p2.propios ?? [], []])?.[ia === ROJO ? ROJO : AZUL] ?? []
     };
   } catch {
     return null;
@@ -6803,15 +7102,15 @@ function recuperarPedido() {
     return null;
   }
 }
-function leerPedido(p) {
+function leerPedido(p2) {
   try {
-    if (!Object.hasOwn(ZONAS, p.zona)) return null;
-    const exigencias = Object.fromEntries(RASGOS.filter((r) => typeof p.exigencias?.[r] === "boolean").map((r) => [r, p.exigencias[r]]));
+    if (!Object.hasOwn(ZONAS, p2.zona)) return null;
+    const exigencias = Object.fromEntries(RASGOS.filter((r) => typeof p2.exigencias?.[r] === "boolean").map((r) => [r, p2.exigencias[r]]));
     const nivel = (n) => Number.isInteger(n) ? Math.max(0, Math.min(NIVEL_MAXIMO, n)) : 0;
     const edificios2 = Object.fromEntries(
-      IDS_EDIFICIOS2.filter((id) => Array.isArray(p.edificios?.[id])).map((id) => [id, [nivel(p.edificios[id][0]), nivel(p.edificios[id][1])]])
+      IDS_EDIFICIOS2.filter((id) => Array.isArray(p2.edificios?.[id])).map((id) => [id, [nivel(p2.edificios[id][0]), nivel(p2.edificios[id][1])]])
     );
-    return { zona: p.zona, semilla: String(p.semilla), exigencias, simetrico: p.simetrico === true, edificios: edificios2 };
+    return { zona: p2.zona, semilla: String(p2.semilla), exigencias, simetrico: p2.simetrico === true, edificios: edificios2 };
   } catch {
     return null;
   }
@@ -6920,9 +7219,9 @@ function mostrarInforme() {
   }
   $("fuerzas").replaceChildren(...fuerzas);
   $("niveles-espionaje").textContent = `${nivelOrden(efectos[mio()], "espionaje")} contra ${nivelOrden(efectos[suyo()], "espionaje")}`;
-  const lista = espiarEfectos(efectos[suyo()], nivel, pedido.semilla).filter((m) => m.atributo !== "espionaje").map((m) => `${ATRIBUTOS[m.atributo].nombre}${ATRIBUTOS[m.atributo].unidad === "permiso" ? "" : ` ${conSigno(m.valor, m.atributo)}`}`);
+  const lista2 = espiarEfectos(efectos[suyo()], nivel, pedido.semilla).filter((m) => m.atributo !== "espionaje").map((m) => `${ATRIBUTOS[m.atributo].nombre}${ATRIBUTOS[m.atributo].unidad === "permiso" ? "" : ` ${conSigno(m.valor, m.atributo)}`}`);
   const texto = conocido ? describir(nivel) : conocida ? "ya peleaste contra esta formación" : "formación revelada";
-  $("sabido").textContent = `${texto[0].toUpperCase()}${texto.slice(1)}. Efectos: ${[...lista, ...nivel < 0 ? ["?"] : []].join(", ") || "ninguno"}.`;
+  $("sabido").textContent = `${texto[0].toUpperCase()}${texto.slice(1)}. Efectos: ${[...lista2, ...nivel < 0 ? ["?"] : []].join(", ") || "ninguno"}.`;
 }
 async function retomar() {
   if (!partida) return estrenar();
@@ -7212,9 +7511,9 @@ function abrirMenu(bando, bloque) {
   const menu = $("menu");
   const { ruta } = bloque;
   const parrafo = (texto) => {
-    const p = document.createElement("p");
-    p.textContent = texto;
-    return p;
+    const p2 = document.createElement("p");
+    p2.textContent = texto;
+    return p2;
   };
   const titulo = parrafo(`${NOMBRES[bloque.tipo]}, ${bloque.soldados} soldados`);
   titulo.style.color = COLORES[bando][bloque.tipo];
@@ -7444,7 +7743,7 @@ campo.addEventListener("pointerdown", (e) => {
 function contarRival(x, y) {
   if (!contraIA()) return;
   const conocido = vistos();
-  const cerca = despliegue[suyo()].map((b2, k2) => ({ b: b2, k: k2, d: Math.hypot(b2.x - x, b2.y - y) })).sort((p, q) => p.d - q.d)[0];
+  const cerca = despliegue[suyo()].map((b2, k2) => ({ b: b2, k: k2, d: Math.hypot(b2.x - x, b2.y - y) })).sort((p2, q) => p2.d - q.d)[0];
   if (!cerca || cerca.d > 11) return;
   const { b, k } = cerca;
   const v = conocido?.[k] ?? { tipo: true, comportamiento: true, ruta: b.ruta ?? [], rutaCompleta: true };
@@ -7607,15 +7906,15 @@ var obras2 = IDS_EDIFICIOS2.map((id) => {
   detalle.textContent = descripcion;
   texto.append(nombre2, document.createElement("br"), detalle);
   const listas = [AZUL, ROJO].map((bando) => {
-    const lista = document.createElement("select");
-    lista.id = `edificio-${id}-${bando}`;
-    lista.setAttribute("aria-label", `${nombre2}, bando ${bando === AZUL ? "azul" : "rojo"}`);
-    lista.append(new Option("No", "0"), ...Array.from({ length: NIVEL_MAXIMO }, (_, k) => new Option(`Nv ${k + 1}`, String(k + 1))));
-    lista.addEventListener(
+    const lista2 = document.createElement("select");
+    lista2.id = `edificio-${id}-${bando}`;
+    lista2.setAttribute("aria-label", `${nombre2}, bando ${bando === AZUL ? "azul" : "rojo"}`);
+    lista2.append(new Option("No", "0"), ...Array.from({ length: NIVEL_MAXIMO }, (_, k) => new Option(`Nv ${k + 1}`, String(k + 1))));
+    lista2.addEventListener(
       "change",
       () => regenerar({ edificios: { ...pedido.edificios, [id]: [Number(listas[0].value), Number(listas[1].value)] } })
     );
-    return lista;
+    return lista2;
   });
   fila.append(texto, ...listas);
   $("edificios").append(fila);
@@ -7632,18 +7931,18 @@ $("zonas").append(...zonas);
 var NOMBRE_RASGO = { rio: "Río", puente: "Puentes", bosque: "Bosque", colina: "Colinas", hoyo: "Hoyos", barranco: "Barrancos" };
 var rasgos = RASGOS.map((r) => {
   const etiqueta = document.createElement("label");
-  const lista = document.createElement("select");
-  lista.id = `rasgo-${r}`;
-  lista.append(new Option("", ""), new Option("Siempre", "si"), new Option("Nunca", "no"));
-  lista.addEventListener("change", () => {
+  const lista2 = document.createElement("select");
+  lista2.id = `rasgo-${r}`;
+  lista2.append(new Option("", ""), new Option("Siempre", "si"), new Option("Nunca", "no"));
+  lista2.addEventListener("change", () => {
     const exigencias = { ...pedido.exigencias };
-    if (lista.value) exigencias[r] = lista.value === "si";
+    if (lista2.value) exigencias[r] = lista2.value === "si";
     else delete exigencias[r];
     regenerar({ exigencias });
   });
-  etiqueta.append(NOMBRE_RASGO[r], lista);
+  etiqueta.append(NOMBRE_RASGO[r], lista2);
   $("rasgos").append(etiqueta);
-  return { r, lista };
+  return { r, lista: lista2 };
 });
 var campoSemilla = $("semilla");
 campoSemilla.addEventListener("change", () => regenerar({ semilla: campoSemilla.value.trim() || semillaNueva() }));
@@ -7656,11 +7955,11 @@ function mostrarPedido() {
   $("simetrico").setAttribute("aria-pressed", String(pedido.simetrico === true));
   const deZona = recetaDe({ zona: pedido.zona });
   const actual = recetaDe(pedido);
-  for (const { r, lista } of rasgos) {
+  for (const { r, lista: lista2 } of rasgos) {
     const [min, max] = deZona[r];
-    lista.options[0].text = `Zona: ${min > 0 ? "siempre" : max > 0 ? "a veces" : "nunca"}`;
-    lista.value = pedido.exigencias?.[r] === void 0 ? "" : pedido.exigencias[r] ? "si" : "no";
-    if (r === "puente") lista.disabled = actual.rio[1] === 0;
+    lista2.options[0].text = `Zona: ${min > 0 ? "siempre" : max > 0 ? "a veces" : "nunca"}`;
+    lista2.value = pedido.exigencias?.[r] === void 0 ? "" : pedido.exigencias[r] ? "si" : "no";
+    if (r === "puente") lista2.disabled = actual.rio[1] === 0;
   }
 }
 mostrarPedido();
@@ -7739,9 +8038,9 @@ function mostrarEfectos() {
     });
   }
   const listas = [...$("resumen").children];
-  efectos.forEach((lista, bando) => {
+  efectos.forEach((lista2, bando) => {
     listas[bando].replaceChildren(
-      ...lista.map((m) => {
+      ...lista2.map((m) => {
         const li = document.createElement("li");
         li.className = m.valor > 0 ? "bien" : "mal";
         li.textContent = `${ATRIBUTOS[m.atributo].nombre}${ATRIBUTOS[m.atributo].unidad === "permiso" ? "" : ` ${conSigno(m.valor, m.atributo)}`}${m.tipo === void 0 ? "" : `, ${NOMBRES[m.tipo].toLowerCase()}`}`;

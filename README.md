@@ -76,7 +76,7 @@ El código de campaña se encuentra en `src/gestion/`.
 - `pantalla.ts` dibuja el mapa y convierte los toques en acciones.
 - `arte.ts` y `campania.css` componen la escena y la interfaz a partir de las [ilustraciones de campaña](src/arte/campania.md).
 
-Cinco zonas con cinco lugares cada una, que empiezan ocupados por goblins. Viajar o esperar cierra el turno; atacar, construir y comprar, no.
+Cinco zonas con cinco lugares cada una, que empiezan ocupados por goblins. Viajar o esperar cierra el turno; atacar, construir y comprar, no. Al terminar sus 20 turnos, el personaje vuelve a su cuartel. La barra superior muestra solo al que se está usando: el héroe a la izquierda y el villano, espejado, a la derecha.
 
 - **Conquistar:** cada lugar se gana con una batalla de hasta seis batallones. Los PR que se mandan se gastan enteros, gane o pierda. Vencer a los goblins deja el lugar limpio, que es de quien construya primero.
 - **Construir:** cuesta oro y una guarnición en PR, igual a los goblins que había en ese lugar. Esos PR lo defienden. Ampliar paga la diferencia.

@@ -168,23 +168,20 @@ export function crearCampania({ contenedor, pelear, salir }: Enlace): { mostrar(
       h("div", "progreso", estrellas(nivel), h("small", "", sigue === undefined ? "Nivel máximo" : `${exp} / ${sigue} EXP`)));
   }
 
+  /** Solo lo del que se esta usando, contra su lado: el heroe a la izquierda y el villano, espejado, a la derecha. */
   function cabecera(): HTMLElement {
     const e = estado!;
-    const r = e.reinos[e.activo];
-    const renta = ingresos(e, e.activo, cfg);
-    const lateral = (b: Bando) => {
-      const zona = e.reinos[b].zona;
-      return h("div", "quien" + (b === ROJO ? " rival" : "") + (b === e.activo ? " activo" : ""),
-        pendon(b), avatar(b),
-        h("div", "", h("b", "", PERSONAJE[b]), h("small", "", zona ? "En " + zona : "En su cuartel")));
-    };
+    const yo = e.activo;
+    const r = e.reinos[yo];
+    const renta = ingresos(e, yo, cfg);
     const saldo = (id: Icono, texto: string, pista: string) => {
       const s = h("span", "", icono(id), texto);
       s.title = pista;
       return s;
     };
     const largo = cfg.turnosPorCara;
-    return h("header", "mapa-cabecera", lateral(AZUL),
+    const partes = [
+      h("div", "quien", pendon(yo), avatar(yo), h("div", "", h("b", "", PERSONAJE[yo]), h("small", "", r.zona ? "En " + r.zona : "En su cuartel"))),
       h("div", "saldos",
         saldo("oro", r.oro + " oro", signo(renta.oro) + " de oro por turno"),
         saldo("libro", "Nv. " + r.nivelTropa, "Nivel de tropa"),
@@ -192,7 +189,8 @@ export function crearCampania({ contenedor, pelear, salir }: Enlace): { mostrar(
       h("h1", "", "ANVERSO"),
       h("div", "turnos", h("b", "", "Turno " + ((e.turno - 1) % largo + 1) + " / " + largo),
         h("small", "", "Vuelta " + (Math.floor((e.turno - 1) / (largo * 2)) + 1))),
-      lateral(ROJO));
+    ];
+    return h("header", "mapa-cabecera" + (yo === ROJO ? " villano" : ""), ...(yo === ROJO ? partes.reverse() : partes));
   }
 
   function tira(): HTMLElement {

@@ -51,7 +51,12 @@ for (const primero of [AZUL, ROJO] as const) {
   assert.deepEqual([e.activo, e.turno, e.fase, e.reinos[primero].oro], [primero, 41, "giro", 260]);
 }
 
+// Al terminar su cara cada uno vuelve a su cuartel, tambien si su ultimo turno fue un viaje.
 const base = crearPartida(cfg, "1", AZUL).estado;
+let regreso = hacer(base, [{ tipo: "viajar", zona: "Umbra" }, ...esperar(18), { tipo: "viajar", zona: "Albor" }]);
+assert.deepEqual([regreso.fase, regreso.reinos[AZUL].zona], ["giro", null]);
+regreso = hacer(regreso, [{ tipo: "entrar" }, { tipo: "viajar", zona: "Umbra" }, ...esperar(19)]);
+assert.deepEqual([regreso.fase, regreso.reinos[ROJO].zona], ["decision", null]);
 const uno: Batallon[] = [{ tipo: I }];
 // Viajar cuesta un turno. Atacar no: se puede mientras haya PR.
 rechaza(base, { tipo: "atacar", lugar: 0, ejercito: uno }, /viajar/);

@@ -312,18 +312,19 @@ main.en-mapa>:not(#campania),#campania[hidden]{display:none}
 #campania .icono{display:block;width:1.5em;height:1.5em;object-fit:contain;flex:none;filter:drop-shadow(0 .08em .05em #000a)}
 #campania .pendon{height:3.95em;width:auto;object-fit:contain;filter:drop-shadow(1px 2px 2px #0009)}
 /* Encabezado y franja de territorios */
-#campania .mapa-cabecera{display:grid;grid-template-columns:19% 25% 23% 14% 19%;gap:0;height:100%;margin:0;align-items:center}
+#campania .mapa-cabecera{display:grid;grid-template-columns:21% 30% 1fr 18%;gap:0;height:100%;margin:0;align-items:center}
 #campania .quien{display:flex;align-items:center;gap:.64em;padding:0 .54em}
-#campania .quien.rival{flex-direction:row-reverse;text-align:right}
+#campania .villano{grid-template-columns:18% 1fr 30% 21%}
+#campania .villano .quien{flex-direction:row-reverse;text-align:right}
 #campania .quien>canvas:not(.pendon){height:4em;filter:drop-shadow(0 .1em .1em #000)}
 #campania .quien b{font-size:1.72em}
-#campania .quien.activo b{color:#ffe6a1}
 #campania .quien small{font-size:1.12em;white-space:nowrap}
-#campania .saldos,#campania .turnos{border-left:2px solid var(--filete)}
+#campania .saldos{border-left:2px solid var(--filete);border-right:2px solid var(--filete)}
 #campania .saldos{display:flex;justify-content:space-evenly;align-items:center;height:66%}
 #campania .saldos span{display:flex;align-items:center;font-size:1.36em;gap:.43em;white-space:nowrap}
 #campania h1{font-size:2.38em;letter-spacing:.09em;width:max-content;margin:auto;padding-bottom:.12em}
-#campania .turnos{text-align:center;border-right:2px solid var(--filete)}
+#campania .turnos{text-align:center;border-left:2px solid var(--filete)}
+#campania .villano .turnos{border-left:0;border-right:2px solid var(--filete)}
 #campania .turnos b{font-size:1.53em}
 #campania .turnos small{font-size:1.16em}
 #campania .zonas{display:grid;width:100%;height:100%;grid-template-columns:repeat(5,1fr);padding:.48em 2.85em;gap:1.1em;z-index:3}
@@ -469,14 +470,14 @@ main.en-mapa>:not(#campania),#campania[hidden]{display:none}
 @media(max-width:850px),(max-aspect-ratio: 11/10){
   main.en-mapa{max-width:100%;padding:5px;--u:clamp(11px,2vw,17px)}
   #campania{grid-template-rows:auto auto auto auto;gap:9px}
-  #campania .mapa-cabecera{grid-template-columns:1fr 1fr;gap:7px}
+  #campania .mapa-cabecera{grid-template-columns:1fr auto;gap:7px}
+  #campania .mapa-cabecera.villano{grid-template-columns:auto 1fr}
   #campania .mapa-cabecera h1{display:none}
   #campania .quien{font-size:.9em;padding:0;gap:.15em}
   #campania .quien .pendon{height:3em}
-  #campania .quien.rival{grid-area:1/2}
-  #campania .saldos{border:0;gap:.6em;font-size:.85em;justify-content:start;margin-left:5px}
+  #campania .saldos{border:0;grid-area:2/1/auto/-1;gap:.6em;font-size:1em;justify-content:space-around}
   #campania .saldos span{gap:.2em}
-  #campania .turnos{border:0;display:flex;align-items:center;gap:.7em;justify-content:end;margin-right:.5em;font-size:.88em}
+  #campania .turnos,#campania .villano .turnos{border:0;display:grid;align-content:center;margin:0 .5em}
   #campania .zonas{display:flex;overflow-x:auto;gap:.75em;scrollbar-width:thin;padding:.8em 1.3em 1.2em}
   #campania .zona{flex:1 0 8.8em;height:4.4em;font-size:1.12em}
   .mapa-cuerpo{grid-template-columns:46% 1fr;gap:8px}
@@ -4854,6 +4855,7 @@ function avanzar(estado, cfg) {
     return empezarTurno(estado, cfg);
   }
   const bando = estado.activo;
+  estado.reinos[bando].zona = null;
   if (bando === estado.primero) {
     pasarMoneda(estado);
   } else estado.fase = "decision";
@@ -5397,28 +5399,17 @@ function crearCampania({ contenedor, pelear: pelear2, salir }) {
   }
   function cabecera() {
     const e = estado;
-    const r = e.reinos[e.activo];
-    const renta = ingresos(e, e.activo, CONFIG_GESTION);
-    const lateral = (b) => {
-      const zona = e.reinos[b].zona;
-      return h(
-        "div",
-        "quien" + (b === ROJO ? " rival" : "") + (b === e.activo ? " activo" : ""),
-        pendon(b),
-        avatar(b),
-        h("div", "", h("b", "", PERSONAJE[b]), h("small", "", zona ? "En " + zona : "En su cuartel"))
-      );
-    };
+    const yo = e.activo;
+    const r = e.reinos[yo];
+    const renta = ingresos(e, yo, CONFIG_GESTION);
     const saldo2 = (id, texto, pista) => {
       const s = h("span", "", icono(id), texto);
       s.title = pista;
       return s;
     };
     const largo2 = CONFIG_GESTION.turnosPorCara;
-    return h(
-      "header",
-      "mapa-cabecera",
-      lateral(AZUL),
+    const partes2 = [
+      h("div", "quien", pendon(yo), avatar(yo), h("div", "", h("b", "", PERSONAJE[yo]), h("small", "", r.zona ? "En " + r.zona : "En su cuartel"))),
       h(
         "div",
         "saldos",
@@ -5432,9 +5423,9 @@ function crearCampania({ contenedor, pelear: pelear2, salir }) {
         "turnos",
         h("b", "", "Turno " + ((e.turno - 1) % largo2 + 1) + " / " + largo2),
         h("small", "", "Vuelta " + (Math.floor((e.turno - 1) / (largo2 * 2)) + 1))
-      ),
-      lateral(ROJO)
-    );
+      )
+    ];
+    return h("header", "mapa-cabecera" + (yo === ROJO ? " villano" : ""), ...yo === ROJO ? partes2.reverse() : partes2);
   }
   function tira() {
     const nav = h("nav", "zonas marco", ...ZONAS2.map((zona) => {

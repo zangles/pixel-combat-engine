@@ -31,18 +31,19 @@ main.en-mapa>:not(#campania),#campania[hidden]{display:none}
 #campania .icono{display:block;width:1.5em;height:1.5em;object-fit:contain;flex:none;filter:drop-shadow(0 .08em .05em #000a)}
 #campania .pendon{height:3.95em;width:auto;object-fit:contain;filter:drop-shadow(1px 2px 2px #0009)}
 /* Encabezado y franja de territorios */
-#campania .mapa-cabecera{display:grid;grid-template-columns:19% 25% 23% 14% 19%;gap:0;height:100%;margin:0;align-items:center}
+#campania .mapa-cabecera{display:grid;grid-template-columns:21% 30% 1fr 18%;gap:0;height:100%;margin:0;align-items:center}
 #campania .quien{display:flex;align-items:center;gap:.64em;padding:0 .54em}
-#campania .quien.rival{flex-direction:row-reverse;text-align:right}
+#campania .villano{grid-template-columns:18% 1fr 30% 21%}
+#campania .villano .quien{flex-direction:row-reverse;text-align:right}
 #campania .quien>canvas:not(.pendon){height:4em;filter:drop-shadow(0 .1em .1em #000)}
 #campania .quien b{font-size:1.72em}
-#campania .quien.activo b{color:#ffe6a1}
 #campania .quien small{font-size:1.12em;white-space:nowrap}
-#campania .saldos,#campania .turnos{border-left:2px solid var(--filete)}
+#campania .saldos{border-left:2px solid var(--filete);border-right:2px solid var(--filete)}
 #campania .saldos{display:flex;justify-content:space-evenly;align-items:center;height:66%}
 #campania .saldos span{display:flex;align-items:center;font-size:1.36em;gap:.43em;white-space:nowrap}
 #campania h1{font-size:2.38em;letter-spacing:.09em;width:max-content;margin:auto;padding-bottom:.12em}
-#campania .turnos{text-align:center;border-right:2px solid var(--filete)}
+#campania .turnos{text-align:center;border-left:2px solid var(--filete)}
+#campania .villano .turnos{border-left:0;border-right:2px solid var(--filete)}
 #campania .turnos b{font-size:1.53em}
 #campania .turnos small{font-size:1.16em}
 #campania .zonas{display:grid;width:100%;height:100%;grid-template-columns:repeat(5,1fr);padding:.48em 2.85em;gap:1.1em;z-index:3}
@@ -188,14 +189,14 @@ main.en-mapa>:not(#campania),#campania[hidden]{display:none}
 @media(max-width:850px),(max-aspect-ratio: 11/10){
   main.en-mapa{max-width:100%;padding:5px;--u:clamp(11px,2vw,17px)}
   #campania{grid-template-rows:auto auto auto auto;gap:9px}
-  #campania .mapa-cabecera{grid-template-columns:1fr 1fr;gap:7px}
+  #campania .mapa-cabecera{grid-template-columns:1fr auto;gap:7px}
+  #campania .mapa-cabecera.villano{grid-template-columns:auto 1fr}
   #campania .mapa-cabecera h1{display:none}
   #campania .quien{font-size:.9em;padding:0;gap:.15em}
   #campania .quien .pendon{height:3em}
-  #campania .quien.rival{grid-area:1/2}
-  #campania .saldos{border:0;gap:.6em;font-size:.85em;justify-content:start;margin-left:5px}
+  #campania .saldos{border:0;grid-area:2/1/auto/-1;gap:.6em;font-size:1em;justify-content:space-around}
   #campania .saldos span{gap:.2em}
-  #campania .turnos{border:0;display:flex;align-items:center;gap:.7em;justify-content:end;margin-right:.5em;font-size:.88em}
+  #campania .turnos,#campania .villano .turnos{border:0;display:grid;align-content:center;margin:0 .5em}
   #campania .zonas{display:flex;overflow-x:auto;gap:.75em;scrollbar-width:thin;padding:.8em 1.3em 1.2em}
   #campania .zona{flex:1 0 8.8em;height:4.4em;font-size:1.12em}
   .mapa-cuerpo{grid-template-columns:46% 1fr;gap:8px}

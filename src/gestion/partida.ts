@@ -261,6 +261,8 @@ function avanzar(estado: Estado, cfg: Config): Evento[] {
     return empezarTurno(estado, cfg);
   }
   const bando = estado.activo;
+  // Al terminar su cara sale del mapa: en la proxima vuelta entra otra vez desde el cuartel.
+  estado.reinos[bando].zona = null;
   if (bando === estado.primero) {
     pasarMoneda(estado);
   } else estado.fase = "decision"; // el turno siguiente no se abre ni se cobra hasta decidir

@@ -4,6 +4,7 @@ import { ATRIBUTOS } from "../modificadores.ts";
 import { AZUL, ROJO, VERSION_MOTOR, type Bando } from "../motor.ts";
 import { narrar, nombreDeEra, textos } from "../textos/index.ts";
 import { relatar } from "./cronica.ts";
+import { mostrarArbol } from "../arbol/vista.ts";
 import { archivoDe, libro } from "./libro.ts";
 import { LARGO_MUNDO, leerMundo, sortearMundo } from "./personajes.ts";
 import { avatar, escenas, icono, mapa, miniatura, pendon, postal, sitio, type Icono } from "./arte.ts";
@@ -401,9 +402,28 @@ export function crearCampania({ contenedor, pelear, repetir, pensar, salir }: En
     return lado;
   }
 
+  function verArbol(): void {
+    contenedor.querySelectorAll<HTMLElement>(":scope > *").forEach((e) => (e.inert = true));
+    contenedor.append(mostrarArbol({
+      arbol: () => estado!.arbol,
+      nombres: estado!.nombres,
+      bando: estado!.activo,
+      marcar(bando, nodo, si) {
+        const paso = aplicar(estado!, { tipo: "marcar", bando, nodo, si }, cfg);
+        if (paso.error) return false;
+        estado = paso.estado;
+        guardar();
+        return true;
+      },
+      icono, retrato: (b) => avatar(b),
+      cerrar: mostrar,
+    }));
+  }
+
   function pie(): HTMLElement {
     return h("footer", "mapa-pie marco",
       boton("", () => abrir("cuartel"), undefined, icono("armas"), "Cuartel"),
+      boton("", verArbol, undefined, icono("balanza"), "Tecnología"),
       boton("", () => abrir("glosario"), undefined, icono("libro"), "Glosario"),
       boton("", () => abrir("legado"), undefined, icono("laurel"), "Legado"),
       boton("", salir, undefined, icono("pergamino"), "Simulador"),

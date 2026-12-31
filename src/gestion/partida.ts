@@ -2,6 +2,7 @@
  * Reglas de la campania. Puro: un estado, una accion y el estado que resulta. No conoce pantallas, reloj ni guardado,
  * y no modifica lo que recibe. La misma semilla y las mismas acciones dan siempre la misma partida.
  */
+import { marcar, nodoDe, plantar, type Arbol } from "../arbol/arbol.ts";
 import { crearAzar } from "../azar.ts";
 import { agrupar, type Modificador } from "../modificadores.ts";
 import { AZUL, ROJO, VERSION_MOTOR, type Bando } from "../motor.ts";
@@ -54,6 +55,7 @@ export interface Estado {
   /** Batallas jugadas: cada una usa su propia semilla. */
   batallas: number;
   sinergias: Saber;
+  arbol: Arbol;
   /** El nombre del mundo. Lo elige el jugador al empezar y sigue en todas sus eras. */
   mundo: string;
   /** El heroe y el villano de esta era. */
@@ -94,6 +96,8 @@ export type Accion =
   | { tipo: "demoler"; zona: IdZona; lugar: number }
   /** Ataca en la zona donde esta. Al rival se le puede tomar el edificio, pagando su guarnicion, o destruirlo. */
   | { tipo: "atacar"; lugar: number; ejercito: Batallon[]; destruir?: boolean }
+  /** Provisorio, para probar el arbol: agrega o saca una tecnologia sin costo ni turnos. */
+  | { tipo: "marcar"; bando: Bando; nodo: string; si: boolean }
   /** Viajar y esperar cierran el turno. */
   | { tipo: "viajar"; zona: IdZona }
   | { tipo: "esperar" }
@@ -117,13 +121,13 @@ export type Evento =
 /** Lo que devuelve aplicar. Con error, el estado es el mismo que entro. */
 export type Paso = { estado: Estado; eventos: Evento[]; error?: string };
 
-/** Una era nueva del mismo mundo hereda su nombre, lo que se sabe de las sinergias y la memoria de las anteriores. */
-export function crearPartida(cfg: Config, semilla: string, primero: Bando, { sinergias, eras, mundo }: Pick<Estado, "sinergias" | "eras" | "mundo"> = { sinergias: {}, eras: [], mundo: sortearMundo(semilla) }): Paso {
+/** Una era nueva del mismo mundo hereda su nombre, lo que se sabe de las sinergias y de las convergencias del arbol, y la memoria de las anteriores. */
+export function crearPartida(cfg: Config, semilla: string, primero: Bando, { sinergias, eras, mundo, arbol }: Pick<Estado, "sinergias" | "eras" | "mundo"> & Partial<Pick<Estado, "arbol">> = { sinergias: {}, eras: [], mundo: sortearMundo(semilla) }): Paso {
   const reino = (): Reino => ({ ...cfg.inicio, zona: null, nivelTropa: 1 });
   const zonas = Object.fromEntries(
     ZONAS.map((z) => [z, cfg.goblins.map((guarnicion): Lugar => ({ duenio: VERDE, edificio: null, obra: null, guarnicion }))]),
   ) as Estado["zonas"];
-  const estado: Estado = { version: cfg.version, semilla, primero, activo: primero, turno: 1, fase: "turno", reinos: [reino(), reino()], zonas, batallas: 0, sinergias: { ...sinergias }, hechos: [], restos: [], eras: [...eras], mundo, nombres: sortearNombres(semilla, eras.map((e) => e.nombres)) };
+  const estado: Estado = { version: cfg.version, semilla, primero, activo: primero, turno: 1, fase: "turno", reinos: [reino(), reino()], zonas, batallas: 0, sinergias: { ...sinergias }, hechos: [], restos: [], eras: [...eras], arbol: plantar(arbol?.vistos), mundo, nombres: sortearNombres(semilla, eras.map((e) => e.nombres)) };
   return { estado, eventos: [abrirTurno(estado, cfg)] };
 }
 
@@ -487,6 +491,13 @@ export function aplicar(previo: Estado, accion: Accion, cfg: Config, resolver: R
       }
       return listo([evento]);
     }
+    case "marcar": {
+      if (!nodoDe(accion.nodo)) return mal("Esa tecnología no existe");
+      const arbol = marcar(estado.arbol, accion.bando, accion.nodo, accion.si);
+      if (!arbol) return mal("Todavía no se puede investigar");
+      estado.arbol = arbol;
+      return listo();
+    }
     case "viajar":
       if (!ZONAS.includes(accion.zona)) return mal("Esa zona no existe");
       if (reino.zona === accion.zona) return mal("Ya estás en esa zona");
@@ -535,6 +546,9 @@ export function restaurar(texto: string, cfg: Config): Estado {
   estado.hechos ??= [];
   estado.eras ??= [];
   estado.restos ??= [];
+  estado.arbol ??= plantar();
+  // El catalogo del arbol todavia cambia: lo que ya no esta se olvida.
+  estado.arbol.sabe = estado.arbol.sabe.map((s) => s.filter(nodoDe)) as Arbol["sabe"];
   estado.mundo ??= sortearMundo(estado.eras[0]?.semilla ?? estado.semilla);
   // Las eras de antes de los nombres los reciben ahora, siempre los mismos.
   estado.eras.forEach((e, i) => (e.nombres ??= sortearNombres(e.semilla, estado.eras.slice(0, i).map((a) => a.nombres))));

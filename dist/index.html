@@ -439,9 +439,9 @@ main.en-mapa>:not(#campania),#campania[hidden]{display:none}
 #campania .defensa{color:#e4d3af;font-size:.94em;text-align:center}
 #campania .abajo .demoler{background:none;min-height:0;border:none;box-shadow:none;font-size:1em;padding:.06em;color:#d5c8b1}
 /* Acciones y cuadros */
-#campania .mapa-pie{display:grid;grid-template-columns:1fr 1fr 1fr 1fr 1.46fr;gap:3em;align-items:center;padding:.68em 2.5em}
+#campania .mapa-pie{display:grid;grid-template-columns:1fr 1.08fr 1fr 1fr 1.08fr 1.5fr;gap:2.4em;align-items:center;padding:.68em 2.5em}
 #campania .mapa-pie button{font-size:1.49em;height:100%;padding:.17em .46em;position:relative;gap:.7em}
-#campania .mapa-pie button+button::before{position:absolute;content:"✦";font-size:calc(1.25 * var(--u));left:calc(-1.5 * var(--u) - 2px);transform:translateX(-50%);color:#ffda67;text-shadow:0 1px black}
+#campania .mapa-pie button+button::before{position:absolute;content:"✦";font-size:calc(1.25 * var(--u));left:calc(-1.2 * var(--u) - 2px);transform:translateX(-50%);color:#ffda67;text-shadow:0 1px black}
 #campania .mapa-pie .oro{font-size:1.81em;gap:.5em;box-shadow:inset 0 0 0 2px #a84f02,inset 0 0 0 4px #ffec78,0 0 0 1px #ef9e18,0 0 12px #ffb40099}
 #campania .mapa-pie .oro .icono{height:1.21em;width:1.21em}
 .portada{position:absolute;inset:0}
@@ -615,6 +615,38 @@ main.en-mapa>:not(#campania),#campania[hidden]{display:none}
 @media(max-width:760px){
   #campania .nombre-mundo span{flex:1 0 100%;text-align:center}
   #campania .nombre-mundo input{flex:1 1 9em}
+}
+
+/* Arbol tecnologico */
+#campania .arbol{position:fixed;inset:0;z-index:20;background:#050d14;overflow:hidden;font-size:clamp(14px,1.05vw,17px);--lado:#7cd0ff}
+#campania .arbol.umbral{--lado:#ff8b93}
+#campania .arbol canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab;outline:none}
+#campania .arbol button{font-size:1em;min-height:2.5em;padding:.4em .85em}
+#campania .arbol-barra{position:absolute;inset:0 0 auto;display:flex;align-items:center;gap:.8em;padding:.8em 1em;pointer-events:none;background:linear-gradient(#050d14ee,#050d1400)}
+#campania .arbol-barra>*{pointer-events:auto}
+#campania .arbol-barra h2{font-size:1.5em;margin-right:auto;color:#ffdf89}
+#campania .arbol .personaje{position:static;transform:none;border-color:var(--lado);color:var(--lado)}
+#campania .arbol-islas{position:absolute;inset:auto 0 0;display:flex;justify-content:safe center;gap:.5em;padding:.8em 1em;overflow-x:auto;scrollbar-width:none;pointer-events:none}
+#campania .arbol-islas button{pointer-events:auto;flex:none}
+#campania .arbol-zoom{position:absolute;right:1em;bottom:4.6em;display:grid;gap:.4em}
+#campania .arbol-zoom button{width:2.7em;height:2.7em;padding:0;font-size:1.05em}
+#campania .ficha{position:absolute;left:1em;bottom:4.6em;width:min(21em,calc(100% - 6em));display:grid;gap:.5em;padding:1.1em 1.2em;background:#071826f5;border:1.5px solid var(--filete);border-radius:.5em;box-shadow:0 .4em 1.6em #000a}
+#campania .ficha[hidden]{display:none}
+#campania .ficha h3{font-size:1.35em;padding-right:1.4em}
+#campania .ficha p{line-height:1.35}
+#campania .ficha small{font-size:.88em;line-height:1.3}
+#campania .ficha>small:first-of-type{color:var(--tono,#ffd45e)}
+#campania .ficha .convergencia{--tono:#fff}
+#campania .ficha .estado{font-style:italic;color:#d9c08a}
+#campania .ficha .prueba{opacity:.7}
+#campania .ficha .cerrar-ficha{position:absolute;top:.5em;right:.5em;min-height:0;width:2em;height:2em;padding:0;font-size:1.1em}
+@media(max-width:760px){
+  #campania .arbol-barra{gap:.5em;padding:.6em}
+  #campania .arbol-barra h2{display:none}
+  #campania .arbol-barra .personaje{margin-right:auto}
+  #campania .arbol-islas{justify-content:flex-start;padding:.6em}
+  #campania .arbol-zoom{right:.6em}
+  #campania .ficha{left:.6em;width:calc(100% - 5em)}
 }
 
 </style>
@@ -1326,8 +1358,8 @@ var Terreno = class _Terreno {
   }
   /** El mismo mapa visto desde el otro lado: izquierda y derecha cambiadas. Sin las marcas de los edificios. */
   espejado() {
-    const girar = (de) => de.map((_, i) => de[i - i % this.columnas + this.columnas - 1 - i % this.columnas]);
-    return new _Terreno(this.columnas * CASILLA, this.filas * CASILLA, girar(this.casillas), girar(this.alturas));
+    const girar2 = (de) => de.map((_, i) => de[i - i % this.columnas + this.columnas - 1 - i % this.columnas]);
+    return new _Terreno(this.columnas * CASILLA, this.filas * CASILLA, girar2(this.casillas), girar2(this.alturas));
   }
   get llano() {
     return this.casillas.every((c) => c === SUELO || c === PUENTE) && this.alturas.every((h2) => h2 === this.alturas[0]);
@@ -1399,10 +1431,10 @@ var Terreno = class _Terreno {
    * nivel por casilla; sin eso, el borde puede quedar como barranco.
    */
   pintarAltura(x, y, radio2, nivel, suave2) {
-    const centro = x >= 0 && y >= 0 && x < this.columnas * CASILLA && y < this.filas * CASILLA ? this.indice(x, y) : -1;
+    const centro2 = x >= 0 && y >= 0 && x < this.columnas * CASILLA && y < this.filas * CASILLA ? this.indice(x, y) : -1;
     for (let f = 0; f < this.filas; f++) for (let c = 0; c < this.columnas; c++) {
       const i = f * this.columnas + c;
-      const lejos = i === centro ? 0 : Math.max(0, largo((c + 0.5) * CASILLA - x, (f + 0.5) * CASILLA - y) - radio2);
+      const lejos = i === centro2 ? 0 : Math.max(0, largo((c + 0.5) * CASILLA - x, (f + 0.5) * CASILLA - y) - radio2);
       if (lejos === 0) this.alturas[i] = nivel;
       else if (suave2) {
         const margen = Math.ceil(lejos / CASILLA);
@@ -1530,13 +1562,13 @@ function suelo(t, x, y) {
   return mejor;
 }
 function cota(t, x, y) {
-  const centro = t.altura(x, y);
+  const centro2 = t.altura(x, y);
   const u = x / CASILLA - 0.5, v = y / CASILLA - 0.5;
   const c = Math.floor(u), f = Math.floor(v);
   const a = u - c, b = v - f;
   const muestra = (col, fila) => {
     const z = t.altura((col + 0.5) * CASILLA, (fila + 0.5) * CASILLA);
-    return Math.abs(z - centro) > DESNIVEL_QUE_GOLPEA ? centro : z;
+    return Math.abs(z - centro2) > DESNIVEL_QUE_GOLPEA ? centro2 : z;
   };
   return (1 - b) * ((1 - a) * muestra(c, f) + a * muestra(c + 1, f)) + b * ((1 - a) * muestra(c, f + 1) + a * muestra(c + 1, f + 1));
 }
@@ -1614,8 +1646,8 @@ for (let i = 0; i < color.data.length; i += 4) {
 petalos.putImageData(color, 0, 0);
 sprites.push(flores);
 var materiales = [0, 1, 2, 3].map((i) => recorte(texturas, 3 + i % 2 * 627, 3 + (i >> 1) * 627, 620, 620));
-function retrato(id) {
-  return retratoDe(sprites[id], id >= 4 && id < 8);
+function retrato(id2) {
+  return retratoDe(sprites[id2], id2 >= 4 && id2 < 8);
 }
 function retratoDe(s, invertir2 = false) {
   const c = lienzo(120, 120);
@@ -1705,17 +1737,17 @@ var TODO_DESBLOQUEADO = [
   { atributo: "guardia", valor: 1 }
 ];
 var IDS_ORDENES = ["ruta", "marcha", "caceria", "guardia", "espionaje"];
-var esOrden = (id) => IDS_ORDENES.includes(id);
+var esOrden = (id2) => IDS_ORDENES.includes(id2);
 function suma(modificadores, atributo, tipo) {
   const total = modificadores.reduce((s, m) => m.atributo === atributo && (m.tipo === void 0 || m.tipo === tipo || esOrden(atributo)) ? s + m.valor : s, 0);
   const { min, max } = ATRIBUTOS[atributo];
   return Math.min(max, Math.max(min, total));
 }
-var nivelOrden = (modificadores, id) => Math.floor(suma(modificadores, id, 0));
+var nivelOrden = (modificadores, id2) => Math.floor(suma(modificadores, id2, 0));
 function aplicarModificadores(base, modificadores, esADistancia) {
   return TIPOS.map((tipo) => {
     const a = base[tipo];
-    const de = (id) => suma(modificadores, id, tipo) / 100;
+    const de = (id2) => suma(modificadores, id2, tipo) / 100;
     const vida = a.vida * (1 + de("vida"));
     const ataque = 1 + de("ataque");
     return {
@@ -1877,13 +1909,13 @@ function calcularFlujo(terreno2, tipo, metas, dominio = 0) {
   }
   const dx = new Float64Array(n);
   const dy = new Float64Array(n);
-  const centro = (k) => [(k % columnas + 0.5) * CASILLA, (Math.floor(k / columnas) + 0.5) * CASILLA];
+  const centro2 = (k) => [(k % columnas + 0.5) * CASILLA, (Math.floor(k / columnas) + 0.5) * CASILLA];
   for (let i = 0; i < n; i++) {
     const j = siguiente[siguiente[i]];
     let vx = j % columnas - i % columnas;
     let vy = Math.floor(j / columnas) - Math.floor(i / columnas);
     const clave = i * 25 + (vy + 2) * 5 + vx + 2;
-    if (!derecho[clave]) derecho[clave] = terreno2.pasable(...centro(i), ...centro(j), tipo) ? 1 : 2;
+    if (!derecho[clave]) derecho[clave] = terreno2.pasable(...centro2(i), ...centro2(j), tipo) ? 1 : 2;
     if (derecho[clave] === 2) {
       vx = siguiente[i] % columnas - i % columnas;
       vy = Math.floor(siguiente[i] / columnas) - Math.floor(i / columnas);
@@ -2401,15 +2433,15 @@ var Batalla = class {
   }
   /** Camino del batallon del soldado `i` a su puesto o al punto de su tramo. No cambia durante la batalla. */
   caminoAlPuesto(i) {
-    const id = this.batallon[i];
-    const cuantos = this.rutas[id].length;
+    const id2 = this.batallon[i];
+    const cuantos = this.rutas[id2].length;
     const k = Math.min(this.tramo[i], cuantos - 1);
-    const clave = id * TRAMOS_MAXIMOS + Math.max(0, k);
+    const clave = id2 * TRAMOS_MAXIMOS + Math.max(0, k);
     let flujo = this.marchas.get(clave);
     if (!flujo) {
       const metas = /* @__PURE__ */ new Map();
       for (let j = 0; j < this.total; j++) {
-        if (this.batallon[j] !== id) continue;
+        if (this.batallon[j] !== id2) continue;
         const [px, py] = cuantos ? [this.puntosX[j * TRAMOS_MAXIMOS + k], this.puntosY[j * TRAMOS_MAXIMOS + k]] : [this.puestoX[j], this.puestoY[j]];
         metas.set(this.terreno.indice(px, py), 0);
       }
@@ -2653,10 +2685,10 @@ function abertura(t, p2) {
         (fin + margen) / (radio2 + 0.5),
         (p2.largo - inicio + margen) / (radio2 + 0.5)
       );
-      const centro = Math.max(inicio + ancho / 2, Math.min(fin - ancho / 2, p2.largo / 2));
-      const puntos = ancho / (1 + Math.abs(centro - p2.largo / 2) * 0.18);
+      const centro2 = Math.max(inicio + ancho / 2, Math.min(fin - ancho / 2, p2.largo / 2));
+      const puntos = ancho / (1 + Math.abs(centro2 - p2.largo / 2) * 0.18);
       if (puntos > valor) {
-        mejor = { centro, ancho, profundidad };
+        mejor = { centro: centro2, ancho, profundidad };
         valor = puntos;
       }
     }
@@ -2753,8 +2785,8 @@ function dibujarPuentes(ctx, t, l, calzada, editor) {
     };
     var fachada = fachada2;
     const vano = abertura(t, p2);
-    const centro = vano?.centro ?? p2.largo / 2;
-    const z = editor ? 0 : t.alturas[(p2.y + p2.ancho - 1) * t.columnas + p2.x + Math.floor(centro)];
+    const centro2 = vano?.centro ?? p2.largo / 2;
+    const z = editor ? 0 : t.alturas[(p2.y + p2.ancho - 1) * t.columnas + p2.x + Math.floor(centro2)];
     const [x, y] = elevar(p2.x, p2.y, z);
     const fondo = y + p2.ancho;
     const margen = Math.min(0.36, p2.largo * 0.1);
@@ -2767,8 +2799,8 @@ function dibujarPuentes(ctx, t, l, calzada, editor) {
     const escala = vano ? vano.ancho / PIEDRA.luz : largo2 / 310;
     const radio2 = PIEDRA.eje * escala;
     const alto = PIEDRA.alto * escala;
-    const inicio = centro - radio2;
-    const fin = centro + radio2;
+    const inicio = centro2 - radio2;
+    const fin = centro2 + radio2;
     const remate = Math.min(borde, 36 * escala);
     ctx.translate(0, p2.ancho);
     ctx.beginPath();
@@ -2870,12 +2902,12 @@ function paisaje(ctx, t, e, plano, editor) {
   ctx.save();
   ctx.scale(l, l);
   ctx.lineJoin = ctx.lineCap = "round";
-  function textura(id, escala) {
+  function textura(id2, escala) {
     const lado = Math.round(l * escala);
     const c = lienzo(lado, lado);
     const g = c.getContext("2d");
     g.imageSmoothingQuality = "high";
-    g.drawImage(materiales[id], 0, 0, lado, lado);
+    g.drawImage(materiales[id2], 0, 0, lado, lado);
     const patron = ctx.createPattern(c, "repeat");
     patron.setTransform(new DOMMatrix().scale(1 / l));
     return patron;
@@ -2895,8 +2927,8 @@ function paisaje(ctx, t, e, plano, editor) {
     ctx.ellipse(x, y, ancho, alto, 0, 0, Math.PI * 2);
     ctx.fill();
   }
-  function poner2(id, x, y, ancho, alto = ancho * sprites[id].height / sprites[id].width) {
-    ctx.drawImage(sprites[id], x - ancho / 2, y - alto / 2, ancho, alto);
+  function poner2(id2, x, y, ancho, alto = ancho * sprites[id2].height / sprites[id2].width) {
+    ctx.drawImage(sprites[id2], x - ancho / 2, y - alto / 2, ancho, alto);
   }
   ctx.fillStyle = pasto;
   ctx.fillRect(0, 0, w, h2);
@@ -3018,9 +3050,9 @@ function paisaje(ctx, t, e, plano, editor) {
       const k = azar();
       if (k < 0.049) {
         const tam = 0.72 + azar() * 0.97;
-        const id = azar() < 0.5 ? 14 : 16;
-        poner2(id, x, y, tam);
-        if (azar() < 0.35) poner2(id, x + 0.73, y - 0.33, tam * 0.6);
+        const id2 = azar() < 0.5 ? 14 : 16;
+        poner2(id2, x, y, tam);
+        if (azar() < 0.35) poner2(id2, x + 0.73, y - 0.33, tam * 0.6);
       } else if (k < 0.056) poner2(13, x, y, 0.61 + azar() * 0.94);
     }
   }
@@ -3054,8 +3086,8 @@ function paisaje(ctx, t, e, plano, editor) {
 
 // src/tropas.ts
 var TENIR = ["hue-rotate(-105deg)", "hue-rotate(95deg)"];
-function miniatura(id, e, goblin) {
-  const tipo = id % 4;
+function miniatura(id2, e, goblin) {
+  const tipo = id2 % 4;
   const w = [1.98, 2.18, 2.82, 2.52][tipo] * e;
   const h2 = [2.64, 2.65, 3.32, 3.04][tipo] * e;
   const c = lienzo(w + 2, h2 + 2);
@@ -3065,9 +3097,9 @@ function miniatura(id, e, goblin) {
   ctx.beginPath();
   ctx.ellipse(c.width / 2, c.height * 0.85, w * 0.48, h2 * 0.15, 0, 0, 7);
   ctx.fill();
-  if (id >= 4) ctx.setTransform(-1, 0, 0, 1, c.width, 0);
+  if (id2 >= 4) ctx.setTransform(-1, 0, 0, 1, c.width, 0);
   if (tipo === INFANTERIA) {
-    const [base, luz, oscuro] = id < 4 ? ["#075ae8", "#67c9ff", "#092f87"] : ["#e10d16", "#ff8e66", "#910316"];
+    const [base, luz, oscuro] = id2 < 4 ? ["#075ae8", "#67c9ff", "#092f87"] : ["#e10d16", "#ff8e66", "#910316"];
     const [tela, brillo, sombra, piel] = goblin ? ["#4c8f1d", "#b5e04a", "#24520f", "#7fb83a"] : [base, luz, oscuro, "#f9d099"];
     const colores = {
       ...{ "#": "#100f19", "B": tela, "L": brillo, "S": sombra, "P": piel, "O": "#ffa521" },
@@ -3105,8 +3137,8 @@ function miniatura(id, e, goblin) {
     ctx.drawImage(ficha2, 1, 0, w, h2);
     return c;
   }
-  ctx.filter = `${goblin ? TENIR[id < 4 ? 0 : 1] + " " : ""}saturate(155%) contrast(115%)`;
-  ctx.drawImage(sprites[id], 1, 0, w, h2);
+  ctx.filter = `${goblin ? TENIR[id2 < 4 ? 0 : 1] + " " : ""}saturate(155%) contrast(115%)`;
+  ctx.drawImage(sprites[id2], 1, 0, w, h2);
   return c;
 }
 var Tropas = class {
@@ -3728,8 +3760,8 @@ function evaluarCruce(t, y, ancho) {
   for (const p2 of tramos.sort((a, b) => a.x - b.x)) {
     if (p2.ancho !== ancho || p2.x <= ultimo2 + 1) return null;
     ultimo2 = p2.x + p2.largo - 1;
-    const centro = p2.x + p2.largo / 2;
-    const altura = t.alturas[y * t.columnas + Math.floor(centro)];
+    const centro2 = p2.x + p2.largo / 2;
+    const altura = t.alturas[y * t.columnas + Math.floor(centro2)];
     let tierra = 0;
     for (let f = y; f < y + ancho; f++) {
       for (let c = Math.max(0, p2.x - 1); c <= Math.min(ultimo2 + 1, t.columnas - 1); c++) {
@@ -3756,7 +3788,7 @@ function evaluarCruce(t, y, ancho) {
         costo2 += f === y + ancho ? t.filas * 2 : 6;
         continue;
       }
-      const desvio = Math.abs(suma2 / agua - centro);
+      const desvio = Math.abs(suma2 / agua - centro2);
       const margen = agua / 2 - desvio;
       costo2 += desvio + 3 * Math.max(0, Math.min(1, p2.largo / 2) - margen);
     }
@@ -3893,10 +3925,10 @@ function aplicar(t, e, nivel, rojo, azar) {
 function construir(t, construido, semilla, esJugable2) {
   const sinEfecto = /* @__PURE__ */ new Set();
   const obras3 = Object.keys(EDIFICIOS).flatMap(
-    (id) => [0, 1].flatMap((bando) => {
-      const nivel = construido[id]?.[bando] ?? 0;
-      const { nombre: nombre2, efectos: efectos2 } = EDIFICIOS[id];
-      return nivel > 0 ? efectos2.map((e, k) => ({ e, nivel, bando, nombre: nombre2, rama: `edificio/${id}/${bando}/${k}` })) : [];
+    (id2) => [0, 1].flatMap((bando) => {
+      const nivel = construido[id2]?.[bando] ?? 0;
+      const { nombre: nombre2, efectos: efectos2 } = EDIFICIOS[id2];
+      return nivel > 0 ? efectos2.map((e, k) => ({ e, nivel, bando, nombre: nombre2, rama: `edificio/${id2}/${bando}/${k}` })) : [];
     })
   );
   obras3.sort((a, b) => ORDEN.indexOf(a.e.tipo) - ORDEN.indexOf(b.e.tipo));
@@ -4521,7 +4553,7 @@ var AJUSTES = {
 var oro = (n) => ({ oro: n });
 var pr = (n) => ({ pr: n });
 var pelea = (atributo, valor, tipo) => ({ combate: { atributo, valor, ...tipo === void 0 ? {} : { tipo } } });
-var ajuste = (id, valor) => ({ ajuste: { id, valor } });
+var ajuste = (id2, valor) => ({ ajuste: { id: id2, valor } });
 var ficha = (nombre2, grupo, precio, turnos, base, astral, umbral) => ({ nombre: nombre2, grupo, oro: precio, turnos, base, astral, umbral });
 var EDIFICIOS2 = {
   mercado: ficha("Mercado", "comun", 20, 2, oro(5), pelea("defensa", 3), pelea("velocidad", 3)),
@@ -4561,7 +4593,208 @@ var EDIFICIOS2 = {
 var IDS_EDIFICIOS = Object.keys(EDIFICIOS2);
 var CHICOS = ["mercado", "granero", "almacen", "laboratorio", "gremio-de-espias", "taller", "hospital", "biblioteca", "campanario", "laboratorio-alquimico", "gremio-de-asesinos", "molino", "aserradero"];
 var GRANDES = ["cuartel", "torre", "academia-militar", "catedral", "bastion", "orden-de-paladines", "necropolis", "fundicion-infernal", "foso-de-entrenamiento", "puente", "forja-volcanica"];
-var porteDe = (id) => CHICOS.includes(id) ? "chico" : GRANDES.includes(id) ? "grande" : "mediano";
+var porteDe = (id2) => CHICOS.includes(id2) ? "chico" : GRANDES.includes(id2) ? "grande" : "mediano";
+
+// src/arbol/nodos.ts
+var ISLAS = ["economia", "guerra", "tactica", "inteligencia", "quimica", "mistica"];
+var NOMBRE_ISLA = { economia: "Economía", guerra: "Guerra", tactica: "Táctica", inteligencia: "Inteligencia", quimica: "Química", mistica: "Mística" };
+var INICIO = 6;
+var LADO = 3;
+var id = (isla, nombre2) => `${isla}/${nombre2.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z]+/g, "-")}`;
+function armar(isla, { tronco, astral, umbral, convergencia, desvio }) {
+  const nodo = ([nombre2, efecto, dibujo2], rama, tamanio, en, desde) => ({ id: id(isla, nombre2), nombre: nombre2, efecto, isla, rama, tamanio, en, desde, visibilidad: rama === "convergencia" ? "oculto" : "visible", ...dibujo2 ? { dibujo: dibujo2 } : {} });
+  const raiz = nodo(tronco, "tronco", "grande", [INICIO, 0], []);
+  const lado = (rama, filas) => {
+    const s = rama === "astral" ? 1 : -1;
+    const [a, b, c, d, e] = filas;
+    const nodos = [
+      nodo(a, rama, "chico", [INICIO, LADO * s], [raiz.id]),
+      nodo(b, rama, "grande", [INICIO + 2, LADO * s], [id(isla, a[0])]),
+      nodo(c, rama, "chico", [INICIO + 4, LADO * s], [id(isla, b[0])]),
+      nodo(d, rama, "grande", [INICIO + 6, LADO * s], [id(isla, c[0])])
+    ];
+    const salida = nodos[desvio === 1 ? 1 : 3];
+    return [...nodos, nodo(e, rama, "chico", [salida.en[0], (LADO + 2) * s], [salida.id])];
+  };
+  const [ast, umb] = [lado("astral", astral), lado("umbral", umbral)];
+  const cruce = nodo(convergencia[0], "convergencia", "chico", [INICIO + 4 + LADO, 0], [ast[2].id, umb[2].id]);
+  return [raiz, ...ast, ...umb, cruce, nodo(convergencia[1], "convergencia", "grande", [INICIO + 6 + LADO, 0], [cruce.id])];
+}
+var CONTENIDO = {
+  economia: {
+    desvio: 2,
+    tronco: ["Comercio", "+2 de oro por turno.", "oro"],
+    astral: [
+      ["Caminos reales", "+1 de oro por turno por cada región dominada."],
+      ["Administración", "Permite dos obras a la vez en cada región.", "martillo"],
+      ["Graneros comunes", "+1 PR por turno."],
+      ["Grandes obras", "Habilita los niveles 4 y 5 de los edificios.", "balanza"],
+      ["Arqueología", "Reconstruir una ruina cuesta la mitad de oro."]
+    ],
+    umbral: [
+      ["Tributo", "+3 de oro por batalla ganada."],
+      ["Saqueo", "Destruir un edificio rival da el doble de oro.", "oro"],
+      ["Trabajo forzado", "Las obras tardan un turno menos, con mínimo uno."],
+      ["Expolio", "Demoler un edificio propio devuelve la mitad de su oro.", "martillo"],
+      ["Excavación", "Una ruina se puede vaciar a cambio de puntos de investigación."]
+    ],
+    convergencia: [["Mercado gris", "Los PR cuestan 1 de oro menos."], ["Economía de guerra", "Las guarniciones se pueden pagar con oro.", "casco"]]
+  },
+  guerra: {
+    desvio: 1,
+    tronco: ["Tropa veterana", "Nivel de tropa 2.", "casco"],
+    astral: [
+      ["Escudos altos", "+4 % de defensa para la infantería."],
+      ["Muro de escudos", "La infantería en Guardia recibe menos daño de flechas.", "escudo"],
+      ["Relevo", "Una guarnición que resiste gana un bono hasta el turno siguiente."],
+      ["Guardia real", "Nivel de tropa 3.", "casco"],
+      ["Puntería paciente", "Los arqueros que no se movieron pegan más fuerte."]
+    ],
+    umbral: [
+      ["Filos dentados", "+4 % de ataque para la infantería."],
+      ["Golpe certero", "Los golpes pueden ser críticos.", "armas"],
+      ["Puntas templadas", "Los golpes ignoran parte del bono de defensa."],
+      ["Ejecución", "Los críticos rematan a quien tiene poca vida.", "armas"],
+      ["Carga brutal", "La embestida de la caballería empuja al primer enemigo."]
+    ],
+    convergencia: [["Duelistas", "Un batallón por batalla puede elegir a qué rival buscar."], ["Maestros de armas", "Permite combinar dos tipos de tropa en un batallón.", "laurel"]]
+  },
+  tactica: {
+    desvio: 2,
+    tronco: ["Señales de ruta", "Un punto de ruta.", "pergamino"],
+    astral: [
+      ["Voz de mando", "Los batallones esperan una señal antes de avanzar."],
+      ["Guardia", "Habilita el comportamiento Guardia.", "escudo"],
+      ["Rutas encadenadas", "Dos puntos de ruta."],
+      ["Gran maniobra", "Tres puntos de ruta.", "pergamino"],
+      ["Formación cerrada", "Permite angostar o ensanchar un batallón."]
+    ],
+    umbral: [
+      ["Rastreo", "Marca en el mapa los flancos que dejó libres el rival."],
+      ["Cacería", "Habilita el comportamiento Cacería.", "armas"],
+      ["Paso ligero", "Dos puntos de ruta."],
+      ["Marcha forzada", "Habilita tramos que ignoran al enemigo.", "reloj"],
+      ["Emboscada", "Un batallón escondido en el bosque no se ve hasta que ataca."]
+    ],
+    convergencia: [["Doble intención", "Un batallón puede cambiar de comportamiento una vez."], ["Yunque y martillo", "Si un batallón resiste de frente, el que ataca por detrás pega más.", "armas"]]
+  },
+  inteligencia: {
+    desvio: 1,
+    tronco: ["Informantes", "+1 de espionaje.", "libro"],
+    astral: [
+      ["Vigías", "Avisa qué región prefiere atacar el rival."],
+      ["Contrainteligencia", "Resta 1 al espionaje del rival.", "escudo"],
+      ["Archivos sellados", "El rival no ve tus sinergias."],
+      ["Ojo que todo lo ve", "+2 de espionaje.", "libro"],
+      ["Mensajeros", "Las obras se pueden ordenar desde cualquier región."]
+    ],
+    umbral: [
+      ["Susurros", "Muestra los PR que tiene guardados el rival."],
+      ["Saqueo de archivos", "Tomar un edificio da puntos de investigación.", "pergamino"],
+      ["Falsos rumores", "El rival ve un batallón que no existe."],
+      ["Agentes dobles", "+1 de espionaje y resta 1 al del rival.", "libro"],
+      ["Sabotaje", "Una obra rival tarda un turno más."]
+    ],
+    convergencia: [["Red cruzada", "Muestra una tecnología que investigó el rival."], ["Teatro de sombras", "El rival ve tu despliegue espejado hasta que empieza la batalla.", "balanza"]]
+  },
+  quimica: {
+    desvio: 1,
+    tronco: ["Estudios", "+1 punto de investigación por turno.", "trigo"],
+    astral: [
+      ["Medicina", "La tropa recupera vida cuando no pelea."],
+      ["Antídotos", "La tropa se cura del veneno al salir del combate.", "trigo"],
+      ["Ungüentos", "Se recupera parte de los PR caídos en cada batalla."],
+      ["Último aliento", "Cada soldado puede sobrevivir una vez a un golpe mortal.", "laurel"],
+      ["Método", "Investigar cuesta menos."]
+    ],
+    umbral: [
+      ["Toxinas", "Las flechas envenenan."],
+      ["Heridas abiertas", "El rival se cura menos.", "armas"],
+      ["Ácidos", "Los hechizos bajan la defensa de quien alcanzan."],
+      ["Alquimia de guerra", "El veneno y las heridas son más fuertes.", "martillo"],
+      ["Contagio", "Un soldado envenenado que cae contagia al de al lado."]
+    ],
+    convergencia: [["Dosis justa", "El veneno que hacés también cura a los tuyos."], ["Archivo prohibido", "Habilita el edificio híbrido Archivo prohibido.", "libro"]]
+  },
+  mistica: {
+    desvio: 2,
+    tronco: ["Canalización", "+5 % de área para los hechizos.", "laurel"],
+    astral: [
+      ["Plegaria", "Los magos protegen a la tropa que tienen adelante."],
+      ["Guardas arcanas", "La tropa recibe menos daño de hechizos.", "escudo"],
+      ["Luz serena", "Los hechizos no lastiman si caen sobre los tuyos."],
+      ["Amanecer", "En la batalla final, tu tropa se cura mientras pelea.", "laurel"],
+      ["Intuición arquitectónica", "Muestra pistas de las sinergias sin descubrir."]
+    ],
+    umbral: [
+      ["Ofrenda", "Perder un batallón fortalece a los que quedan."],
+      ["Sed", "Toda la tropa roba vida.", "armas"],
+      ["Eco de los caídos", "Se ganan PR por las bajas enemigas."],
+      ["Noche sin fin", "En la batalla final, tu tropa ataca más rápido.", "reloj"],
+      ["Pacto", "Se puede entregar un edificio a cambio de PR."]
+    ],
+    convergencia: [["Penumbra", "Los magos pueden alternar entre dañar y proteger."], ["Eclipse", "Habilita el edificio híbrido Templo del eclipse.", "balanza"]]
+  }
+};
+var NODOS = ISLAS.flatMap((isla) => armar(isla, CONTENIDO[isla]));
+
+// src/arbol/arbol.ts
+var plantar = (vistos2 = []) => ({ sabe: [[], []], vistos: [...vistos2] });
+var POR_ID = new Map(NODOS.map((n) => [n.id, n]));
+var nodoDe = (id2) => POR_ID.get(id2);
+var CAMINOS = NODOS.flatMap((hasta) => hasta.desde.length ? hasta.desde.map((id2) => ({ desde: POR_ID.get(id2), hasta })) : [{ desde: null, hasta }]);
+var VECINOS2 = new Map(NODOS.map((n) => [n.id, CAMINOS.flatMap(({ desde, hasta }) => desde === n ? [hasta.id] : hasta === n && desde ? [desde.id] : [])]));
+var RAMA_DE = ["astral", "umbral"];
+var ajena = (n, bando) => n.rama === RAMA_DE[bando === 0 ? 1 : 0];
+function alcanzable(n, sabe) {
+  if (!n.desde.length) return true;
+  return n.rama === "convergencia" ? n.desde.every((d) => sabe.has(d)) : VECINOS2.get(n.id).some((v) => sabe.has(v));
+}
+function estadoDe({ sabe, vistos: vistos2 }, bando, n) {
+  const propios = new Set(sabe[bando]);
+  if (propios.has(n.id)) return "investigado";
+  if (alcanzable(n, propios)) return "disponible";
+  return n.visibilidad === "oculto" && vistos2.includes(n.id) ? "silueta" : n.visibilidad;
+}
+function estadoDelCamino(arbol, bando, { desde, hasta }) {
+  const puntas = [desde, hasta].flatMap((n) => n ? [n] : []);
+  const estados = puntas.map((n) => estadoDe(arbol, bando, n));
+  const conectado = estados.every((e) => e === "investigado");
+  const visible = conectado ? "visible" : hasta.camino ?? (estados.includes("oculto") ? "oculto" : estados.includes("silueta") ? "silueta" : "visible");
+  if (!conectado) return { visible, color: null };
+  const rama = puntas.map((n) => n.rama).sort((a, b) => PESO[b] - PESO[a])[0];
+  return { visible, color: rama === "tronco" ? RAMA_DE[bando] : rama };
+}
+var PESO = { tronco: 0, astral: 1, umbral: 1, convergencia: 2 };
+function marcar(arbol, bando, id2, si) {
+  const n = POR_ID.get(id2);
+  if (!n || estadoDe(arbol, bando, n) !== (si ? "disponible" : "investigado")) return null;
+  let suyos;
+  if (si) suyos = [...arbol.sabe[bando], id2];
+  else {
+    const quedan = NODOS.filter((x) => x.id !== id2 && arbol.sabe[bando].includes(x.id));
+    const llego = /* @__PURE__ */ new Set();
+    for (let antes = -1; antes !== llego.size; ) {
+      antes = llego.size;
+      for (const x of quedan) if (alcanzable(x, llego)) llego.add(x.id);
+    }
+    suyos = arbol.sabe[bando].filter((x) => llego.has(x));
+  }
+  const sabe = arbol.sabe.map((s, b) => b === bando ? suyos : s);
+  const tiene = new Set(suyos);
+  const nuevos = NODOS.filter((x) => x.visibilidad === "oculto" && !arbol.vistos.includes(x.id) && alcanzable(x, tiene)).map((x) => x.id);
+  return { sabe, vistos: [...arbol.vistos, ...nuevos] };
+}
+var ALCANCE = Math.max(...NODOS.map(({ en: [a, u] }) => a + Math.abs(u) / 2));
+var girar = ([q, r], veces2) => {
+  for (let i = 0; i < veces2; i++) [q, r] = [-r, q + r];
+  return [q, r];
+};
+function hexDe({ isla, en: [adelante, costado] }) {
+  const local = costado >= 0 ? [adelante + costado, -costado] : [adelante, -costado];
+  return girar(local, (ISLAS.indexOf(isla) + 4) % 6);
+}
+var centro = ([q, r]) => [q + r / 2, r * Math.sqrt(3) / 2];
 
 // src/gestion/sinergias.ts
 var da = (nombre2, a, b, ...efectos2) => ({ nombre: nombre2, partes: [a, b], efectos: efectos2 });
@@ -4641,7 +4874,7 @@ var SINERGIAS = {
   X08: da("Marcha del juicio", "campanario", "foso-de-entrenamiento", pelea("velocidad", 3), pelea("cadencia", 3))
 };
 var IDS_SINERGIAS = Object.keys(SINERGIAS);
-var sinergiasDe = (id) => IDS_SINERGIAS.filter((s) => SINERGIAS[s].partes.includes(id));
+var sinergiasDe = (id2) => IDS_SINERGIAS.filter((s) => SINERGIAS[s].partes.includes(id2));
 
 // src/gestion/config.ts
 var CONFIG_GESTION = {
@@ -4752,7 +4985,7 @@ function escenario({ zona, mapa: mapa3, atacante, defensor }) {
   const mejoras2 = atacante.bando === AZUL ? [atacante.mejoras, defensor.mejoras] : [defensor.mejoras, atacante.mejoras];
   return { terreno: generar(CONFIG.ancho, CONFIG.alto, { zona, semilla: mapa3 }), rivales, mejoras: mejoras2 };
 }
-function armar(encargo2) {
+function armar2(encargo2) {
   const { semilla, atacante } = encargo2;
   const propios = ordenar(atacante.bando, atacante.ejercito, atacante.nivelTropa);
   if (!propios) return null;
@@ -4763,7 +4996,7 @@ function armar(encargo2) {
   return new Batalla(despliegue2, CONFIG, crearAzar(semilla, "combate"), terreno2, mejoras2);
 }
 var pelear = (encargo2) => {
-  const batalla2 = armar(encargo2);
+  const batalla2 = armar2(encargo2);
   if (!batalla2) return { error: "Ese ejército no entra en el sector" };
   const { bando } = encargo2.atacante;
   const enPie = (b) => batalla2.tipo.reduce((s, t, i) => batalla2.bando[i] === b && batalla2.vida[i] > 0 ? s + PRECIO_COMPLETO[t] / CONFIG.soldadosPorBloque[t] : s, 0);
@@ -4884,12 +5117,12 @@ var leerMundo = (texto, semilla) => texto.replace(/\s+/g, " ").trim().slice(0, L
 
 // src/gestion/partida.ts
 var VERDE = 2;
-function crearPartida(cfg, semilla, primero, { sinergias, eras, mundo } = { sinergias: {}, eras: [], mundo: sortearMundo(semilla) }) {
+function crearPartida(cfg, semilla, primero, { sinergias, eras, mundo, arbol } = { sinergias: {}, eras: [], mundo: sortearMundo(semilla) }) {
   const reino = () => ({ ...cfg.inicio, zona: null, nivelTropa: 1 });
   const zonas2 = Object.fromEntries(
     ZONAS2.map((z) => [z, cfg.goblins.map((guarnicion2) => ({ duenio: VERDE, edificio: null, obra: null, guarnicion: guarnicion2 }))])
   );
-  const estado = { version: cfg.version, semilla, primero, activo: primero, turno: 1, fase: "turno", reinos: [reino(), reino()], zonas: zonas2, batallas: 0, sinergias: { ...sinergias }, hechos: [], restos: [], eras: [...eras], mundo, nombres: sortearNombres(semilla, eras.map((e) => e.nombres)) };
+  const estado = { version: cfg.version, semilla, primero, activo: primero, turno: 1, fase: "turno", reinos: [reino(), reino()], zonas: zonas2, batallas: 0, sinergias: { ...sinergias }, hechos: [], restos: [], eras: [...eras], arbol: plantar(arbol?.vistos), mundo, nombres: sortearNombres(semilla, eras.map((e) => e.nombres)) };
   return { estado, eventos: [abrirTurno(estado, cfg)] };
 }
 function dejarRuinas(estado, anterior) {
@@ -4930,16 +5163,16 @@ function produccion(e) {
   return total;
 }
 var nivelSinergia = (exp, cfg) => Math.max(1, cfg.experiencia.filter((n) => exp >= n).length);
-var disponible2 = (id) => !SINERGIAS[id].requiere;
+var disponible2 = (id2) => !SINERGIAS[id2].requiere;
 function sinergiasEn(lugares, bando) {
   const tipos = new Set(lugares.flatMap((l) => l.duenio === bando && l.edificio ? [l.edificio.tipo] : []));
-  return tipos.size < 2 ? [] : IDS_SINERGIAS.filter((id) => disponible2(id) && SINERGIAS[id].partes.every((p2) => tipos.has(p2)));
+  return tipos.size < 2 ? [] : IDS_SINERGIAS.filter((id2) => disponible2(id2) && SINERGIAS[id2].partes.every((p2) => tipos.has(p2)));
 }
 function efectosDeSinergias(estado, bando, cfg, zonas2 = ZONAS2) {
-  return zonas2.flatMap((z) => sinergiasEn(estado.zonas[z], bando)).flatMap((id) => SINERGIAS[id].efectos.map((efecto) => ({ efecto, veces: nivelSinergia(estado.sinergias[id] ?? 0, cfg) })));
+  return zonas2.flatMap((z) => sinergiasEn(estado.zonas[z], bando)).flatMap((id2) => SINERGIAS[id2].efectos.map((efecto) => ({ efecto, veces: nivelSinergia(estado.sinergias[id2] ?? 0, cfg) })));
 }
-var sumaAjuste = (estado, bando, cfg, id) => efectosDeSinergias(estado, bando, cfg).reduce((s, { efecto, veces: veces2 }) => efecto.ajuste?.id === id ? s + efecto.ajuste.valor * veces2 : s, 0);
-var rebajar = (estado, cfg, id, precio) => Math.ceil(precio * (100 - Math.min(cfg.descuentoMaximo, sumaAjuste(estado, estado.activo, cfg, id))) / 100);
+var sumaAjuste = (estado, bando, cfg, id2) => efectosDeSinergias(estado, bando, cfg).reduce((s, { efecto, veces: veces2 }) => efecto.ajuste?.id === id2 ? s + efecto.ajuste.valor * veces2 : s, 0);
+var rebajar = (estado, cfg, id2, precio) => Math.ceil(precio * (100 - Math.min(cfg.descuentoMaximo, sumaAjuste(estado, estado.activo, cfg, id2))) / 100);
 function ingresos(estado, bando, cfg) {
   const total = { ...cfg.renta };
   for (const e of edificiosDe(estado, bando)) {
@@ -4961,9 +5194,9 @@ var precioObra = (estado, cfg, tipo, nivel) => rebajar(estado, cfg, nivel === 1 
 var precioRuina = (estado, cfg, { tipo, niveles: niveles2 }) => rebajar(estado, cfg, "construir", EDIFICIOS2[tipo].oro * niveles2.reduce((s, _, i) => s + i + 1, 0) * cfg.reconstruir / 100);
 var turnosObra = (estado, cfg, tipo) => Math.ceil(EDIFICIOS2[tipo].turnos / (1 + sumaAjuste(estado, estado.activo, cfg, "ritmo") / 100));
 var precioPR = (estado, cfg, cantidad) => rebajar(estado, cfg, "reclutar", cantidad * cfg.precioPR);
-function vedado(estado, zona, lugar2, id) {
-  const { grupo } = EDIFICIOS2[id];
-  if (esPaso(zona, lugar2) !== (id === "puente")) return esPaso(zona, lugar2) ? "Sobre el río solo va el Puente" : "El Puente solo va sobre el río";
+function vedado(estado, zona, lugar2, id2) {
+  const { grupo } = EDIFICIOS2[id2];
+  if (esPaso(zona, lugar2) !== (id2 === "puente")) return esPaso(zona, lugar2) ? "Sobre el río solo va el Puente" : "El Puente solo va sobre el río";
   if (grupo === "reserva") return "Todavía no está en el juego";
   if (grupo === "heroe" && estado.activo !== AZUL) return "Solo lo construye el héroe";
   if (grupo === "villano" && estado.activo !== ROJO) return "Solo lo construye el villano";
@@ -5010,18 +5243,18 @@ function empezarTurno(estado, cfg) {
   return [...eventos, abrirTurno(estado, cfg)];
 }
 function descubrir(estado) {
-  return ZONAS2.flatMap((zona) => sinergiasEn(estado.zonas[zona], estado.activo).flatMap((id) => {
-    if (id in estado.sinergias) return [];
-    estado.sinergias[id] = 0;
-    return [{ tipo: "sinergia", bando: estado.activo, zona, id, nivel: 1 }];
+  return ZONAS2.flatMap((zona) => sinergiasEn(estado.zonas[zona], estado.activo).flatMap((id2) => {
+    if (id2 in estado.sinergias) return [];
+    estado.sinergias[id2] = 0;
+    return [{ tipo: "sinergia", bando: estado.activo, zona, id: id2, nivel: 1 }];
   }));
 }
 function practicar(estado, cfg) {
-  return ZONAS2.flatMap((zona) => sinergiasEn(estado.zonas[zona], estado.activo).flatMap((id) => {
-    const antes = estado.sinergias[id] ?? 0;
-    estado.sinergias[id] = antes + 1;
+  return ZONAS2.flatMap((zona) => sinergiasEn(estado.zonas[zona], estado.activo).flatMap((id2) => {
+    const antes = estado.sinergias[id2] ?? 0;
+    estado.sinergias[id2] = antes + 1;
     const nivel = nivelSinergia(antes + 1, cfg);
-    return nivel > nivelSinergia(antes, cfg) ? [{ tipo: "sinergia", bando: estado.activo, zona, id, nivel }] : [];
+    return nivel > nivelSinergia(antes, cfg) ? [{ tipo: "sinergia", bando: estado.activo, zona, id: id2, nivel }] : [];
   }));
 }
 function cerrarTurno(estado, cfg) {
@@ -5169,7 +5402,7 @@ function aplicar2(previo, accion, cfg, resolver = pelear) {
       const enJuego = l.edificio ?? l.obra;
       if (enJuego) Object.assign(evento, { edificio: enJuego.tipo, nivel: l.edificio?.niveles.length ?? 0 });
       const { propias = 0, rivales = 0 } = resultado.bajas ?? {};
-      const vuelve = (id, pr2) => Math.round(pr2 * Math.min(100, sumaAjuste(estado, estado.activo, cfg, id)) / 100);
+      const vuelve = (id2, pr2) => Math.round(pr2 * Math.min(100, sumaAjuste(estado, estado.activo, cfg, id2)) / 100);
       evento.recupera = vuelve("bajas", propias) + vuelve("cosecha", rivales);
       evento.botin = resultado.gana ? sumaAjuste(estado, estado.activo, cfg, "botin") : 0;
       reino.pr += evento.recupera - gasto;
@@ -5184,6 +5417,13 @@ function aplicar2(previo, accion, cfg, resolver = pelear) {
         limpiar(l, reino.zona, accion.lugar);
       }
       return listo([evento]);
+    }
+    case "marcar": {
+      if (!nodoDe(accion.nodo)) return mal("Esa tecnología no existe");
+      const arbol = marcar(estado.arbol, accion.bando, accion.nodo, accion.si);
+      if (!arbol) return mal("Todavía no se puede investigar");
+      estado.arbol = arbol;
+      return listo();
     }
     case "viajar":
       if (!ZONAS2.includes(accion.zona)) return mal("Esa zona no existe");
@@ -5237,11 +5477,13 @@ function restaurar(texto, cfg) {
   estado.hechos ??= [];
   estado.eras ??= [];
   estado.restos ??= [];
+  estado.arbol ??= plantar();
+  estado.arbol.sabe = estado.arbol.sabe.map((s) => s.filter(nodoDe));
   estado.mundo ??= sortearMundo(estado.eras[0]?.semilla ?? estado.semilla);
   estado.eras.forEach((e, i) => e.nombres ??= sortearNombres(e.semilla, estado.eras.slice(0, i).map((a) => a.nombres)));
   estado.nombres ??= estado.fase === "fin" || estado.fase === "mundo" ? estado.eras.at(-1).nombres : sortearNombres(estado.semilla, estado.eras.map((e) => e.nombres));
   if (estado.fase === "duelo") estado.fase = "decision";
-  estado.sinergias = Object.fromEntries(Object.entries(estado.sinergias ?? {}).filter(([id]) => id in SINERGIAS && disponible2(id)));
+  estado.sinergias = Object.fromEntries(Object.entries(estado.sinergias ?? {}).filter(([id2]) => id2 in SINERGIAS && disponible2(id2)));
   const tipos = Object.values(estado.zonas).flat().flatMap((l) => [l.edificio?.tipo, l.obra?.tipo, l.ruina?.tipo]);
   if (tipos.some((t) => t && !(t in EDIFICIOS2))) throw new Error("La partida tiene un edificio que ya no existe");
   return estado;
@@ -5393,13 +5635,13 @@ function icono(nombre2) {
 var bandera = recorte(signos, 355, 646, 232, 259);
 var pendon = (f) => copia(f === VERDE ? bandera : sprites[8 + f], "pendon");
 var avatar = (f, invertir2 = false) => retratoDe(f === VERDE ? jefeGoblin : sprites[10 + f], invertir2);
-var modelos = Object.fromEntries(await Promise.all(IDS_EDIFICIOS.map(async (id) => {
-  const [astral, umbral] = await Promise.all([globImport_arte_pixel_astral_png(`../arte/pixel/${id}/astral.png`), globImport_arte_pixel_umbral_png(`../arte/pixel/${id}/umbral.png`)]);
+var modelos = Object.fromEntries(await Promise.all(IDS_EDIFICIOS.map(async (id2) => {
+  const [astral, umbral] = await Promise.all([globImport_arte_pixel_astral_png(`../arte/pixel/${id2}/astral.png`), globImport_arte_pixel_umbral_png(`../arte/pixel/${id2}/umbral.png`)]);
   const pintar2 = async (url) => {
     const img = await imagen(url);
     return recorte(img, 0, 0, img.naturalWidth, img.naturalHeight);
   };
-  return [id, [await pintar2(astral.default), await pintar2(umbral.default)]];
+  return [id2, [await pintar2(astral.default), await pintar2(umbral.default)]];
 })));
 var campamentos = [
   recorte(signos, 308, 931, 314, 307),
@@ -5486,7 +5728,7 @@ function postal(zona, l, k) {
   const ancho = m.naturalWidth * (paso ? 0.49 : 0.43);
   const alto = ancho * c.height / c.width;
   const [x, y] = lugares[k];
-  const inicio = (centro, total, largo2) => Math.max(0, Math.min(total - largo2, centro * total / 100 - largo2 / 2));
+  const inicio = (centro2, total, largo2) => Math.max(0, Math.min(total - largo2, centro2 * total / 100 - largo2 / 2));
   g.drawImage(m, inicio(x, m.naturalWidth, ancho), inicio(y, m.naturalHeight, alto), ancho, alto, 0, 0, c.width, c.height);
   const w = Math.min(453, 232 * pieza.width / pieza.height);
   g.shadowColor = "#160c09ba";
@@ -5586,12 +5828,12 @@ function resumir(mundo, eras, sinergias) {
 
 // src/textos/es.ts
 var FEMENINOS = ["herreria", "torre", "academia-militar", "catedral", "biblioteca", "orden-de-paladines", "necropolis", "fundicion-infernal", "mina", "forja-volcanica"];
-var ella = (id) => FEMENINOS.includes(id);
-var nombre = (id) => EDIFICIOS2[id].nombre;
-var el = (id) => `${ella(id) ? "la" : "el"} ${nombre(id)}`;
-var El = (id) => `${ella(id) ? "La" : "El"} ${nombre(id)}`;
-var del = (id) => ella(id) ? `de la ${nombre(id)}` : `del ${nombre(id)}`;
-var lo = (id) => ella(id) ? "la" : "lo";
+var ella = (id2) => FEMENINOS.includes(id2);
+var nombre = (id2) => EDIFICIOS2[id2].nombre;
+var el = (id2) => `${ella(id2) ? "la" : "el"} ${nombre(id2)}`;
+var El = (id2) => `${ella(id2) ? "La" : "El"} ${nombre(id2)}`;
+var del = (id2) => ella(id2) ? `de la ${nombre(id2)}` : `del ${nombre(id2)}`;
+var lo = (id2) => ella(id2) ? "la" : "lo";
 var NUMEROS = ["cero", "un", "dos", "tres", "cuatro", "cinco", "seis", "siete", "ocho", "nueve", "diez", "once", "doce", "trece", "catorce", "quince", "dieciséis", "diecisiete", "dieciocho", "diecinueve", "veinte"];
 var numero = (n) => NUMEROS[n] ?? "más de veinte";
 var Numero = (n) => numero(n)[0].toUpperCase() + numero(n).slice(1);
@@ -6000,6 +6242,455 @@ function narrar({ narrador, partes: partes2 }, nombres, idioma) {
   });
 }
 
+// src/arbol/vista.ts
+var PASO = 64;
+var LADO2 = PASO / Math.sqrt(3);
+var RADIO = { chico: LADO2 * 0.885, grande: LADO2 * 0.885 * 1.5 };
+var MONEDA = PASO * 2.35;
+var TINTA = {
+  astral: { linea: "#3ea6ff", sombra: "#0c3a63", fondo: "#123f68", borde: "#7cd0ff" },
+  umbral: { linea: "#ff4a5c", sombra: "#5c1420", fondo: "#651a26", borde: "#ff8b93" },
+  convergencia: { linea: "#f4f8ff", sombra: "#66778c", fondo: "#4d5d72", borde: "#ffffff" },
+  tronco: { linea: "#ffd45e", sombra: "#4d3a12", fondo: "#4b3713", borde: "#ffd45e" },
+  nada: { linea: "#8a5a33", sombra: "#2e1c0f", fondo: "#1a1712", borde: "#8a5a33" }
+};
+var NOMBRE_RAMA = { tronco: "Tronco común", astral: "Rama astral", umbral: "Rama umbral", convergencia: "Convergencia" };
+var ESTADO = { oculto: "", silueta: "Descubierta en otra era", visible: "Todavía no se puede investigar", disponible: "Se puede investigar", investigado: "Investigada" };
+var LUGAR = new Map(NODOS.map((n) => [n, centro(hexDe(n)).map((v) => v * PASO)]));
+var CARTEL = Object.fromEntries(ISLAS.map((isla) => [isla, centro(hexDe({ isla, en: [9.4, 0] })).map((v) => v * PASO)]));
+function hexagonos() {
+  const p2 = new Path2D();
+  const lejos = Math.ceil(ALCANCE) + 4;
+  for (let q = -lejos; q <= lejos; q++) for (let r = -lejos; r <= lejos; r++) {
+    if (Math.abs(q + r) > lejos) continue;
+    const [x, y] = centro([q, r]).map((v) => v * PASO);
+    if (Math.hypot(x, y) < MONEDA) continue;
+    for (let i = 0; i <= 6; i++) {
+      const a = Math.PI / 180 * (60 * i - 30);
+      p2[i ? "lineTo" : "moveTo"](x + LADO2 * Math.cos(a), y + LADO2 * Math.sin(a));
+    }
+  }
+  return p2;
+}
+function mostrarArbol(enlace) {
+  const h2 = (etiqueta, clase, ...hijos) => {
+    const e = document.createElement(etiqueta);
+    if (clase) e.className = clase;
+    e.append(...hijos);
+    return e;
+  };
+  const boton2 = (clase, texto, pista, alTocar) => {
+    const b = h2("button", clase, texto);
+    if (pista) {
+      b.title = pista;
+      b.setAttribute("aria-label", pista);
+    }
+    b.addEventListener("click", alTocar);
+    return b;
+  };
+  let bando = enlace.bando;
+  let elegido2 = null;
+  let sobre = null;
+  const lienzo2 = document.createElement("canvas");
+  lienzo2.tabIndex = 0;
+  lienzo2.setAttribute("role", "img");
+  lienzo2.setAttribute("aria-label", "Árbol tecnológico. Con las flechas se recorre, con más y menos se acerca y con cero se ve entero.");
+  const g = lienzo2.getContext("2d");
+  const ficha2 = h2("aside", "ficha");
+  ficha2.setAttribute("aria-live", "polite");
+  const cambiar = boton2("personaje", "", "", () => girar2());
+  const raiz = h2(
+    "div",
+    "arbol",
+    lienzo2,
+    h2("div", "arbol-barra", h2("h2", "", "Árbol tecnológico"), cambiar, boton2("cerrar", "Volver al mapa", "", () => cerrar())),
+    h2("div", "arbol-islas", ...ISLAS.map((i) => boton2("", NOMBRE_ISLA[i], "", () => irA(i)))),
+    h2("div", "arbol-zoom", boton2("", "+", "Acercar", () => acercar(1.35)), boton2("", "−", "Alejar", () => acercar(1 / 1.35)), boton2("", "⌂", "Ver todo", () => encuadrar())),
+    ficha2
+  );
+  raiz.setAttribute("role", "dialog");
+  raiz.setAttribute("aria-modal", "true");
+  raiz.setAttribute("aria-label", "Árbol tecnológico");
+  const camara = { x: 0, y: 0, z: 0.4 };
+  let meta = null;
+  let ancho = 1, alto = 1;
+  const medida = () => ALCANCE * PASO + RADIO.grande * 1.6;
+  const entero2 = () => Math.min(ancho / (2 * medida()), (alto - 90) / (2 * medida() * 0.93));
+  const minimo = () => Math.min(entero2(), 0.4) * 0.8;
+  const MAXIMO = 2.2;
+  const limitar = (c) => {
+    c.z = Math.max(minimo(), Math.min(MAXIMO, c.z));
+    const borde = medida();
+    c.x = Math.max(-borde, Math.min(borde, c.x));
+    c.y = Math.max(-borde, Math.min(borde, c.y));
+    return c;
+  };
+  const quieto = matchMedia("(prefers-reduced-motion: reduce)").matches || document.documentElement.hasAttribute("data-reduce-motion");
+  const viajar = (c) => {
+    meta = limitar(c);
+    if (quieto) {
+      Object.assign(camara, meta);
+      meta = null;
+    }
+    pedir();
+  };
+  const encuadrar = () => viajar({ x: 0, y: 0, z: entero2() });
+  const irA = (isla) => {
+    const [x, y] = CARTEL[isla];
+    viajar({ x: x * 1.05, y: y * 1.05, z: Math.min(1.1, Math.min(ancho, alto) / (PASO * 11.5)) });
+  };
+  const acercar = (por, px = ancho / 2, py = alto / 2) => {
+    const antes = camara.z;
+    meta = null;
+    const z = Math.max(minimo(), Math.min(MAXIMO, antes * por));
+    camara.x += (px - ancho / 2) * (1 / antes - 1 / z);
+    camara.y += (py - alto / 2) * (1 / antes - 1 / z);
+    camara.z = z;
+    limitar(camara);
+    pedir();
+  };
+  const enArbol = (px, py) => [(px - ancho / 2) / camara.z + camara.x, (py - alto / 2) / camara.z + camara.y];
+  const grilla = hexagonos();
+  const iconos2 = /* @__PURE__ */ new Map();
+  const icono2 = (d) => iconos2.get(d) ?? iconos2.set(d, enlace.icono(d)).get(d);
+  const caras = [enlace.retrato(0), enlace.retrato(1)];
+  let giro = 1;
+  let desdeGiro = 0;
+  const nacio = /* @__PURE__ */ new Map();
+  const conocidos = /* @__PURE__ */ new Set();
+  function circulo(x, y, r) {
+    g.beginPath();
+    g.arc(x, y, r, 0, 7);
+  }
+  function linea(a, b, color2, grosor) {
+    g.strokeStyle = color2;
+    g.lineWidth = grosor;
+    g.beginPath();
+    g.moveTo(a[0], a[1]);
+    g.lineTo(b[0], b[1]);
+    g.stroke();
+  }
+  function letra(texto, x, y, tamanio2, color2, peso = "bold") {
+    g.font = `${peso} ${tamanio2}px Georgia, serif`;
+    g.lineWidth = tamanio2 * 0.28;
+    g.strokeStyle = "#050d14";
+    g.strokeText(texto, x, y);
+    g.fillStyle = color2;
+    g.fillText(texto, x, y);
+  }
+  function pintar2(ahora) {
+    const arbol = enlace.arbol();
+    const dpr = lienzo2.width / ancho;
+    const { x, y, z } = camara;
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    g.fillStyle = "#050d14";
+    g.fillRect(0, 0, lienzo2.width, lienzo2.height);
+    g.setTransform(z * dpr, 0, 0, z * dpr, (ancho / 2 - x * z) * dpr, (alto / 2 - y * z) * dpr);
+    g.lineJoin = g.lineCap = "round";
+    g.textAlign = "center";
+    g.textBaseline = "middle";
+    const fondo = g.createRadialGradient(0, 0, 0, 0, 0, medida() * 1.1);
+    fondo.addColorStop(0, "#12324a");
+    fondo.addColorStop(0.55, "#0a1c2b");
+    fondo.addColorStop(1, "#050d1400");
+    g.fillStyle = fondo;
+    circulo(0, 0, medida() * 1.1);
+    g.fill();
+    g.strokeStyle = "#7fb2d8";
+    g.globalAlpha = Math.min(0.15, 0.05 + z * 0.1);
+    g.lineWidth = Math.max(1, 0.7 / z);
+    g.stroke(grilla);
+    g.globalAlpha = 1;
+    const pulso = quieto ? 0.6 : 0.5 + 0.5 * Math.sin(ahora / 420);
+    const entrada = (n) => quieto ? 1 : Math.max(0, Math.min(1, (ahora - (nacio.get(n.id) ?? -1e9)) / 550));
+    for (const isla of ISLAS) {
+      const [cx, cy] = CARTEL[isla];
+      g.globalAlpha = 0.75;
+      letra(NOMBRE_ISLA[isla], cx, cy, Math.max(34, 13 / z), "#e8c878", "italic");
+    }
+    g.globalAlpha = 1;
+    const caminos = CAMINOS.map((c) => ({ c, e: estadoDelCamino(arbol, bando, c) })).filter(({ e }) => e.visible !== "oculto").sort((a, b) => Number(!!a.e.color) - Number(!!b.e.color));
+    for (const { c, e } of caminos) {
+      const a = c.desde ? LUGAR.get(c.desde) : [0, 0];
+      const b = LUGAR.get(c.hasta);
+      const t = TINTA[e.color ?? "nada"];
+      const apagado = !e.color && ajena(c.hasta, bando);
+      const k = c.hasta.rama === "convergencia" ? entrada(c.hasta) : 1;
+      const punta = [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k];
+      g.globalAlpha = apagado ? 0.45 : e.visible === "silueta" ? 0.4 : 1;
+      g.setLineDash(e.visible === "silueta" ? [6, 13] : []);
+      if (e.color) {
+        g.globalAlpha = 0.22;
+        linea(a, punta, t.linea, 21);
+        g.globalAlpha = 1;
+      }
+      linea(a, punta, t.sombra, 13);
+      linea(a, punta, t.linea, e.color ? 6 : 4.5);
+      g.setLineDash([]);
+    }
+    g.globalAlpha = 1;
+    for (const n of NODOS) {
+      const estado = estadoDe(arbol, bando, n);
+      if (estado === "oculto") continue;
+      const [nx, ny] = LUGAR.get(n);
+      const deOtro = ajena(n, bando);
+      const listo = estado === "investigado";
+      const t = listo ? TINTA[n.rama] : TINTA.nada;
+      const k = n.rama === "convergencia" ? entrada(n) : 1;
+      const r = RADIO[n.tamanio] * Math.max(0.3, k < 1 ? 1 - (1 - k) ** 3 * Math.cos(k * 5) : 1);
+      const grande = n.tamanio === "grande";
+      if (estado === "disponible" || listo) {
+        g.globalAlpha = listo ? 0.2 : (deOtro ? 0.12 : 0.2) + 0.22 * pulso;
+        g.fillStyle = TINTA[n.rama].linea;
+        circulo(nx, ny, r + (listo ? 7 : 8 + 4 * pulso));
+        g.fill();
+      }
+      g.globalAlpha = 1;
+      g.fillStyle = "#0a1a28";
+      circulo(nx, ny, r);
+      g.fill();
+      g.globalAlpha = estado === "silueta" ? 0.55 : deOtro && !listo ? estado === "disponible" ? 0.85 : 0.5 : 1;
+      circulo(nx, ny, r);
+      g.fillStyle = estado === "silueta" ? "#0a1722" : t.fondo;
+      g.fill();
+      g.lineWidth = grande ? 5.5 : 4;
+      g.strokeStyle = estado === "disponible" ? "#d99a55" : deOtro && !listo ? "#7a3a32" : t.borde;
+      g.setLineDash(estado === "silueta" ? [7, 8] : []);
+      g.stroke();
+      g.setLineDash([]);
+      if (grande && estado !== "silueta") {
+        g.lineWidth = 1.5;
+        g.globalAlpha *= 0.65;
+        circulo(nx, ny, r - 9);
+        g.stroke();
+        g.globalAlpha = listo ? 1 : estado === "disponible" ? 0.8 : deOtro ? 0.28 : 0.42;
+        const dibujo2 = n.dibujo && icono2(n.dibujo);
+        if (dibujo2) {
+          const lado = r * 1.12;
+          const f = lado / Math.max(dibujo2.width, dibujo2.height);
+          g.drawImage(dibujo2, nx - dibujo2.width * f / 2, ny - dibujo2.height * f / 2, dibujo2.width * f, dibujo2.height * f);
+        }
+      } else if (estado === "silueta") letra("?", nx, ny + 2, r, "#9fb4c6");
+      else {
+        g.fillStyle = t.borde;
+        circulo(nx, ny, r * 0.26);
+        g.fill();
+      }
+      g.globalAlpha = 1;
+      if (n === elegido2 || n === sobre) {
+        g.lineWidth = 3;
+        g.strokeStyle = n === elegido2 ? "#fff6cf" : "#fff6cf88";
+        circulo(nx, ny, r + 8);
+        g.stroke();
+      }
+    }
+    for (const n of NODOS) {
+      const estado = estadoDe(arbol, bando, n);
+      if (estado === "oculto" || estado === "silueta" || z < (n.tamanio === "grande" ? 0.62 : 0.9) && n !== elegido2 && n !== sobre) continue;
+      const [nx, ny] = LUGAR.get(n);
+      g.globalAlpha = estado === "visible" ? 0.7 : 1;
+      letra(n.nombre, nx, ny + RADIO[n.tamanio] + 15, Math.max(n.tamanio === "grande" ? 17 : 14, 12 / z), estado === "investigado" ? "#fff3cf" : "#dccba6");
+    }
+    g.globalAlpha = 1;
+    moneda(ahora);
+  }
+  function moneda(ahora) {
+    const cara = giro < 0.5 ? bando === 0 ? 1 : 0 : bando;
+    g.save();
+    g.scale(Math.max(0.04, Math.abs(Math.cos(giro * Math.PI))), 1);
+    const metal = g.createLinearGradient(-MONEDA, -MONEDA, MONEDA, MONEDA);
+    ["#fff0a8", "#d29a35", "#8d5a17", "#e9bd59"].forEach((c, i) => metal.addColorStop(i / 3, c));
+    g.fillStyle = "#0008";
+    circulo(0, 6, MONEDA + 5);
+    g.fill();
+    g.fillStyle = metal;
+    circulo(0, 0, MONEDA);
+    g.fill();
+    const t = TINTA[RAMA_DE[cara]];
+    g.fillStyle = t.sombra;
+    circulo(0, 0, MONEDA * 0.8);
+    g.fill();
+    g.strokeStyle = "#5e3c10";
+    g.lineWidth = 4;
+    g.stroke();
+    g.lineWidth = 3;
+    for (let i = 0; i < 24; i++) {
+      const a = i * Math.PI / 12;
+      g.beginPath();
+      g.moveTo(Math.cos(a) * MONEDA * 0.86, Math.sin(a) * MONEDA * 0.86);
+      g.lineTo(Math.cos(a) * MONEDA * 0.94, Math.sin(a) * MONEDA * 0.94);
+      g.stroke();
+    }
+    const r = caras[cara];
+    const f = MONEDA * 1.12 / Math.max(r.width, r.height);
+    g.drawImage(r, -r.width * f / 2, -r.height * f / 2, r.width * f, r.height * f);
+    g.restore();
+    if (giro < 1) giro = Math.max(0, Math.min(1, (ahora - desdeGiro) / 480));
+  }
+  let pedido2 = 0;
+  function pedir() {
+    if (!pedido2) pedido2 = requestAnimationFrame(cuadro2);
+  }
+  function cuadro2(ahora) {
+    pedido2 = 0;
+    if (!raiz.isConnected) return;
+    if (meta) {
+      const falta = Math.hypot(meta.x - camara.x, meta.y - camara.y) * camara.z + Math.abs(meta.z - camara.z) * 400;
+      for (const k of ["x", "y", "z"]) camara[k] += (meta[k] - camara[k]) * (falta < 0.6 ? 1 : 0.16);
+      if (falta < 0.6) meta = null;
+    }
+    pintar2(ahora);
+    if (!quieto || meta || giro < 1) pedir();
+  }
+  const tamanio = new ResizeObserver(() => {
+    const primera = ancho === 1;
+    [ancho, alto] = [raiz.clientWidth || 1, raiz.clientHeight || 1];
+    const dpr = Math.min(2, devicePixelRatio || 1);
+    lienzo2.width = ancho * dpr;
+    lienzo2.height = alto * dpr;
+    if (primera) camara.z = Math.max(entero2(), 0.36);
+    pedir();
+  });
+  tamanio.observe(raiz);
+  const dedos = /* @__PURE__ */ new Map();
+  let recorrido = 0;
+  const tocado = (px, py) => {
+    const [x, y] = enArbol(px, py);
+    const arbol = enlace.arbol();
+    const cerca = NODOS.map((n) => ({ n, d: Math.hypot(LUGAR.get(n)[0] - x, LUGAR.get(n)[1] - y) })).filter(({ n, d }) => d <= Math.max(RADIO[n.tamanio], 14 / camara.z) && estadoDe(arbol, bando, n) !== "oculto");
+    return cerca.sort((a, b) => a.d - b.d)[0]?.n ?? null;
+  };
+  const donde = (e) => {
+    const r = lienzo2.getBoundingClientRect();
+    return [e.clientX - r.left, e.clientY - r.top];
+  };
+  lienzo2.addEventListener("pointerdown", (e) => {
+    lienzo2.setPointerCapture(e.pointerId);
+    dedos.set(e.pointerId, donde(e));
+    if (dedos.size === 1) recorrido = 0;
+    meta = null;
+  });
+  lienzo2.addEventListener("pointermove", (e) => {
+    const p2 = donde(e);
+    const antes = dedos.get(e.pointerId);
+    if (!antes) {
+      const n = tocado(...p2);
+      if (n !== sobre) {
+        sobre = n;
+        pedir();
+      }
+      lienzo2.style.cursor = n || Math.hypot(...enArbol(...p2)) < MONEDA ? "pointer" : "grab";
+      return;
+    }
+    const otro = [...dedos].find(([id2]) => id2 !== e.pointerId)?.[1];
+    recorrido += Math.hypot(p2[0] - antes[0], p2[1] - antes[1]);
+    if (otro) {
+      const separacion = (a) => Math.max(20, Math.hypot(a[0] - otro[0], a[1] - otro[1]));
+      acercar(separacion(p2) / separacion(antes), (p2[0] + otro[0]) / 2, (p2[1] + otro[1]) / 2);
+    }
+    const parte = otro ? 2 : 1;
+    camara.x -= (p2[0] - antes[0]) / camara.z / parte;
+    camara.y -= (p2[1] - antes[1]) / camara.z / parte;
+    limitar(camara);
+    dedos.set(e.pointerId, p2);
+    lienzo2.style.cursor = "grabbing";
+    pedir();
+  });
+  lienzo2.addEventListener("pointerup", (e) => {
+    const solo = dedos.size === 1;
+    dedos.delete(e.pointerId);
+    lienzo2.style.cursor = "grab";
+    if (!solo || recorrido > 7) return;
+    const p2 = donde(e);
+    const n = tocado(...p2);
+    if (!n && Math.hypot(...enArbol(...p2)) < MONEDA) return girar2();
+    elegir2(n);
+  });
+  lienzo2.addEventListener("pointercancel", (e) => dedos.delete(e.pointerId));
+  lienzo2.addEventListener("wheel", (e) => {
+    e.preventDefault();
+    acercar(Math.exp(-Math.max(-120, Math.min(120, e.deltaY * (e.deltaMode ? 30 : 1))) * 22e-4), ...donde(e));
+  }, { passive: false });
+  const teclas = (e) => {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    const paso = 70 / camara.z;
+    const flecha = { ArrowLeft: [-paso, 0], ArrowRight: [paso, 0], ArrowUp: [0, -paso], ArrowDown: [0, paso] };
+    if (e.key === "Escape") elegido2 ? elegir2(null) : cerrar();
+    else if (flecha[e.key]) {
+      const base = meta ?? camara;
+      viajar({ x: base.x + flecha[e.key][0], y: base.y + flecha[e.key][1], z: base.z });
+    } else if (e.key === "+" || e.key === "=") acercar(1.25);
+    else if (e.key === "-") acercar(0.8);
+    else if (e.key === "0") encuadrar();
+    else return;
+    e.stopPropagation();
+    e.preventDefault();
+  };
+  document.addEventListener("keydown", teclas, true);
+  function recordar(estrenar2) {
+    const arbol = enlace.arbol();
+    for (const n of NODOS) if (n.rama === "convergencia" && estadoDe(arbol, bando, n) !== "oculto" && !conocidos.has(`${bando}/${n.id}`)) {
+      conocidos.add(`${bando}/${n.id}`);
+      if (estrenar2) nacio.set(n.id, performance.now());
+    }
+  }
+  function elegir2(n) {
+    elegido2 = n;
+    ficha2.hidden = !n;
+    if (n) {
+      const arbol = enlace.arbol();
+      const estado = estadoDe(arbol, bando, n);
+      const deOtro = ajena(n, bando);
+      const listo = estado === "investigado";
+      const secreta = estado === "silueta";
+      const falta = estado !== "visible" && !secreta ? "" : n.rama === "convergencia" ? `Pide ${n.desde.map((d) => NODOS.find((x) => x.id === d)).map((x) => estadoDe(arbol, bando, x) === "oculto" || estadoDe(arbol, bando, x) === "silueta" ? "algo sin descubrir" : x.nombre).join(" y ")}.` : `Antes hay que llegar por ${n.desde.map((d) => NODOS.find((x) => x.id === d).nombre).join(" o ")}.`;
+      const probar2 = boton2("oro", listo ? "Quitar" : "Investigar", "", () => {
+        if (!enlace.marcar(bando, n.id, !listo)) return;
+        recordar(true);
+        elegir2(n);
+      });
+      probar2.disabled = !listo && estado !== "disponible";
+      ficha2.replaceChildren(
+        boton2("cerrar-ficha", "×", "Cerrar", () => elegir2(null)),
+        h2("small", n.rama, `${NOMBRE_ISLA[n.isla]} · ${NOMBRE_RAMA[n.rama]}`),
+        h2("h3", "", secreta ? "Sin recordar" : n.nombre),
+        h2("p", "", secreta ? "Sabés que acá hay algo. Hay que volver a unir las dos ramas." : n.efecto),
+        h2("p", "estado", ESTADO[estado]),
+        ...falta ? [h2("small", "", falta)] : [],
+        ...deOtro && !listo ? [h2("small", "", `Es del ${bando === 0 ? "villano" : "héroe"}: se va a aprender conquistando sus edificios.`)] : [],
+        probar2,
+        h2("small", "prueba", "Modo de prueba: no cuesta nada ni tiene efecto.")
+      );
+    }
+    pedir();
+  }
+  function rotular() {
+    const nombre2 = enlace.nombres[bando];
+    cambiar.textContent = `${nombre2}, ${bando === 0 ? "el héroe" : "el villano"} ⇄`;
+    cambiar.title = "Ver el árbol del otro personaje";
+    raiz.classList.toggle("umbral", bando === 1);
+  }
+  function girar2() {
+    bando = bando === 0 ? 1 : 0;
+    giro = quieto ? 1 : 0;
+    desdeGiro = performance.now();
+    recordar(false);
+    rotular();
+    elegir2(elegido2 && estadoDe(enlace.arbol(), bando, elegido2) !== "oculto" ? elegido2 : null);
+  }
+  function cerrar() {
+    tamanio.disconnect();
+    document.removeEventListener("keydown", teclas, true);
+    raiz.remove();
+    enlace.cerrar();
+  }
+  recordar(false);
+  rotular();
+  elegir2(null);
+  requestAnimationFrame(() => lienzo2.focus({ preventScroll: true }));
+  return raiz;
+}
+
 // src/gestion/libro.ts
 var limpio = (t) => t.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
 var p = (t, clase = "") => `<p${clase && ` class="${clase}"`}>${limpio(t)}</p>`;
@@ -6154,8 +6845,8 @@ var DOMINIO = ["Dominio del héroe", "Dominio del villano", "Territorio goblin"]
 var INFLUENCIA = ["Astral", "Umbral"];
 var CLASE = { base: "Base", astral: "Astral", umbral: "Umbral" };
 var iconoDe = ({ oro: oro2, pr: pr2, combate }) => oro2 ? "oro" : pr2 ? "casco" : combate?.atributo === "espionaje" ? "libro" : ["defensa", "vida", "regeneracion", "espinas"].includes(combate?.atributo ?? "") ? "escudo" : "armas";
-var grupoDe = (id) => {
-  const { grupo } = EDIFICIOS2[id];
+var grupoDe = (id2) => {
+  const { grupo } = EDIFICIOS2[id2];
   return grupo === "comun" ? "Comunes" : grupo === "heroe" ? "Del héroe" : grupo === "villano" ? "Del villano" : "De la región";
 };
 var TONOS = { C: "comun", A: "astral", U: "umbral", R: "regional", X: "cruzada" };
@@ -6165,7 +6856,7 @@ var estrellas = (nivel) => {
   e.setAttribute("aria-label", `Nivel ${nivel} de ${CONFIG_GESTION.experiencia.length}`);
   return e;
 };
-var parrafos = (id, nivel) => SINERGIAS[id].efectos.map((e) => h("b", "", textoEfecto(e, nivel)));
+var parrafos = (id2, nivel) => SINERGIAS[id2].efectos.map((e) => h("b", "", textoEfecto(e, nivel)));
 var seleccionInicial = (zona) => zona === "Valdepuente" ? 2 : 0;
 function h(etiqueta, clase, ...hijos) {
   const e = document.createElement(etiqueta);
@@ -6292,15 +6983,15 @@ function crearCampania({ contenedor, pelear: pelear2, repetir, pensar: pensar2, 
     consulta = { tipo, vuelve: panel };
     abrir("sinergias");
   }
-  function renglon(id, ...dibujos) {
-    const exp = estado.sinergias[id] ?? 0;
+  function renglon(id2, ...dibujos) {
+    const exp = estado.sinergias[id2] ?? 0;
     const nivel = nivelSinergia(exp, CONFIG_GESTION);
     const sigue = CONFIG_GESTION.experiencia[nivel];
     return h(
       "div",
       "pareja",
       ...dibujos,
-      h("div", "", h("h3", TONOS[id[0]], SINERGIAS[id].nombre), ...parrafos(id, nivel)),
+      h("div", "", h("h3", TONOS[id2[0]], SINERGIAS[id2].nombre), ...parrafos(id2, nivel)),
       h("div", "progreso", estrellas(nivel), h("small", "", sigue === void 0 ? "Nivel máximo" : `${exp} / ${sigue} EXP`))
     );
   }
@@ -6309,8 +7000,8 @@ function crearCampania({ contenedor, pelear: pelear2, repetir, pensar: pensar2, 
     const yo = e.activo;
     const r = e.reinos[yo];
     const renta = ingresos(e, yo, CONFIG_GESTION);
-    const saldo2 = (id, texto, pista) => {
-      const s = h("span", "", icono(id), texto);
+    const saldo2 = (id2, texto, pista) => {
+      const s = h("span", "", icono(id2), texto);
       s.title = pista;
       return s;
     };
@@ -6369,7 +7060,7 @@ function crearCampania({ contenedor, pelear: pelear2, repetir, pensar: pensar2, 
       pr2 += (efecto.pr ?? 0) * veces2;
     }
     const obra2 = lugares.find((l) => l.duenio === e.activo && l.obra)?.obra;
-    const fila = (id, nombre2, valor) => h("div", "dato", icono(id), nombre2, h("b", "", signo(valor)));
+    const fila = (id2, nombre2, valor) => h("div", "dato", icono(id2), nombre2, h("b", "", signo(valor)));
     const tuyos = lugares.filter((l) => l.duenio === e.activo).length;
     const viaje = { tipo: "viajar", zona: vista };
     return h(
@@ -6412,7 +7103,7 @@ function crearCampania({ contenedor, pelear: pelear2, repetir, pensar: pensar2, 
       h("div", "abajo", r.zona === vista ? h("div", "ubicacion", avatar(e.activo), "Estás en esta zona") : boton("viaje oro", () => hacer(viaje), impide(viaje), "Viajar acá", h("small", "", "Termina el turno")))
     );
   }
-  function centro() {
+  function centro2() {
     const e = estado;
     const { lugares, personajes } = escenas[vista];
     const c = h("div", vista === "Valdepuente" ? "escena valle" : "escena", mapa(vista));
@@ -6561,11 +7252,30 @@ function crearCampania({ contenedor, pelear: pelear2, repetir, pensar: pensar2, 
     }
     return lado;
   }
+  function verArbol() {
+    contenedor.querySelectorAll(":scope > *").forEach((e) => e.inert = true);
+    contenedor.append(mostrarArbol({
+      arbol: () => estado.arbol,
+      nombres: estado.nombres,
+      bando: estado.activo,
+      marcar(bando, nodo, si) {
+        const paso = aplicar2(estado, { tipo: "marcar", bando, nodo, si }, CONFIG_GESTION);
+        if (paso.error) return false;
+        estado = paso.estado;
+        guardar2();
+        return true;
+      },
+      icono,
+      retrato: (b) => avatar(b),
+      cerrar: mostrar
+    }));
+  }
   function pie() {
     return h(
       "footer",
       "mapa-pie marco",
       boton("", () => abrir("cuartel"), void 0, icono("armas"), "Cuartel"),
+      boton("", verArbol, void 0, icono("balanza"), "Tecnología"),
       boton("", () => abrir("glosario"), void 0, icono("libro"), "Glosario"),
       boton("", () => abrir("legado"), void 0, icono("laurel"), "Legado"),
       boton("", salir, void 0, icono("pergamino"), "Simulador"),
@@ -6603,24 +7313,24 @@ function crearCampania({ contenedor, pelear: pelear2, repetir, pensar: pensar2, 
       mostrar();
     }, void 0, texto);
     if (fase === "turno" && hallazgos.length) {
-      const { id, zona } = hallazgos[0];
-      const [a, b] = SINERGIAS[id].partes;
-      const nivel = nivelSinergia(estado.sinergias[id] ?? 0, CONFIG_GESTION);
+      const { id: id2, zona } = hallazgos[0];
+      const [a, b] = SINERGIAS[id2].partes;
+      const nivel = nivelSinergia(estado.sinergias[id2] ?? 0, CONFIG_GESTION);
       const lado = (tipo) => {
         const l = estado.zonas[zona].find((o) => o.edificio?.tipo === tipo);
         return h("figure", "", miniatura2(tipo, l ? influye(l) : activo), h("figcaption", "", EDIFICIOS2[tipo].nombre));
       };
       const c = cartel(
-        SINERGIAS[id].nombre,
+        SINERGIAS[id2].nombre,
         "Nueva sinergia descubierta en " + zona,
-        h("div", "union", lado(b), energia(TONOS[id[0]]), lado(a)),
-        h("div", "logro", estrellas(nivel), ...parrafos(id, nivel)),
+        h("div", "union", lado(b), energia(TONOS[id2[0]]), lado(a)),
+        h("div", "logro", estrellas(nivel), ...parrafos(id2, nivel)),
         boton("oro", () => {
           hallazgos.shift();
           mostrar();
         }, void 0, hallazgos.length > 1 ? `Siguiente (${hallazgos.length - 1} más)` : "Continuar")
       );
-      c.firstElementChild.classList.add("hallazgo", TONOS[id[0]]);
+      c.firstElementChild.classList.add("hallazgo", TONOS[id2[0]]);
       return c;
     }
     if (fase === "giro") {
@@ -6701,10 +7411,10 @@ function crearCampania({ contenedor, pelear: pelear2, repetir, pensar: pensar2, 
         h("p", "", "Las ruinas de la era anterior conservan su nivel. Las puede reconstruir cualquiera, por la mitad del oro que costaron y su guarnición."),
         h("h3", "grupo", `Sinergias · ${Object.keys(estado.sinergias).length} de ${IDS_SINERGIAS.length} descubiertas`),
         h("p", "", "Algunos edificios dan un beneficio extra si están juntos en la misma zona. Cada zona que los tenga suma 1 de EXP por turno a esa sinergia, hasta el nivel 5. Lo aprendido vale para los dos y no se pierde al cambiar de era."),
-        ...IDS_EDIFICIOS.filter((id) => sinergiasDe(id).length).map((id) => {
-          const suyas = sinergiasDe(id);
+        ...IDS_EDIFICIOS.filter((id2) => sinergiasDe(id2).length).map((id2) => {
+          const suyas = sinergiasDe(id2);
           const sabe = suyas.filter((s) => s in estado.sinergias).length;
-          return boton("plano" + (sabe ? "" : " oculto"), () => consultar(id), void 0, miniatura2(id, activo), h("b", "", EDIFICIOS2[id].nombre), h("small", "", `${sabe} / ${suyas.length}`));
+          return boton("plano" + (sabe ? "" : " oculto"), () => consultar(id2), void 0, miniatura2(id2, activo), h("b", "", EDIFICIOS2[id2].nombre), h("small", "", `${sabe} / ${suyas.length}`));
         }),
         volver()
       );
@@ -6716,23 +7426,23 @@ function crearCampania({ contenedor, pelear: pelear2, repetir, pensar: pensar2, 
       return cartel(
         "Sinergias de " + vista,
         "Suman 1 de EXP al cerrar cada turno tuyo.",
-        ...sinergiasEn(lugares, activo).map((id) => renglon(id, ...SINERGIAS[id].partes.map((p2) => miniatura2(p2, influye(lugares.find((l) => l.edificio?.tipo === p2)))))),
+        ...sinergiasEn(lugares, activo).map((id2) => renglon(id2, ...SINERGIAS[id2].partes.map((p2) => miniatura2(p2, influye(lugares.find((l) => l.edificio?.tipo === p2)))))),
         volver()
       );
     }
     if (panel === "sinergias" && consulta) {
       const { tipo, vuelve } = consulta;
       const suyas = sinergiasDe(tipo);
-      const sabidas = suyas.filter((id) => id in estado.sinergias);
+      const sabidas = suyas.filter((id2) => id2 in estado.sinergias);
       return cartel(
         EDIFICIOS2[tipo].nombre,
         `Descubriste ${sabidas.length} de sus ${suyas.length} sinergias.`,
-        ...sabidas.map((id) => {
-          const otro = SINERGIAS[id].partes.find((p2) => p2 !== tipo);
+        ...sabidas.map((id2) => {
+          const otro = SINERGIAS[id2].partes.find((p2) => p2 !== tipo);
           const dibujo2 = miniatura2(otro, activo);
-          return renglon(id, h("figure", "", dibujo2, h("figcaption", "", EDIFICIOS2[otro].nombre)));
+          return renglon(id2, h("figure", "", dibujo2, h("figcaption", "", EDIFICIOS2[otro].nombre)));
         }),
-        ...suyas.filter((id) => !(id in estado.sinergias)).map(() => h("div", "pareja oculta", h("figure", "", h("b", "", "???")), h("div", "", h("h3", "", "Sin descubrir")))),
+        ...suyas.filter((id2) => !(id2 in estado.sinergias)).map(() => h("div", "pareja oculta", h("figure", "", h("b", "", "???")), h("div", "", h("h3", "", "Sin descubrir")))),
         boton("chico", () => abrir(vuelve), void 0, vuelve ? "Volver" : "Cerrar")
       );
     }
@@ -6811,17 +7521,17 @@ function crearCampania({ contenedor, pelear: pelear2, repetir, pensar: pensar2, 
           boton("chico", () => abrir("obras"), void 0, "Elegir otro")
         );
       }
-      const posibles = IDS_EDIFICIOS.filter((id) => vedado(e, vista, elegido2, id) === null);
+      const posibles = IDS_EDIFICIOS.filter((id2) => vedado(e, vista, elegido2, id2) === null);
       const grupos = [...new Set(posibles.map(grupoDe))];
       const c = cartel("Construir", l.ruina ? `Se pierde la ruina de ${EDIFICIOS2[l.ruina.tipo].nombre}.` : "Elegí un edificio. Después elegís su primer beneficio.", ...grupos.flatMap((g) => [
         h("h3", "grupo", g),
-        ...posibles.filter((id) => grupoDe(id) === g).map((id) => {
-          const motivo = impide({ tipo: "construir", zona: vista, lugar: elegido2, edificio: id, mejora: "base" });
+        ...posibles.filter((id2) => grupoDe(id2) === g).map((id2) => {
+          const motivo = impide({ tipo: "construir", zona: vista, lugar: elegido2, edificio: id2, mejora: "base" });
           const b = boton("plano", () => {
-            proyecto = id;
+            proyecto = id2;
             mostrar();
-          }, motivo, miniatura2(id, activo), h("b", "", EDIFICIOS2[id].nombre), h("small", motivo ? "motivo" : "", motivo ?? precioObra(e, CONFIG_GESTION, id, 1) + " oro · " + guarnicion(CONFIG_GESTION, id, 1) + " PR"));
-          b.title = motivo ?? textoEfecto(EDIFICIOS2[id].base);
+          }, motivo, miniatura2(id2, activo), h("b", "", EDIFICIOS2[id2].nombre), h("small", motivo ? "motivo" : "", motivo ?? precioObra(e, CONFIG_GESTION, id2, 1) + " oro · " + guarnicion(CONFIG_GESTION, id2, 1) + " PR"));
+          b.title = motivo ?? textoEfecto(EDIFICIOS2[id2].base);
           return b;
         })
       ]), volver());
@@ -6897,7 +7607,7 @@ function crearCampania({ contenedor, pelear: pelear2, repetir, pensar: pensar2, 
   const eras = () => h("div", "eras", ...estado.eras.map(({ vencedor, nombres, final }, i) => h("p", "dato", pendon(vencedor), `${nombreDeEra(estado.eras, i)}: ${nombres[vencedor]} venció a ${nombres[vencedor === AZUL ? ROJO : AZUL]} en ${final.encargo.zona}`)));
   function mostrar() {
     const p2 = pregunta();
-    const contenido = estado ? [cabecera(), tira(), h("div", "mapa-cuerpo", izquierda(), centro(), derecha()), pie()] : [h("div", "portada", mapa("Valdepuente"))];
+    const contenido = estado ? [cabecera(), tira(), h("div", "mapa-cuerpo", izquierda(), centro2(), derecha()), pie()] : [h("div", "portada", mapa("Valdepuente"))];
     if (p2) {
       contenido.forEach((el2) => el2.inert = true);
       p2.firstElementChild.setAttribute("role", "dialog");
@@ -6980,7 +7690,7 @@ function describir(efectivo2) {
 }
 
 // src/main.ts
-var $ = (id) => document.getElementById(id);
+var $ = (id2) => document.getElementById(id2);
 var campo = $("campo");
 var dibujo = new Dibujo(campo);
 var principal = $("principal");
@@ -7016,7 +7726,7 @@ var efectos = recuperarEfectos();
 var pendientes = /* @__PURE__ */ new WeakMap();
 var puntosDeRuta = (bando) => nivelOrden(efectos[bando], "ruta");
 var puedeMarchar = (bando) => nivelOrden(efectos[bando], "marcha") > 0;
-var puede = (bando, id) => id === "asalto" || nivelOrden(efectos[bando], id) > 0;
+var puede = (bando, id2) => id2 === "asalto" || nivelOrden(efectos[bando], id2) > 0;
 function habilitarOrdenes() {
   for (const bando of [AZUL, ROJO]) for (const b of despliegue[bando]) {
     const dar = (atributo, valor) => {
@@ -7184,7 +7894,7 @@ function leerPedido(p2) {
     const exigencias = Object.fromEntries(RASGOS.filter((r) => typeof p2.exigencias?.[r] === "boolean").map((r) => [r, p2.exigencias[r]]));
     const nivel = (n) => Number.isInteger(n) ? Math.max(0, Math.min(NIVEL_MAXIMO, n)) : 0;
     const edificios2 = Object.fromEntries(
-      IDS_EDIFICIOS2.filter((id) => Array.isArray(p2.edificios?.[id])).map((id) => [id, [nivel(p2.edificios[id][0]), nivel(p2.edificios[id][1])]])
+      IDS_EDIFICIOS2.filter((id2) => Array.isArray(p2.edificios?.[id2])).map((id2) => [id2, [nivel(p2.edificios[id2][0]), nivel(p2.edificios[id2][1])]])
     );
     return { zona: p2.zona, semilla: String(p2.semilla), exigencias, simetrico: p2.simetrico === true, edificios: edificios2 };
   } catch {
@@ -7626,14 +8336,14 @@ function abrirMenu(bando, bloque) {
   });
   const puntos = puntosDeRuta(bando);
   const trazar = boton2(RUTA, ruta ? "Trazar otra ruta" : "Trazar ruta", puntos === 1 ? "Un punto antes de actuar" : `Hasta ${puntos} puntos antes de actuar`, () => trazarRuta(bando, bloque));
-  const opciones = Object.keys(COMPORTAMIENTOS).filter((id) => puede(bando, id)).map((id) => {
-    const { nombre: nombre2, descripcion } = COMPORTAMIENTOS[id];
-    const b = boton2(ICONOS[id], nombre2, descripcion, () => {
-      bloque.comportamiento = id;
+  const opciones = Object.keys(COMPORTAMIENTOS).filter((id2) => puede(bando, id2)).map((id2) => {
+    const { nombre: nombre2, descripcion } = COMPORTAMIENTOS[id2];
+    const b = boton2(ICONOS[id2], nombre2, descripcion, () => {
+      bloque.comportamiento = id2;
       cerrarMenu();
       ordenar2(bloque);
     });
-    b.setAttribute("aria-pressed", String(bloque.comportamiento === id));
+    b.setAttribute("aria-pressed", String(bloque.comportamiento === id2));
     return b;
   });
   const quitar = document.createElement("button");
@@ -7974,8 +8684,8 @@ function regenerar(cambios) {
 }
 var NOTA_EDIFICIOS = "Nivel de cada edificio, para el bando azul y el rojo. Se aplican sobre el mapa generado.";
 $("nota-edificios").textContent = NOTA_EDIFICIOS;
-var obras2 = IDS_EDIFICIOS2.map((id) => {
-  const { nombre: nombre2, descripcion } = EDIFICIOS[id];
+var obras2 = IDS_EDIFICIOS2.map((id2) => {
+  const { nombre: nombre2, descripcion } = EDIFICIOS[id2];
   const fila = document.createElement("div");
   const texto = document.createElement("p");
   const detalle = document.createElement("small");
@@ -7983,18 +8693,18 @@ var obras2 = IDS_EDIFICIOS2.map((id) => {
   texto.append(nombre2, document.createElement("br"), detalle);
   const listas = [AZUL, ROJO].map((bando) => {
     const lista2 = document.createElement("select");
-    lista2.id = `edificio-${id}-${bando}`;
+    lista2.id = `edificio-${id2}-${bando}`;
     lista2.setAttribute("aria-label", `${nombre2}, bando ${bando === AZUL ? "azul" : "rojo"}`);
     lista2.append(new Option("No", "0"), ...Array.from({ length: NIVEL_MAXIMO }, (_, k) => new Option(`Nv ${k + 1}`, String(k + 1))));
     lista2.addEventListener(
       "change",
-      () => regenerar({ edificios: { ...pedido.edificios, [id]: [Number(listas[0].value), Number(listas[1].value)] } })
+      () => regenerar({ edificios: { ...pedido.edificios, [id2]: [Number(listas[0].value), Number(listas[1].value)] } })
     );
     return lista2;
   });
   fila.append(texto, ...listas);
   $("edificios").append(fila);
-  return { id, listas };
+  return { id: id2, listas };
 });
 $("demoler").addEventListener("click", () => regenerar({ edificios: {} }));
 var zonas = Object.keys(ZONAS).map((zona) => {
@@ -8025,7 +8735,7 @@ campoSemilla.addEventListener("change", () => regenerar({ semilla: campoSemilla.
 $("otra").addEventListener("click", () => regenerar({ semilla: semillaNueva() }));
 $("simetrico").addEventListener("click", () => regenerar({ simetrico: !pedido.simetrico }));
 function mostrarPedido() {
-  for (const { id, listas } of obras2) listas.forEach((l, k) => l.value = String(pedido.edificios?.[id]?.[k] ?? 0));
+  for (const { id: id2, listas } of obras2) listas.forEach((l, k) => l.value = String(pedido.edificios?.[id2]?.[k] ?? 0));
   for (const b of zonas) b.setAttribute("aria-pressed", String(b.textContent === pedido.zona));
   campoSemilla.value = pedido.semilla;
   $("simetrico").setAttribute("aria-pressed", String(pedido.simetrico === true));
@@ -8039,8 +8749,8 @@ function mostrarPedido() {
   }
 }
 mostrarPedido();
-var conSigno = (v, id) => {
-  const { unidad } = ATRIBUTOS[id];
+var conSigno = (v, id2) => {
+  const { unidad } = ATRIBUTOS[id2];
   if (unidad === "permiso") return v >= 1 ? "Sí" : "No";
   return `${v > 0 ? "+" : v < 0 ? "−" : ""}${Math.abs(v).toLocaleString("es")}${unidad === "puntos" ? "" : ` ${unidad}`}`;
 };
@@ -8059,8 +8769,8 @@ function cambiarEfecto(bando, atributo, cambio) {
   mostrarEfectos();
   if (contraIA()) desplegar();
 }
-var filasEfectos = IDS_ATRIBUTOS.map((id) => {
-  const ficha2 = ATRIBUTOS[id];
+var filasEfectos = IDS_ATRIBUTOS.map((id2) => {
+  const ficha2 = ATRIBUTOS[id2];
   const fila = document.createElement("div");
   const texto = document.createElement("p");
   const detalle = document.createElement("small");
@@ -8075,7 +8785,7 @@ var filasEfectos = IDS_ATRIBUTOS.map((id) => {
       const b = document.createElement("button");
       b.textContent = signo2 > 0 ? "+" : "−";
       b.setAttribute("aria-label", `${signo2 > 0 ? "Subir" : "Bajar"} ${ficha2.nombre.toLowerCase()} del bando ${bando === AZUL ? "azul" : "rojo"}`);
-      b.addEventListener("click", () => cambiarEfecto(bando, id, signo2 * ficha2.paso));
+      b.addEventListener("click", () => cambiarEfecto(bando, id2, signo2 * ficha2.paso));
       return b;
     };
     caja.append(boton2(-1), valor, boton2(1));
@@ -8083,8 +8793,8 @@ var filasEfectos = IDS_ATRIBUTOS.map((id) => {
     return valor;
   });
   fila.prepend(texto);
-  $(esOrden(id) ? "ordenes" : "efectos").append(fila);
-  return { id, valores };
+  $(esOrden(id2) ? "ordenes" : "efectos").append(fila);
+  return { id: id2, valores };
 });
 var destinos = [void 0, ...TIPOS].map((t) => {
   const b = document.createElement("button");
@@ -8106,10 +8816,10 @@ $("sin-efectos").addEventListener("click", () => {
   if (contraIA()) desplegar();
 });
 function mostrarEfectos() {
-  for (const { id, valores } of filasEfectos) {
+  for (const { id: id2, valores } of filasEfectos) {
     valores.forEach((salida, bando) => {
-      const v = esOrden(id) ? nivelOrden(efectos[bando], id) : efectos[bando].find((m) => m.atributo === id && m.tipo === destino)?.valor ?? 0;
-      salida.textContent = conSigno(v, id).replace(" por s", "/s");
+      const v = esOrden(id2) ? nivelOrden(efectos[bando], id2) : efectos[bando].find((m) => m.atributo === id2 && m.tipo === destino)?.valor ?? 0;
+      salida.textContent = conSigno(v, id2).replace(" por s", "/s");
       salida.classList.toggle("cero", v === 0);
     });
   }

@@ -118,6 +118,16 @@ Si una sinergia depende de una tecnología, se descubre recién cuando están lo
     npm run cronica -- --leer  # nombres, momentos y voces; con --leer cuenta tres eras
     npm run gestion-lotes -- 3 1   # campañas enteras jugadas solas: semillas y vueltas
 
+### Árbol tecnológico
+
+Se abre con **Tecnología**. Se arrastra, se acerca con la rueda, con dos dedos o con los botones, y tocar la moneda cambia de personaje. Por ahora es un modo de prueba: investigar no cuesta ni tiene efecto, y los nombres son de ejemplo.
+
+- `src/arbol/nodos.ts`: todo el contenido. Cada nodo tiene isla, rama, tamaño, posición, de qué nodos sale y visibilidad (`oculto`, `silueta` o `visible`). El camino toma la visibilidad de sus puntas, salvo que se le ponga una propia.
+- `src/arbol/arbol.ts`: las reglas. Un nodo se puede investigar si tiene al lado uno investigado; uno de convergencia, si tiene todos los que pide, y hasta entonces no se ve. Las convergencias descubiertas pasan a la era siguiente en silueta.
+- `src/arbol/vista.ts`: el dibujo y el manejo.
+
+Las posiciones se escriben una vez, como si la isla saliera hacia la derecha, y cada isla se gira a su lado. `npm run arbol` revisa que ningún nodo ni camino se pise o se cruce.
+
 ### Agregar un idioma
 
 Las eras, las tumbas, las crónicas y el libro del mundo ya toman sus textos de `src/textos/`. Para sumar otro idioma se copia `es.ts`, se traduce y se agrega en `index.ts`. Cada frase es completa, para que cada idioma arme su propia gramática, y si falta alguna no compila. El resto del juego todavía tiene sus textos en el código, en español.

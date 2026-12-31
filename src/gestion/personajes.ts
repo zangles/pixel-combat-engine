@@ -20,3 +20,14 @@ export function sortearNombres(semilla: string, anteriores: [string, string][]):
     return lista[Math.floor(crearAzar(semilla, `nombre/${b}`)() * lista.length)];
   }) as [string, string];
 }
+
+const MUNDOS = [
+  "Eldarra", "Varnheim", "Ossiran", "Thalmor", "Belisar", "Kaerwyn", "Morundel", "Isenfall", "Aurendil", "Caldoria", "Drakmere", "Evenor",
+  "Fjordane", "Galathia", "Halvorn", "Ithrael", "Jorvane", "Kelmarsh", "Lunaris", "Myrkwald", "Norvandel", "Orsinia", "Pellanor", "Quelmara",
+  "Ravenholt", "Solmyra", "Tyrvane", "Umbrales", "Valdoria", "Wyrmsend", "Xanthera", "Ysgard", "Zephyria", "Arkenfell", "Brumhaven", "Corvania",
+];
+/** Un nombre para el mundo, si el jugador no le pone otro. */
+export const sortearMundo = (semilla: string): string => MUNDOS[Math.floor(crearAzar(semilla, "mundo")() * MUNDOS.length)];
+/** Lo que escribio el jugador, listo para guardar. Vacio: uno al azar. */
+export const LARGO_MUNDO = 24;
+export const leerMundo = (texto: string, semilla: string): string => texto.replace(/\s+/g, " ").trim().slice(0, LARGO_MUNDO).trim() || sortearMundo(semilla);

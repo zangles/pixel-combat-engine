@@ -21,14 +21,17 @@ export interface Textos {
   /** El libro del mundo, que se lee y se descarga cuando termina. */
   mundo: {
     idioma: string;
-    titulo: string;
-    archivo: string;
+    titulo(mundo: string): string;
     subtitulo(m: Mundo): string;
     prologo: ((m: Mundo) => string)[];
     /** Segun quien tuvo mas eras. */
     cierre: Record<"astral" | "umbral" | "pareja", ((m: Mundo) => string)[]>;
     cementerio: ((c: NonNullable<Mundo["cementerio"]>) => string)[];
     despedida: ((m: Mundo) => string)[];
+    /** Lo que se pregunta al empezar uno. */
+    elegirNombre: string;
+    otroNombre: string;
+    termino(mundo: string): string;
     vencedor: string;
     caido: string;
     enLaPiedra(vencedor: string): string;

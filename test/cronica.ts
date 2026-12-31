@@ -4,7 +4,7 @@ import { CONFIG_GESTION as cfg, IDS_EDIFICIOS } from "../src/gestion/config.ts";
 import { ordenDeEra, poder, relatar, resumir, type Momento, type Narrador } from "../src/gestion/cronica.ts";
 import { jugarCara, jugarFinal, type Politica } from "../src/gestion/estrategia.ts";
 import { aplicar, crearPartida, restaurar, serializar, type Era, type Hecho } from "../src/gestion/partida.ts";
-import { sortearNombres } from "../src/gestion/personajes.ts";
+import { leerMundo, sortearMundo, sortearNombres } from "../src/gestion/personajes.ts";
 import { AZUL, ROJO } from "../src/motor.ts";
 import { narrar, nombreDeEra, textos } from "../src/textos/index.ts";
 
@@ -14,6 +14,11 @@ const usados: [string, string][] = [];
 for (let i = 0; i < 30; i++) usados.push(sortearNombres(String(i), usados));
 for (const b of [0, 1] as const) assert.equal(new Set(usados.slice(0, 24).map((n) => n[b])).size, 24);
 assert.ok(usados.every(([a, b]) => a && b));
+
+// El mundo se llama como quiera el jugador; vacio, uno al azar. Las eras siguientes y las partidas viejas lo conservan.
+assert.equal(leerMundo("  Tierra   de Nadie ", "a"), "Tierra de Nadie");
+assert.equal(leerMundo("   ", "a"), sortearMundo("a"));
+assert.equal(leerMundo("x".repeat(80), "a").length, 24);
 
 const nada = { oro: 0, pr: 0, nivelTropa: 1, zonas: 0, lugares: 0, niveles: 0 };
 const gigante = { ...nada, pr: 100, lugares: 20, niveles: 60 };
@@ -65,9 +70,9 @@ assert.equal(textos().eras.nombre("villano", 14), "Era Umbral XIV");
 assert.deepEqual(relatar(varias, 2, true).partes.map((x) => x.momento), relatar(varias, 2).partes.map((x) => x.momento));
 const cuenta = varias.map((_, i) => narrar(relatar(varias, i, true), { yo: "Kael", rival: "Varek" })[0]);
 assert.equal(new Set(cuenta.slice(0, 4)).size, 4);
-const mundoEntero = resumir(varias, 7);
+const mundoEntero = resumir("Eldarra", varias, 7);
 assert.deepEqual([mundoEntero.eras, mundoEntero.batallas, mundoEntero.cementerio], [[3, 2], 10, { zona: "Umbra", caidos: 5 }]);
-assert.equal(resumir(varias.slice(0, 1), 0).cementerio, null);
+assert.equal(resumir("Eldarra", varias.slice(0, 1), 0).cementerio, null);
 const { mundo: m } = textos();
 const sub = (a: number, u: number) => m.subtitulo({ ...mundoEntero, eras: [a, u] });
 assert.deepEqual([sub(1, 0), sub(0, 2), sub(2, 1), sub(1, 3)], ["Una era astral", "Dos eras umbrales", "Dos eras astrales y una umbral", "Una era astral y tres umbrales"]);
@@ -78,7 +83,7 @@ const politicas: Politica[] = [
   { obras: ["mercado", "cuartel", "granero", "herreria", "campo-de-tiro"], reserva: 30, ahorro: 0, cierre: 5 },
   { obras: ["cuartel", "granero", "herreria", "campo-de-tiro", "mercado"], reserva: 60, ahorro: 0, cierre: 10 },
 ];
-let estado = crearPartida(cfg, "tumbas", AZUL).estado;
+let estado = crearPartida(cfg, "tumbas", AZUL, { sinergias: {}, eras: [], mundo: "Prueba" }).estado;
 const total = process.argv.includes("--leer") ? 3 : 1;
 for (let i = 0; i < total; i++) {
   for (const p of politicas) estado = jugarCara(estado, cfg, p).estado;
@@ -90,6 +95,9 @@ for (let i = 0; i < total; i++) {
 const contar = (eras: Era[]) => eras.map((e, i) => narrar(relatar(eras, i), { yo: e.nombres[e.vencedor], rival: e.nombres[e.vencedor ? 0 : 1] }));
 assert.deepEqual(contar(restaurar(serializar(estado), cfg).eras), contar(estado.eras));
 assert.equal(new Set(estado.eras.flatMap((e) => e.nombres)).size, total * 2);
+assert.equal(aplicar(estado, { tipo: "era", semilla: "otra", primero: AZUL }, cfg).estado.mundo, "Prueba");
+const { mundo: _m, ...anonima } = estado;
+assert.equal(restaurar(JSON.stringify(anonima), cfg).mundo, sortearMundo("tumbas"));
 // Una partida de antes de los nombres los recibe, y siempre los mismos.
 const { nombres: _, ...vieja } = estado;
 const sinNombres = JSON.stringify({ ...vieja, eras: vieja.eras.map(({ nombres: _n, ...e }) => e) });

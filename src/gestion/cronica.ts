@@ -133,6 +133,7 @@ export const ordenDeEra = (eras: Era[], cual: number): number => eras.slice(0, c
 
 /** El mundo entero en numeros, para el prologo y el cierre del historiador. */
 export interface Mundo {
+  nombre: string;
   /** Cuantas eras gano cada bando. */
   eras: [number, number];
   batallas: number;
@@ -144,12 +145,13 @@ export interface Mundo {
   ultimo: string;
   semilla: string;
 }
-export function resumir(eras: Era[], sinergias: number): Mundo {
+export function resumir(mundo: string, eras: Era[], sinergias: number): Mundo {
   const caidos = new Map<IdZona, number>();
   for (const { final: { encargo: { zona } } } of eras) caidos.set(zona, (caidos.get(zona) ?? 0) + 1);
   const [zona, cuantos] = [...caidos].reduce((m, x) => (x[1] > m[1] ? x : m));
   const nombre = (e: Era) => e.nombres[e.vencedor];
   return {
+    nombre: mundo,
     eras: [AZUL, ROJO].map((b) => eras.filter((e) => e.vencedor === b).length) as [number, number],
     // Cada era suma su batalla final.
     batallas: eras.reduce((s, e) => s + 1 + e.hechos.filter((h) => h.tipo === "batalla").length, 0),

@@ -7,7 +7,7 @@ import { agrupar, type Modificador } from "../modificadores.ts";
 import { AZUL, ROJO, VERSION_MOTOR, type Bando } from "../motor.ts";
 import { EDIFICIOS, esPaso, IDS_SINERGIAS, porteDe, SINERGIAS, ZONAS, type Config, type Efecto, type FichaEdificio, type FichaSinergia, type IdAjuste, type IdEdificio, type IdSinergia, type IdZona } from "./config.ts";
 import { encargoFinal, nivelFinal, presupuestoFinal } from "./final.ts";
-import { sortearNombres } from "./personajes.ts";
+import { sortearMundo, sortearNombres } from "./personajes.ts";
 import { costoEjercito, nivelPara, pelear, type Batallon, type Encargo, type Resolver } from "./pelea.ts";
 
 export const VERDE = 2;
@@ -54,6 +54,8 @@ export interface Estado {
   /** Batallas jugadas: cada una usa su propia semilla. */
   batallas: number;
   sinergias: Saber;
+  /** El nombre del mundo. Lo elige el jugador al empezar y sigue en todas sus eras. */
+  mundo: string;
   /** El heroe y el villano de esta era. */
   nombres: [string, string];
   /** Edificios que dejaron de existir en esta era. Tambien pueden quedar en ruinas para la siguiente. */
@@ -115,13 +117,13 @@ export type Evento =
 /** Lo que devuelve aplicar. Con error, el estado es el mismo que entro. */
 export type Paso = { estado: Estado; eventos: Evento[]; error?: string };
 
-/** Una era nueva del mismo mundo hereda lo que se sabe de las sinergias y la memoria de las anteriores. */
-export function crearPartida(cfg: Config, semilla: string, primero: Bando, { sinergias, eras }: Pick<Estado, "sinergias" | "eras"> = { sinergias: {}, eras: [] }): Paso {
+/** Una era nueva del mismo mundo hereda su nombre, lo que se sabe de las sinergias y la memoria de las anteriores. */
+export function crearPartida(cfg: Config, semilla: string, primero: Bando, { sinergias, eras, mundo }: Pick<Estado, "sinergias" | "eras" | "mundo"> = { sinergias: {}, eras: [], mundo: sortearMundo(semilla) }): Paso {
   const reino = (): Reino => ({ ...cfg.inicio, zona: null, nivelTropa: 1 });
   const zonas = Object.fromEntries(
     ZONAS.map((z) => [z, cfg.goblins.map((guarnicion): Lugar => ({ duenio: VERDE, edificio: null, obra: null, guarnicion }))]),
   ) as Estado["zonas"];
-  const estado: Estado = { version: cfg.version, semilla, primero, activo: primero, turno: 1, fase: "turno", reinos: [reino(), reino()], zonas, batallas: 0, sinergias: { ...sinergias }, hechos: [], restos: [], eras: [...eras], nombres: sortearNombres(semilla, eras.map((e) => e.nombres)) };
+  const estado: Estado = { version: cfg.version, semilla, primero, activo: primero, turno: 1, fase: "turno", reinos: [reino(), reino()], zonas, batallas: 0, sinergias: { ...sinergias }, hechos: [], restos: [], eras: [...eras], mundo, nombres: sortearNombres(semilla, eras.map((e) => e.nombres)) };
   return { estado, eventos: [abrirTurno(estado, cfg)] };
 }
 
@@ -533,6 +535,7 @@ export function restaurar(texto: string, cfg: Config): Estado {
   estado.hechos ??= [];
   estado.eras ??= [];
   estado.restos ??= [];
+  estado.mundo ??= sortearMundo(estado.eras[0]?.semilla ?? estado.semilla);
   // Las eras de antes de los nombres los reciben ahora, siempre los mismos.
   estado.eras.forEach((e, i) => (e.nombres ??= sortearNombres(e.semilla, estado.eras.slice(0, i).map((a) => a.nombres))));
   estado.nombres ??= estado.fase === "fin" || estado.fase === "mundo" ? estado.eras.at(-1)!.nombres : sortearNombres(estado.semilla, estado.eras.map((e) => e.nombres));

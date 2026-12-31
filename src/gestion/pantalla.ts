@@ -4,7 +4,8 @@ import { ATRIBUTOS } from "../modificadores.ts";
 import { AZUL, ROJO, VERSION_MOTOR, type Bando } from "../motor.ts";
 import { narrar, nombreDeEra, textos } from "../textos/index.ts";
 import { relatar } from "./cronica.ts";
-import { libro } from "./libro.ts";
+import { archivoDe, libro } from "./libro.ts";
+import { LARGO_MUNDO, leerMundo, sortearMundo } from "./personajes.ts";
 import { avatar, escenas, icono, mapa, miniatura, pendon, postal, sitio, type Icono } from "./arte.ts";
 import { semillaNueva } from "../azar.ts";
 import { NOMBRES } from "../unidades.ts";
@@ -94,6 +95,8 @@ export function crearCampania({ contenedor, pelear, repetir, pensar, salir }: En
   let hallazgos: Extract<Evento, { tipo: "sinergia" }>[] = [];
   /** La era cuya tumba se esta mirando. */
   let tumba = 0;
+  /** El nombre que va a tener el proximo mundo. */
+  let nombreMundo = sortearMundo(semillaNueva());
   /** La IA esta armando el ejercito de este bando para la final. */
   let preparando: Bando | null = null;
   let mensaje: ReturnType<typeof setTimeout> | undefined;
@@ -108,7 +111,12 @@ export function crearCampania({ contenedor, pelear, repetir, pensar, salir }: En
 
   function empezar(primero: Bando): void {
     // Despues de una final sigue el mismo mundo; si no, empieza otro.
-    estado = estado?.fase === "fin" ? aplicar(estado, { tipo: "era", semilla: semillaNueva(), primero }, cfg).estado : crearPartida(cfg, semillaNueva(), primero).estado;
+    const semilla = semillaNueva();
+    if (estado?.fase === "fin") estado = aplicar(estado, { tipo: "era", semilla, primero }, cfg).estado;
+    else {
+      estado = crearPartida(cfg, semilla, primero, { sinergias: {}, eras: [], mundo: leerMundo(nombreMundo, semilla) }).estado;
+      nombreMundo = sortearMundo(semillaNueva());
+    }
     const conRuina = ZONAS.filter((z) => estado!.zonas[z].some((l) => l.ruina));
     hallazgos = [];
     vista = "Valdepuente";
@@ -407,7 +415,21 @@ export function crearCampania({ contenedor, pelear, repetir, pensar, salir }: En
 
   function pregunta(): HTMLElement | null {
     if (!estado) {
+      const m = textos().mundo;
+      const campo = h("input", "") as HTMLInputElement;
+      campo.value = nombreMundo;
+      campo.maxLength = LARGO_MUNDO;
+      campo.autocomplete = "off";
+      campo.addEventListener("input", () => (nombreMundo = campo.value));
+      const otro = boton("chico", () => {
+        const antes = nombreMundo;
+        while (nombreMundo === antes) nombreMundo = sortearMundo(semillaNueva());
+        campo.value = nombreMundo;
+      }, undefined, "↻");
+      otro.title = m.otroNombre;
+      otro.setAttribute("aria-label", m.otroNombre);
       return cartel("Nueva campaña", "¿Quién abre la era? El otro juega después, sobre el mundo que le dejes.",
+        h("label", "nombre-mundo", h("span", "", m.elegirNombre), campo, otro),
         ...([AZUL, ROJO] as const).map((b) => boton("personaje-opcion", () => empezar(b), undefined, avatar(b), h("b", "", PERSONAJE[b]))), boton("chico", salir, undefined, "Volver al simulador"));
     }
     const { fase, activo, reinos } = estado;
@@ -457,8 +479,7 @@ export function crearCampania({ contenedor, pelear, repetir, pensar, salir }: En
       const { vencedor, nombres, final: { encargo: { zona } }, reinos: r } = estado.eras.at(-1)!;
       const vencido: Bando = vencedor === AZUL ? ROJO : AZUL;
       return cartel(`Venció ${nombres[vencedor]}`, `${nombres[vencido]}, el ${PERSONAJE[vencido].toLowerCase()}, cayó en ${zona}. Termina la ${nombreDeEra(estado.eras, estado.eras.length - 1)}.`,
-        h("div", "resumen-reino", avatar(vencedor), h("b", "", nombres[vencedor]), h("small", "", edificios(r[vencedor].lugares))),
-        h("div", "resumen-reino caido", avatar(vencido), h("b", "", nombres[vencido]), h("small", "", edificios(r[vencido].lugares))),
+        ...([AZUL, ROJO] as const).map((b) => h("div", "resumen-reino" + (b === vencido ? " caido" : ""), avatar(b), h("b", "", nombres[b]), h("small", "", edificios(r[b].lugares)))),
         boton("chico", () => {
           tumba = estado!.eras.length - 1;
           abrir("tumba");
@@ -471,9 +492,9 @@ export function crearCampania({ contenedor, pelear, repetir, pensar, salir }: En
       const historia = libro(estado);
       const bajar = h("a", "boton", m.descargar) as HTMLAnchorElement;
       bajar.href = URL.createObjectURL(new Blob([historia], { type: "text/html" }));
-      bajar.download = m.archivo;
-      return cartel("El mundo terminó", estado.eras.length === 1 ? "Duró una sola era." : `Duró ${estado.eras.length} eras.`, eras(),
-        boton("oro", () => leer(historia), undefined, icono("libro"), m.leer), bajar, nueva("Empezar otro mundo"), boton("chico", salir, undefined, "Volver al simulador"));
+      bajar.download = archivoDe(estado.mundo);
+      return cartel(m.termino(estado.mundo), estado.eras.length === 1 ? "Duró una sola era." : `Duró ${estado.eras.length} eras.`, eras(),
+        boton("oro", () => leer(historia, m.titulo(estado!.mundo)), undefined, icono("libro"), m.leer), bajar, nueva("Empezar otro mundo"), boton("chico", salir, undefined, "Volver al simulador"));
     }
     const cerrar = () => abrir(null);
     const volver = () => boton("chico", cerrar, undefined, "Cerrar");
@@ -514,7 +535,7 @@ export function crearCampania({ contenedor, pelear, repetir, pensar, salir }: En
     }
     if (panel === "legado") {
       const e = estado;
-      return cartel("Legado", "Vuelta " + (Math.floor((e.turno - 1) / (2 * cfg.turnosPorCara)) + 1) + " · " + e.batallas + " batallas",
+      return cartel("Legado de " + e.mundo, "Vuelta " + (Math.floor((e.turno - 1) / (2 * cfg.turnosPorCara)) + 1) + " · " + e.batallas + " batallas",
         ...([AZUL, ROJO] as const).map(f => {
           const total = ZONAS.filter(z => duenioDeZona(e.zonas[z]) === f).length;
           const posesiones = ZONAS.flatMap(z => e.zonas[z]).filter(l => l.duenio === f).length;
@@ -619,10 +640,10 @@ export function crearCampania({ contenedor, pelear, repetir, pensar, salir }: En
   }
 
   /** El libro por encima de todo, en su propio documento para que los estilos no se mezclen. */
-  function leer(historia: string): void {
+  function leer(historia: string, titulo: string): void {
     const m = textos().mundo;
     const hoja = h("iframe", "") as HTMLIFrameElement;
-    hoja.title = m.titulo;
+    hoja.title = titulo;
     hoja.srcdoc = historia;
     const cerrar = boton("", () => velo.remove(), undefined, m.cerrar);
     const velo = h("div", "velo lectura", cerrar, hoja);

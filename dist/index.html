@@ -608,6 +608,15 @@ main.en-mapa>:not(#campania),#campania[hidden]{display:none}
 #campania .lectura>button{justify-self:end;margin:.6em;font-size:max(14px,1.2em)}
 #campania a.boton{display:flex;align-items:center;font-size:1.14em;padding:.57em 1em;color:var(--marfil);text-decoration:none;border:1.5px solid var(--filete);border-radius:.4em;background:#12283a}
 
+/* El nombre del mundo, al empezar */
+#campania .nombre-mundo{flex:1 0 100%;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.6em;font-size:1.1em}
+#campania .nombre-mundo input{flex:0 1 15em;min-width:0;padding:.45em .7em;font:inherit;font-size:max(16px,1.15em);text-align:center;color:#ffe6a1;background:#031320;border:1.5px solid var(--filete);border-radius:.4em}
+#campania .nombre-mundo input:focus-visible{outline:2px solid #ffdc53;outline-offset:1px}
+@media(max-width:760px){
+  #campania .nombre-mundo span{flex:1 0 100%;text-align:center}
+  #campania .nombre-mundo input{flex:1 1 9em}
+}
+
 </style>
 </head>
 <body>
@@ -4831,15 +4840,56 @@ function sortearNombres(semilla, anteriores) {
     return lista2[Math.floor(crearAzar(semilla, `nombre/${b}`)() * lista2.length)];
   });
 }
+var MUNDOS = [
+  "Eldarra",
+  "Varnheim",
+  "Ossiran",
+  "Thalmor",
+  "Belisar",
+  "Kaerwyn",
+  "Morundel",
+  "Isenfall",
+  "Aurendil",
+  "Caldoria",
+  "Drakmere",
+  "Evenor",
+  "Fjordane",
+  "Galathia",
+  "Halvorn",
+  "Ithrael",
+  "Jorvane",
+  "Kelmarsh",
+  "Lunaris",
+  "Myrkwald",
+  "Norvandel",
+  "Orsinia",
+  "Pellanor",
+  "Quelmara",
+  "Ravenholt",
+  "Solmyra",
+  "Tyrvane",
+  "Umbrales",
+  "Valdoria",
+  "Wyrmsend",
+  "Xanthera",
+  "Ysgard",
+  "Zephyria",
+  "Arkenfell",
+  "Brumhaven",
+  "Corvania"
+];
+var sortearMundo = (semilla) => MUNDOS[Math.floor(crearAzar(semilla, "mundo")() * MUNDOS.length)];
+var LARGO_MUNDO = 24;
+var leerMundo = (texto, semilla) => texto.replace(/\s+/g, " ").trim().slice(0, LARGO_MUNDO).trim() || sortearMundo(semilla);
 
 // src/gestion/partida.ts
 var VERDE = 2;
-function crearPartida(cfg, semilla, primero, { sinergias, eras } = { sinergias: {}, eras: [] }) {
+function crearPartida(cfg, semilla, primero, { sinergias, eras, mundo } = { sinergias: {}, eras: [], mundo: sortearMundo(semilla) }) {
   const reino = () => ({ ...cfg.inicio, zona: null, nivelTropa: 1 });
   const zonas2 = Object.fromEntries(
     ZONAS2.map((z) => [z, cfg.goblins.map((guarnicion2) => ({ duenio: VERDE, edificio: null, obra: null, guarnicion: guarnicion2 }))])
   );
-  const estado = { version: cfg.version, semilla, primero, activo: primero, turno: 1, fase: "turno", reinos: [reino(), reino()], zonas: zonas2, batallas: 0, sinergias: { ...sinergias }, hechos: [], restos: [], eras: [...eras], nombres: sortearNombres(semilla, eras.map((e) => e.nombres)) };
+  const estado = { version: cfg.version, semilla, primero, activo: primero, turno: 1, fase: "turno", reinos: [reino(), reino()], zonas: zonas2, batallas: 0, sinergias: { ...sinergias }, hechos: [], restos: [], eras: [...eras], mundo, nombres: sortearNombres(semilla, eras.map((e) => e.nombres)) };
   return { estado, eventos: [abrirTurno(estado, cfg)] };
 }
 function dejarRuinas(estado, anterior) {
@@ -5187,6 +5237,7 @@ function restaurar(texto, cfg) {
   estado.hechos ??= [];
   estado.eras ??= [];
   estado.restos ??= [];
+  estado.mundo ??= sortearMundo(estado.eras[0]?.semilla ?? estado.semilla);
   estado.eras.forEach((e, i) => e.nombres ??= sortearNombres(e.semilla, estado.eras.slice(0, i).map((a) => a.nombres)));
   estado.nombres ??= estado.fase === "fin" || estado.fase === "mundo" ? estado.eras.at(-1).nombres : sortearNombres(estado.semilla, estado.eras.map((e) => e.nombres));
   if (estado.fase === "duelo") estado.fase = "decision";
@@ -5515,12 +5566,13 @@ function relatar(eras, cual, historiador2 = false) {
   return { narrador, partes: partes2 };
 }
 var ordenDeEra = (eras, cual) => eras.slice(0, cual + 1).filter((e) => e.vencedor === eras[cual].vencedor).length;
-function resumir(eras, sinergias) {
+function resumir(mundo, eras, sinergias) {
   const caidos = /* @__PURE__ */ new Map();
   for (const { final: { encargo: { zona: zona2 } } } of eras) caidos.set(zona2, (caidos.get(zona2) ?? 0) + 1);
   const [zona, cuantos] = [...caidos].reduce((m, x) => x[1] > m[1] ? x : m);
   const nombre2 = (e) => e.nombres[e.vencedor];
   return {
+    nombre: mundo,
     eras: [AZUL, ROJO].map((b) => eras.filter((e) => e.vencedor === b).length),
     // Cada era suma su batalla final.
     batallas: eras.reduce((s, e) => s + 1 + e.hechos.filter((h2) => h2.tipo === "batalla").length, 0),
@@ -5876,12 +5928,11 @@ var es = {
   },
   mundo: {
     idioma: "es",
-    titulo: "Historia de un mundo",
-    archivo: "Anverso - Historia de un mundo.html",
+    titulo: (mundo) => `Crónicas de ${mundo}`,
     subtitulo: ({ eras: [a, u] }) => a && u ? `${cuantas(a)} ${a === 1 ? "astral" : "astrales"} y ${numero(u) === "un" ? "una" : numero(u)} ${u === 1 ? "umbral" : "umbrales"}` : `${cuantas(a + u)} ${a ? "astral" : "umbral"}${a + u > 1 ? "es" : ""}`,
     prologo: [
       ({ batallas }) => `Llegué cuando ya no quedaba nadie a quien preguntarle. Lo que sigue lo armé con piedras, con cartas y con lo que callaban los que me atendieron. Hubo ${batallas} batallas. Las conté dos veces.`,
-      ({ primero, ultimo: ultimo2 }) => `Me pidieron que escribiera la historia de este mundo y que fuera justo. Empieza con ${primero} y termina con ${ultimo2}. Lo justo, me temo, no lo encontré en el medio.`,
+      ({ nombre: mundo, primero, ultimo: ultimo2 }) => `Me pidieron que escribiera la historia de ${mundo} y que fuera justo. Empieza con ${primero} y termina con ${ultimo2}. Lo justo, me temo, no lo encontré en el medio.`,
       ({ batallas }) => `Ningún mundo se cuenta a sí mismo. Alguien tiene que venir después, caminar entre lo que quedó y ponerle un orden. Este tuvo ${batallas} batallas y ningún testigo imparcial. Voy a intentar serlo.`
     ],
     cierre: {
@@ -5890,11 +5941,11 @@ var es = {
         () => `Al final pesó más el lado astral. No porque fuera mejor, que de eso no hay documentos, sino porque estuvo de pie más veces.`
       ],
       umbral: [
-        () => `Este fue, sobre todo, un mundo de noche. Hubo gente que vivió y murió en él sin quejarse, y otra que aprendió a ver en la oscuridad.`,
+        ({ nombre: mundo }) => `${mundo} fue, sobre todo, un mundo de noche. Hubo gente que vivió y murió en él sin quejarse, y otra que aprendió a ver en la oscuridad.`,
         () => `Al final pesó más el lado umbral. Los libros de otros mundos lo llamarían tragedia. Acá lo llamaron costumbre.`
       ],
       pareja: [
-        () => `Ninguno de los dos lados pudo quedarse con este mundo. Cada victoria preparó la siguiente derrota, con una paciencia que casi parece un plan.`,
+        ({ nombre: mundo }) => `Ninguno de los dos lados pudo quedarse con ${mundo}. Cada victoria preparó la siguiente derrota, con una paciencia que casi parece un plan.`,
         () => `Luz y sombra terminaron a mano. Es el resultado más raro y el que menos conforma a los dos.`
       ]
     },
@@ -5905,8 +5956,11 @@ var es = {
     despedida: [
       ({ ultimo: ultimo2 }) => `Después de ${ultimo2} no vino nadie. El pasto está creciendo sobre los caminos y las ruinas ya no se distinguen de las piedras. Dejo este libro acá, por si alguien vuelve a empezar.`,
       () => `Acá termina lo que se sabe. Lo que no se sabe es mucho más, y queda enterrado con los que podían contarlo. Que descansen los dos bandos.`,
-      () => `Cierro el libro. Afuera está amaneciendo sobre un mundo que ya no le pertenece a nadie, y es la primera vez que lo veo en paz.`
+      ({ nombre: mundo }) => `Cierro el libro. Afuera amanece sobre ${mundo}, que ya no le pertenece a nadie, y es la primera vez que lo veo en paz.`
     ],
+    elegirNombre: "Nombre del mundo",
+    otroNombre: "Otro nombre al azar",
+    termino: (mundo) => `${mundo} llegó a su fin`,
     vencedor: "Venció",
     caido: "Cayó",
     enLaPiedra: (vencedor) => `${vencedor} hizo grabar en su tumba:`,
@@ -5949,10 +6003,12 @@ function narrar({ narrador, partes: partes2 }, nombres, idioma) {
 // src/gestion/libro.ts
 var limpio = (t) => t.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
 var p = (t, clase = "") => `<p${clase && ` class="${clase}"`}>${limpio(t)}</p>`;
-function libro({ eras, zonas: zonas2, sinergias }) {
+var archivoDe = (mundo) => `Anverso - ${textos().mundo.titulo(mundo).replace(/[^\p{L}\p{N} _-]/gu, "").trim()}.html`;
+function libro({ mundo: nombreDelMundo, eras, zonas: zonas2, sinergias }) {
   const t = textos();
   const m = t.mundo;
-  const mundo = resumir(eras, Object.keys(sinergias).length);
+  const titulo = m.titulo(nombreDelMundo);
+  const mundo = resumir(nombreDelMundo, eras, Object.keys(sinergias).length);
   const una = (formas, para) => formas[Math.floor(crearAzar(mundo.semilla, `libro/${para}`)() * formas.length)];
   const caras = [AZUL, ROJO].map((b) => avatar(b).toDataURL());
   const retrato2 = (b, nombre2, rol, cayo) => `<figure class="${cayo ? "caido" : ""}"><img src="${caras[b]}" alt=""><figcaption><b>${limpio(nombre2)}</b><small>${limpio(rol)}</small></figcaption></figure>`;
@@ -5962,7 +6018,7 @@ function libro({ eras, zonas: zonas2, sinergias }) {
     const quienes = { yo: nombres[vencedor], rival: nombres[caido] };
     const grabado = narrar(relatar(eras, i), quienes).at(-1);
     return `<section class="era ${vencedor === AZUL ? "astral" : "umbral"}"><h2>${limpio(nombreDeEra(eras, i))}</h2>
-<div class="rivales">${retrato2(vencedor, nombres[vencedor], m.vencedor, false)}${retrato2(caido, nombres[caido], m.caido, true)}</div>
+<div class="rivales">${[AZUL, ROJO].map((b) => retrato2(b, nombres[b], b === vencedor ? m.vencedor : m.caido, b === caido)).join("")}</div>
 ${narrar(relatar(eras, i, true), quienes).map((f) => p(f)).join("\n")}
 <blockquote>${p(m.enLaPiedra(nombres[vencedor]), "grabo")}${p(`«${grabado}»`)}</blockquote></section>`;
   });
@@ -5973,14 +6029,14 @@ ${narrar(relatar(eras, i, true), quienes).map((f) => p(f)).join("\n")}
     return `<figure class="region"><img src="${panoramaFinal(zona, zonas2[zona])}" alt=""><figcaption><h3>${limpio(zona)}</h3>${p(edificios2.length ? m.enPie(edificios2) : m.vacia)}${caidos.length ? p(m.cayeron(caidos)) : ""}</figcaption></figure>`;
   });
   return `<!doctype html>
-<html lang="${m.idioma}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${limpio(m.titulo)}</title><style>
+<html lang="${m.idioma}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${limpio(titulo)}</title><style>
 :root{color-scheme:light;--papel:#f3e7cb;--tinta:#33261a;--oro:#a8792c;--tono:#a8792c}
 *{box-sizing:border-box}
 body{margin:0;background:#120d09;color:var(--tinta);font:1.12rem/1.72 "Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif}
 main{max-width:50rem;margin:0 auto;background:var(--papel);box-shadow:0 0 5rem #000;padding:0 clamp(1.2rem,8vw,6rem) 4rem}
 h1,h2,h3{font-weight:normal;line-height:1.15;text-wrap:balance}
 header{min-height:92vh;display:grid;align-content:center;justify-items:center;text-align:center;gap:1.4rem}
-h1{font-size:clamp(2.6rem,9vw,4.6rem);margin:0}
+h1{font-size:clamp(2.4rem,8.5vw,4.4rem);margin:0;overflow-wrap:anywhere}
 header p{margin:0;font-style:italic;font-size:1.3rem;color:var(--oro)}
 .escudos{display:flex;align-items:center;gap:1.4rem}
 .escudos img{height:6.5rem;image-rendering:pixelated}
@@ -5993,6 +6049,7 @@ h2{margin:0 0 1.6rem;text-align:center;font-size:2.5rem;color:var(--tono)}
 figure{margin:0;text-align:center}
 .rivales img{height:6.5rem;image-rendering:pixelated}
 .rivales b{display:block;font-size:1.3rem;font-weight:normal}
+.rivales figure{flex:0 1 11rem}
 .rivales small{color:var(--tono);font-style:italic;font-size:1rem}
 .caido img{filter:grayscale(1) opacity(.62)}
 .caido small{color:inherit}
@@ -6012,7 +6069,7 @@ blockquote p{margin:0}
 .fin p:last-child{text-align:right;color:var(--oro)}
 @media print{body,main{background:none;box-shadow:none}main{max-width:none;padding:0}header{min-height:0;height:85vh}.era,.mundo{break-before:page;border:0}*{print-color-adjust:exact}}
 </style></head><body><main>
-<header><div class="escudos"><img src="${caras[AZUL]}" alt=""><i></i><img src="${caras[ROJO]}" alt=""></div><h1>${limpio(m.titulo)}</h1>${p(m.subtitulo(mundo))}</header>
+<header><div class="escudos"><img src="${caras[AZUL]}" alt=""><i></i><img src="${caras[ROJO]}" alt=""></div><h1>${limpio(titulo)}</h1>${p(m.subtitulo(mundo))}</header>
 <div class="prologo">${p(una(m.prologo, "prologo")(mundo))}</div>
 ${capitulos.join("\n")}
 <section class="mundo"><h2>${limpio(m.comoQuedo)}</h2>${regiones2.join("\n")}</section>
@@ -6150,6 +6207,7 @@ function crearCampania({ contenedor, pelear: pelear2, repetir, pensar: pensar2, 
   let consulta = null;
   let hallazgos = [];
   let tumba = 0;
+  let nombreMundo = sortearMundo(semillaNueva());
   let preparando = null;
   let mensaje;
   function cargar() {
@@ -6160,7 +6218,12 @@ function crearCampania({ contenedor, pelear: pelear2, repetir, pensar: pensar2, 
     }
   }
   function empezar2(primero) {
-    estado = estado?.fase === "fin" ? aplicar2(estado, { tipo: "era", semilla: semillaNueva(), primero }, CONFIG_GESTION).estado : crearPartida(CONFIG_GESTION, semillaNueva(), primero).estado;
+    const semilla = semillaNueva();
+    if (estado?.fase === "fin") estado = aplicar2(estado, { tipo: "era", semilla, primero }, CONFIG_GESTION).estado;
+    else {
+      estado = crearPartida(CONFIG_GESTION, semilla, primero, { sinergias: {}, eras: [], mundo: leerMundo(nombreMundo, semilla) }).estado;
+      nombreMundo = sortearMundo(semillaNueva());
+    }
     const conRuina = ZONAS2.filter((z) => estado.zonas[z].some((l) => l.ruina));
     hallazgos = [];
     vista = "Valdepuente";
@@ -6512,9 +6575,23 @@ function crearCampania({ contenedor, pelear: pelear2, repetir, pensar: pensar2, 
   const cartel = (titulo, texto, ...botones) => h("div", "velo", h("section", "cartel", h("h2", "", titulo), h("p", "", texto), h("div", "opciones", ...botones)));
   function pregunta() {
     if (!estado) {
+      const m = textos().mundo;
+      const campo2 = h("input", "");
+      campo2.value = nombreMundo;
+      campo2.maxLength = LARGO_MUNDO;
+      campo2.autocomplete = "off";
+      campo2.addEventListener("input", () => nombreMundo = campo2.value);
+      const otro = boton("chico", () => {
+        const antes = nombreMundo;
+        while (nombreMundo === antes) nombreMundo = sortearMundo(semillaNueva());
+        campo2.value = nombreMundo;
+      }, void 0, "↻");
+      otro.title = m.otroNombre;
+      otro.setAttribute("aria-label", m.otroNombre);
       return cartel(
         "Nueva campaña",
         "¿Quién abre la era? El otro juega después, sobre el mundo que le dejes.",
+        h("label", "nombre-mundo", h("span", "", m.elegirNombre), campo2, otro),
         ...[AZUL, ROJO].map((b) => boton("personaje-opcion", () => empezar2(b), void 0, avatar(b), h("b", "", PERSONAJE[b]))),
         boton("chico", salir, void 0, "Volver al simulador")
       );
@@ -6586,8 +6663,7 @@ function crearCampania({ contenedor, pelear: pelear2, repetir, pensar: pensar2, 
       return cartel(
         `Venció ${nombres[vencedor]}`,
         `${nombres[vencido]}, el ${PERSONAJE[vencido].toLowerCase()}, cayó en ${zona}. Termina la ${nombreDeEra(estado.eras, estado.eras.length - 1)}.`,
-        h("div", "resumen-reino", avatar(vencedor), h("b", "", nombres[vencedor]), h("small", "", edificios(r[vencedor].lugares))),
-        h("div", "resumen-reino caido", avatar(vencido), h("b", "", nombres[vencido]), h("small", "", edificios(r[vencido].lugares))),
+        ...[AZUL, ROJO].map((b) => h("div", "resumen-reino" + (b === vencido ? " caido" : ""), avatar(b), h("b", "", nombres[b]), h("small", "", edificios(r[b].lugares)))),
         boton("chico", () => {
           tumba = estado.eras.length - 1;
           abrir("tumba");
@@ -6601,12 +6677,12 @@ function crearCampania({ contenedor, pelear: pelear2, repetir, pensar: pensar2, 
       const historia = libro(estado);
       const bajar = h("a", "boton", m.descargar);
       bajar.href = URL.createObjectURL(new Blob([historia], { type: "text/html" }));
-      bajar.download = m.archivo;
+      bajar.download = archivoDe(estado.mundo);
       return cartel(
-        "El mundo terminó",
+        m.termino(estado.mundo),
         estado.eras.length === 1 ? "Duró una sola era." : `Duró ${estado.eras.length} eras.`,
         eras(),
-        boton("oro", () => leer(historia), void 0, icono("libro"), m.leer),
+        boton("oro", () => leer(historia, m.titulo(estado.mundo)), void 0, icono("libro"), m.leer),
         bajar,
         nueva("Empezar otro mundo"),
         boton("chico", salir, void 0, "Volver al simulador")
@@ -6663,7 +6739,7 @@ function crearCampania({ contenedor, pelear: pelear2, repetir, pensar: pensar2, 
     if (panel === "legado") {
       const e = estado;
       return cartel(
-        "Legado",
+        "Legado de " + e.mundo,
         "Vuelta " + (Math.floor((e.turno - 1) / (2 * CONFIG_GESTION.turnosPorCara)) + 1) + " · " + e.batallas + " batallas",
         ...[AZUL, ROJO].map((f) => {
           const total = ZONAS2.filter((z) => duenioDeZona(e.zonas[z]) === f).length;
@@ -6808,10 +6884,10 @@ function crearCampania({ contenedor, pelear: pelear2, repetir, pensar: pensar2, 
     c.firstElementChild.classList.add("ancho", "lapida");
     return c;
   }
-  function leer(historia) {
+  function leer(historia, titulo) {
     const m = textos().mundo;
     const hoja = h("iframe", "");
-    hoja.title = m.titulo;
+    hoja.title = titulo;
     hoja.srcdoc = historia;
     const cerrar = boton("", () => velo.remove(), void 0, m.cerrar);
     const velo = h("div", "velo lectura", cerrar, hoja);

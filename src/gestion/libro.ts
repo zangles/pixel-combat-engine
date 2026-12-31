@@ -10,22 +10,27 @@ import type { Estado } from "./partida.ts";
 const limpio = (t: string): string => t.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
 const p = (t: string, clase = ""): string => `<p${clase && ` class="${clase}"`}>${limpio(t)}</p>`;
 
-export function libro({ eras, zonas, sinergias }: Estado): string {
+/** Como se llama el archivo: solo letras, numeros, espacios y guiones, para que cualquier sistema lo acepte. */
+export const archivoDe = (mundo: string): string => `Anverso - ${textos().mundo.titulo(mundo).replace(/[^\p{L}\p{N} _-]/gu, "").trim()}.html`;
+
+export function libro({ mundo: nombreDelMundo, eras, zonas, sinergias }: Estado): string {
   const t = textos();
   const m = t.mundo;
-  const mundo = resumir(eras, Object.keys(sinergias).length);
+  const titulo = m.titulo(nombreDelMundo);
+  const mundo = resumir(nombreDelMundo, eras, Object.keys(sinergias).length);
   const una = <T>(formas: T[], para: string): T => formas[Math.floor(crearAzar(mundo.semilla, `libro/${para}`)() * formas.length)];
   const caras = ([AZUL, ROJO] as const).map((b) => avatar(b).toDataURL());
   const retrato = (b: Bando, nombre: string, rol: string, cayo: boolean) =>
     `<figure class="${cayo ? "caido" : ""}"><img src="${caras[b]}" alt=""><figcaption><b>${limpio(nombre)}</b><small>${limpio(rol)}</small></figcaption></figure>`;
 
+  // El heroe siempre a la izquierda y el villano a la derecha, como en el juego: el color dice quien vencio.
   const capitulos = eras.map((era, i) => {
     const { vencedor, nombres } = era;
     const caido: Bando = vencedor === AZUL ? ROJO : AZUL;
     const quienes = { yo: nombres[vencedor], rival: nombres[caido] };
     const grabado = narrar(relatar(eras, i), quienes).at(-1)!;
     return `<section class="era ${vencedor === AZUL ? "astral" : "umbral"}"><h2>${limpio(nombreDeEra(eras, i))}</h2>
-<div class="rivales">${retrato(vencedor, nombres[vencedor], m.vencedor, false)}${retrato(caido, nombres[caido], m.caido, true)}</div>
+<div class="rivales">${([AZUL, ROJO] as const).map((b) => retrato(b, nombres[b], b === vencedor ? m.vencedor : m.caido, b === caido)).join("")}</div>
 ${narrar(relatar(eras, i, true), quienes).map((f) => p(f)).join("\n")}
 <blockquote>${p(m.enLaPiedra(nombres[vencedor]), "grabo")}${p(`«${grabado}»`)}</blockquote></section>`;
   });
@@ -39,14 +44,14 @@ ${narrar(relatar(eras, i, true), quienes).map((f) => p(f)).join("\n")}
   });
 
   return `<!doctype html>
-<html lang="${m.idioma}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${limpio(m.titulo)}</title><style>
+<html lang="${m.idioma}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${limpio(titulo)}</title><style>
 :root{color-scheme:light;--papel:#f3e7cb;--tinta:#33261a;--oro:#a8792c;--tono:#a8792c}
 *{box-sizing:border-box}
 body{margin:0;background:#120d09;color:var(--tinta);font:1.12rem/1.72 "Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif}
 main{max-width:50rem;margin:0 auto;background:var(--papel);box-shadow:0 0 5rem #000;padding:0 clamp(1.2rem,8vw,6rem) 4rem}
 h1,h2,h3{font-weight:normal;line-height:1.15;text-wrap:balance}
 header{min-height:92vh;display:grid;align-content:center;justify-items:center;text-align:center;gap:1.4rem}
-h1{font-size:clamp(2.6rem,9vw,4.6rem);margin:0}
+h1{font-size:clamp(2.4rem,8.5vw,4.4rem);margin:0;overflow-wrap:anywhere}
 header p{margin:0;font-style:italic;font-size:1.3rem;color:var(--oro)}
 .escudos{display:flex;align-items:center;gap:1.4rem}
 .escudos img{height:6.5rem;image-rendering:pixelated}
@@ -59,6 +64,7 @@ h2{margin:0 0 1.6rem;text-align:center;font-size:2.5rem;color:var(--tono)}
 figure{margin:0;text-align:center}
 .rivales img{height:6.5rem;image-rendering:pixelated}
 .rivales b{display:block;font-size:1.3rem;font-weight:normal}
+.rivales figure{flex:0 1 11rem}
 .rivales small{color:var(--tono);font-style:italic;font-size:1rem}
 .caido img{filter:grayscale(1) opacity(.62)}
 .caido small{color:inherit}
@@ -78,7 +84,7 @@ blockquote p{margin:0}
 .fin p:last-child{text-align:right;color:var(--oro)}
 @media print{body,main{background:none;box-shadow:none}main{max-width:none;padding:0}header{min-height:0;height:85vh}.era,.mundo{break-before:page;border:0}*{print-color-adjust:exact}}
 </style></head><body><main>
-<header><div class="escudos"><img src="${caras[AZUL]}" alt=""><i></i><img src="${caras[ROJO]}" alt=""></div><h1>${limpio(m.titulo)}</h1>${p(m.subtitulo(mundo))}</header>
+<header><div class="escudos"><img src="${caras[AZUL]}" alt=""><i></i><img src="${caras[ROJO]}" alt=""></div><h1>${limpio(titulo)}</h1>${p(m.subtitulo(mundo))}</header>
 <div class="prologo">${p(una(m.prologo, "prologo")(mundo))}</div>
 ${capitulos.join("\n")}
 <section class="mundo"><h2>${limpio(m.comoQuedo)}</h2>${regiones.join("\n")}</section>

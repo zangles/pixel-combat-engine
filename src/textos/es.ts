@@ -352,12 +352,11 @@ const es: Textos = {
   },
   mundo: {
     idioma: "es",
-    titulo: "Historia de un mundo",
-    archivo: "Anverso - Historia de un mundo.html",
+    titulo: (mundo) => `Crónicas de ${mundo}`,
     subtitulo: ({ eras: [a, u] }) => (a && u ? `${cuantas(a)} ${a === 1 ? "astral" : "astrales"} y ${numero(u) === "un" ? "una" : numero(u)} ${u === 1 ? "umbral" : "umbrales"}` : `${cuantas(a + u)} ${a ? "astral" : "umbral"}${a + u > 1 ? "es" : ""}`),
     prologo: [
       ({ batallas }) => `Llegué cuando ya no quedaba nadie a quien preguntarle. Lo que sigue lo armé con piedras, con cartas y con lo que callaban los que me atendieron. Hubo ${batallas} batallas. Las conté dos veces.`,
-      ({ primero, ultimo }) => `Me pidieron que escribiera la historia de este mundo y que fuera justo. Empieza con ${primero} y termina con ${ultimo}. Lo justo, me temo, no lo encontré en el medio.`,
+      ({ nombre: mundo, primero, ultimo }) => `Me pidieron que escribiera la historia de ${mundo} y que fuera justo. Empieza con ${primero} y termina con ${ultimo}. Lo justo, me temo, no lo encontré en el medio.`,
       ({ batallas }) => `Ningún mundo se cuenta a sí mismo. Alguien tiene que venir después, caminar entre lo que quedó y ponerle un orden. Este tuvo ${batallas} batallas y ningún testigo imparcial. Voy a intentar serlo.`,
     ],
     cierre: {
@@ -366,11 +365,11 @@ const es: Textos = {
         () => `Al final pesó más el lado astral. No porque fuera mejor, que de eso no hay documentos, sino porque estuvo de pie más veces.`,
       ],
       umbral: [
-        () => `Este fue, sobre todo, un mundo de noche. Hubo gente que vivió y murió en él sin quejarse, y otra que aprendió a ver en la oscuridad.`,
+        ({ nombre: mundo }) => `${mundo} fue, sobre todo, un mundo de noche. Hubo gente que vivió y murió en él sin quejarse, y otra que aprendió a ver en la oscuridad.`,
         () => `Al final pesó más el lado umbral. Los libros de otros mundos lo llamarían tragedia. Acá lo llamaron costumbre.`,
       ],
       pareja: [
-        () => `Ninguno de los dos lados pudo quedarse con este mundo. Cada victoria preparó la siguiente derrota, con una paciencia que casi parece un plan.`,
+        ({ nombre: mundo }) => `Ninguno de los dos lados pudo quedarse con ${mundo}. Cada victoria preparó la siguiente derrota, con una paciencia que casi parece un plan.`,
         () => `Luz y sombra terminaron a mano. Es el resultado más raro y el que menos conforma a los dos.`,
       ],
     },
@@ -381,8 +380,11 @@ const es: Textos = {
     despedida: [
       ({ ultimo }) => `Después de ${ultimo} no vino nadie. El pasto está creciendo sobre los caminos y las ruinas ya no se distinguen de las piedras. Dejo este libro acá, por si alguien vuelve a empezar.`,
       () => `Acá termina lo que se sabe. Lo que no se sabe es mucho más, y queda enterrado con los que podían contarlo. Que descansen los dos bandos.`,
-      () => `Cierro el libro. Afuera está amaneciendo sobre un mundo que ya no le pertenece a nadie, y es la primera vez que lo veo en paz.`,
+      ({ nombre: mundo }) => `Cierro el libro. Afuera amanece sobre ${mundo}, que ya no le pertenece a nadie, y es la primera vez que lo veo en paz.`,
     ],
+    elegirNombre: "Nombre del mundo",
+    otroNombre: "Otro nombre al azar",
+    termino: (mundo) => `${mundo} llegó a su fin`,
     vencedor: "Venció",
     caido: "Cayó",
     enLaPiedra: (vencedor) => `${vencedor} hizo grabar en su tumba:`,

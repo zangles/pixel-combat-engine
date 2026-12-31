@@ -1,4 +1,5 @@
 import type { Bando } from "../motor.ts";
+import { crearAzar } from "../azar.ts";
 import { imagen, lienzo, recorte, retratoDe, sprites } from "../arte.ts";
 import valle from "../arte/valdepuente.webp";
 import albor from "../arte/albor.webp";
@@ -100,9 +101,48 @@ export function mapa(zona: IdZona) {
   return c;
 }
 
+/** El mismo edificio roto: sin color, con la parte de arriba caida y escombros al pie. Siempre igual para cada uno. */
+const rotos = new Map<string, HTMLCanvasElement>();
+function roto(tipo: IdEdificio, bando: Bando): HTMLCanvasElement {
+  const clave = `${tipo}/${bando}`;
+  if (!rotos.has(clave)) {
+    const entero = modelos[tipo][bando];
+    const { width: w, height: alto } = entero;
+    const c = lienzo(w, alto);
+    const g = c.getContext("2d")!;
+    const azar = crearAzar(tipo, "ruina");
+    g.drawImage(entero, 0, 0);
+    // El borde roto baja y sube en escalones, como el resto del arte.
+    g.globalCompositeOperation = "destination-out";
+    const paso = Math.max(2, Math.round(w / 26));
+    let corte = 0.3;
+    for (let x = 0; x < w; x += paso) {
+      corte = Math.min(0.56, Math.max(0.16, corte + (azar() - 0.5) * 0.2));
+      g.fillRect(x, 0, paso, Math.round((alto * corte) / paso) * paso);
+    }
+    for (let i = 0; i < 9; i++) g.fillRect(Math.round((azar() * w) / paso) * paso, Math.round(((0.4 + azar() * 0.35) * alto) / paso) * paso, paso * (1 + Math.floor(azar() * 2)), paso);
+    // Gris y oscuro, sin tocar lo que quedo transparente. No usa filter, que Safari no tiene en el lienzo.
+    g.globalCompositeOperation = "source-atop";
+    g.fillStyle = "#4a474088";
+    g.fillRect(0, 0, w, alto);
+    g.globalCompositeOperation = "source-over";
+    for (let i = 0; i < 26; i++) {
+      const lado = paso * (1 + Math.floor(azar() * 2));
+      const x = w * (0.12 + azar() * 0.76), y = alto * (0.74 + azar() * 0.18);
+      g.fillStyle = "#24211d";
+      g.fillRect(x - 1, y - 1, lado + 2, lado + 2);
+      g.fillStyle = ["#8d8779", "#6c675c", "#a39c8b", "#59442f"][Math.floor(azar() * 4)];
+      g.fillRect(x, y, lado, lado);
+    }
+    rotos.set(clave, c);
+  }
+  return rotos.get(clave)!;
+}
+
 export const miniatura = (tipo: IdEdificio, bando: Bando) => copia(modelos[tipo][bando], "miniatura");
 function figura(zona: IdZona, l: Lugar, k: number) {
   if (l.edificio) return modelos[l.edificio.tipo][influye(l)];
+  if (l.ruina && !l.obra) return roto(l.ruina.tipo, influye({ ...l, edificio: l.ruina }));
   return esPaso(zona, k) ? puente : l.duenio === VERDE ? campamentos[k] : l.obra ? obra : solar;
 }
 export function sitio(zona: IdZona, l: Lugar, k: number) {

@@ -2,11 +2,12 @@
  * Reglas de la campania. Puro: un estado, una accion y el estado que resulta. No conoce pantallas, reloj ni guardado,
  * y no modifica lo que recibe. La misma semilla y las mismas acciones dan siempre la misma partida.
  */
+import { crearAzar } from "../azar.ts";
 import { agrupar, type Modificador } from "../modificadores.ts";
 import { AZUL, ROJO, VERSION_MOTOR, type Bando } from "../motor.ts";
 import { EDIFICIOS, esPaso, IDS_SINERGIAS, porteDe, SINERGIAS, ZONAS, type Config, type Efecto, type FichaEdificio, type FichaSinergia, type IdAjuste, type IdEdificio, type IdSinergia, type IdZona } from "./config.ts";
-import { encargoFinal, presupuestoFinal } from "./final.ts";
-import { costoEjercito, pelear, type Batallon, type Encargo, type Resolver } from "./pelea.ts";
+import { encargoFinal, nivelFinal, presupuestoFinal } from "./final.ts";
+import { costoEjercito, nivelPara, pelear, type Batallon, type Encargo, type Resolver } from "./pelea.ts";
 
 export const VERDE = 2;
 /** Azul, rojo o los goblins. */
@@ -20,8 +21,10 @@ export interface Lugar {
   /** null: esta limpio. Es de quien construya primero, sin pelear. */
   duenio: Faccion | null;
   edificio: Edificio | null;
-  /** Construccion o ampliacion. Mientras tanto rinde el nivel anterior. */
-  obra: { tipo: IdEdificio; nivel: Nivel; faltan: number } | null;
+  /** Construccion o ampliacion. Mientras tanto rinde el nivel anterior. Una reconstruccion devuelve todos los niveles juntos. */
+  obra: { tipo: IdEdificio; nivel: Nivel; faltan: number; reconstruye?: Nivel[] } | null;
+  /** Lo que quedo de un edificio de la era anterior. Se reconstruye, o se pierde al levantar otra cosa. */
+  ruina?: Edificio;
   /** PR que lo defienden. Si aguanta un ataque quedan completos; si cae, se pierden enteros. */
   guarnicion: number;
 }
@@ -49,11 +52,14 @@ export interface Estado {
   /** Batallas jugadas: cada una usa su propia semilla. */
   batallas: number;
   sinergias: Saber;
+  /** Edificios que dejaron de existir en esta era. Tambien pueden quedar en ruinas para la siguiente. */
+  restos: Resto[];
   /** Lo que paso en esta era, en orden. Es de donde salen las cronicas. */
   hechos: Hecho[];
   /** Las eras cerradas de este mundo, tambien la que se acaba de pelear. */
   eras: Era[];
 }
+export interface Resto { zona: IdZona; lugar: number; edificio: Edificio }
 /** Lo que se recuerda: obras, batallas y sinergias. Los turnos y los cobros no. */
 export type Hecho = { turno: number } & Extract<Evento, { tipo: "obra" | "batalla" | "sinergia" | "demolicion" }>;
 /** Como llego un bando a la batalla final. */
@@ -77,6 +83,8 @@ export type Accion =
   | { tipo: "construir"; zona: IdZona; lugar: number; edificio: IdEdificio; mejora: Nivel["mejora"] }
   /** Cada nivel, tambien el primero, elige entre la mejora base y la del propio bando. */
   | { tipo: "ampliar"; zona: IdZona; lugar: number; mejora: Nivel["mejora"] }
+  /** Devuelve una ruina a como estaba, con sus niveles, mejoras e influencia. */
+  | { tipo: "reconstruir"; zona: IdZona; lugar: number }
   | { tipo: "demoler"; zona: IdZona; lugar: number }
   /** Ataca en la zona donde esta. Al rival se le puede tomar el edificio, pagando su guarnicion, o destruirlo. */
   | { tipo: "atacar"; lugar: number; ejercito: Batallon[]; destruir?: boolean }
@@ -92,7 +100,7 @@ export type Accion =
 
 export type Evento =
   | { tipo: "turno"; turno: number; bando: Bando; oro: number; pr: number }
-  | { tipo: "obra"; bando: Bando; zona: IdZona; lugar: number; edificio: IdEdificio; nivel: number }
+  | { tipo: "obra"; bando: Bando; zona: IdZona; lugar: number; edificio: IdEdificio; nivel: number; reconstruido?: true }
   | { tipo: "demolicion"; bando: Bando; zona: IdZona; lugar: number; edificio: IdEdificio; nivel: number }
   | { tipo: "final"; vencedor: Bando; segundos: number }
   | { tipo: "batalla"; /** El edificio por el que se peleo, y su nivel. */ edificio?: IdEdificio; nivel?: number; bando: Bando; zona: IdZona; lugar: number; contra: Faccion; defensa: number; gasto: number; gana: boolean; segundos: number; destruye: boolean; /** PR y oro que devuelven las sinergias. */ recupera: number; botin: number }
@@ -109,8 +117,24 @@ export function crearPartida(cfg: Config, semilla: string, primero: Bando, { sin
   const zonas = Object.fromEntries(
     ZONAS.map((z) => [z, cfg.goblins.map((guarnicion): Lugar => ({ duenio: VERDE, edificio: null, obra: null, guarnicion }))]),
   ) as Estado["zonas"];
-  const estado: Estado = { version: cfg.version, semilla, primero, activo: primero, turno: 1, fase: "turno", reinos: [reino(), reino()], zonas, batallas: 0, sinergias: { ...sinergias }, hechos: [], eras: [...eras] };
+  const estado: Estado = { version: cfg.version, semilla, primero, activo: primero, turno: 1, fase: "turno", reinos: [reino(), reino()], zonas, batallas: 0, sinergias: { ...sinergias }, hechos: [], restos: [], eras: [...eras] };
   return { estado, eventos: [abrirTurno(estado, cfg)] };
+}
+
+/**
+ * Lo que queda de una era en la siguiente: en cada zona, la ruina de uno de los edificios que tuvo, al azar y en su mismo
+ * lugar, ocupada por goblins. Cuentan tambien los que se perdieron, para que demoler lo flojo no asegure el mejor.
+ */
+function dejarRuinas(estado: Estado, anterior: Estado): void {
+  for (const zona of ZONAS) {
+    const hubo = [
+      ...anterior.zonas[zona].flatMap(({ edificio }, lugar) => (edificio ? [{ edificio, lugar }] : [])),
+      ...anterior.restos.filter((r) => r.zona === zona),
+    ];
+    if (!hubo.length) continue;
+    const { edificio, lugar } = hubo[Math.floor(crearAzar(estado.semilla, `ruina/${zona}`)() * hubo.length)];
+    estado.zonas[zona][lugar].ruina = edificio;
+  }
 }
 
 /** De quien es la zona: de quien tenga la mayoria de los lugares. null si no la tiene nadie. */
@@ -119,8 +143,8 @@ export function duenioDeZona(lugares: Lugar[]): Faccion | null {
   return null;
 }
 
-/** PR que defienden un edificio de ese nivel en ese lugar. */
-export const guarnicion = (cfg: Config, lugar: number, nivel: number): number => Math.ceil(cfg.goblins[lugar] * cfg.guarnicion[nivel - 1]);
+/** PR que cuesta y defiende un edificio de ese nivel. */
+export const guarnicion = (cfg: Config, tipo: IdEdificio, nivel: number): number => Math.ceil(cfg.porte[porteDe(tipo)] * cfg.guarnicion[nivel - 1]);
 
 const edificiosDe = (estado: Estado, bando: Bando): Edificio[] =>
   Object.values(estado.zonas).flat().flatMap((l) => (l.duenio === bando && l.edificio ? [l.edificio] : []));
@@ -198,6 +222,9 @@ export function mejoras(estado: Estado, bando: Bando, cfg: Config): Modificador[
 /** Lo que le sale al bando activo llevar un edificio a ese nivel, con sus descuentos. */
 export const precioObra = (estado: Estado, cfg: Config, tipo: IdEdificio, nivel: number): number =>
   rebajar(estado, cfg, nivel === 1 ? "construir" : "ampliar", EDIFICIOS[tipo].oro * nivel);
+/** Reconstruir cuesta una parte de todo el oro que llevo el edificio. */
+export const precioRuina = (estado: Estado, cfg: Config, { tipo, niveles }: Edificio): number =>
+  rebajar(estado, cfg, "construir", (EDIFICIOS[tipo].oro * niveles.reduce((s, _, i) => s + i + 1, 0) * cfg.reconstruir) / 100);
 export const turnosObra = (estado: Estado, cfg: Config, tipo: IdEdificio): number =>
   Math.ceil(EDIFICIOS[tipo].turnos / (1 + sumaAjuste(estado, estado.activo, cfg, "ritmo") / 100));
 export const precioPR = (estado: Estado, cfg: Config, cantidad: number): number => rebajar(estado, cfg, "reclutar", cantidad * cfg.precioPR);
@@ -213,11 +240,10 @@ export function vedado(estado: Estado, zona: IdZona, lugar: number, id: IdEdific
   return null;
 }
 
-/** Los PR que entran en la batalla por un lugar. */
-export function topeDe(cfg: Config, { edificio, obra }: Lugar, lugar: number): number {
-  const tipo = (edificio ?? obra)?.tipo;
-  return tipo ? cfg.tope[porteDe(tipo)] + cfg.tope.nivel * (Math.max(1, edificio?.niveles.length ?? 1) - 1) : cfg.tope.goblins[lugar];
-}
+/** Los PR que se pueden mandar, como mucho, a la batalla por un lugar. Por un edificio, los mismos que pago quien lo defiende. */
+export const topeDe = (cfg: Config, { duenio, guarnicion: pr }: Lugar, lugar: number): number => (duenio === VERDE ? cfg.tope.goblins[lugar] : pr);
+/** El nivel de los batallones con los que un bando pelea por ese lugar. */
+export const nivelEn = (estado: Estado, cfg: Config, bando: Bando, l: Lugar, lugar: number): number => nivelPara(estado.reinos[bando].nivelTropa, topeDe(cfg, l, lugar));
 
 /** La batalla que habria que pelear para quedarse con un lugar de la zona donde esta el personaje. */
 export function encargo(estado: Estado, cfg: Config, lugar: number, ejercito: Batallon[]): Encargo {
@@ -230,10 +256,10 @@ export function encargo(estado: Estado, cfg: Config, lugar: number, ejercito: Ba
     // El campo de cada lugar es siempre el mismo: se puede volver a estudiarlo.
     mapa: `${estado.semilla}/${zona}/${lugar}`,
     semilla: `${estado.semilla}/batalla/${estado.batallas}`,
-    atacante: { bando: activo, ejercito, nivelTropa: estado.reinos[activo].nivelTropa, mejoras: mejoras(estado, activo, cfg) },
+    atacante: { bando: activo, ejercito, nivelTropa: nivelEn(estado, cfg, activo, l, lugar), mejoras: mejoras(estado, activo, cfg) },
     defensor: l.duenio === VERDE
       ? { pr: l.guarnicion, nivelTropa: 1, mejoras: [] }
-      : { pr: l.guarnicion, nivelTropa: estado.reinos[rival].nivelTropa, mejoras: agrupar([
+      : { pr: l.guarnicion, nivelTropa: nivelEn(estado, cfg, rival, l, lugar), mejoras: agrupar([
           ...mejoras(estado, rival, cfg),
           { atributo: "defensa", valor: cfg.defensa * Math.max(1, l.edificio?.niveles.length ?? 1) + sumaAjuste(estado, rival, cfg, "muralla") },
           { atributo: "ataque", valor: sumaAjuste(estado, rival, cfg, "emboscada") },
@@ -254,10 +280,10 @@ function empezarTurno(estado: Estado, cfg: Config): Evento[] {
   const eventos: Evento[] = [];
   for (const zona of ZONAS) estado.zonas[zona].forEach((l, lugar) => {
     if (l.duenio !== estado.activo || !l.obra || --l.obra.faltan > 0) return;
-    const { tipo, nivel } = l.obra;
-    l.edificio = { tipo, niveles: [...(l.edificio?.niveles ?? []), nivel] };
+    const { tipo, nivel, reconstruye } = l.obra;
+    l.edificio = { tipo, niveles: reconstruye ?? [...(l.edificio?.niveles ?? []), nivel] };
     l.obra = null;
-    eventos.push({ tipo: "obra", bando: estado.activo, zona, lugar, edificio: tipo, nivel: l.edificio.niveles.length });
+    eventos.push({ tipo: "obra", bando: estado.activo, zona, lugar, edificio: tipo, nivel: l.edificio.niveles.length, ...(reconstruye ? { reconstruido: true } : {}) });
   });
   estado.fase = "turno";
   return [...eventos, abrirTurno(estado, cfg)];
@@ -336,7 +362,19 @@ export function aplicar(previo: Estado, accion: Accion, cfg: Config, resolver: R
     reino.pr -= pr;
     return null;
   };
-  const limpiar = (l: Lugar): void => void Object.assign(l, { duenio: null, edificio: null, obra: null, guarnicion: 0 });
+  /** Una ruina tapada por goblins sigue ahi cuando se van. */
+  const limpiar = (l: Lugar, zona: IdZona, lugar: number): void => {
+    if (l.edificio) estado.restos.push({ zona, lugar, edificio: l.edificio });
+    Object.assign(l, { duenio: null, edificio: null, obra: null, guarnicion: 0 });
+  };
+  /** Para empezar una obra en un lugar limpio. Devuelve que lo impide. */
+  const impideObra = (zona: IdZona, tipo: IdEdificio): string | null => {
+    // El primero de cada zona se levanta estando ahi; los demas se pueden ordenar de lejos.
+    if (reino.zona !== zona && !estado.zonas[zona].some((o) => o.duenio === estado.activo)) return "Para entrar en una zona hay que estar ahí";
+    if (ocupada(zona)) return "Ya hay una obra en esa zona";
+    if (estado.zonas[zona].some((o) => o.duenio === estado.activo && o.edificio?.tipo === tipo)) return "Ya tenés uno igual en esa zona";
+    return null;
+  };
   const listo = (eventos: Evento[] = []): Paso => {
     if (estado.fase === "turno") eventos = [...eventos, ...descubrir(estado)];
     // Lo que se inaugura es del turno que se abre; lo demas, del que se estaba jugando.
@@ -371,13 +409,23 @@ export function aplicar(previo: Estado, accion: Accion, cfg: Config, resolver: R
       if (!elige(accion.mejora)) return mal("Hay que elegir la mejora base o la propia");
       const veto = vedado(estado, accion.zona, accion.lugar, accion.edificio);
       if (veto) return mal(veto);
-      // El primero de cada zona se levanta estando ahi; los demas se pueden ordenar de lejos.
-      if (reino.zona !== accion.zona && !estado.zonas[accion.zona].some((o) => o.duenio === estado.activo)) return mal("Para entrar en una zona hay que estar ahí");
-      if (ocupada(accion.zona)) return mal("Ya hay una obra en esa zona");
-      if (estado.zonas[accion.zona].some((o) => o.duenio === estado.activo && o.edificio?.tipo === accion.edificio)) return mal("Ya tenés uno igual en esa zona");
-      const error = costear(precioObra(estado, cfg, accion.edificio, 1), guarnicion(cfg, accion.lugar, 1));
+      const pr = guarnicion(cfg, accion.edificio, 1);
+      const error = impideObra(accion.zona, accion.edificio) ?? costear(precioObra(estado, cfg, accion.edificio, 1), pr);
       if (error) return mal(error);
-      Object.assign(l, { duenio: estado.activo, guarnicion: guarnicion(cfg, accion.lugar, 1), obra: { tipo: accion.edificio, nivel: { por: estado.activo, mejora: accion.mejora }, faltan: turnosObra(estado, cfg, accion.edificio) } });
+      delete l.ruina;
+      Object.assign(l, { duenio: estado.activo, guarnicion: pr, obra: { tipo: accion.edificio, nivel: { por: estado.activo, mejora: accion.mejora }, faltan: turnosObra(estado, cfg, accion.edificio) } });
+      return listo();
+    }
+    case "reconstruir": {
+      const l = estado.zonas[accion.zona]?.[accion.lugar];
+      if (!l?.ruina) return mal("Ahí no hay una ruina");
+      if (l.duenio !== null) return mal("Ese lugar no está limpio");
+      const { tipo, niveles } = l.ruina;
+      const pr = guarnicion(cfg, tipo, niveles.length);
+      const error = impideObra(accion.zona, tipo) ?? costear(precioRuina(estado, cfg, l.ruina), pr);
+      if (error) return mal(error);
+      delete l.ruina;
+      Object.assign(l, { duenio: estado.activo, guarnicion: pr, obra: { tipo, nivel: niveles.at(-1)!, faltan: turnosObra(estado, cfg, tipo), reconstruye: niveles } });
       return listo();
     }
     case "ampliar": {
@@ -387,9 +435,9 @@ export function aplicar(previo: Estado, accion: Accion, cfg: Config, resolver: R
       if (nivel >= cfg.nivelMaximoEdificio) return mal("Ya está en su nivel máximo");
       if (ocupada(accion.zona)) return mal("Ya hay una obra en esa zona");
       if (!elige(accion.mejora)) return mal("Hay que elegir la mejora base o la propia");
-      const error = costear(precioObra(estado, cfg, tipo, nivel + 1), guarnicion(cfg, accion.lugar, nivel + 1) - l.guarnicion);
+      const error = costear(precioObra(estado, cfg, tipo, nivel + 1), Math.max(0, guarnicion(cfg, tipo, nivel + 1) - l.guarnicion));
       if (error) return mal(error);
-      l.guarnicion = guarnicion(cfg, accion.lugar, nivel + 1);
+      l.guarnicion = Math.max(l.guarnicion, guarnicion(cfg, tipo, nivel + 1));
       l.obra = { tipo, nivel: { por: estado.activo, mejora: accion.mejora }, faltan: turnosObra(estado, cfg, tipo) };
       return listo();
     }
@@ -398,7 +446,7 @@ export function aplicar(previo: Estado, accion: Accion, cfg: Config, resolver: R
       if (!l?.edificio) return mal("Ahí no tenés un edificio");
       if (l.obra) return mal("No se puede demoler con una obra en curso");
       const evento: Evento = { tipo: "demolicion", bando: estado.activo, zona: accion.zona, lugar: accion.lugar, edificio: l.edificio.tipo, nivel: l.edificio.niveles.length };
-      limpiar(l);
+      limpiar(l, accion.zona, accion.lugar);
       return listo([evento]);
     }
     case "atacar": {
@@ -409,7 +457,7 @@ export function aplicar(previo: Estado, accion: Accion, cfg: Config, resolver: R
       if (l.duenio === estado.activo) return mal("Ese lugar ya es tuyo");
       const tomar = l.duenio !== VERDE && !accion.destruir;
       if (!accion.ejercito.length) return mal("Hay que mandar al menos un batallón");
-      const gasto = costoEjercito(accion.ejercito, reino.nivelTropa);
+      const gasto = costoEjercito(accion.ejercito, nivelEn(estado, cfg, estado.activo, l, accion.lugar));
       if (gasto > topeDe(cfg, l, accion.lugar)) return mal(`En esta batalla entran hasta ${topeDe(cfg, l, accion.lugar)} PR`);
       if (gasto > reino.pr) return mal("No alcanzan los PR");
       if (tomar && gasto + l.guarnicion > reino.pr) return mal("No alcanzan los PR para dejar una guarnición");
@@ -434,7 +482,7 @@ export function aplicar(previo: Estado, accion: Accion, cfg: Config, resolver: R
         l.duenio = estado.activo;
       } else if (resultado.gana) {
         if (l.duenio !== VERDE) reino.oro += cfg.botin * Math.max(1, l.edificio?.niveles.length ?? 1);
-        limpiar(l);
+        limpiar(l, reino.zona, accion.lugar);
       }
       return listo([evento]);
     }
@@ -452,7 +500,7 @@ export function aplicar(previo: Estado, accion: Accion, cfg: Config, resolver: R
       const { jugador, ejercitos } = accion;
       for (const b of [AZUL, ROJO] as const) {
         if (!ejercitos[b]?.length) return mal("Los dos bandos necesitan un ejército");
-        if (costoEjercito(ejercitos[b], estado.reinos[b].nivelTropa) > presupuestoFinal(estado, cfg, b)) return mal(`En la batalla final entran hasta ${presupuestoFinal(estado, cfg, b)} PR`);
+        if (costoEjercito(ejercitos[b], nivelFinal(estado, cfg, b)) > presupuestoFinal(estado, cfg, b)) return mal(`En la batalla final entran hasta ${presupuestoFinal(estado, cfg, b)} PR`);
       }
       const encargo = encargoFinal(estado, cfg, jugador, ejercitos);
       const resultado = resolver(encargo);
@@ -468,8 +516,11 @@ export function aplicar(previo: Estado, accion: Accion, cfg: Config, resolver: R
       estado.fase = "fin";
       return listo([{ tipo: "final", vencedor, segundos }]);
     }
-    case "era":
-      return crearPartida(cfg, accion.semilla, accion.primero, estado);
+    case "era": {
+      const nueva = crearPartida(cfg, accion.semilla, accion.primero, estado);
+      dejarRuinas(nueva.estado, estado);
+      return nueva;
+    }
     case "terminar":
       estado.fase = "mundo";
       return listo();
@@ -482,11 +533,12 @@ export function restaurar(texto: string, cfg: Config): Estado {
   if (estado.version !== cfg.version) throw new Error("La partida es de otra versión del balance");
   estado.hechos ??= [];
   estado.eras ??= [];
+  estado.restos ??= [];
   if ((estado.fase as string) === "duelo") estado.fase = "decision";
   // Las partidas de antes de las sinergias no traen el registro: lo que ya tengan armado se descubre al seguir.
   // Y las que se anotaron antes de tiempo se olvidan: se descubriran con su tecnologia.
   estado.sinergias = Object.fromEntries(Object.entries(estado.sinergias ?? {}).filter(([id]) => id in SINERGIAS && disponible(id as IdSinergia)));
-  const tipos = Object.values(estado.zonas).flat().flatMap((l) => [l.edificio?.tipo, l.obra?.tipo]);
+  const tipos = Object.values(estado.zonas).flat().flatMap((l) => [l.edificio?.tipo, l.obra?.tipo, l.ruina?.tipo]);
   if (tipos.some((t) => t && !(t in EDIFICIOS))) throw new Error("La partida tiene un edificio que ya no existe");
   return estado;
 }

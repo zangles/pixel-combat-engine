@@ -90,7 +90,7 @@ export const EDIFICIOS = {
 export type IdEdificio = keyof typeof EDIFICIOS;
 export const IDS_EDIFICIOS = Object.keys(EDIFICIOS) as IdEdificio[];
 
-/** Cuanto lugar hay para pelear por el edificio: decide cuantos PR entran en su batalla. */
+/** El tamanio del edificio: decide cuantos PR cuesta su guarnicion, que tambien son los que entran para atacarlo. */
 export type Porte = "chico" | "mediano" | "grande";
 const CHICOS: IdEdificio[] = ["mercado", "granero", "almacen", "laboratorio", "gremio-de-espias", "taller", "hospital", "biblioteca", "campanario", "laboratorio-alquimico", "gremio-de-asesinos", "molino", "aserradero"];
 const GRANDES: IdEdificio[] = ["cuartel", "torre", "academia-militar", "catedral", "bastion", "orden-de-paladines", "necropolis", "fundicion-infernal", "foso-de-entrenamiento", "puente", "forja-volcanica"];

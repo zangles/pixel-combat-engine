@@ -7,9 +7,9 @@ import { semillaNueva } from "../azar.ts";
 import { NOMBRES } from "../unidades.ts";
 import { AJUSTES, CONFIG_GESTION as cfg, EDIFICIOS, esPaso, IDS_EDIFICIOS, IDS_SINERGIAS, SINERGIAS, sinergiasDe, ZONAS, type Efecto, type FichaEdificio, type IdEdificio, type IdSinergia, type IdZona } from "./config.ts";
 import { energia, type Tono } from "./energia.ts";
-import { aplicar, beneficios, claseDe, crearPartida, duenioDeZona, efectosDeSinergias, encargo, guarnicion, influye, ingresos, nivelSinergia, precioObra, precioPR, produccion, restaurar, serializar, sinergiasEn, topeDe, turnosObra, vedado, VERDE, type Accion, type Clase, type Estado, type Evento, type Faccion, type Lugar } from "./partida.ts";
+import { aplicar, beneficios, claseDe, crearPartida, duenioDeZona, efectosDeSinergias, encargo, guarnicion, influye, ingresos, nivelSinergia, nivelEn, precioObra, precioPR, precioRuina, produccion, restaurar, serializar, sinergiasEn, topeDe, turnosObra, vedado, VERDE, type Accion, type Clase, type Estado, type Evento, type Faccion, type Lugar } from "./partida.ts";
 import type { Tanda } from "../encuentro.ts";
-import { campoFinal, encargoFinal, prepararFinal, presupuestoFinal } from "./final.ts";
+import { campoFinal, encargoFinal, nivelFinal, prepararFinal, presupuestoFinal } from "./final.ts";
 import { costo, type Batallon, type Encargo } from "./pelea.ts";
 
 const GUARDADO = "anverso-campania";
@@ -102,11 +102,12 @@ export function crearCampania({ contenedor, pelear, pensar, salir }: Enlace): { 
   function empezar(primero: Bando): void {
     // Despues de una final sigue el mismo mundo; si no, empieza otro.
     estado = estado?.fase === "fin" ? aplicar(estado, { tipo: "era", semilla: semillaNueva(), primero }, cfg).estado : crearPartida(cfg, semillaNueva(), primero).estado;
+    const conRuina = ZONAS.filter((z) => estado!.zonas[z].some((l) => l.ruina));
     hallazgos = [];
     vista = "Valdepuente";
     elegido = seleccionInicial(vista);
     panel = null;
-    aviso = "";
+    aviso = conRuina.length ? `De la era anterior quedaron ruinas en ${new Intl.ListFormat("es").format(conRuina)}.` : "";
     guardar();
     mostrar();
   }
@@ -133,7 +134,7 @@ export function crearCampania({ contenedor, pelear, pensar, salir }: Enlace): { 
     mostrar();
   }
   const contar = (eventos: Evento[]): string => eventos.map((e) => {
-    if (e.tipo === "obra") return `${EDIFICIOS[e.edificio].nombre} de ${e.zona} llegó al nivel ${e.nivel}.`;
+    if (e.tipo === "obra") return `${EDIFICIOS[e.edificio].nombre} de ${e.zona} ${e.reconstruido ? "volvió a estar en pie con" : "llegó al"} nivel ${e.nivel}.`;
     if (e.tipo === "turno") return `Cobraste ${e.oro} de oro y ${e.pr} PR.`;
     if (e.tipo === "sinergia") return e.nivel > 1 ? `${SINERGIAS[e.id].nombre} subió al nivel ${e.nivel}.` : "";
     if (e.tipo !== "batalla") return "";
@@ -286,16 +287,16 @@ export function crearCampania({ contenedor, pelear, pensar, salir }: Enlace): { 
       const paso = esPaso(vista, k);
       const nivel = l.edificio?.niveles.length ?? 0;
       const tipo = (l.edificio ?? l.obra)?.tipo;
-      const nombre = l.duenio === VERDE ? (paso ? "Puente" : "Goblins") + " · " + l.guarnicion + " PR"
+      const nombre = l.duenio === VERDE ? (l.ruina ? "Ruina de " + EDIFICIOS[l.ruina.tipo].nombre : paso ? "Puente" : "Goblins") + " · " + l.guarnicion + " PR"
         : l.edificio ? EDIFICIOS[l.edificio.tipo].nombre + " · Nv. " + nivel
-        : l.obra ? EDIFICIOS[l.obra.tipo].nombre + " en obra" : paso ? "Puente libre" : "Lugar limpio";
+        : l.obra ? EDIFICIOS[l.obra.tipo].nombre + " en obra" : l.ruina ? "Ruina de " + EDIFICIOS[l.ruina.tipo].nombre : paso ? "Puente libre" : "Lugar limpio";
       const insignia = l.obra ? icono("martillo") : tipo ? icono(iconoDe(EDIFICIOS[tipo].base)) : l.duenio === null ? "+" : null;
       const b = boton("sitio" + (k === elegido ? " elegido" : "") + (paso ? " cruce" : "") +
         (l.duenio === VERDE ? " hostil" : "") + (l.duenio === null ? " libre" : ""), () => {
         elegido = k;
         abrir(null);
       }, undefined, sitio(vista, l, k), h("i", "seleccion"),
-        l.duenio !== null && (l.duenio !== VERDE || k === 1 || k === 2) && pendon(l.duenio), paso && l.duenio !== null && pendon(l.duenio),
+        l.duenio !== null && (l.duenio !== VERDE || l.ruina || k === 1 || k === 2) && pendon(l.duenio), paso && l.duenio !== null && pendon(l.duenio),
         insignia && h("span", "insignia", insignia), l.obra && h("span", "faltan", String(l.obra.faltan)),
         h("span", "rotulo", nombre));
       b.setAttribute("aria-label", nombre + " · Lugar " + (k + 1));
@@ -316,7 +317,7 @@ export function crearCampania({ contenedor, pelear, pensar, salir }: Enlace): { 
     const r = e.reinos[yo];
     const aca = r.zona === vista;
     const lado = h("aside", "lado detalle marco", postal(vista, l, elegido));
-    const minimo = Math.min(...[0, 1, 2, 3].map(t => costo(t as 0, r.nivelTropa)));
+    const minimo = Math.min(...[0, 1, 2, 3].map(t => costo(t as 0, nivelEn(e, cfg, yo, l, elegido))));
     const paraAtacar = (reserva: number) => !aca ? "Viajá a esta zona para atacar" : r.pr - reserva < minimo ? "No te alcanzan los PR" : undefined;
     const ataque = (destruir: boolean, texto: string, reserva: number) => {
       const motivo = paraAtacar(reserva);
@@ -324,12 +325,25 @@ export function crearCampania({ contenedor, pelear, pensar, salir }: Enlace): { 
     };
     if (l.duenio === VERDE) {
       const motivo = paraAtacar(0);
-      lado.append(h("div", "titular", h("div", "", h("h2", "", paso ? "Puente" : "Campamento"),
-        h("small", "", "Dominio goblin")), avatar(VERDE)), h("hr", ""),
+      lado.append(h("div", "titular", h("div", "", h("h2", "", l.ruina ? "Ruina" : paso ? "Puente" : "Campamento"),
+        h("small", "", l.ruina ? `${EDIFICIOS[l.ruina.tipo].nombre} · nivel ${l.ruina.niveles.length}` : "Dominio goblin")), avatar(VERDE)), h("hr", ""),
         h("h3", "", "Defensa"), h("p", "dato", icono("casco"), "Guarnición", h("b", "", l.guarnicion + " PR")),
         h("p", "dato", icono("armas"), "Tu límite", h("b", "", topeDe(cfg, l, elegido) + " PR")),
-        h("hr", ""), h("h3", "", "Conquista"), h("p", "", "Si ganás, el lugar queda libre y podés construir."),
+        h("hr", ""), h("h3", "", "Conquista"), h("p", "", l.ruina ? "Si ganás, podés reconstruirla o levantar otra cosa." : "Si ganás, el lugar queda libre y podés construir."),
         h("div", "abajo", h("small", "", motivo ?? "Atacar no gasta el turno"), ataque(false, "Atacar", 0)));
+      return lado;
+    }
+    if (l.duenio === null && l.ruina) {
+      const { tipo, niveles } = l.ruina;
+      const a: Accion = { tipo: "reconstruir", zona: vista, lugar: elegido };
+      const motivo = impide(a);
+      const turnos = turnosObra(e, cfg, tipo);
+      lado.append(h("h2", "", "Ruina de " + EDIFICIOS[tipo].nombre), h("p", "centrado", "Nivel " + niveles.length + " / " + cfg.nivelMaximoEdificio), h("hr", ""),
+        h("h3", "", "Conserva"), ...beneficios(l.ruina).map(({ veces, efecto }) => h("p", "beneficio", icono(iconoDe(efecto)), textoEfecto(efecto, veces))),
+        h("small", "defensa", `Reconstruirla pide ${guarnicion(cfg, tipo, niveles.length)} PR de guarnición y ${turnos === 1 ? "1 turno" : turnos + " turnos"}`),
+        h("div", "abajo", motivo && h("small", "", motivo),
+          boton("oro", () => hacer(a), motivo, icono("martillo"), "Reconstruir", icono("oro"), String(precioRuina(e, cfg, l.ruina))),
+          boton("", () => abrir("obras"), undefined, "Levantar otra cosa")));
       return lado;
     }
     if (l.duenio === null) {
@@ -350,7 +364,7 @@ export function crearCampania({ contenedor, pelear, pensar, salir }: Enlace): { 
         h("hr", ""), h("h3", "", "Beneficios"),
         ...beneficios(l.edificio).map(({ veces, efecto }) => h("p", "beneficio", icono(iconoDe(efecto)), textoEfecto(efecto, veces))));
     }
-    lado.append(h("small", "defensa", "Guarnición de " + l.guarnicion + " PR · +" + cfg.defensa * Math.max(1, nivel) + " % defensa · se ataca con hasta " + topeDe(cfg, l, elegido) + " PR"));
+    lado.append(h("small", "defensa", "Guarnición de " + l.guarnicion + " PR · +" + cfg.defensa * Math.max(1, nivel) + " % defensa"));
     const suyas = sinergiasDe(tipo);
     if (l.edificio && suyas.length) lado.append(boton("parejas", () => consultar(tipo), undefined, icono("balanza"), `Sinergias ${suyas.filter((s) => s in e.sinergias).length}/${suyas.length}`));
     if (l.obra) lado.append(h("p", "beneficio", icono("martillo"), "En obra · " + l.obra.faltan + (l.obra.faltan === 1 ? " turno" : " turnos")));
@@ -361,7 +375,7 @@ export function crearCampania({ contenedor, pelear, pensar, salir }: Enlace): { 
         nivel < cfg.nivelMaximoEdificio && boton("oro", () => abrir("mejora"), motivo, icono("martillo"), "Mejorar", icono("oro"), String(precioObra(e, cfg, tipo, nivel + 1))),
         boton("demoler", () => abrir("demoler"), undefined, "Demoler")));
     } else {
-      lado.append(h("div", "abajo", h("small", "", paraAtacar(l.guarnicion) ?? "Tomarlo reserva " + l.guarnicion + " PR. Destruirlo da oro."),
+      lado.append(h("div", "abajo", h("small", "", paraAtacar(l.guarnicion) ?? `Entran hasta ${topeDe(cfg, l, elegido)} PR. Tomarlo reserva otros ${l.guarnicion}.`),
         ataque(false, "Tomarlo", l.guarnicion), ataque(true, "Destruirlo", 0)));
     }
     return lado;
@@ -414,8 +428,8 @@ export function crearCampania({ contenedor, pelear, pensar, salir }: Enlace): { 
     }
     if (preparando !== null) return cartel(`El ${PERSONAJE[preparando].toLowerCase()} prepara su ejército`, "Estudia el campo de batalla y decide con qué va a pelear.", avatar(preparando));
     if (fase === "decision" && panel === "final") {
-      return cartel("¿Con quién peleás?", `La batalla final es en ${campoFinal(estado).zona}. La IA maneja al otro. Entran hasta ${cfg.tope.final} PR por bando.`,
-        ...([AZUL, ROJO] as const).map((b) => boton("personaje-opcion", () => pelearFinal(b), undefined, avatar(b), h("b", "", PERSONAJE[b]), h("small", "", `Pelea con ${presupuestoFinal(estado!, cfg, b)} PR · tropas nivel ${reinos[b].nivelTropa}`))),
+      return cartel("¿Con quién peleás?", `La batalla final es en ${campoFinal(estado).zona}. La IA maneja al otro. Cada uno pelea con los PR que tiene, hasta ${cfg.tope.final}.`,
+        ...([AZUL, ROJO] as const).map((b) => boton("personaje-opcion", () => pelearFinal(b), undefined, avatar(b), h("b", "", PERSONAJE[b]), h("small", "", `Pelea con ${presupuestoFinal(estado!, cfg, b)} PR · tropas nivel ${nivelFinal(estado!, cfg, b)}`))),
         boton("chico", () => abrir(null), undefined, "Volver"));
     }
     if (fase === "decision") {
@@ -423,7 +437,7 @@ export function crearCampania({ contenedor, pelear, pensar, salir }: Enlace): { 
         boton("oro", () => abrir("final"), undefined, "Batalla final", h("small", "", "Cierra la era")), boton("oro", () => hacer({ tipo: "seguir" }), undefined, "Girar la moneda", h("small", "", "Otra vuelta para los dos")));
     }
     if (fase === "fin" && panel === "era") {
-      return cartel("Una nueva era", "¿Quién la abre? El mundo vuelve a empezar y las sinergias que descubriste siguen con vos.",
+      return cartel("Una nueva era", "¿Quién la abre? El mundo vuelve a empezar y las sinergias que descubriste siguen con vos. En cada región queda en ruinas uno de sus edificios.",
         ...([AZUL, ROJO] as const).map((b) => boton("personaje-opcion", () => empezar(b), undefined, avatar(b), h("b", "", PERSONAJE[b]))), boton("chico", () => abrir(null), undefined, "Volver"));
     }
     if (fase === "fin") {
@@ -432,7 +446,7 @@ export function crearCampania({ contenedor, pelear, pensar, salir }: Enlace): { 
       return cartel(`Venció el ${PERSONAJE[vencedor].toLowerCase()}`, `El ${PERSONAJE[vencido].toLowerCase()} cayó en ${zona} después de ${Math.round(segundos)} segundos de batalla. Termina la era ${estado.eras.length}.`,
         h("div", "resumen-reino", avatar(vencedor), h("b", "", PERSONAJE[vencedor]), h("small", "", edificios(r[vencedor].lugares))),
         h("div", "resumen-reino caido", avatar(vencido), h("b", "", PERSONAJE[vencido]), h("small", "", edificios(r[vencido].lugares))),
-        boton("oro", () => abrir("era"), undefined, "Continuar una nueva era", h("small", "", "Conserva las sinergias")),
+        boton("oro", () => abrir("era"), undefined, "Continuar una nueva era", h("small", "", "Quedan las sinergias y algunas ruinas")),
         boton("", () => hacer({ tipo: "terminar" }), undefined, "Terminar el mundo", h("small", "", "Cierra esta historia")));
     }
     if (fase === "mundo") {
@@ -445,6 +459,8 @@ export function crearCampania({ contenedor, pelear, pensar, salir }: Enlace): { 
         h("p", "", "Viajar termina el turno. Atacar no lo gasta. Tras derrotar a los goblins, construí en el lugar libre para ocuparlo."),
         h("p", "", "Con tres de los cinco lugares dominás una región. El estandarte indica quién la controla. La influencia de un edificio cuenta cuántos niveles pagó cada bando, y su aspecto es el del que más pagó."),
         h("p", "", "Hay edificios que solo construye el héroe o el villano. El otro puede conquistarlos."),
+        h("p", "", "A una batalla por un edificio entran, como mucho, los PR de su guarnición: son los que se pagaron para construirlo y mejorarlo."),
+        h("p", "", "Las ruinas de la era anterior conservan su nivel. Las puede reconstruir cualquiera, por la mitad del oro que costaron y su guarnición."),
         h("h3", "grupo", `Sinergias · ${Object.keys(estado.sinergias).length} de ${IDS_SINERGIAS.length} descubiertas`),
         h("p", "", "Algunos edificios dan un beneficio extra si están juntos en la misma zona. Cada zona que los tenga suma 1 de EXP por turno a esa sinergia, hasta el nivel 5. Lo aprendido vale para los dos y no se pierde al cambiar de era."),
         ...IDS_EDIFICIOS.filter((id) => sinergiasDe(id).length).map((id) => {
@@ -493,7 +509,7 @@ export function crearCampania({ contenedor, pelear, pensar, salir }: Enlace): { 
       const opcion = (a: Extract<Accion, {tipo: "ampliar" | "construir"}>, tipo: IdEdificio, nombre: string, clase: Clase) => {
         const n = (l.edificio?.niveles.length ?? 0) + 1;
         const motivo = impide(a);
-        const pr = guarnicion(cfg, elegido, n) - l.guarnicion;
+        const pr = Math.max(0, guarnicion(cfg, tipo, n) - l.guarnicion);
         const ficha: FichaEdificio = EDIFICIOS[tipo];
         return boton("opcion", () => hacer(a), motivo, icono(iconoDe(ficha[clase])),
           h("span", "", h("b", clase, nombre), h("small", "", textoEfecto(ficha[clase])),
@@ -517,14 +533,14 @@ export function crearCampania({ contenedor, pelear, pensar, salir }: Enlace): { 
       }
       const posibles = IDS_EDIFICIOS.filter(id => vedado(e, vista, elegido, id) === null);
       const grupos = [...new Set(posibles.map(grupoDe))];
-      const c = cartel("Construir", "Elegí un edificio. Después elegís su primer beneficio.", ...grupos.flatMap(g => [
+      const c = cartel("Construir", l.ruina ? `Se pierde la ruina de ${EDIFICIOS[l.ruina.tipo].nombre}.` : "Elegí un edificio. Después elegís su primer beneficio.", ...grupos.flatMap(g => [
         h("h3", "grupo", g),
         ...posibles.filter(id => grupoDe(id) === g).map(id => {
           const motivo = impide({ tipo: "construir", zona: vista, lugar: elegido, edificio: id, mejora: "base" });
           const b = boton("plano", () => {
             proyecto = id;
             mostrar();
-          }, motivo, miniatura(id, activo), h("b", "", EDIFICIOS[id].nombre), h("small", motivo ? "motivo" : "", motivo ?? precioObra(e, cfg, id, 1) + " oro · " + guarnicion(cfg, elegido, 1) + " PR"));
+          }, motivo, miniatura(id, activo), h("b", "", EDIFICIOS[id].nombre), h("small", motivo ? "motivo" : "", motivo ?? precioObra(e, cfg, id, 1) + " oro · " + guarnicion(cfg, id, 1) + " PR"));
           b.title = motivo ?? textoEfecto(EDIFICIOS[id].base);
           return b;
         }),

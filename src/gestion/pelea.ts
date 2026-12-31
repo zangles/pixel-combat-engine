@@ -27,6 +27,13 @@ export const soldados = (tipo: Tipo, nivel: number): number => Math.round((CONFI
 export const costo = (tipo: Tipo, nivel: number): number => Math.ceil((PRECIO_COMPLETO[tipo] * nivel) / COMPLETO);
 export const costoEjercito = (ejercito: Batallon[], nivel: number): number => ejercito.reduce((s, b) => s + costo(b.tipo, nivel), 0);
 
+/** En una batalla chica un batallon grande no entra o no deja elegir: se pelea con los del mayor nivel en el que entren tres de infanteria. */
+export function nivelPara(nivelTropa: number, pr: number): number {
+  let nivel = nivelTropa;
+  while (nivel > 1 && costo(I, nivel) * 3 > pr) nivel--;
+  return nivel;
+}
+
 /** De donde salen los ejercitos que arma la maquina. */
 export const EJERCITOS: Tipo[][] = [
   [I], [C], [A], [I, I], [I, C], [C, C], [I, A], [I, I, I], [I, I, C], [I, I, A], [I, C, C], [C, C, C], [I, A, C], [I, I, I, I], [I, I, A, A], [I, I, C, C],

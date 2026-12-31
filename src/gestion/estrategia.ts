@@ -3,7 +3,7 @@ import type { Bando } from "../motor.ts";
 import { esPaso, ZONAS, type Config, type IdEdificio, type IdZona } from "./config.ts";
 import { resolver } from "../encuentro.ts";
 import { prepararFinal } from "./final.ts";
-import { aplicar, encargo, guarnicion, VERDE, precioObra, precioPR, type Accion, topeDe, type Estado, type Evento, type Paso } from "./partida.ts";
+import { aplicar, encargo, guarnicion, nivelEn, VERDE, precioObra, precioPR, type Accion, topeDe, type Estado, type Evento, type Paso } from "./partida.ts";
 import { costoEjercito, EJERCITOS, pelear, type Batallon } from "./pelea.ts";
 
 export interface Politica {
@@ -21,7 +21,8 @@ const ensayos = new Map<string, boolean>();
 
 /** El ejercito mas barato que gana en dos ensayos. No usa la semilla de la batalla real. */
 export function ejercitoPara(estado: Estado, cfg: Config, lugar: number, tope: number): Batallon[] | null {
-  const nivel = estado.reinos[estado.activo].nivelTropa;
+  const l = estado.zonas[estado.reinos[estado.activo].zona!][lugar];
+  const nivel = nivelEn(estado, cfg, estado.activo, l, lugar);
   const opciones = EJERCITOS.map((ts) => ts.map((tipo): Batallon => ({ tipo }))).map((e) => ({ e, costo: costoEjercito(e, nivel) }));
   for (const { e } of opciones.filter((o) => o.costo <= tope).sort((a, b) => a.costo - b.costo)) {
     const gana = ["a", "b"].every((semilla) => {
@@ -63,9 +64,9 @@ export function jugarCara(inicio: Estado, cfg: Config, politica: Politica): { es
         if (l.duenio === yo || sinPoder.has(lugar) || esPaso(reino().zona!, lugar)) return [];
         if (l.duenio === null) return [];
         // Conquistar sin poder ocupar despues no sirve de nada.
-        const ocupar = l.duenio === yo ? 0 : l.duenio === VERDE ? guarnicion(cfg, lugar, 1) : l.guarnicion;
+        const ocupar = l.duenio === yo ? 0 : l.duenio === VERDE ? guarnicion(cfg, politica.obras[0], 1) : l.guarnicion;
         const e = ejercitoPara(estado, cfg, lugar, Math.min(topeDe(cfg, l, lugar), reino().pr - ocupar));
-        return e ? [{ lugar, e, costo: costoEjercito(e, reino().nivelTropa) }] : [];
+        return e ? [{ lugar, e, costo: costoEjercito(e, nivelEn(estado, cfg, yo, l, lugar)) }] : [];
       }).sort((a, b) => a.costo - b.costo);
       sigue = opciones.length > 0;
       if (sigue) {
@@ -92,13 +93,14 @@ export function jugarCara(inicio: Estado, cfg: Config, politica: Politica): { es
   function invertir(zona: IdZona): void {
     const lugares = () => estado.zonas[zona];
     const libre = lugares().findIndex((l, k) => l.duenio === null && !esPaso(zona, k));
+    if (libre >= 0 && lugares()[libre].ruina && hacer({ tipo: "reconstruir", zona, lugar: libre })) return;
     if (libre >= 0) for (const edificio of politica.obras) if (hacer({ tipo: "construir", zona, lugar: libre, edificio, mejora: "base" })) return;
     if (libre >= 0) return;
     for (const edificio of politica.obras) {
       const k = lugares().findIndex((l) => l.duenio === yo && l.edificio?.tipo === edificio);
       if (k < 0) continue;
       const nivel = lugares()[k].edificio!.niveles.length;
-      const pide = (nivel < cfg.nivelMaximoEdificio ? guarnicion(cfg, k, nivel + 1) : Infinity) - lugares()[k].guarnicion;
+      const pide = (nivel < cfg.nivelMaximoEdificio ? guarnicion(cfg, edificio, nivel + 1) : Infinity) - lugares()[k].guarnicion;
       if (estado.reinos[yo].pr - pide >= politica.reserva && precioObra(estado, cfg, edificio, nivel + 1) <= estado.reinos[yo].oro && hacer({ tipo: "ampliar", zona, lugar: k, mejora: nivel % 2 ? "propia" : "base" })) return;
     }
   }
@@ -110,8 +112,8 @@ export function jugarCara(inicio: Estado, cfg: Config, politica: Politica): { es
       return Math.min(...estado.zonas[zona].map((l, k) => {
         if (l.duenio === yo || esPaso(zona, k)) return Infinity;
         if (l.duenio === null) return estado.zonas[zona].some((o) => o.duenio === yo) ? Infinity : 0;
-        const e = ejercitoPara(alli, cfg, k, Math.min(topeDe(cfg, l, k), pr + cfg.renta.pr - guarnicion(cfg, k, 1)));
-        return e ? costoEjercito(e, estado.reinos[yo].nivelTropa) : Infinity;
+        const e = ejercitoPara(alli, cfg, k, Math.min(topeDe(cfg, l, k), pr + cfg.renta.pr - guarnicion(cfg, politica.obras[0], 1)));
+        return e ? costoEjercito(e, nivelEn(estado, cfg, yo, l, k)) : Infinity;
       }));
     };
     const notas = ZONAS.map((zona) => ({ zona, costo: mejor(zona) })).sort((a, b) => a.costo - b.costo);

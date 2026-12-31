@@ -5,7 +5,7 @@ import { aplicar, claseDe, crearPartida, duenioDeZona, encargo, guarnicion, infl
 import { resolver } from "../src/encuentro.ts";
 import { despliegueInicial } from "../src/despliegue.ts";
 import { encargoFinal, partir, prepararFinal, presupuestoFinal } from "../src/gestion/final.ts";
-import { armar, costo, costoEjercito, guarnecer, ordenar, pelear, soldados, type Batallon, type Resolver } from "../src/gestion/pelea.ts";
+import { armar, costo, costoEjercito, guarnecer, nivelPara, ordenar, pelear, soldados, type Batallon, type Resolver } from "../src/gestion/pelea.ts";
 import { ARQUERO, AZUL, CONFIG, INFANTERIA, MAGO, ROJO, TIPOS, VERSION_MOTOR } from "../src/motor.ts";
 
 const gana: Resolver = () => ({ gana: true, segundos: 1 });
@@ -75,18 +75,13 @@ const derrota = hacer(albor, [{ tipo: "atacar", lugar: 0, ejercito: uno }], pier
 assert.deepEqual([derrota.reinos[AZUL].pr, derrota.zonas.Albor[0]], [28 - costo(I, 1), albor.zonas.Albor[0]]);
 rechaza(dos, { tipo: "atacar", lugar: 0, ejercito: uno }, /limpio/);
 rechaza(dos, { tipo: "atacar", lugar: 3, ejercito: [] }, /al menos/);
-// Cada batalla tiene su tope de PR: contra goblins depende del lugar; contra un edificio, de su porte y su nivel.
+// Cada batalla tiene su tope de PR: contra goblins depende del lugar; contra un edificio son los PR de su guarnicion.
 const rica: Estado = { ...dos, reinos: [{ ...dos.reinos[0], pr: 500 }, dos.reinos[1]] };
 rechaza(rica, { tipo: "atacar", lugar: 3, ejercito: Array(7).fill(uno[0]) }, /hasta 25 PR/);
 assert.equal(aplicar(rica, { tipo: "atacar", lugar: 3, ejercito: Array(6).fill(uno[0]) }, cfg, gana).error, undefined);
-const cancha = (tipo: IdEdificio, nivel: number) => topeDe(cfg, { duenio: AZUL, obra: null, guarnicion: 0, edificio: { tipo, niveles: Array(nivel).fill({ por: AZUL, mejora: "base" }) } }, 0);
-assert.deepEqual([cancha("mercado", 1), cancha("herreria", 1), cancha("bastion", 1), cancha("bastion", 5)], [20, 25, 30, 70]);
-// Lo que se manda siempre puede superar a la guarnicion, en cualquier lugar, edificio y nivel.
-for (const id of IDS_EDIFICIOS) for (const nivel of [1, 2, 3, 4, 5]) for (const k of cfg.goblins.keys()) assert.ok(cancha(id, nivel) > guarnicion(cfg, k, nivel));
-
 // Construir cuesta oro y la guarnicion. Una obra por zona, y para entrar en una hay que estar ahi.
-const [g1, g2] = [1, 2].map((n) => guarnicion(cfg, 0, n));
-assert.equal(g1, cfg.goblins[0]); // lo mismo que costo limpiarlo
+const [g1, g2] = [1, 2].map((n) => guarnicion(cfg, "mercado", n));
+assert.deepEqual([1, 5].map((n) => (["mercado", "herreria", "bastion"] as const).map((t) => guarnicion(cfg, t, n))), [[6, 9, 12], [18, 27, 36]]);
 const obra = hacer(dos, [{ tipo: "construir", zona: "Albor", lugar: 0, edificio: "mercado", mejora: "base" }]);
 assert.deepEqual([obra.zonas.Albor[0].duenio, obra.zonas.Albor[0].guarnicion, dos.reinos[AZUL].pr - obra.reinos[AZUL].pr, dos.reinos[AZUL].oro - obra.reinos[AZUL].oro], [AZUL, g1, g1, 20]);
 rechaza(obra, { tipo: "construir", zona: "Albor", lugar: 1, edificio: "granero", mejora: "base" }, /una obra/);
@@ -146,19 +141,28 @@ assert.deepEqual([tarde.turno, tarde.zonas.Albor[0].obra?.faltan], [41, 1]);
 assert.equal(hacer(tarde, esperar(1)).zonas.Albor[0].edificio?.tipo, "mercado");
 
 // Contra el rival: la guarnicion pelea con lo que se pago y con el bono de su edificio.
+const gh = guarnicion(cfg, "herreria", 1);
 const rival = hacer(dos, [{ tipo: "construir", zona: "Albor", lugar: 0, edificio: "herreria", mejora: "base" }, ...esperar(19), { tipo: "entrar" }, { tipo: "viajar", zona: "Albor" }]);
 assert.deepEqual(mejoras(rival, AZUL, cfg), [{ atributo: "ataque", valor: 5, tipo: I }]);
 assert.deepEqual(mejoras(rival, ROJO, cfg), []); // quien entra no recibe ninguna ventaja
-assert.deepEqual(encargo(rival, cfg, 0, uno).defensor, { pr: g1, nivelTropa: 1, mejoras: [...mejoras(rival, AZUL, cfg), { atributo: "defensa", valor: cfg.defensa }] });
+assert.deepEqual(encargo(rival, cfg, 0, uno).defensor, { pr: gh, nivelTropa: 1, mejoras: [...mejoras(rival, AZUL, cfg), { atributo: "defensa", valor: cfg.defensa }] });
 // Tomarlo lo conserva y cuesta otra guarnicion; destruirlo da oro y deja el lugar limpio.
 const tomada = hacer(rival, [{ tipo: "atacar", lugar: 0, ejercito: uno }]);
-assert.deepEqual([tomada.zonas.Albor[0].duenio, tomada.zonas.Albor[0].edificio?.tipo, mejoras(tomada, AZUL, cfg).length, rival.reinos[ROJO].pr - tomada.reinos[ROJO].pr], [ROJO, "herreria", 0, costo(I, 1) + g1]);
+assert.deepEqual([tomada.zonas.Albor[0].duenio, tomada.zonas.Albor[0].edificio?.tipo, mejoras(tomada, AZUL, cfg).length, rival.reinos[ROJO].pr - tomada.reinos[ROJO].pr], [ROJO, "herreria", 0, costo(I, 1) + gh]);
 const saqueada = hacer(rival, [{ tipo: "atacar", lugar: 0, ejercito: uno, destruir: true }]);
 assert.deepEqual([saqueada.zonas.Albor[0].duenio, saqueada.zonas.Albor[0].edificio, saqueada.reinos[ROJO].oro - rival.reinos[ROJO].oro, rival.reinos[ROJO].pr - saqueada.reinos[ROJO].pr], [null, null, cfg.botin, costo(I, 1)]);
 // Si no alcanza para ocuparlo no se pelea: hay que elegir destruirlo.
-const justo: Estado = { ...rival, reinos: [rival.reinos[0], { ...rival.reinos[1], pr: costo(I, 1) + g1 - 1 }] };
+const justo: Estado = { ...rival, reinos: [rival.reinos[0], { ...rival.reinos[1], pr: costo(I, 1) + gh - 1 }] };
 rechaza(justo, { tipo: "atacar", lugar: 0, ejercito: uno }, /dejar una guarnición/);
 assert.equal(hacer(justo, [{ tipo: "atacar", lugar: 0, ejercito: uno, destruir: true }]).zonas.Albor[0].duenio, null);
+// Lo que se puede mandar es lo mismo que se pago para levantarlo: quien defiende nunca tiene menos.
+rechaza({ ...rival, reinos: [rival.reinos[0], { ...rival.reinos[1], pr: 500 }] }, { tipo: "atacar", lugar: 0, ejercito: [...uno, ...uno, ...uno] }, new RegExp(`hasta ${gh} PR`));
+for (const id of IDS_EDIFICIOS) for (const nivel of [1, 2, 3, 4, 5]) {
+  const pr = guarnicion(cfg, id, nivel);
+  assert.equal(topeDe(cfg, { duenio: AZUL, obra: null, guarnicion: pr, edificio: { tipo: id, niveles: [] } }, 0), pr);
+  // Con tropa de cualquier nivel siempre hay algun batallon que entra.
+  for (const tropa of [1, 3, 5]) assert.ok(costo(I, nivelPara(tropa, pr)) <= pr);
+}
 
 // Sinergias. El catalogo: 71 parejas distintas, y las que no hacen nada todavia dicen por que.
 const fichas = IDS_SINERGIAS.map((id): FichaSinergia => SINERGIAS[id]);
@@ -239,7 +243,28 @@ assert.ok(cierre.eras[0].hechos.some((e) => e.tipo === "demolicion" && e.edifici
 assert.equal(hacer(listos, [{ tipo: "final", jugador: AZUL, ejercitos: [uno, uno] }], pierde).eras[0].vencedor, ROJO);
 const otra = hacer(restaurar(serializar(cierre), cfg), [{ tipo: "era", semilla: "9", primero: ROJO }]);
 assert.deepEqual([otra.turno, otra.activo, otra.semilla, otra.eras.length, otra.hechos, otra.sinergias], [1, ROJO, "9", 1, [], cierre.sinergias]);
-assert.ok(Object.values(otra.zonas).flat().every((l) => l.duenio === VERDE));
+assert.ok(Object.values(otra.zonas).flat().every((l) => l.duenio === VERDE && !l.edificio));
+// Ruinas: una por zona que haya tenido edificios, en su mismo lugar y con todos sus niveles. Cuentan los que se perdieron.
+const era = (semilla: string, desde = cierre) => hacer(desde, [{ tipo: "era", semilla, primero: AZUL }]);
+const quedan = (e: Estado) => Object.entries(e.zonas).flatMap(([z, ls]) => ls.flatMap((l, k) => (l.ruina ? [`${z} ${k} ${l.ruina.tipo}`] : [])));
+const sorteos = new Set(["1", "2", "3", "4", "5", "6", "7", "8", "9"].flatMap((x) => quedan(era(x))));
+assert.deepEqual([...sorteos].sort(), ["Albor 0 mercado", "Albor 1 granero", "Umbra 0 granero", "Umbra 1 mercado"]); // el granero de Umbra se habia demolido
+assert.deepEqual(quedan(era("1")), quedan(era("1")));
+const alta = { tipo: "bastion" as const, niveles: ([AZUL, AZUL, ROJO] as (0 | 1)[]).map((por) => ({ por, mejora: "propia" as const })) };
+const heredera = era("1", { ...cierre, zonas: { ...crearPartida(cfg, "1", AZUL).estado.zonas, Umbra: [vacio, vacio, { ...vacio, duenio: AZUL, edificio: alta }, vacio, vacio] }, restos: [] });
+assert.deepEqual([quedan(heredera), heredera.zonas.Umbra[2].duenio, heredera.zonas.Umbra[2].guarnicion], [["Umbra 2 bastion"], VERDE, cfg.goblins[2]]);
+// Primero se echa a los goblins; la reconstruye cualquiera, aca el villano un Bastion, y vuelve entera.
+const alla: Estado = { ...heredera, activo: ROJO, primero: ROJO, reinos: heredera.reinos.map(() => ({ oro: 500, pr: 100, zona: "Umbra", nivelTropa: 1 })) as unknown as Estado["reinos"] };
+rechaza(alla, { tipo: "reconstruir", zona: "Umbra", lugar: 2 }, /limpio/);
+const libre = hacer(alla, [{ tipo: "atacar", lugar: 2, ejercito: uno }]);
+assert.deepEqual([libre.zonas.Umbra[2].duenio, libre.zonas.Umbra[2].ruina], [null, alta]);
+rechaza(libre, { tipo: "reconstruir", zona: "Umbra", lugar: 1 }, /no hay una ruina/);
+const rehecha = hacer(libre, [{ tipo: "reconstruir", zona: "Umbra", lugar: 2 }]);
+assert.deepEqual([libre.reinos[ROJO].oro - rehecha.reinos[ROJO].oro, libre.reinos[ROJO].pr - rehecha.reinos[ROJO].pr], [(35 * (1 + 2 + 3)) / 2, guarnicion(cfg, "bastion", 3)]);
+const enPie = hacer(rehecha, esperar(3));
+assert.deepEqual([enPie.zonas.Umbra[2].edificio, enPie.zonas.Umbra[2].ruina, enPie.hechos.at(-1)], [alta, undefined, { turno: 4, tipo: "obra", bando: ROJO, zona: "Umbra", lugar: 2, edificio: "bastion", nivel: 3, reconstruido: true }]);
+// Levantar otra cosa encima la pierde.
+assert.equal(hacer(libre, [{ tipo: "construir", zona: "Umbra", lugar: 2, edificio: "torre", mejora: "base" }]).zonas.Umbra[2].ruina, undefined);
 assert.equal(hacer(cierre, [{ tipo: "terminar" }]).fase, "mundo");
 // Los hechos dicen que edificio estaba en juego y en que turno.
 assert.deepEqual(tomo.estado.hechos.slice(-2).map((e) => [e.tipo, e.turno, "edificio" in e && e.edificio]), [["batalla", cruce.turno, "fundicion-infernal"], ["sinergia", cruce.turno, false]]);

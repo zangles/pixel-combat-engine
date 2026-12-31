@@ -7,13 +7,13 @@ import { nivelOrden } from "../modificadores.ts";
 import { AZUL, CONFIG, ROJO, type Bando, type Bloque } from "../motor.ts";
 import { ZONAS, type Config, type IdZona } from "./config.ts";
 import { mejoras, type Estado } from "./partida.ts";
-import { costo, costoEjercito, EJERCITOS, ordenar, soldados, type Batallon, type Encargo } from "./pelea.ts";
+import { costo, costoEjercito, EJERCITOS, nivelPara, ordenar, soldados, type Batallon, type Encargo } from "./pelea.ts";
 
 /** Con cuanto pelea un bando: lo que ahorro, hasta el tope. Aunque no tenga nada, siempre le queda un batallon. */
 export function presupuestoFinal(estado: Estado, cfg: Config, bando: Bando): number {
-  const { pr, nivelTropa } = estado.reinos[bando];
-  return Math.max(costo(0, nivelTropa), Math.min(cfg.tope.final, pr));
+  return Math.max(costo(0, 1), Math.min(cfg.tope.final, estado.reinos[bando].pr));
 }
+export const nivelFinal = (estado: Estado, cfg: Config, bando: Bando): number => nivelPara(estado.reinos[bando].nivelTropa, presupuestoFinal(estado, cfg, bando));
 
 /** Donde se pelea. Sale de la semilla de la era: volver a entrar no lo cambia. */
 export function campoFinal(estado: Estado): { zona: IdZona; mapa: string } {
@@ -49,7 +49,7 @@ export function partir(plan: Bloque[], bando: Bando, nivel: number, pr: number):
 /** El ejercito que arma la IA para un bando, con sus PR, su nivel de tropa y sus mejoras. Nunca ve el del jugador. */
 export function* prepararFinal(estado: Estado, cfg: Config, bando: Bando): Generator<Tanda, Batallon[], number[]> {
   const { zona, mapa } = campoFinal(estado);
-  const { nivelTropa } = estado.reinos[bando];
+  const nivelTropa = nivelFinal(estado, cfg, bando);
   const pr = presupuestoFinal(estado, cfg, bando);
   const suyas = mejoras(estado, bando, cfg);
   const plan = yield* planear(generar(CONFIG.ancho, CONFIG.alto, { zona, semilla: mapa }), `${mapa}/${bando}`, suyas, bando);
@@ -66,7 +66,7 @@ export function* prepararFinal(estado: Estado, cfg: Config, bando: Bando): Gener
 /** El jugador ocupa el lugar del atacante. Sin su ejercito es lo que se ve al desplegar. */
 export function encargoFinal(estado: Estado, cfg: Config, jugador: Bando, ejercitos: [Batallon[], Batallon[]]): Encargo {
   const rival: Bando = jugador === AZUL ? ROJO : AZUL;
-  const nivel = (b: Bando) => estado.reinos[b].nivelTropa;
+  const nivel = (b: Bando) => nivelFinal(estado, cfg, b);
   return {
     ...campoFinal(estado),
     semilla: `${estado.semilla}/batalla-final`,

@@ -1,9 +1,12 @@
 /** Reglas de la campania. node test/gestion.ts */
 import assert from "node:assert/strict";
 import { CONFIG_GESTION as cfg, IDS_EDIFICIOS, IDS_SINERGIAS, SINERGIAS, sinergiasDe, type FichaSinergia, type IdEdificio, type IdSinergia } from "../src/gestion/config.ts";
-import { aplicar, claseDe, crearPartida, duenioDeZona, encargo, guarnicion, influye, ingresos, mejoras, nivelSinergia, precioObra, precioPR, restaurar, serializar, turnosObra, VERDE, type Accion, type Estado } from "../src/gestion/partida.ts";
-import { armar, costo, costoEjercito, guarnecer, pelear, soldados, type Batallon, type Resolver } from "../src/gestion/pelea.ts";
-import { ARQUERO, AZUL, CONFIG, INFANTERIA, MAGO, ROJO, TIPOS } from "../src/motor.ts";
+import { aplicar, claseDe, crearPartida, duenioDeZona, encargo, guarnicion, influye, ingresos, mejoras, nivelSinergia, precioObra, precioPR, restaurar, serializar, topeDe, turnosObra, VERDE, type Accion, type Estado } from "../src/gestion/partida.ts";
+import { resolver } from "../src/encuentro.ts";
+import { despliegueInicial } from "../src/despliegue.ts";
+import { encargoFinal, partir, prepararFinal, presupuestoFinal } from "../src/gestion/final.ts";
+import { armar, costo, costoEjercito, guarnecer, ordenar, pelear, soldados, type Batallon, type Resolver } from "../src/gestion/pelea.ts";
+import { ARQUERO, AZUL, CONFIG, INFANTERIA, MAGO, ROJO, TIPOS, VERSION_MOTOR } from "../src/motor.ts";
 
 const gana: Resolver = () => ({ gana: true, segundos: 1 });
 const pierde: Resolver = () => ({ gana: false, segundos: 1 });
@@ -46,7 +49,6 @@ for (const primero of [AZUL, ROJO] as const) {
   e = hacer(e, esperar(20));
   assert.deepEqual([e.fase, e.turno, e.reinos[segundo].oro, e.reinos[segundo].pr], ["decision", 40, 260, 100]);
   // Nunca se cobra el 41 antes de decidir.
-  assert.equal(hacer(e, [{ tipo: "duelo" }]).fase, "duelo");
   e = hacer(e, [{ tipo: "seguir" }]);
   assert.deepEqual([e.activo, e.turno, e.fase, e.reinos[primero].oro], [primero, 41, "giro", 260]);
 }
@@ -72,8 +74,15 @@ assert.equal(duenioDeZona(dos.zonas.Albor), VERDE);
 const derrota = hacer(albor, [{ tipo: "atacar", lugar: 0, ejercito: uno }], pierde);
 assert.deepEqual([derrota.reinos[AZUL].pr, derrota.zonas.Albor[0]], [28 - costo(I, 1), albor.zonas.Albor[0]]);
 rechaza(dos, { tipo: "atacar", lugar: 0, ejercito: uno }, /limpio/);
-rechaza(dos, { tipo: "atacar", lugar: 3, ejercito: Array(7).fill(uno[0]) }, /Entran/);
-rechaza(dos, { tipo: "atacar", lugar: 3, ejercito: Array(4).fill({ tipo: MAGO }) }, /PR/);
+rechaza(dos, { tipo: "atacar", lugar: 3, ejercito: [] }, /al menos/);
+// Cada batalla tiene su tope de PR: contra goblins depende del lugar; contra un edificio, de su porte y su nivel.
+const rica: Estado = { ...dos, reinos: [{ ...dos.reinos[0], pr: 500 }, dos.reinos[1]] };
+rechaza(rica, { tipo: "atacar", lugar: 3, ejercito: Array(7).fill(uno[0]) }, /hasta 25 PR/);
+assert.equal(aplicar(rica, { tipo: "atacar", lugar: 3, ejercito: Array(6).fill(uno[0]) }, cfg, gana).error, undefined);
+const cancha = (tipo: IdEdificio, nivel: number) => topeDe(cfg, { duenio: AZUL, obra: null, guarnicion: 0, edificio: { tipo, niveles: Array(nivel).fill({ por: AZUL, mejora: "base" }) } }, 0);
+assert.deepEqual([cancha("mercado", 1), cancha("herreria", 1), cancha("bastion", 1), cancha("bastion", 5)], [20, 25, 30, 70]);
+// Lo que se manda siempre puede superar a la guarnicion, en cualquier lugar, edificio y nivel.
+for (const id of IDS_EDIFICIOS) for (const nivel of [1, 2, 3, 4, 5]) for (const k of cfg.goblins.keys()) assert.ok(cancha(id, nivel) > guarnicion(cfg, k, nivel));
 
 // Construir cuesta oro y la guarnicion. Una obra por zona, y para entrar en una hay que estar ahi.
 const [g1, g2] = [1, 2].map((n) => guarnicion(cfg, 0, n));
@@ -189,7 +198,7 @@ assert.deepEqual(tomo.eventos.map((e) => e.tipo), ["batalla", "sinergia"]);
 assert.ok(mejoras(tomo.estado, AZUL, cfg).some((m) => m.atributo === "espinas" && m.valor === 4));
 assert.deepEqual(aplicar({ ...cruce, sinergias: { X02: 9 } }, { tipo: "atacar", lugar: 1, ejercito: uno }, cfg, gana).eventos.map((e) => e.tipo), ["batalla"]);
 // Otra era del mismo mundo la recuerda, y una partida de antes de las sinergias descubre lo que ya tenia.
-assert.deepEqual(crearPartida(cfg, "2", ROJO, tomo.estado.sinergias).estado.sinergias, { X02: 0 });
+assert.deepEqual(crearPartida(cfg, "2", ROJO, tomo.estado).estado.sinergias, { X02: 0 });
 const { sinergias: _, ...vieja } = doble;
 assert.deepEqual(Object.keys(hacer(restaurar(JSON.stringify(vieja), cfg), [{ tipo: "comprarPR", cantidad: 1 }]).sinergias), ["C01"]);
 // Si depende de una tecnologia, los edificios solos no alcanzan: ni se anuncia ni suma. Lo anotado antes de tiempo se olvida.
@@ -214,6 +223,44 @@ assert.deepEqual([cobra("A01"), cobra("U01"), cobra("U12"), cobra("C01")], [[2, 
 const choque = pelear({ ...encargo(limpio, cfg, 4, [{ tipo: I }]) });
 assert.ok("bajas" in choque && choque.bajas!.propias >= 0 && choque.bajas!.propias <= costo(I, 1) + 1 && choque.bajas!.rivales >= 0);
 
+// La batalla final: los dos ejercitos entran en la accion y la era queda guardada con su memoria.
+const vuelta = hacer(rota, [...esperar(20 - ((rota.turno - 1) % 20)), { tipo: "entrar" }, ...esperar(20)]);
+assert.equal(vuelta.fase, "decision");
+const listos: Estado = { ...vuelta, reinos: [{ ...vuelta.reinos[0], pr: 260, nivelTropa: 2 }, { ...vuelta.reinos[1], pr: 30, nivelTropa: 1 }] };
+assert.deepEqual([presupuestoFinal(listos, cfg, AZUL), presupuestoFinal(listos, cfg, ROJO)], [100, 30]);
+rechaza(listos, { tipo: "final", jugador: AZUL, ejercitos: [Array(15).fill(uno[0]), uno] }, /hasta 100 PR/);
+rechaza(listos, { tipo: "final", jugador: AZUL, ejercitos: [uno, Array(8).fill(uno[0])] }, /hasta 30 PR/);
+rechaza(listos, { tipo: "final", jugador: AZUL, ejercitos: [uno, []] }, /necesitan/);
+rechaza(listos, { tipo: "era", semilla: "9", primero: AZUL }, /fase/);
+const cierre = hacer(listos, [{ tipo: "final", jugador: ROJO, ejercitos: [uno, uno] }]); // el jugador rojo gana
+assert.deepEqual([cierre.fase, cierre.eras.length, cierre.eras[0].vencedor, cierre.eras[0].final.motor], ["fin", 1, ROJO, VERSION_MOTOR]);
+assert.deepEqual(cierre.eras[0].reinos.map((r) => [r.pr, r.nivelTropa]), [[260, 2], [30, 1]]);
+assert.ok(cierre.eras[0].hechos.some((e) => e.tipo === "demolicion" && e.edificio === "granero" && e.turno === subio.estado.turno));
+assert.equal(hacer(listos, [{ tipo: "final", jugador: AZUL, ejercitos: [uno, uno] }], pierde).eras[0].vencedor, ROJO);
+const otra = hacer(restaurar(serializar(cierre), cfg), [{ tipo: "era", semilla: "9", primero: ROJO }]);
+assert.deepEqual([otra.turno, otra.activo, otra.semilla, otra.eras.length, otra.hechos, otra.sinergias], [1, ROJO, "9", 1, [], cierre.sinergias]);
+assert.ok(Object.values(otra.zonas).flat().every((l) => l.duenio === VERDE));
+assert.equal(hacer(cierre, [{ tipo: "terminar" }]).fase, "mundo");
+// Los hechos dicen que edificio estaba en juego y en que turno.
+assert.deepEqual(tomo.estado.hechos.slice(-2).map((e) => [e.tipo, e.turno, "edificio" in e && e.edificio]), [["batalla", cruce.turno, "fundicion-infernal"], ["sinergia", cruce.turno, false]]);
+// Un plan de batallones completos se parte en los del nivel que haya, con cualquier presupuesto y de los dos lados.
+const plan = despliegueInicial(CONFIG);
+for (const bando of [AZUL, ROJO] as const) for (const pr of [6, 20, 55, 100]) for (const nivel of [1, 2, 3, 5]) {
+  const partes = partir(plan[bando], bando, nivel, pr);
+  const gasto = costoEjercito(partes, nivel);
+  const barata = Math.min(...TIPOS.map((t) => costo(t, nivel)));
+  assert.ok(gasto <= pr && pr - gasto < barata, `${bando} ${pr} PR nivel ${nivel}: gasta ${gasto}`);
+  if (partes.length) assert.ok(ordenar(bando, partes, nivel), "tiene que entrar en su sector");
+}
+// La IA repite su decision, y sin ordenes desbloqueadas no usa ninguna.
+const suyos = resolver(prepararFinal(listos, cfg, ROJO));
+assert.deepEqual(suyos, resolver(prepararFinal(listos, cfg, ROJO)));
+assert.ok(suyos.every((b) => !b.ruta && b.comportamiento === "asalto") && costoEjercito(suyos, 1) <= 30);
+assert.ok(armar(encargoFinal(listos, cfg, AZUL, [uno, suyos])));
+// Sin PR todavia pelea un batallon.
+const pobre: Estado = { ...listos, reinos: [listos.reinos[0], { ...listos.reinos[1], pr: 0 }] };
+assert.equal(presupuestoFinal(pobre, cfg, ROJO), costo(I, 1));
+
 // Una partida es su semilla y sus acciones. Aca pelea el simulador de verdad, con una carga en el medio.
 const guion: Accion[] = [{ tipo: "viajar", zona: "Albor" }, { tipo: "atacar", lugar: 0, ejercito: [{ tipo: I }, { tipo: I }] }, { tipo: "construir", zona: "Albor", lugar: 0, edificio: "granero", mejora: "base" }, { tipo: "comprarPR", cantidad: 3 }, { tipo: "esperar" }, { tipo: "atacar", lugar: 1, ejercito: [{ tipo: I }, { tipo: ARQUERO }] }];
 const jugar = (cortar: boolean) => guion.reduce((e, a, k) => {
@@ -233,11 +280,11 @@ assert.equal(armar({ ...encargo(albor, cfg, 0, [{ tipo: I, x: 120, y: 40 }]) }),
 for (const bando of [AZUL, ROJO] as const) for (const pr of [1, ...cfg.goblins]) for (const nivel of [1, 5]) {
   const tropas = guarnecer(pr, nivel, "1");
   assert.deepEqual(tropas, guarnecer(pr, nivel, "1"));
-  assert.ok(tropas.length >= 1 && tropas.length <= cfg.cupo);
+  assert.ok(tropas.length >= 1);
   if (nivel === 1 && pr >= 4) assert.ok(costoEjercito(tropas.map((tipo) => ({ tipo })), 1) <= pr);
-  const batalla = armar({ zona: "Albor", mapa: "1", semilla: "1", atacante: { bando, ejercito: Array(cfg.cupo).fill({ tipo: I }), nivelTropa: nivel, mejoras: [] }, defensor: { pr, nivelTropa: nivel, mejoras: [] } });
+  const batalla = armar({ zona: "Albor", mapa: "1", semilla: "1", atacante: { bando, ejercito: Array(6).fill({ tipo: I }), nivelTropa: nivel, mejoras: [] }, defensor: { pr, nivelTropa: nivel, mejoras: [] } });
   assert.ok(batalla, `${bando} ${pr} nivel ${nivel}`);
-  assert.equal(batalla.vivos[bando], cfg.cupo * soldados(I, nivel));
+  assert.equal(batalla.vivos[bando], 6 * soldados(I, nivel));
 }
 assert.equal(costoEjercito([{ tipo: I }, { tipo: MAGO }], 1), 13);
 assert.equal(CONFIG.soldadosPorBloque[I], 125);

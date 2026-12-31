@@ -289,3 +289,9 @@ main.en-mapa>:not(#campania),#campania[hidden]{display:none}
   #campania .pareja:has(>.miniatura+.miniatura)>div:first-of-type{grid-row:1}
   #campania .pareja .progreso{grid-column:2;text-align:left}
 }
+
+/* Final de la era */
+#campania .caido>canvas{filter:grayscale(1) brightness(.6)}
+#campania .resumen-reino>canvas:not(.pendon){height:6em}
+#campania .eras{flex:1 0 100%;display:grid;gap:.4em;justify-content:center}
+#campania .eras .pendon{height:1.8em}

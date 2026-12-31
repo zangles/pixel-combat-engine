@@ -1,5 +1,6 @@
 /** Todos los numeros de la campania. Provisorios: se ajustan simulando. Las reglas estan en partida.ts. */
 import type { PorTipo } from "../tipos.ts";
+import type { Porte } from "./edificios.ts";
 
 export * from "./edificios.ts";
 export * from "./sinergias.ts";
@@ -12,8 +13,11 @@ export interface Config {
   renta: { oro: number; pr: number };
   precioPR: number;
   nivelMaximoEdificio: number;
-  /** Batallones que entran en una batalla de campania. */
-  cupo: number;
+  /**
+   * PR que se pueden mandar a una batalla. Contra goblins depende del lugar; contra un edificio, de su porte, mas
+   * `nivel` por cada nivel despues del primero.
+   */
+  tope: { goblins: number[]; nivel: number; final: number } & Record<Porte, number>;
   /** El nivel 5 es el batallon completo del simulador; cada nivel suma un quinto. */
   nivelMaximoTropa: number;
   /** Oro para que los batallones pasen a cada nivel, desde el 2. Provisorio: despues sera tecnologia. */
@@ -42,7 +46,7 @@ export const CONFIG_GESTION: Config = {
   renta: { oro: 10, pr: 4 },
   precioPR: 4,
   nivelMaximoEdificio: 5,
-  cupo: 6,
+  tope: { goblins: [15, 20, 20, 25, 30], chico: 20, mediano: 25, grande: 30, nivel: 10, final: 100 },
   nivelMaximoTropa: 5,
   entrenar: [40, 70, 110, 160],
   goblins: [6, 8, 8, 10, 12],

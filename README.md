@@ -72,13 +72,14 @@ El código de campaña se encuentra en `src/gestion/`.
 - `partida.ts`: las reglas. `crearPartida` y `aplicar(estado, accion, config)`, que devuelve el estado nuevo y lo que pasó, o un error sin cambiar nada. Una partida es su semilla y sus acciones.
 - `config.ts`: todos los números, provisorios.
 - `pelea.ts`: arma la batalla de campaña y la juega sin dibujar. `armar` devuelve la misma batalla lista para mostrarla.
+- `final.ts`: la batalla que cierra la era y el ejército que arma la IA para pelearla.
 - `estrategia.ts`: un jugador automático simple.
 - `pantalla.ts` dibuja el mapa y convierte los toques en acciones.
 - `arte.ts` y `campania.css` componen la escena y la interfaz a partir de las [ilustraciones de campaña](src/arte/campania.md).
 
 Cinco zonas con cinco lugares cada una, que empiezan ocupados por goblins. Viajar o esperar cierra el turno; atacar, construir y comprar, no. Al terminar sus 20 turnos, el personaje vuelve a su cuartel. La barra superior muestra solo al que se está usando: el héroe a la izquierda y el villano, espejado, a la derecha.
 
-- **Conquistar:** cada lugar se gana con una batalla de hasta seis batallones. Los PR que se mandan se gastan enteros, gane o pierda. Vencer a los goblins deja el lugar limpio, que es de quien construya primero.
+- **Conquistar:** cada lugar se gana con una batalla. Los PR que se pueden mandar tienen un tope: contra goblins depende del lugar y contra un edificio, de su porte (chico, mediano o grande) y su nivel. Los PR que se mandan se gastan enteros, gane o pierda. Vencer a los goblins deja el lugar limpio, que es de quien construya primero.
 - **Construir:** cuesta oro y una guarnición en PR, igual a los goblins que había en ese lugar. Esos PR lo defienden. Ampliar paga la diferencia.
 - **Influencia:** un edificio tiene hasta cinco niveles y cada uno recuerda quién lo pagó. En cada nivel, también en el primero, se elige entre la mejora base y la propia, astral para el héroe y umbral para el villano. El edificio se ve como el del bando con más influencia; si empatan, como el de su dueño. Las mejoras quedan aunque cambie de manos, y las aprovecha quien lo tenga.
 - **Grupos:** los comunes los construyen los dos. Hay ocho exclusivos del héroe y ocho del villano, que el otro solo consigue conquistándolos. Cada zona tiene uno regional. Sobre el río de Valdepuente solo va el Puente. Los tres híbridos ya tienen dibujo, pero quedan para el endgame. El Almacén está en reserva: no se puede construir.
@@ -86,6 +87,8 @@ Cinco zonas con cinco lugares cada una, que empiezan ocupados por goblins. Viaja
 - **Atacar un edificio rival:** su guarnición pelea con un bono de defensa por nivel. Si aguanta queda completa y si cae se pierde. El que gana lo toma, pagando otra guarnición, o lo destruye por oro y deja el lugar limpio.
 - **Beneficios:** los de todos los edificios y sinergias se suman, también los de copias en distintas zonas.
 - **Sinergias:** dos edificios de una pareja, terminados, en la misma zona y del mismo dueño, dan un beneficio extra. Se descubren al terminar una obra o al tomar un edificio, y se anuncian una vez. Cada zona que las tiene suma 1 de EXP al cerrar el turno propio, y el beneficio crece del nivel 1 al 5. Lo aprendido es del jugador, no del personaje: vale para los dos bandos, no se pierde al romper la pareja y pasa a la era siguiente. Las consultas están en la ficha de cada edificio, en la de la zona y en el Glosario.
+- **Batalla final:** al completar una vuelta se puede cerrar la era. Se elige con quién pelear y la IA maneja al otro. Cada uno usa los PR que ahorró, hasta 100, con su nivel de tropa y sus mejoras. El campo sale de la semilla de la era y el empate es de la IA. Después se elige entre una era nueva, que conserva las sinergias, o terminar el mundo.
+- **Memoria:** `hechos` anota las obras, batallas, demoliciones y sinergias de la era en curso. Al cerrarla pasan a `eras`, junto con cómo llegó cada bando y la batalla final completa, que se puede repetir mientras no cambie `VERSION_MOTOR`.
 - **Batallones:** tienen cinco niveles y el quinto es el completo del simulador.
 
 Una batalla de campaña se despliega en el simulador y, al volver al mapa, se juega otra vez sin dibujar para aplicar el resultado: con la misma semilla y el mismo despliegue sale igual.
@@ -96,7 +99,7 @@ Si una sinergia depende de una tecnología, se descubre recién cuando están lo
 
 - No hacer nada durante una cara deja 100 PR y 260 de oro, que compran otros 65 PR. Hoy es casi lo mismo que salir a conquistar.
 - Un edificio rinde igual en una zona fácil que en una difícil, así que no hay motivo para pagar los goblins más caros.
-- Ahorrando los últimos turnos, los dos bandos llegan al duelo con PR parecidos aunque el primero pierda el mapa.
+- Ahorrando los últimos turnos, los dos bandos llegan a la final con PR parecidos aunque el primero pierda el mapa. Con el tope de 100, además, no hacer nada ya alcanza para pelearla completa.
 
     npm run gestion            # reglas de la campaña
     npm run gestion-lotes -- 3 1   # campañas enteras jugadas solas: semillas y vueltas

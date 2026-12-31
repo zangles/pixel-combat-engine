@@ -7,7 +7,9 @@ import { semillaNueva } from "../azar.ts";
 import { NOMBRES } from "../unidades.ts";
 import { AJUSTES, CONFIG_GESTION as cfg, EDIFICIOS, esPaso, IDS_EDIFICIOS, IDS_SINERGIAS, SINERGIAS, sinergiasDe, ZONAS, type Efecto, type FichaEdificio, type IdEdificio, type IdSinergia, type IdZona } from "./config.ts";
 import { energia, type Tono } from "./energia.ts";
-import { aplicar, beneficios, claseDe, crearPartida, duenioDeZona, efectosDeSinergias, encargo, guarnicion, influye, ingresos, nivelSinergia, precioObra, precioPR, produccion, restaurar, serializar, sinergiasEn, turnosObra, vedado, VERDE, type Accion, type Clase, type Estado, type Evento, type Faccion, type Lugar, type Saber } from "./partida.ts";
+import { aplicar, beneficios, claseDe, crearPartida, duenioDeZona, efectosDeSinergias, encargo, guarnicion, influye, ingresos, nivelSinergia, precioObra, precioPR, produccion, restaurar, serializar, sinergiasEn, topeDe, turnosObra, vedado, VERDE, type Accion, type Clase, type Estado, type Evento, type Faccion, type Lugar } from "./partida.ts";
+import type { Tanda } from "../encuentro.ts";
+import { campoFinal, encargoFinal, prepararFinal, presupuestoFinal } from "./final.ts";
 import { costo, type Batallon, type Encargo } from "./pelea.ts";
 
 const GUARDADO = "anverso-campania";
@@ -21,7 +23,7 @@ const grupoDe = (id: IdEdificio): string => {
   const { grupo }: FichaEdificio = EDIFICIOS[id];
   return grupo === "comun" ? "Comunes" : grupo === "heroe" ? "Del héroe" : grupo === "villano" ? "Del villano" : "De la región";
 };
-type Panel = "cuartel" | "glosario" | "legado" | "mejora" | "obras" | "demoler" | "parejas" | "sinergias";
+type Panel = "cuartel" | "glosario" | "legado" | "mejora" | "obras" | "demoler" | "parejas" | "sinergias" | "final" | "era";
 const TONOS: Record<string, Tono> = { C: "comun", A: "astral", U: "umbral", R: "regional", X: "cruzada" };
 const estrellas = (nivel: number): HTMLElement => {
   const e = h("span", "estrellas", "★".repeat(nivel), h("i", "", "★".repeat(cfg.experiencia.length - nivel)));
@@ -53,6 +55,7 @@ function barra(actual: number, max: number, clase = "") {
   b.setAttribute("aria-label", actual + " de " + max);
   return b;
 }
+const edificios = (n: number): string => (n === 1 ? "1 edificio" : `${n} edificios`);
 const signo = (v: number): string => `${v > 0 ? "+" : ""}${v.toLocaleString("es")}`;
 function textoEfecto({ oro, pr, combate, ajuste }: Efecto, veces = 1): string {
   if (ajuste) return AJUSTES[ajuste.id].replace("{}", (ajuste.valor * veces).toLocaleString("es"));
@@ -66,11 +69,13 @@ function textoEfecto({ oro, pr, combate, ajuste }: Efecto, veces = 1): string {
 export interface Enlace {
   contenedor: HTMLElement;
   /** Despliega y juega la batalla en el simulador. Devuelve el ejercito que peleo, o null si se arrepintio. */
-  pelear(encargo: Encargo, presupuesto: number, contra: Faccion): Promise<Batallon[] | null>;
+  pelear(encargo: Encargo, presupuesto: number, contra: Faccion, final?: boolean): Promise<Batallon[] | null>;
+  /** Juega las pruebas que pide la IA para decidir. */
+  pensar<T>(proceso: Generator<Tanda, T, number[]>): Promise<T>;
   salir(): void;
 }
 
-export function crearCampania({ contenedor, pelear, salir }: Enlace): { mostrar(): void } {
+export function crearCampania({ contenedor, pelear, pensar, salir }: Enlace): { mostrar(): void } {
   let estado: Estado | null = cargar();
   let vista: IdZona = estado?.reinos[estado.activo].zona ?? "Valdepuente";
   let elegido = seleccionInicial(vista);
@@ -82,8 +87,8 @@ export function crearCampania({ contenedor, pelear, salir }: Enlace): { mostrar(
   let consulta: { tipo: IdEdificio; vuelve: Panel | null } | null = null;
   /** Sinergias recien descubiertas que faltan anunciar. */
   let hallazgos: Extract<Evento, { tipo: "sinergia" }>[] = [];
-  /** Lo que se sabia al cerrar la era anterior, mientras se elige quien abre la nueva. */
-  let herencia: Saber = {};
+  /** La IA esta armando el ejercito de este bando para la final. */
+  let preparando: Bando | null = null;
   let mensaje: ReturnType<typeof setTimeout> | undefined;
 
   function cargar(): Estado | null {
@@ -95,8 +100,8 @@ export function crearCampania({ contenedor, pelear, salir }: Enlace): { mostrar(
   }
 
   function empezar(primero: Bando): void {
-    estado = crearPartida(cfg, semillaNueva(), primero, herencia).estado;
-    herencia = {};
+    // Despues de una final sigue el mismo mundo; si no, empieza otro.
+    estado = estado?.fase === "fin" ? aplicar(estado, { tipo: "era", semilla: semillaNueva(), primero }, cfg).estado : crearPartida(cfg, semillaNueva(), primero).estado;
     hallazgos = [];
     vista = "Valdepuente";
     elegido = seleccionInicial(vista);
@@ -141,10 +146,23 @@ export function crearCampania({ contenedor, pelear, salir }: Enlace): { mostrar(
     const e = estado!;
     const l = e.zonas[vista][lugar];
     const tomar = l.duenio !== VERDE && !destruir;
-    const pr = e.reinos[e.activo].pr - (tomar ? l.guarnicion : 0);
+    const pr = Math.min(topeDe(cfg, l, lugar), e.reinos[e.activo].pr - (tomar ? l.guarnicion : 0));
     const ejercito = await pelear(encargo(e, cfg, lugar, []), pr, l.duenio!);
     // Se vuelve a jugar sin dibujar: la misma semilla y el mismo despliegue dan el mismo resultado que se vio.
     if (ejercito) hacer({ tipo: "atacar", lugar, ejercito, destruir });
+    else mostrar();
+  }
+
+  async function pelearFinal(jugador: Bando): Promise<void> {
+    const e = estado!;
+    const rival: Bando = jugador === AZUL ? ROJO : AZUL;
+    preparando = rival;
+    mostrar();
+    const suyos = await pensar(prepararFinal(e, cfg, rival));
+    preparando = null;
+    const con = (propios: Batallon[]): [Batallon[], Batallon[]] => (jugador === AZUL ? [propios, suyos] : [suyos, propios]);
+    const ejercito = await pelear(encargoFinal(e, cfg, jugador, con([])), presupuestoFinal(e, cfg, jugador), rival, true);
+    if (ejercito) hacer({ tipo: "final", jugador, ejercitos: con(ejercito) });
     else mostrar();
   }
 
@@ -188,7 +206,7 @@ export function crearCampania({ contenedor, pelear, salir }: Enlace): { mostrar(
         saldo("casco", r.pr + " PR", signo(renta.pr) + " PR por turno")),
       h("h1", "", "ANVERSO"),
       h("div", "turnos", h("b", "", "Turno " + ((e.turno - 1) % largo + 1) + " / " + largo),
-        h("small", "", "Vuelta " + (Math.floor((e.turno - 1) / (largo * 2)) + 1))),
+        h("small", "", (e.eras.length ? "Era " + (e.eras.length + (e.fase === "fin" || e.fase === "mundo" ? 0 : 1)) + " · " : "") + "Vuelta " + (Math.floor((e.turno - 1) / (largo * 2)) + 1))),
     ];
     return h("header", "mapa-cabecera" + (yo === ROJO ? " villano" : ""), ...(yo === ROJO ? partes.reverse() : partes));
   }
@@ -309,6 +327,7 @@ export function crearCampania({ contenedor, pelear, salir }: Enlace): { mostrar(
       lado.append(h("div", "titular", h("div", "", h("h2", "", paso ? "Puente" : "Campamento"),
         h("small", "", "Dominio goblin")), avatar(VERDE)), h("hr", ""),
         h("h3", "", "Defensa"), h("p", "dato", icono("casco"), "Guarnición", h("b", "", l.guarnicion + " PR")),
+        h("p", "dato", icono("armas"), "Tu límite", h("b", "", topeDe(cfg, l, elegido) + " PR")),
         h("hr", ""), h("h3", "", "Conquista"), h("p", "", "Si ganás, el lugar queda libre y podés construir."),
         h("div", "abajo", h("small", "", motivo ?? "Atacar no gasta el turno"), ataque(false, "Atacar", 0)));
       return lado;
@@ -331,7 +350,7 @@ export function crearCampania({ contenedor, pelear, salir }: Enlace): { mostrar(
         h("hr", ""), h("h3", "", "Beneficios"),
         ...beneficios(l.edificio).map(({ veces, efecto }) => h("p", "beneficio", icono(iconoDe(efecto)), textoEfecto(efecto, veces))));
     }
-    lado.append(h("small", "defensa", "Guarnición de " + l.guarnicion + " PR · +" + cfg.defensa * Math.max(1, nivel) + " % defensa"));
+    lado.append(h("small", "defensa", "Guarnición de " + l.guarnicion + " PR · +" + cfg.defensa * Math.max(1, nivel) + " % defensa · se ataca con hasta " + topeDe(cfg, l, elegido) + " PR"));
     const suyas = sinergiasDe(tipo);
     if (l.edificio && suyas.length) lado.append(boton("parejas", () => consultar(tipo), undefined, icono("balanza"), `Sinergias ${suyas.filter((s) => s in e.sinergias).length}/${suyas.length}`));
     if (l.obra) lado.append(h("p", "beneficio", icono("martillo"), "En obra · " + l.obra.faltan + (l.obra.faltan === 1 ? " turno" : " turnos")));
@@ -358,7 +377,7 @@ export function crearCampania({ contenedor, pelear, salir }: Enlace): { mostrar(
   }
 
   /** Una pregunta por encima del mapa. */
-  const cartel = (titulo: string, texto: string, ...botones: HTMLElement[]) => h("div", "velo", h("section", "cartel", h("h2", "", titulo), h("p", "", texto), h("div", "opciones", ...botones)));
+  const cartel = (titulo: string, texto: string, ...botones: Hijo[]) => h("div", "velo", h("section", "cartel", h("h2", "", titulo), h("p", "", texto), h("div", "opciones", ...botones)));
 
   function pregunta(): HTMLElement | null {
     if (!estado) {
@@ -366,12 +385,11 @@ export function crearCampania({ contenedor, pelear, salir }: Enlace): { mostrar(
         ...([AZUL, ROJO] as const).map((b) => boton("personaje-opcion", () => empezar(b), undefined, avatar(b), h("b", "", PERSONAJE[b]))), boton("chico", salir, undefined, "Volver al simulador"));
     }
     const { fase, activo, reinos } = estado;
-    const nueva = (sigue = false) => boton(sigue ? "oro" : "chico", () => {
+    const nueva = (texto = "Empezar otra campaña") => boton("chico", () => {
       panel = null;
-      herencia = sigue ? estado!.sinergias : {};
       estado = null;
       mostrar();
-    }, undefined, sigue ? "Empezar la próxima era" : "Empezar otra campaña", sigue && h("small", "", "Conserva las sinergias"));
+    }, undefined, texto);
     if (fase === "turno" && hallazgos.length) {
       const { id, zona } = hallazgos[0];
       const [a, b] = SINERGIAS[id].partes;
@@ -394,11 +412,32 @@ export function crearCampania({ contenedor, pelear, salir }: Enlace): { mostrar(
       return cartel(`Gira la moneda: ahora sos el ${PERSONAJE[activo].toLowerCase()}`, "Tenés veinte turnos sobre el mundo que dejó tu rival.",
         avatar(activo), boton("oro", () => hacer({ tipo: "entrar" }), undefined, "Empezar"));
     }
+    if (preparando !== null) return cartel(`El ${PERSONAJE[preparando].toLowerCase()} prepara su ejército`, "Estudia el campo de batalla y decide con qué va a pelear.", avatar(preparando));
+    if (fase === "decision" && panel === "final") {
+      return cartel("¿Con quién peleás?", `La batalla final es en ${campoFinal(estado).zona}. La IA maneja al otro. Entran hasta ${cfg.tope.final} PR por bando.`,
+        ...([AZUL, ROJO] as const).map((b) => boton("personaje-opcion", () => pelearFinal(b), undefined, avatar(b), h("b", "", PERSONAJE[b]), h("small", "", `Pelea con ${presupuestoFinal(estado!, cfg, b)} PR · tropas nivel ${reinos[b].nivelTropa}`))),
+        boton("chico", () => abrir(null), undefined, "Volver"));
+    }
     if (fase === "decision") {
       return cartel("Se completó la vuelta", `El héroe guarda ${reinos[AZUL].pr} PR y el villano, ${reinos[ROJO].pr}.`,
-        boton("oro", () => hacer({ tipo: "duelo" }), undefined, "Enfrentamiento final", h("small", "", "Cierra la era")), boton("oro", () => hacer({ tipo: "seguir" }), undefined, "Girar la moneda", h("small", "", "Otra vuelta para los dos")));
+        boton("oro", () => abrir("final"), undefined, "Batalla final", h("small", "", "Cierra la era")), boton("oro", () => hacer({ tipo: "seguir" }), undefined, "Girar la moneda", h("small", "", "Otra vuelta para los dos")));
     }
-    if (fase === "duelo") return cartel("Enfrentamiento final", `El héroe llega con ${reinos[AZUL].pr} PR y el villano, con ${reinos[ROJO].pr}. La batalla final todavía no está hecha.`, nueva(true), nueva(), boton("chico", salir, undefined, "Volver al simulador"));
+    if (fase === "fin" && panel === "era") {
+      return cartel("Una nueva era", "¿Quién la abre? El mundo vuelve a empezar y las sinergias que descubriste siguen con vos.",
+        ...([AZUL, ROJO] as const).map((b) => boton("personaje-opcion", () => empezar(b), undefined, avatar(b), h("b", "", PERSONAJE[b]))), boton("chico", () => abrir(null), undefined, "Volver"));
+    }
+    if (fase === "fin") {
+      const { vencedor, final: { segundos, encargo: { zona } }, reinos: r } = estado.eras.at(-1)!;
+      const vencido: Bando = vencedor === AZUL ? ROJO : AZUL;
+      return cartel(`Venció el ${PERSONAJE[vencedor].toLowerCase()}`, `El ${PERSONAJE[vencido].toLowerCase()} cayó en ${zona} después de ${Math.round(segundos)} segundos de batalla. Termina la era ${estado.eras.length}.`,
+        h("div", "resumen-reino", avatar(vencedor), h("b", "", PERSONAJE[vencedor]), h("small", "", edificios(r[vencedor].lugares))),
+        h("div", "resumen-reino caido", avatar(vencido), h("b", "", PERSONAJE[vencido]), h("small", "", edificios(r[vencido].lugares))),
+        boton("oro", () => abrir("era"), undefined, "Continuar una nueva era", h("small", "", "Conserva las sinergias")),
+        boton("", () => hacer({ tipo: "terminar" }), undefined, "Terminar el mundo", h("small", "", "Cierra esta historia")));
+    }
+    if (fase === "mundo") {
+      return cartel("El mundo terminó", estado.eras.length === 1 ? "Duró una sola era." : `Duró ${estado.eras.length} eras.`, eras(), nueva("Empezar otro mundo"), boton("chico", salir, undefined, "Volver al simulador"));
+    }
     const cerrar = () => abrir(null);
     const volver = () => boton("chico", cerrar, undefined, "Cerrar");
     if (panel === "glosario") {
@@ -442,7 +481,7 @@ export function crearCampania({ contenedor, pelear, salir }: Enlace): { mostrar(
           const posesiones = ZONAS.flatMap(z => e.zonas[z]).filter(l => l.duenio === f).length;
           return h("div", "resumen-reino", pendon(f), h("h3", "", PERSONAJE[f]), h("p", "", total + " regiones · " + posesiones + " lugares"),
             h("small", "", "Tropas de nivel " + reinos[f].nivelTropa));
-        }), volver());
+        }), e.eras.length > 0 && eras(), volver());
     }
     if (panel === "demoler") {
       return cartel("Demoler edificio", "Perderás el edificio y el lugar quedará libre.",
@@ -507,6 +546,9 @@ export function crearCampania({ contenedor, pelear, salir }: Enlace): { mostrar(
     }
     return null;
   }
+
+  /** Quien gano cada era cerrada. */
+  const eras = (): HTMLElement => h("div", "eras", ...estado!.eras.map(({ vencedor, final }, i) => h("p", "dato", pendon(vencedor), `Era ${i + 1}: venció el ${PERSONAJE[vencedor].toLowerCase()} en ${final.encargo.zona}`)));
 
   function mostrar(): void {
     const p = pregunta();

@@ -15,8 +15,8 @@ export interface Encargo {
   mapa: string;
   semilla: string;
   atacante: { bando: Bando; ejercito: Batallon[]; nivelTropa: number; mejoras: Modificador[] };
-  /** Defiende con un presupuesto: que tropas elige depende del lugar. */
-  defensor: { pr: number; nivelTropa: number; mejoras: Modificador[] };
+  /** Defiende con un presupuesto, y que tropas elige depende del lugar, salvo que ya traiga su ejercito. */
+  defensor: { pr: number; ejercito?: Batallon[]; nivelTropa: number; mejoras: Modificador[] };
 }
 /** Las bajas estan en PR: lo que costaron los soldados caidos. */
 export type Resultado = { gana: boolean; segundos: number; bajas?: { propias: number; rivales: number } } | { error: string };
@@ -79,7 +79,8 @@ export function ordenar(bando: Bando, ejercito: Batallon[], nivel: number): Bloq
 /** Donde y contra quien se pelea, sin las tropas del atacante: es lo que se ve al desplegar. */
 export function escenario({ zona, mapa, atacante, defensor }: Encargo) {
   const otro: Bando = atacante.bando === AZUL ? ROJO : AZUL;
-  const rivales = ordenar(otro, guarnecer(defensor.pr, defensor.nivelTropa, mapa).map((tipo) => ({ tipo })), defensor.nivelTropa)!;
+  const rivales = ordenar(otro, defensor.ejercito ?? guarnecer(defensor.pr, defensor.nivelTropa, mapa).map((tipo) => ({ tipo })), defensor.nivelTropa);
+  if (!rivales) return null;
   const mejoras: [Modificador[], Modificador[]] = atacante.bando === AZUL ? [atacante.mejoras, defensor.mejoras] : [defensor.mejoras, atacante.mejoras];
   return { terreno: generar(CONFIG.ancho, CONFIG.alto, { zona, semilla: mapa }), rivales, mejoras };
 }
@@ -89,7 +90,9 @@ export function armar(encargo: Encargo): Batalla | null {
   const { semilla, atacante } = encargo;
   const propios = ordenar(atacante.bando, atacante.ejercito, atacante.nivelTropa);
   if (!propios) return null;
-  const { terreno, rivales, mejoras } = escenario(encargo);
+  const campo = escenario(encargo);
+  if (!campo) return null;
+  const { terreno, rivales, mejoras } = campo;
   const despliegue: Despliegue = atacante.bando === AZUL ? [propios, rivales] : [rivales, propios];
   return new Batalla(despliegue, CONFIG, crearAzar(semilla, "combate"), terreno, mejoras);
 }

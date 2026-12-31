@@ -1,7 +1,9 @@
 /** Un jugador automatico simple, para simular campanias. Usa las mismas acciones que una persona. */
 import type { Bando } from "../motor.ts";
 import { esPaso, ZONAS, type Config, type IdEdificio, type IdZona } from "./config.ts";
-import { aplicar, encargo, guarnicion, VERDE, precioObra, precioPR, type Accion, type Estado, type Evento } from "./partida.ts";
+import { resolver } from "../encuentro.ts";
+import { prepararFinal } from "./final.ts";
+import { aplicar, encargo, guarnicion, VERDE, precioObra, precioPR, type Accion, topeDe, type Estado, type Evento, type Paso } from "./partida.ts";
 import { costoEjercito, EJERCITOS, pelear, type Batallon } from "./pelea.ts";
 
 export interface Politica {
@@ -62,7 +64,7 @@ export function jugarCara(inicio: Estado, cfg: Config, politica: Politica): { es
         if (l.duenio === null) return [];
         // Conquistar sin poder ocupar despues no sirve de nada.
         const ocupar = l.duenio === yo ? 0 : l.duenio === VERDE ? guarnicion(cfg, lugar, 1) : l.guarnicion;
-        const e = ejercitoPara(estado, cfg, lugar, reino().pr - ocupar);
+        const e = ejercitoPara(estado, cfg, lugar, Math.min(topeDe(cfg, l, lugar), reino().pr - ocupar));
         return e ? [{ lugar, e, costo: costoEjercito(e, reino().nivelTropa) }] : [];
       }).sort((a, b) => a.costo - b.costo);
       sigue = opciones.length > 0;
@@ -108,7 +110,7 @@ export function jugarCara(inicio: Estado, cfg: Config, politica: Politica): { es
       return Math.min(...estado.zonas[zona].map((l, k) => {
         if (l.duenio === yo || esPaso(zona, k)) return Infinity;
         if (l.duenio === null) return estado.zonas[zona].some((o) => o.duenio === yo) ? Infinity : 0;
-        const e = ejercitoPara(alli, cfg, k, pr + cfg.renta.pr - guarnicion(cfg, k, 1));
+        const e = ejercitoPara(alli, cfg, k, Math.min(topeDe(cfg, l, k), pr + cfg.renta.pr - guarnicion(cfg, k, 1)));
         return e ? costoEjercito(e, estado.reinos[yo].nivelTropa) : Infinity;
       }));
     };
@@ -116,3 +118,7 @@ export function jugarCara(inicio: Estado, cfg: Config, politica: Politica): { es
     return Number.isFinite(notas[0].costo) && notas[0].zona !== aca ? notas[0].zona : null;
   }
 }
+
+/** La batalla final con los dos ejercitos armados por la IA. */
+export const jugarFinal = (estado: Estado, cfg: Config): Paso =>
+  aplicar(estado, { tipo: "final", jugador: estado.primero, ejercitos: [resolver(prepararFinal(estado, cfg, 0)), resolver(prepararFinal(estado, cfg, 1))] }, cfg);

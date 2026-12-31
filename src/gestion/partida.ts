@@ -3,8 +3,9 @@
  * y no modifica lo que recibe. La misma semilla y las mismas acciones dan siempre la misma partida.
  */
 import { agrupar, type Modificador } from "../modificadores.ts";
-import { AZUL, ROJO, type Bando, type Tipo } from "../motor.ts";
-import { EDIFICIOS, esPaso, IDS_SINERGIAS, SINERGIAS, ZONAS, type Config, type Efecto, type FichaEdificio, type FichaSinergia, type IdAjuste, type IdEdificio, type IdSinergia, type IdZona } from "./config.ts";
+import { AZUL, ROJO, VERSION_MOTOR, type Bando } from "../motor.ts";
+import { EDIFICIOS, esPaso, IDS_SINERGIAS, porteDe, SINERGIAS, ZONAS, type Config, type Efecto, type FichaEdificio, type FichaSinergia, type IdAjuste, type IdEdificio, type IdSinergia, type IdZona } from "./config.ts";
+import { encargoFinal, presupuestoFinal } from "./final.ts";
 import { costoEjercito, pelear, type Batallon, type Encargo, type Resolver } from "./pelea.ts";
 
 export const VERDE = 2;
@@ -31,8 +32,8 @@ export interface Reino {
   zona: IdZona | null;
   nivelTropa: number;
 }
-/** giro: la moneda paso al otro y todavia no empezo su turno. turno: se juega. decision: termino la vuelta. duelo: se cerro la era. */
-export type Fase = "giro" | "turno" | "decision" | "duelo";
+/** giro: la moneda paso al otro y todavia no empezo su turno. turno: se juega. decision: termino la vuelta. fin: se peleo la batalla final. mundo: el jugador lo dio por terminado. */
+export type Fase = "giro" | "turno" | "decision" | "fin" | "mundo";
 /** La EXP de cada sinergia descubierta. Es uno solo para los dos bandos y pasa de una era a la siguiente. */
 export type Saber = Partial<Record<IdSinergia, number>>;
 export interface Estado {
@@ -48,6 +49,24 @@ export interface Estado {
   /** Batallas jugadas: cada una usa su propia semilla. */
   batallas: number;
   sinergias: Saber;
+  /** Lo que paso en esta era, en orden. Es de donde salen las cronicas. */
+  hechos: Hecho[];
+  /** Las eras cerradas de este mundo, tambien la que se acaba de pelear. */
+  eras: Era[];
+}
+/** Lo que se recuerda: obras, batallas y sinergias. Los turnos y los cobros no. */
+export type Hecho = { turno: number } & Extract<Evento, { tipo: "obra" | "batalla" | "sinergia" | "demolicion" }>;
+/** Como llego un bando a la batalla final. */
+export interface Balance { oro: number; pr: number; nivelTropa: number; zonas: number; lugares: number; niveles: number }
+export interface Era {
+  semilla: string;
+  primero: Bando;
+  turnos: number;
+  vencedor: Bando;
+  reinos: [Balance, Balance];
+  hechos: Hecho[];
+  /** La batalla final completa: con la misma version del motor se puede volver a ver igual. */
+  final: { encargo: Encargo; motor: number; segundos: number; bajas?: { propias: number; rivales: number } };
 }
 
 export type Accion =
@@ -65,12 +84,18 @@ export type Accion =
   | { tipo: "viajar"; zona: IdZona }
   | { tipo: "esperar" }
   | { tipo: "seguir" }
-  | { tipo: "duelo" };
+  /** Cierra la era con los dos ejercitos ya armados. `jugador` es quien los comando a mano; el empate es del otro. */
+  | { tipo: "final"; jugador: Bando; ejercitos: [Batallon[], Batallon[]] }
+  /** Otra era del mismo mundo, o el final del mundo. */
+  | { tipo: "era"; semilla: string; primero: Bando }
+  | { tipo: "terminar" };
 
 export type Evento =
   | { tipo: "turno"; turno: number; bando: Bando; oro: number; pr: number }
   | { tipo: "obra"; bando: Bando; zona: IdZona; lugar: number; edificio: IdEdificio; nivel: number }
-  | { tipo: "batalla"; bando: Bando; zona: IdZona; lugar: number; contra: Faccion; defensa: number; gasto: number; gana: boolean; segundos: number; destruye: boolean; /** PR y oro que devuelven las sinergias. */ recupera: number; botin: number }
+  | { tipo: "demolicion"; bando: Bando; zona: IdZona; lugar: number; edificio: IdEdificio; nivel: number }
+  | { tipo: "final"; vencedor: Bando; segundos: number }
+  | { tipo: "batalla"; /** El edificio por el que se peleo, y su nivel. */ edificio?: IdEdificio; nivel?: number; bando: Bando; zona: IdZona; lugar: number; contra: Faccion; defensa: number; gasto: number; gana: boolean; segundos: number; destruye: boolean; /** PR y oro que devuelven las sinergias. */ recupera: number; botin: number }
   /** nivel 1: recien descubierta. */
   | { tipo: "sinergia"; bando: Bando; zona: IdZona; id: IdSinergia; nivel: number }
   | { tipo: "cara"; bando: Bando };
@@ -78,13 +103,13 @@ export type Evento =
 /** Lo que devuelve aplicar. Con error, el estado es el mismo que entro. */
 export type Paso = { estado: Estado; eventos: Evento[]; error?: string };
 
-/** Una era nueva del mismo mundo hereda lo que se sabe de las sinergias. */
-export function crearPartida(cfg: Config, semilla: string, primero: Bando, sinergias: Saber = {}): Paso {
+/** Una era nueva del mismo mundo hereda lo que se sabe de las sinergias y la memoria de las anteriores. */
+export function crearPartida(cfg: Config, semilla: string, primero: Bando, { sinergias, eras }: Pick<Estado, "sinergias" | "eras"> = { sinergias: {}, eras: [] }): Paso {
   const reino = (): Reino => ({ ...cfg.inicio, zona: null, nivelTropa: 1 });
   const zonas = Object.fromEntries(
     ZONAS.map((z) => [z, cfg.goblins.map((guarnicion): Lugar => ({ duenio: VERDE, edificio: null, obra: null, guarnicion }))]),
   ) as Estado["zonas"];
-  const estado: Estado = { version: cfg.version, semilla, primero, activo: primero, turno: 1, fase: "turno", reinos: [reino(), reino()], zonas, batallas: 0, sinergias: { ...sinergias } };
+  const estado: Estado = { version: cfg.version, semilla, primero, activo: primero, turno: 1, fase: "turno", reinos: [reino(), reino()], zonas, batallas: 0, sinergias: { ...sinergias }, hechos: [], eras: [...eras] };
   return { estado, eventos: [abrirTurno(estado, cfg)] };
 }
 
@@ -188,6 +213,12 @@ export function vedado(estado: Estado, zona: IdZona, lugar: number, id: IdEdific
   return null;
 }
 
+/** Los PR que entran en la batalla por un lugar. */
+export function topeDe(cfg: Config, { edificio, obra }: Lugar, lugar: number): number {
+  const tipo = (edificio ?? obra)?.tipo;
+  return tipo ? cfg.tope[porteDe(tipo)] + cfg.tope.nivel * (Math.max(1, edificio?.niveles.length ?? 1) - 1) : cfg.tope.goblins[lugar];
+}
+
 /** La batalla que habria que pelear para quedarse con un lugar de la zona donde esta el personaje. */
 export function encargo(estado: Estado, cfg: Config, lugar: number, ejercito: Batallon[]): Encargo {
   const { activo } = estado;
@@ -275,7 +306,17 @@ function pasarMoneda(estado: Estado): void {
   estado.fase = "giro";
 }
 
-const FASE: Partial<Record<Accion["tipo"], Fase>> = { entrar: "giro", seguir: "decision", duelo: "decision" };
+const FASE: Partial<Record<Accion["tipo"], Fase>> = { entrar: "giro", seguir: "decision", final: "decision", era: "fin", terminar: "fin" };
+
+function balance(estado: Estado, bando: Bando): Balance {
+  const { oro, pr, nivelTropa } = estado.reinos[bando];
+  const edificios = edificiosDe(estado, bando);
+  return {
+    oro, pr, nivelTropa, lugares: edificios.length,
+    zonas: ZONAS.filter((z) => duenioDeZona(estado.zonas[z]) === bando).length,
+    niveles: edificios.reduce((s, e) => s + e.niveles.length, 0),
+  };
+}
 
 /** `resolver` juega la batalla. Por defecto, el simulador completo sin dibujar. */
 export function aplicar(previo: Estado, accion: Accion, cfg: Config, resolver: Resolver = pelear): Paso {
@@ -296,7 +337,12 @@ export function aplicar(previo: Estado, accion: Accion, cfg: Config, resolver: R
     return null;
   };
   const limpiar = (l: Lugar): void => void Object.assign(l, { duenio: null, edificio: null, obra: null, guarnicion: 0 });
-  const listo = (eventos: Evento[] = []): Paso => ({ estado, eventos: estado.fase === "turno" ? [...eventos, ...descubrir(estado)] : eventos });
+  const listo = (eventos: Evento[] = []): Paso => {
+    if (estado.fase === "turno") eventos = [...eventos, ...descubrir(estado)];
+    // Lo que se inaugura es del turno que se abre; lo demas, del que se estaba jugando.
+    for (const e of eventos) if (e.tipo === "obra" || e.tipo === "batalla" || e.tipo === "sinergia" || e.tipo === "demolicion") estado.hechos.push({ turno: e.tipo === "obra" ? estado.turno : previo.turno, ...e });
+    return { estado, eventos };
+  };
   const propio = (zona: IdZona, lugar: number): Lugar | null => {
     const l = estado.zonas[zona]?.[lugar];
     return l?.duenio === estado.activo ? l : null;
@@ -351,8 +397,9 @@ export function aplicar(previo: Estado, accion: Accion, cfg: Config, resolver: R
       const l = propio(accion.zona, accion.lugar);
       if (!l?.edificio) return mal("Ahí no tenés un edificio");
       if (l.obra) return mal("No se puede demoler con una obra en curso");
+      const evento: Evento = { tipo: "demolicion", bando: estado.activo, zona: accion.zona, lugar: accion.lugar, edificio: l.edificio.tipo, nivel: l.edificio.niveles.length };
       limpiar(l);
-      return listo();
+      return listo([evento]);
     }
     case "atacar": {
       if (!reino.zona) return mal("Primero hay que viajar a una zona");
@@ -361,14 +408,17 @@ export function aplicar(previo: Estado, accion: Accion, cfg: Config, resolver: R
       if (l.duenio === null) return mal("Ese lugar ya está limpio");
       if (l.duenio === estado.activo) return mal("Ese lugar ya es tuyo");
       const tomar = l.duenio !== VERDE && !accion.destruir;
-      if (!accion.ejercito.length || accion.ejercito.length > cfg.cupo) return mal(`Entran de 1 a ${cfg.cupo} batallones`);
+      if (!accion.ejercito.length) return mal("Hay que mandar al menos un batallón");
       const gasto = costoEjercito(accion.ejercito, reino.nivelTropa);
+      if (gasto > topeDe(cfg, l, accion.lugar)) return mal(`En esta batalla entran hasta ${topeDe(cfg, l, accion.lugar)} PR`);
       if (gasto > reino.pr) return mal("No alcanzan los PR");
       if (tomar && gasto + l.guarnicion > reino.pr) return mal("No alcanzan los PR para dejar una guarnición");
       if (tomar && estado.zonas[reino.zona].some((o) => o.duenio === estado.activo && (o.edificio ?? o.obra)?.tipo === (l.edificio ?? l.obra)?.tipo)) return mal("Ya tenés uno igual en esa zona");
       const resultado = resolver(encargo(estado, cfg, accion.lugar, accion.ejercito));
       if ("error" in resultado) return mal(resultado.error);
       const evento: Extract<Evento, { tipo: "batalla" }> = { tipo: "batalla", bando: estado.activo, zona: reino.zona, lugar: accion.lugar, contra: l.duenio, defensa: l.guarnicion, gasto, gana: resultado.gana, segundos: resultado.segundos, destruye: l.duenio !== VERDE && !tomar, recupera: 0, botin: 0 };
+      const enJuego = l.edificio ?? l.obra;
+      if (enJuego) Object.assign(evento, { edificio: enJuego.tipo, nivel: l.edificio?.niveles.length ?? 0 });
       // Lo que se manda se gasta entero, gane o pierda. Solo una sinergia devuelve algo.
       const { propias = 0, rivales = 0 } = resultado.bajas ?? {};
       const vuelve = (id: IdAjuste, pr: number) => Math.round((pr * Math.min(100, sumaAjuste(estado, estado.activo, cfg, id))) / 100);
@@ -398,8 +448,30 @@ export function aplicar(previo: Estado, accion: Accion, cfg: Config, resolver: R
     case "seguir":
       pasarMoneda(estado);
       return listo();
-    case "duelo":
-      estado.fase = "duelo";
+    case "final": {
+      const { jugador, ejercitos } = accion;
+      for (const b of [AZUL, ROJO] as const) {
+        if (!ejercitos[b]?.length) return mal("Los dos bandos necesitan un ejército");
+        if (costoEjercito(ejercitos[b], estado.reinos[b].nivelTropa) > presupuestoFinal(estado, cfg, b)) return mal(`En la batalla final entran hasta ${presupuestoFinal(estado, cfg, b)} PR`);
+      }
+      const encargo = encargoFinal(estado, cfg, jugador, ejercitos);
+      const resultado = resolver(encargo);
+      if ("error" in resultado) return mal(resultado.error);
+      const { gana, segundos, bajas } = resultado;
+      const vencedor: Bando = gana ? jugador : jugador === AZUL ? ROJO : AZUL;
+      estado.eras.push({
+        semilla: estado.semilla, primero: estado.primero, turnos: estado.turno, vencedor,
+        reinos: [balance(estado, AZUL), balance(estado, ROJO)], hechos: estado.hechos,
+        final: { encargo, motor: VERSION_MOTOR, segundos, ...(bajas ? { bajas } : {}) },
+      });
+      estado.hechos = [];
+      estado.fase = "fin";
+      return listo([{ tipo: "final", vencedor, segundos }]);
+    }
+    case "era":
+      return crearPartida(cfg, accion.semilla, accion.primero, estado);
+    case "terminar":
+      estado.fase = "mundo";
       return listo();
   }
 }
@@ -408,6 +480,9 @@ export const serializar = (estado: Estado): string => JSON.stringify(estado);
 export function restaurar(texto: string, cfg: Config): Estado {
   const estado = JSON.parse(texto) as Estado;
   if (estado.version !== cfg.version) throw new Error("La partida es de otra versión del balance");
+  estado.hechos ??= [];
+  estado.eras ??= [];
+  if ((estado.fase as string) === "duelo") estado.fase = "decision";
   // Las partidas de antes de las sinergias no traen el registro: lo que ya tengan armado se descubre al seguir.
   // Y las que se anotaron antes de tiempo se olvidan: se descubriran con su tecnologia.
   estado.sinergias = Object.fromEntries(Object.entries(estado.sinergias ?? {}).filter(([id]) => id in SINERGIAS && disponible(id as IdSinergia)));

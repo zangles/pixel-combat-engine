@@ -2,6 +2,7 @@
 import type { PorTipo } from "../tipos.ts";
 
 export * from "./edificios.ts";
+export * from "./sinergias.ts";
 
 export interface Config {
   version: number;
@@ -28,6 +29,10 @@ export interface Config {
   defensa: number;
   /** Oro por nivel al destruir. */
   botin: number;
+  /** EXP con la que una sinergia llega a cada nivel, del 1 al 5. Suma 1 por turno propio y por zona que la tenga. */
+  experiencia: number[];
+  /** Tope de cualquier descuento, en porcentaje. */
+  descuentoMaximo: number;
 }
 
 export const CONFIG_GESTION: Config = {
@@ -44,6 +49,8 @@ export const CONFIG_GESTION: Config = {
   guarnicion: [1, 1.5, 2, 2.5, 3],
   defensa: 15,
   botin: 5,
+  experiencia: [0, 15, 40, 80, 140],
+  descuentoMaximo: 75,
 };
 
 /** PR de un batallon completo, igual que en el simulador. */

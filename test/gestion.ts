@@ -1,8 +1,8 @@
 /** Reglas de la campania. node test/gestion.ts */
 import assert from "node:assert/strict";
-import { CONFIG_GESTION as cfg, IDS_EDIFICIOS, type IdEdificio } from "../src/gestion/config.ts";
-import { aplicar, claseDe, crearPartida, duenioDeZona, encargo, guarnicion, influye, ingresos, mejoras, restaurar, serializar, VERDE, type Accion, type Estado } from "../src/gestion/partida.ts";
-import { armar, costo, costoEjercito, guarnecer, soldados, type Batallon, type Resolver } from "../src/gestion/pelea.ts";
+import { CONFIG_GESTION as cfg, IDS_EDIFICIOS, IDS_SINERGIAS, SINERGIAS, sinergiasDe, type FichaSinergia, type IdEdificio, type IdSinergia } from "../src/gestion/config.ts";
+import { aplicar, claseDe, crearPartida, duenioDeZona, encargo, guarnicion, influye, ingresos, mejoras, nivelSinergia, precioObra, precioPR, restaurar, serializar, turnosObra, VERDE, type Accion, type Estado } from "../src/gestion/partida.ts";
+import { armar, costo, costoEjercito, guarnecer, pelear, soldados, type Batallon, type Resolver } from "../src/gestion/pelea.ts";
 import { ARQUERO, AZUL, CONFIG, INFANTERIA, MAGO, ROJO, TIPOS } from "../src/motor.ts";
 
 const gana: Resolver = () => ({ gana: true, segundos: 1 });
@@ -96,7 +96,7 @@ assert.equal(ingresos(hacer(ampliando, esperar(2)), AZUL, cfg).oro, 20);
 let puente = hacer(t4, [{ tipo: "ampliar", zona: "Albor", lugar: 0, mejora: "propia" }, ...esperar(17), { tipo: "entrar" }, { tipo: "viajar", zona: "Albor" }]);
 puente = hacer(puente, [{ tipo: "atacar", lugar: 0, ejercito: uno }, { tipo: "ampliar", zona: "Albor", lugar: 0, mejora: "propia" }, ...esperar(2)]);
 assert.deepEqual(puente.zonas.Albor[0].edificio!.niveles.map((n) => [n.por, claseDe(n)]), [[AZUL, "base"], [AZUL, "astral"], [ROJO, "umbral"]]);
-assert.deepEqual(mejoras(puente, ROJO).map((m) => [m.atributo, m.valor]), [["defensa", 3], ["velocidad", 3]]);
+assert.deepEqual(mejoras(puente, ROJO, cfg).map((m) => [m.atributo, m.valor]), [["defensa", 3], ["velocidad", 3]]);
 assert.equal(ingresos(puente, ROJO, cfg).oro, 15);
 rechaza(puente, { tipo: "ampliar", zona: "Albor", lugar: 0, mejora: "umbral" as never }, /base o la propia/);
 
@@ -106,7 +106,7 @@ assert.deepEqual([conNiveles(1, 0), conNiveles(1, 0, 0, 1), conNiveles(1, 0, 1),
 
 // El primer nivel tambien elige su mejora.
 const deEntrada = hacer(dos, [{ tipo: "construir", zona: "Albor", lugar: 0, edificio: "mercado", mejora: "propia" }, ...esperar(2)]);
-assert.deepEqual([ingresos(deEntrada, AZUL, cfg).oro, mejoras(deEntrada, AZUL)], [cfg.renta.oro, [{ atributo: "defensa", valor: 3 }]]);
+assert.deepEqual([ingresos(deEntrada, AZUL, cfg).oro, mejoras(deEntrada, AZUL, cfg)], [cfg.renta.oro, [{ atributo: "defensa", valor: 3 }]]);
 
 // Grupos: exclusivos de cada bando, regionales y el lugar del rio.
 const rico: Estado = { ...hacer(crearPartida(cfg, "1", AZUL).estado, [{ tipo: "viajar", zona: "Valdepuente" }]) };
@@ -132,18 +132,76 @@ assert.equal(hacer(tarde, esperar(1)).zonas.Albor[0].edificio?.tipo, "mercado");
 
 // Contra el rival: la guarnicion pelea con lo que se pago y con el bono de su edificio.
 const rival = hacer(dos, [{ tipo: "construir", zona: "Albor", lugar: 0, edificio: "herreria", mejora: "base" }, ...esperar(19), { tipo: "entrar" }, { tipo: "viajar", zona: "Albor" }]);
-assert.deepEqual(mejoras(rival, AZUL), [{ atributo: "ataque", valor: 5, tipo: I }]);
-assert.deepEqual(mejoras(rival, ROJO), []); // quien entra no recibe ninguna ventaja
-assert.deepEqual(encargo(rival, cfg, 0, uno).defensor, { pr: g1, nivelTropa: 1, mejoras: [...mejoras(rival, AZUL), { atributo: "defensa", valor: cfg.defensa }] });
+assert.deepEqual(mejoras(rival, AZUL, cfg), [{ atributo: "ataque", valor: 5, tipo: I }]);
+assert.deepEqual(mejoras(rival, ROJO, cfg), []); // quien entra no recibe ninguna ventaja
+assert.deepEqual(encargo(rival, cfg, 0, uno).defensor, { pr: g1, nivelTropa: 1, mejoras: [...mejoras(rival, AZUL, cfg), { atributo: "defensa", valor: cfg.defensa }] });
 // Tomarlo lo conserva y cuesta otra guarnicion; destruirlo da oro y deja el lugar limpio.
 const tomada = hacer(rival, [{ tipo: "atacar", lugar: 0, ejercito: uno }]);
-assert.deepEqual([tomada.zonas.Albor[0].duenio, tomada.zonas.Albor[0].edificio?.tipo, mejoras(tomada, AZUL).length, rival.reinos[ROJO].pr - tomada.reinos[ROJO].pr], [ROJO, "herreria", 0, costo(I, 1) + g1]);
+assert.deepEqual([tomada.zonas.Albor[0].duenio, tomada.zonas.Albor[0].edificio?.tipo, mejoras(tomada, AZUL, cfg).length, rival.reinos[ROJO].pr - tomada.reinos[ROJO].pr], [ROJO, "herreria", 0, costo(I, 1) + g1]);
 const saqueada = hacer(rival, [{ tipo: "atacar", lugar: 0, ejercito: uno, destruir: true }]);
 assert.deepEqual([saqueada.zonas.Albor[0].duenio, saqueada.zonas.Albor[0].edificio, saqueada.reinos[ROJO].oro - rival.reinos[ROJO].oro, rival.reinos[ROJO].pr - saqueada.reinos[ROJO].pr], [null, null, cfg.botin, costo(I, 1)]);
 // Si no alcanza para ocuparlo no se pelea: hay que elegir destruirlo.
 const justo: Estado = { ...rival, reinos: [rival.reinos[0], { ...rival.reinos[1], pr: costo(I, 1) + g1 - 1 }] };
 rechaza(justo, { tipo: "atacar", lugar: 0, ejercito: uno }, /dejar una guarnición/);
 assert.equal(hacer(justo, [{ tipo: "atacar", lugar: 0, ejercito: uno, destruir: true }]).zonas.Albor[0].duenio, null);
+
+// Sinergias. El catalogo: 71 parejas distintas, y las que no hacen nada todavia dicen por que.
+const fichas = IDS_SINERGIAS.map((id): FichaSinergia => SINERGIAS[id]);
+assert.equal(new Set(fichas.map((f) => [...f.partes].sort().join())).size, 71);
+assert.ok(fichas.every((f) => (f.efectos.length > 0) !== (f.pendiente !== undefined && f.beneficio !== undefined)));
+assert.deepEqual(sinergiasDe("herreria"), ["C02", "C03", "A04", "U04", "R13"]);
+const edificio = (tipo: IdEdificio, duenio: 0 | 1 = AZUL) => ({ duenio, obra: null, guarnicion: 6, edificio: { tipo, niveles: [{ por: duenio, mejora: "base" as const }] } });
+const con = (zonas: Partial<Estado["zonas"]>, extra: Partial<Estado> = {}): Estado => ({ ...limpio, zonas: { ...crearPartida(cfg, "1", AZUL).estado.zonas, ...zonas }, ...extra });
+const vacio = { duenio: null, obra: null, guarnicion: 0, edificio: null };
+const cinco = (...tipos: IdEdificio[]) => [...tipos.map((t) => edificio(t)), ...Array(5 - tipos.length).fill(vacio)];
+
+// Se descubre cuando termina la segunda obra, rinde desde ese turno y suma EXP al cerrar cada uno de los siguientes.
+const par = con({ Albor: cinco("mercado") }, { reinos: limpio.reinos.map((r) => ({ ...r, zona: "Albor" as const })) as Estado["reinos"] });
+const enObra = hacer(par, [{ tipo: "construir", zona: "Albor", lugar: 1, edificio: "granero", mejora: "base" }]);
+assert.deepEqual(enObra.sinergias, {});
+const hallazgo = aplicar(enObra, { tipo: "esperar" }, cfg, gana);
+assert.deepEqual(hallazgo.eventos.filter((e) => e.tipo === "sinergia"), [{ tipo: "sinergia", bando: AZUL, zona: "Albor", id: "C01", nivel: 1 }]);
+assert.deepEqual(hallazgo.estado.sinergias, { C01: 0 });
+assert.equal(hallazgo.estado.reinos[AZUL].oro - enObra.reinos[AZUL].oro, cfg.renta.oro + 5 + 3);
+assert.deepEqual(hacer(hallazgo.estado, esperar(2)).sinergias, { C01: 2 });
+// Cada zona suma por su cuenta, el nivel multiplica el efecto y subir avisa.
+const doble = con({ Albor: cinco("mercado", "granero"), Umbra: cinco("granero", "mercado") }, { sinergias: { C01: cfg.experiencia[1] - 1 } });
+const subio = aplicar(doble, { tipo: "esperar" }, cfg, gana);
+assert.equal(subio.estado.sinergias.C01, cfg.experiencia[1] + 1);
+assert.deepEqual(subio.eventos.flatMap((e) => (e.tipo === "sinergia" ? [[e.id, e.nivel]] : [])), [["C01", 2]]);
+assert.equal(ingresos(subio.estado, AZUL, cfg).oro - ingresos(doble, AZUL, cfg).oro, 6);
+assert.deepEqual(cfg.experiencia.map((n) => nivelSinergia(n, cfg)), [1, 2, 3, 4, 5]);
+// El inactivo no suma EXP, pero sus sinergias siguen peleando. Perder una parte apaga el aporte y no borra lo aprendido.
+const ajena = { ...subio.estado, activo: ROJO, primero: ROJO } as Estado;
+assert.equal(hacer(ajena, esperar(1)).sinergias.C01, subio.estado.sinergias.C01);
+const rota = hacer(subio.estado, [{ tipo: "demoler", zona: "Umbra", lugar: 0 }, ...esperar(1)]);
+assert.deepEqual([rota.sinergias.C01, ingresos(rota, AZUL, cfg).oro], [cfg.experiencia[1] + 2, cfg.renta.oro + 5 + 5 + 6]);
+// Tomar un edificio tambien completa una pareja, incluso cruzada. Lo sabido vale para los dos y no se vuelve a anunciar.
+const cruce = con({ Valdepuente: [edificio("bastion"), edificio("fundicion-infernal", ROJO), vacio, vacio, vacio] });
+const tomo = aplicar(cruce, { tipo: "atacar", lugar: 1, ejercito: uno }, cfg, gana);
+assert.deepEqual(tomo.eventos.map((e) => e.tipo), ["batalla", "sinergia"]);
+assert.ok(mejoras(tomo.estado, AZUL, cfg).some((m) => m.atributo === "espinas" && m.valor === 4));
+assert.deepEqual(aplicar({ ...cruce, sinergias: { X02: 9 } }, { tipo: "atacar", lugar: 1, ejercito: uno }, cfg, gana).eventos.map((e) => e.tipo), ["batalla"]);
+// Otra era del mismo mundo la recuerda, y una partida de antes de las sinergias descubre lo que ya tenia.
+assert.deepEqual(crearPartida(cfg, "2", ROJO, tomo.estado.sinergias).estado.sinergias, { X02: 0 });
+const { sinergias: _, ...vieja } = doble;
+assert.deepEqual(Object.keys(hacer(restaurar(JSON.stringify(vieja), cfg), [{ tipo: "comprarPR", cantidad: 1 }]).sinergias), ["C01"]);
+// Las que cambian reglas: precios, ritmo, guarnicion, botin y PR que vuelven. A nivel 5.
+const experta = (id: IdSinergia, lugar = 0): Estado => con({ Valdepuente: SINERGIAS[id].partes.map((t) => edificio(t)).concat([vacio, vacio, vacio] as never[]).map((l, k) => (k === 3 ? { duenio: VERDE, obra: null, guarnicion: 8, edificio: null } : l)) }, { sinergias: { [id]: cfg.experiencia[4] }, activo: lugar ? ROJO : AZUL });
+assert.deepEqual([precioObra(experta("R05"), cfg, "catedral", 1), precioObra(experta("C11"), cfg, "catedral", 2), precioPR(experta("R04"), cfg, 5)], [30, 60, 15]);
+assert.deepEqual([turnosObra(experta("C10"), cfg, "catedral"), turnosObra(experta("C10"), cfg, "mercado"), turnosObra(limpio, cfg, "catedral")], [2, 1, 3]);
+const defensor = (id: IdSinergia) => encargo(experta(id, 1), cfg, 0, uno).defensor.mejoras;
+assert.equal(defensor("A03").find((m) => m.atributo === "defensa" && m.tipo === undefined)?.valor, 6 + cfg.defensa + 25);
+assert.equal(defensor("U13").find((m) => m.atributo === "ataque")?.valor, 25);
+const cobra = (id: IdSinergia, bajas = { propias: 4, rivales: 8 }) => {
+  const e = experta(id);
+  const paso = aplicar(e, { tipo: "atacar", lugar: 3, ejercito: uno }, cfg, () => ({ gana: true, segundos: 1, bajas }));
+  return [paso.estado.reinos[AZUL].pr - e.reinos[AZUL].pr + costo(I, 1), paso.estado.reinos[AZUL].oro - e.reinos[AZUL].oro];
+};
+assert.deepEqual([cobra("A01"), cobra("U01"), cobra("U12"), cobra("C01")], [[2, 0], [4, 0], [0, 10], [0, 0]]);
+// El simulador cuenta las bajas en PR.
+const choque = pelear({ ...encargo(limpio, cfg, 4, [{ tipo: I }]) });
+assert.ok("bajas" in choque && choque.bajas!.propias >= 0 && choque.bajas!.propias <= costo(I, 1) + 1 && choque.bajas!.rivales >= 0);
 
 // Una partida es su semilla y sus acciones. Aca pelea el simulador de verdad, con una carga en el medio.
 const guion: Accion[] = [{ tipo: "viajar", zona: "Albor" }, { tipo: "atacar", lugar: 0, ejercito: [{ tipo: I }, { tipo: I }] }, { tipo: "construir", zona: "Albor", lugar: 0, edificio: "granero", mejora: "base" }, { tipo: "comprarPR", cantidad: 3 }, { tipo: "esperar" }, { tipo: "atacar", lugar: 1, ejercito: [{ tipo: I }, { tipo: ARQUERO }] }];

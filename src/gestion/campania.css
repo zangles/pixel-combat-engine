@@ -247,3 +247,44 @@ main.en-mapa>:not(#campania),#campania[hidden]{display:none}
 #campania .plano .motivo{color:#ffb58b}
 #campania .cartel>.opciones>.miniatura{width:9em;height:6.5em;flex:0 0 auto}
 #campania .cartel.ancho .opciones{justify-content:flex-start}
+
+/* Sinergias: el anuncio, la lista y los accesos */
+#campania .comun{--tono:#ffd45e}#campania .astral{--tono:#7cd0ff}#campania .umbral{--tono:#ff7f86}#campania .regional{--tono:#8df09b}#campania .cruzada{--tono:#d99bff}
+#campania .hallazgo{width:min(94%,50em);max-width:none;border-color:var(--tono);box-shadow:0 0 0 1px #000,0 0 4em -.4em var(--tono);animation:hallazgo .45s cubic-bezier(.2,1.4,.5,1)}
+#campania .hallazgo h2{order:0;font-size:2.4em;color:var(--tono)}
+#campania .hallazgo>p{text-align:center;letter-spacing:.03em}
+@keyframes hallazgo{from{transform:scale(.8);opacity:0}}
+#campania .union{flex:1 0 100%;display:grid;grid-template-columns:1fr 1.15fr 1fr;align-items:center}
+#campania figure{margin:0;display:grid;justify-items:center;text-align:center}
+#campania .union .miniatura{width:100%;height:10.5em;filter:drop-shadow(0 0 .6em var(--tono))}
+#campania .union figcaption{font-size:1.4em;font-weight:bold}
+#campania .energia{width:128%;margin:0 -14%;z-index:1;pointer-events:none}
+#campania .logro{flex:1 0 100%;display:grid;justify-items:center;gap:.25em;text-align:center}
+#campania .logro b{font-size:1.5em}
+#campania .logro .estrellas{font-size:2.3em}
+#campania .estrellas{color:#ffd23c;letter-spacing:.06em;line-height:1;white-space:nowrap}
+#campania .estrellas i{color:#4b5a66;font-style:normal}
+#campania .pareja{flex:1 0 100%;display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:.2em 1em;padding:.5em .8em;border:1px solid #b7934b88;border-radius:.4em;background:#04192899;text-align:left}
+#campania .pareja:has(>.miniatura+.miniatura){grid-template-columns:auto auto 1fr auto}
+#campania .pareja .miniatura{width:5em;height:3.7em}
+#campania .pareja figure{width:8.4em}
+#campania .pareja h3{font-size:1.35em;color:var(--tono,var(--marfil))}
+#campania .pareja :is(b,small){display:block}
+#campania .pareja .progreso{text-align:right}
+#campania .pareja .estrellas{font-size:1.35em}
+#campania .pareja.oculta{opacity:.6;border-style:dashed}
+#campania .plano.oculto .miniatura{filter:grayscale(.85) brightness(.75)}
+#campania .lado .parejas{font-size:1.15em;padding:.3em .6em}
+@media(prefers-reduced-motion:reduce){#campania .hallazgo{animation:none}}
+#campania .lado .parejas{flex:none}
+#campania .territorio:has(.parejas){gap:.36em}
+#campania .territorio:has(.parejas) hr{margin:.16em auto}
+#campania .ancho .opciones>p{flex:1 0 100%;text-align:left}
+@media(max-width:760px){
+  #campania .pareja,#campania .pareja:has(>.miniatura+.miniatura){grid-template-columns:auto 1fr;gap:.2em .8em}
+  #campania .pareja figure{width:6em}
+  #campania .pareja>.miniatura{grid-column:1}
+  #campania .pareja>.miniatura~div{grid-column:2}
+  #campania .pareja:has(>.miniatura+.miniatura)>div:first-of-type{grid-row:1}
+  #campania .pareja .progreso{grid-column:2;text-align:left}
+}

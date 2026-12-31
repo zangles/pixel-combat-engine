@@ -13,7 +13,22 @@ export interface Efecto {
   pr?: number;
   /** Mejora para todas las batallas del bando. */
   combate?: { atributo: IdAtributo; valor: number; tipo?: Tipo };
+  /** Cambia una regla de la campania. Hoy solo los dan las sinergias. */
+  ajuste?: { id: IdAjuste; valor: number };
 }
+/** Como se lee cada ajuste, con {} en lugar del valor. */
+export const AJUSTES = {
+  botin: "+{} oro por batalla ganada",
+  reclutar: "−{} % al comprar PR",
+  construir: "−{} % de oro al construir",
+  ampliar: "−{} % de oro al ampliar",
+  ritmo: "+{} % velocidad de construcción",
+  muralla: "+{} % defensa de tus guarniciones",
+  emboscada: "+{} % ataque de tus guarniciones",
+  bajas: "Recuperás en PR el {} % de tus bajas al atacar",
+  cosecha: "Ganás en PR el {} % de las bajas enemigas al atacar",
+} as const;
+export type IdAjuste = keyof typeof AJUSTES;
 /** comun: los dos. heroe y villano: solo ese bando, aunque el otro puede conquistarlo. regional: solo en su zona. */
 export type Grupo = "comun" | "heroe" | "villano" | { zona: IdZona };
 export interface FichaEdificio {
@@ -27,9 +42,10 @@ export interface FichaEdificio {
   umbral: Efecto;
 }
 
-const oro = (n: number): Efecto => ({ oro: n });
-const pr = (n: number): Efecto => ({ pr: n });
-const pelea = (atributo: IdAtributo, valor: number, tipo?: Tipo): Efecto => ({ combate: { atributo, valor, ...(tipo === undefined ? {} : { tipo }) } });
+export const oro = (n: number): Efecto => ({ oro: n });
+export const pr = (n: number): Efecto => ({ pr: n });
+export const pelea = (atributo: IdAtributo, valor: number, tipo?: Tipo): Efecto => ({ combate: { atributo, valor, ...(tipo === undefined ? {} : { tipo }) } });
+export const ajuste = (id: IdAjuste, valor: number): Efecto => ({ ajuste: { id, valor } });
 const ficha = (nombre: string, grupo: Grupo, precio: number, turnos: number, base: Efecto, astral: Efecto, umbral: Efecto): FichaEdificio => ({ nombre, grupo, oro: precio, turnos, base, astral, umbral });
 
 /** Cada id es tambien la carpeta de su dibujo. */

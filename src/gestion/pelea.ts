@@ -18,7 +18,8 @@ export interface Encargo {
   /** Defiende con un presupuesto: que tropas elige depende del lugar. */
   defensor: { pr: number; nivelTropa: number; mejoras: Modificador[] };
 }
-export type Resultado = { gana: boolean; segundos: number } | { error: string };
+/** Las bajas estan en PR: lo que costaron los soldados caidos. */
+export type Resultado = { gana: boolean; segundos: number; bajas?: { propias: number; rivales: number } } | { error: string };
 export type Resolver = (e: Encargo) => Resultado;
 
 const COMPLETO = 5;
@@ -96,7 +97,12 @@ export function armar(encargo: Encargo): Batalla | null {
 export const pelear: Resolver = (encargo) => {
   const batalla = armar(encargo);
   if (!batalla) return { error: "Ese ejército no entra en el sector" };
+  const { bando } = encargo.atacante;
+  const enPie = (b: Bando): number => batalla.tipo.reduce((s, t, i) => (batalla.bando[i] === b && batalla.vida[i] > 0 ? s + PRECIO_COMPLETO[t] / CONFIG.soldadosPorBloque[t] : s), 0);
+  const yo = bando;
+  const otro: Bando = bando === AZUL ? ROJO : AZUL;
+  const antes = [enPie(yo), enPie(otro)];
   while (batalla.resultado === null) batalla.avanzar();
   // El empate es de quien defiende.
-  return { gana: batalla.resultado === encargo.atacante.bando, segundos: batalla.tiempo };
+  return { gana: batalla.resultado === bando, segundos: batalla.tiempo, bajas: { propias: antes[0] - enPie(yo), rivales: antes[1] - enPie(otro) } };
 };

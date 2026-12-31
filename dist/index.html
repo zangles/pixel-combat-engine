@@ -529,6 +529,47 @@ main.en-mapa>:not(#campania),#campania[hidden]{display:none}
 #campania .cartel>.opciones>.miniatura{width:9em;height:6.5em;flex:0 0 auto}
 #campania .cartel.ancho .opciones{justify-content:flex-start}
 
+/* Sinergias: el anuncio, la lista y los accesos */
+#campania .comun{--tono:#ffd45e}#campania .astral{--tono:#7cd0ff}#campania .umbral{--tono:#ff7f86}#campania .regional{--tono:#8df09b}#campania .cruzada{--tono:#d99bff}
+#campania .hallazgo{width:min(94%,50em);max-width:none;border-color:var(--tono);box-shadow:0 0 0 1px #000,0 0 4em -.4em var(--tono);animation:hallazgo .45s cubic-bezier(.2,1.4,.5,1)}
+#campania .hallazgo h2{order:0;font-size:2.4em;color:var(--tono)}
+#campania .hallazgo>p{text-align:center;letter-spacing:.03em}
+@keyframes hallazgo{from{transform:scale(.8);opacity:0}}
+#campania .union{flex:1 0 100%;display:grid;grid-template-columns:1fr 1.15fr 1fr;align-items:center}
+#campania figure{margin:0;display:grid;justify-items:center;text-align:center}
+#campania .union .miniatura{width:100%;height:10.5em;filter:drop-shadow(0 0 .6em var(--tono))}
+#campania .union figcaption{font-size:1.4em;font-weight:bold}
+#campania .energia{width:128%;margin:0 -14%;z-index:1;pointer-events:none}
+#campania .logro{flex:1 0 100%;display:grid;justify-items:center;gap:.25em;text-align:center}
+#campania .logro b{font-size:1.5em}
+#campania .logro .estrellas{font-size:2.3em}
+#campania .estrellas{color:#ffd23c;letter-spacing:.06em;line-height:1;white-space:nowrap}
+#campania .estrellas i{color:#4b5a66;font-style:normal}
+#campania .pareja{flex:1 0 100%;display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:.2em 1em;padding:.5em .8em;border:1px solid #b7934b88;border-radius:.4em;background:#04192899;text-align:left}
+#campania .pareja:has(>.miniatura+.miniatura){grid-template-columns:auto auto 1fr auto}
+#campania .pareja .miniatura{width:5em;height:3.7em}
+#campania .pareja figure{width:8.4em}
+#campania .pareja h3{font-size:1.35em;color:var(--tono,var(--marfil))}
+#campania .pareja :is(b,small){display:block}
+#campania .pareja .progreso{text-align:right}
+#campania .pareja .estrellas{font-size:1.35em}
+#campania .pareja.oculta{opacity:.6;border-style:dashed}
+#campania .plano.oculto .miniatura{filter:grayscale(.85) brightness(.75)}
+#campania .lado .parejas{font-size:1.15em;padding:.3em .6em}
+@media(prefers-reduced-motion:reduce){#campania .hallazgo{animation:none}}
+#campania .lado .parejas{flex:none}
+#campania .territorio:has(.parejas){gap:.36em}
+#campania .territorio:has(.parejas) hr{margin:.16em auto}
+#campania .ancho .opciones>p{flex:1 0 100%;text-align:left}
+@media(max-width:760px){
+  #campania .pareja,#campania .pareja:has(>.miniatura+.miniatura){grid-template-columns:auto 1fr;gap:.2em .8em}
+  #campania .pareja figure{width:6em}
+  #campania .pareja>.miniatura{grid-column:1}
+  #campania .pareja>.miniatura~div{grid-column:2}
+  #campania .pareja:has(>.miniatura+.miniatura)>div:first-of-type{grid-row:1}
+  #campania .pareja .progreso{grid-column:2;text-align:left}
+}
+
 </style>
 </head>
 <body>
@@ -2176,7 +2217,7 @@ var Batalla = class {
     return candidatos.find(([, j]) => this.aTiro(i, j))?.[1] ?? preferido;
   }
   moverYAtacar() {
-    const { activos, objetivo, x, y, espera, dx, dy, golpes, tipo, bando, corrido, puestoX, puestoY, nivel, atributos } = this;
+    const { activos, objetivo, x, y, espera: espera2, dx, dy, golpes, tipo, bando, corrido, puestoX, puestoY, nivel, atributos } = this;
     const { estorbo } = this.cfg;
     let hayAccion = false;
     let hayGolpe = false;
@@ -2184,7 +2225,7 @@ var Batalla = class {
     for (let a = 0; a < activos.length; a++) {
       const i = activos[a];
       const { velocidad: velocidad2, alcance, danio, cadencia, embestida, dominio } = atributos[bando[i]][tipo[i]];
-      if (espera[i] > 0) espera[i] -= 1;
+      if (espera2[i] > 0) espera2[i] -= 1;
       const suelo2 = this.llano ? 1 : this.terreno.velocidad(x[i], y[i], tipo[i], dominio);
       const enRuta = this.enRuta(i);
       if (this.marcha(i)) {
@@ -2227,7 +2268,7 @@ var Batalla = class {
         continue;
       }
       hayAccion = true;
-      if (espera[i] <= 0) {
+      if (espera2[i] <= 0) {
         this.herir(i, j, embestida !== void 0 && corrido[i] >= CARRERA ? embestida : danio);
         golpes[i]++;
         hayGolpe = true;
@@ -2239,7 +2280,7 @@ var Batalla = class {
             this.provocado[this.batallon[j]] = this.paso + REACCION / DT;
           }
         }
-        espera[i] += enPasos(cadencia);
+        espera2[i] += enPasos(cadencia);
         corrido[i] = 0;
       }
     }
@@ -4419,9 +4460,21 @@ var goblin_default = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAOAAAAEQCAYA
 // src/gestion/edificios.ts
 var ZONAS2 = ["Albor", "Fresneda", "Valdepuente", "Risco Alto", "Umbra"];
 var esPaso = (zona, lugar2) => zona === "Valdepuente" && lugar2 === 2;
+var AJUSTES = {
+  botin: "+{} oro por batalla ganada",
+  reclutar: "−{} % al comprar PR",
+  construir: "−{} % de oro al construir",
+  ampliar: "−{} % de oro al ampliar",
+  ritmo: "+{} % velocidad de construcción",
+  muralla: "+{} % defensa de tus guarniciones",
+  emboscada: "+{} % ataque de tus guarniciones",
+  bajas: "Recuperás en PR el {} % de tus bajas al atacar",
+  cosecha: "Ganás en PR el {} % de las bajas enemigas al atacar"
+};
 var oro = (n) => ({ oro: n });
 var pr = (n) => ({ pr: n });
 var pelea = (atributo, valor, tipo) => ({ combate: { atributo, valor, ...tipo === void 0 ? {} : { tipo } } });
+var ajuste = (id, valor) => ({ ajuste: { id, valor } });
 var ficha = (nombre, grupo, precio, turnos, base, astral, umbral) => ({ nombre, grupo, oro: precio, turnos, base, astral, umbral });
 var EDIFICIOS2 = {
   mercado: ficha("Mercado", "comun", 20, 2, oro(5), pelea("defensa", 3), pelea("velocidad", 3)),
@@ -4460,6 +4513,86 @@ var EDIFICIOS2 = {
 };
 var IDS_EDIFICIOS = Object.keys(EDIFICIOS2);
 
+// src/gestion/sinergias.ts
+var da = (nombre, a, b, ...efectos2) => ({ nombre, partes: [a, b], efectos: efectos2 });
+var espera = (nombre, a, b, pendiente, beneficio) => ({ nombre, partes: [a, b], efectos: [], pendiente, beneficio });
+var SINERGIAS = {
+  C01: da("Abastecimiento", "mercado", "granero", oro(3)),
+  C02: da("Suministros militares", "granero", "herreria", pelea("vida", 4, INFANTERIA)),
+  C03: da("Acero templado", "herreria", "academia-militar", pelea("ataque", 4, INFANTERIA)),
+  C04: da("Formación profesional", "academia-militar", "cuartel", pr(1)),
+  C05: da("Caballería real", "cuartel", "establo", pelea("vida", 4, CABALLERIA)),
+  C06: da("Arqueros montados", "establo", "campo-de-tiro", pelea("velocidad", 4, ARQUERO)),
+  C07: da("Posición elevada", "campo-de-tiro", "torre", pelea("alcance", 3, ARQUERO)),
+  C08: espera("Red de vigilancia", "torre", "gremio-de-espias", "combate", "Contraespionaje"),
+  C09: espera("Robo intelectual", "gremio-de-espias", "laboratorio", "tecnologia", "PI por conquistas"),
+  C10: da("Ingeniería avanzada", "laboratorio", "taller", ajuste("ritmo", 20)),
+  C11: da("Producción artesanal", "taller", "mercado", ajuste("ampliar", 5)),
+  A01: da("Misericordia divina", "catedral", "hospital", ajuste("bajas", 10)),
+  A02: da("Nutrición sagrada", "hospital", "granero", pelea("vida", 3)),
+  A03: da("Muralla inexpugnable", "bastion", "torre", ajuste("muralla", 5)),
+  A04: da("Armadura bendita", "bastion", "herreria", pelea("defensa", 3)),
+  A05: espera("Sabiduría celestial", "santuario-solar", "laboratorio", "tecnologia", "PI por turno"),
+  A06: da("Gracia solar", "santuario-solar", "catedral", pelea("regeneracion", 0.3)),
+  A07: da("Doctrina militar", "biblioteca", "academia-militar", pelea("defensa", 4, INFANTERIA)),
+  A08: espera("Archivos secretos", "biblioteca", "gremio-de-espias", "combate", "Contraespionaje"),
+  A09: da("Cruzada sagrada", "orden-de-paladines", "establo", pelea("defensa", 4, CABALLERIA)),
+  A10: da("Juramento de lealtad", "orden-de-paladines", "cuartel", pr(1)),
+  A11: da("Flechas de luz", "prisma-astral", "campo-de-tiro", pelea("cadencia", 4, ARQUERO)),
+  A12: da("Concentración celestial", "prisma-astral", "santuario-solar", pelea("alcance", 3, MAGO)),
+  A13: da("Día de celebración", "campanario", "mercado", oro(3)),
+  A14: espera("Llamado de auxilio", "campanario", "hospital", "incursiones", "PR para defenderse de los goblins"),
+  A15: espera("Revelación", "biblioteca", "prisma-astral", "tecnologia", "Investigaciones más baratas"),
+  A16: espera("Llamado a las armas", "campanario", "orden-de-paladines", "incursiones", "Defensa ante incursiones"),
+  U01: da("Legión eterna", "necropolis", "cuartel", ajuste("cosecha", 10)),
+  U02: da("Pacto de los muertos", "necropolis", "altar-de-sangre", pelea("vampirismo", 2)),
+  U03: da("Tributo de carne", "altar-de-sangre", "granero", pelea("vida", 3)),
+  U04: da("Acero sangriento", "altar-de-sangre", "herreria", pelea("vampirismo", 3, INFANTERIA)),
+  U05: espera("Conocimiento prohibido", "santuario-lunar", "laboratorio", "tecnologia", "PI por turno"),
+  U06: da("Noche eterna", "santuario-lunar", "nido-de-sombras", pelea("ataque", 4, MAGO)),
+  U07: da("Industria infernal", "fundicion-infernal", "taller", ajuste("ritmo", 20)),
+  U08: da("Legión ardiente", "fundicion-infernal", "academia-militar", pelea("ataque", 4, INFANTERIA)),
+  U09: espera("Flechas envenenadas", "laboratorio-alquimico", "campo-de-tiro", "combate", "Las flechas envenenan"),
+  U10: espera("Peste negra", "laboratorio-alquimico", "necropolis", "combate", "El rival se cura menos"),
+  U11: da("Ojos en la oscuridad", "gremio-de-asesinos", "gremio-de-espias", pelea("espionaje", 1)),
+  U12: da("Mercado negro", "gremio-de-asesinos", "mercado", ajuste("botin", 2)),
+  U13: da("Emboscada", "nido-de-sombras", "torre", ajuste("emboscada", 5)),
+  U14: espera("Golpe silencioso", "nido-de-sombras", "gremio-de-asesinos", "combate", "Probabilidad de golpe crítico"),
+  U15: da("Jinetes del apocalipsis", "foso-de-entrenamiento", "establo", pelea("ataque", 4, CABALLERIA)),
+  U16: da("Bautismo de fuego", "foso-de-entrenamiento", "fundicion-infernal", pelea("cadencia", 4, INFANTERIA)),
+  R01: da("Cosecha abundante", "molino", "granero", pr(1)),
+  R02: da("Exportación agrícola", "molino", "mercado", oro(3)),
+  R03: da("Tierra prometida", "molino", "catedral", pelea("vida", 3)),
+  R04: da("Reclutamiento forzoso", "molino", "foso-de-entrenamiento", ajuste("reclutar", 5)),
+  R05: da("Maestros carpinteros", "aserradero", "taller", ajuste("construir", 5)),
+  R06: da("Madera flexible", "aserradero", "campo-de-tiro", pelea("ataque", 4, ARQUERO)),
+  R07: espera("Producción de papel", "aserradero", "biblioteca", "tecnologia", "PI por turno"),
+  R08: espera("Extractos naturales", "aserradero", "laboratorio-alquimico", "combate", "Efectos negativos más fuertes"),
+  R09: da("Ruta comercial", "puente", "mercado", oro(3)),
+  R10: da("Paso fortificado", "puente", "torre", ajuste("muralla", 5)),
+  R11: da("Puerta del reino", "puente", "bastion", pelea("defensa", 4, INFANTERIA)),
+  R12: da("Peaje clandestino", "puente", "gremio-de-asesinos", ajuste("botin", 2)),
+  R13: da("Mineral refinado", "mina", "herreria", pelea("ataque", 3)),
+  R14: da("Herramientas de precisión", "mina", "taller", ajuste("ampliar", 5)),
+  // Potencia magica: por ahora, el area de los hechizos, para que no repita el ataque de magos.
+  R15: da("Cristales puros", "mina", "prisma-astral", pelea("area", 4)),
+  R16: espera("Metal maldito", "mina", "fundicion-infernal", "combate", "Los golpes ignoran parte de la defensa"),
+  R17: da("Armas volcánicas", "forja-volcanica", "academia-militar", pelea("ataque", 4, INFANTERIA)),
+  R18: espera("Investigación geotérmica", "forja-volcanica", "laboratorio", "tecnologia", "PI por turno"),
+  R19: espera("Prueba de fe", "forja-volcanica", "orden-de-paladines", "combate", "Resistencia a la magia"),
+  R20: da("Corazón del abismo", "forja-volcanica", "santuario-lunar", pelea("ataque", 4, MAGO)),
+  X01: espera("Ciclo eterno", "catedral", "necropolis", "combate", "Probabilidad de evitar una muerte, una vez por soldado"),
+  X02: da("Fortaleza infernal", "bastion", "fundicion-infernal", pelea("espinas", 4)),
+  X03: da("Eclipse", "santuario-solar", "santuario-lunar", pelea("ataque", 3, MAGO), pelea("alcance", 2, MAGO)),
+  X04: da("Transfusión", "hospital", "altar-de-sangre", pelea("vampirismo", 2)),
+  X05: espera("Sabiduría prohibida", "biblioteca", "laboratorio-alquimico", "tecnologia", "Investigaciones más baratas"),
+  X06: espera("Justicia implacable", "orden-de-paladines", "gremio-de-asesinos", "combate", "Daño de los golpes críticos"),
+  X07: espera("Luz negra", "prisma-astral", "nido-de-sombras", "combate", "Los golpes ignoran parte de la defensa"),
+  X08: da("Marcha del juicio", "campanario", "foso-de-entrenamiento", pelea("velocidad", 3), pelea("cadencia", 3))
+};
+var IDS_SINERGIAS = Object.keys(SINERGIAS);
+var sinergiasDe = (id) => IDS_SINERGIAS.filter((s) => SINERGIAS[s].partes.includes(id));
+
 // src/gestion/config.ts
 var CONFIG_GESTION = {
   version: 2,
@@ -4474,7 +4607,9 @@ var CONFIG_GESTION = {
   goblins: [6, 8, 8, 10, 12],
   guarnicion: [1, 1.5, 2, 2.5, 3],
   defensa: 15,
-  botin: 5
+  botin: 5,
+  experiencia: [0, 15, 40, 80, 140],
+  descuentoMaximo: 75
 };
 var PRECIO_COMPLETO = [16, 22, 15, 42];
 
@@ -4572,18 +4707,23 @@ function armar(encargo2) {
 var pelear = (encargo2) => {
   const batalla2 = armar(encargo2);
   if (!batalla2) return { error: "Ese ejército no entra en el sector" };
+  const { bando } = encargo2.atacante;
+  const enPie = (b) => batalla2.tipo.reduce((s, t, i) => batalla2.bando[i] === b && batalla2.vida[i] > 0 ? s + PRECIO_COMPLETO[t] / CONFIG.soldadosPorBloque[t] : s, 0);
+  const yo = bando;
+  const otro = bando === AZUL ? ROJO : AZUL;
+  const antes = [enPie(yo), enPie(otro)];
   while (batalla2.resultado === null) batalla2.avanzar();
-  return { gana: batalla2.resultado === encargo2.atacante.bando, segundos: batalla2.tiempo };
+  return { gana: batalla2.resultado === bando, segundos: batalla2.tiempo, bajas: { propias: antes[0] - enPie(yo), rivales: antes[1] - enPie(otro) } };
 };
 
 // src/gestion/partida.ts
 var VERDE = 2;
-function crearPartida(cfg, semilla, primero) {
+function crearPartida(cfg, semilla, primero, sinergias = {}) {
   const reino = () => ({ ...cfg.inicio, zona: null, nivelTropa: 1 });
   const zonas2 = Object.fromEntries(
     ZONAS2.map((z) => [z, cfg.goblins.map((guarnicion2) => ({ duenio: VERDE, edificio: null, obra: null, guarnicion: guarnicion2 }))])
   );
-  const estado = { version: cfg.version, semilla, primero, activo: primero, turno: 1, fase: "turno", reinos: [reino(), reino()], zonas: zonas2, batallas: 0 };
+  const estado = { version: cfg.version, semilla, primero, activo: primero, turno: 1, fase: "turno", reinos: [reino(), reino()], zonas: zonas2, batallas: 0, sinergias: { ...sinergias } };
   return { estado, eventos: [abrirTurno(estado, cfg)] };
 }
 function duenioDeZona(lugares) {
@@ -4612,6 +4752,16 @@ function produccion(e) {
   }
   return total;
 }
+var nivelSinergia = (exp, cfg) => Math.max(1, cfg.experiencia.filter((n) => exp >= n).length);
+function sinergiasEn(lugares, bando) {
+  const tipos = new Set(lugares.flatMap((l) => l.duenio === bando && l.edificio ? [l.edificio.tipo] : []));
+  return tipos.size < 2 ? [] : IDS_SINERGIAS.filter((id) => SINERGIAS[id].partes.every((p) => tipos.has(p)));
+}
+function efectosDeSinergias(estado, bando, cfg, zonas2 = ZONAS2) {
+  return zonas2.flatMap((z) => sinergiasEn(estado.zonas[z], bando)).flatMap((id) => SINERGIAS[id].efectos.map((efecto) => ({ efecto, veces: nivelSinergia(estado.sinergias[id] ?? 0, cfg) })));
+}
+var sumaAjuste = (estado, bando, cfg, id) => efectosDeSinergias(estado, bando, cfg).reduce((s, { efecto, veces }) => efecto.ajuste?.id === id ? s + efecto.ajuste.valor * veces : s, 0);
+var rebajar = (estado, cfg, id, precio) => Math.ceil(precio * (100 - Math.min(cfg.descuentoMaximo, sumaAjuste(estado, estado.activo, cfg, id))) / 100);
 function ingresos(estado, bando, cfg) {
   const total = { ...cfg.renta };
   for (const e of edificiosDe(estado, bando)) {
@@ -4619,19 +4769,19 @@ function ingresos(estado, bando, cfg) {
     total.oro += oro2;
     total.pr += pr2;
   }
+  for (const { efecto, veces } of efectosDeSinergias(estado, bando, cfg)) {
+    total.oro += (efecto.oro ?? 0) * veces;
+    total.pr += (efecto.pr ?? 0) * veces;
+  }
   return total;
 }
-function mejoras(estado, bando) {
-  const mejor = /* @__PURE__ */ new Map();
-  for (const e of edificiosDe(estado, bando)) for (const { clase, veces, efecto } of beneficios(e)) {
-    if (!efecto.combate) continue;
-    const clave = `${e.tipo}/${clase}`;
-    const valor = efecto.combate.valor * veces;
-    if (valor > (mejor.get(clave)?.valor ?? 0)) mejor.set(clave, { ...efecto.combate, valor });
-  }
-  return [...mejor.values()];
+function mejoras(estado, bando, cfg) {
+  const efectos2 = [...edificiosDe(estado, bando).flatMap(beneficios), ...efectosDeSinergias(estado, bando, cfg)];
+  return agrupar(efectos2.flatMap(({ efecto: { combate }, veces }) => combate ? [{ ...combate, valor: combate.valor * veces }] : []));
 }
-var precioObra = (tipo, nivel) => EDIFICIOS2[tipo].oro * nivel;
+var precioObra = (estado, cfg, tipo, nivel) => rebajar(estado, cfg, nivel === 1 ? "construir" : "ampliar", EDIFICIOS2[tipo].oro * nivel);
+var turnosObra = (estado, cfg, tipo) => Math.ceil(EDIFICIOS2[tipo].turnos / (1 + sumaAjuste(estado, estado.activo, cfg, "ritmo") / 100));
+var precioPR = (estado, cfg, cantidad) => rebajar(estado, cfg, "reclutar", cantidad * cfg.precioPR);
 function vedado(estado, zona, lugar2, id) {
   const { grupo } = EDIFICIOS2[id];
   if (esPaso(zona, lugar2) !== (id === "puente")) return esPaso(zona, lugar2) ? "Sobre el río solo va el Puente" : "El Puente solo va sobre el río";
@@ -4650,8 +4800,12 @@ function encargo(estado, cfg, lugar2, ejercito) {
     // El campo de cada lugar es siempre el mismo: se puede volver a estudiarlo.
     mapa: `${estado.semilla}/${zona}/${lugar2}`,
     semilla: `${estado.semilla}/batalla/${estado.batallas}`,
-    atacante: { bando: activo, ejercito, nivelTropa: estado.reinos[activo].nivelTropa, mejoras: mejoras(estado, activo) },
-    defensor: l.duenio === VERDE ? { pr: l.guarnicion, nivelTropa: 1, mejoras: [] } : { pr: l.guarnicion, nivelTropa: estado.reinos[rival2].nivelTropa, mejoras: [...mejoras(estado, rival2), { atributo: "defensa", valor: cfg.defensa * Math.max(1, l.edificio?.niveles.length ?? 1) }] }
+    atacante: { bando: activo, ejercito, nivelTropa: estado.reinos[activo].nivelTropa, mejoras: mejoras(estado, activo, cfg) },
+    defensor: l.duenio === VERDE ? { pr: l.guarnicion, nivelTropa: 1, mejoras: [] } : { pr: l.guarnicion, nivelTropa: estado.reinos[rival2].nivelTropa, mejoras: agrupar([
+      ...mejoras(estado, rival2, cfg),
+      { atributo: "defensa", valor: cfg.defensa * Math.max(1, l.edificio?.niveles.length ?? 1) + sumaAjuste(estado, rival2, cfg, "muralla") },
+      { atributo: "ataque", valor: sumaAjuste(estado, rival2, cfg, "emboscada") }
+    ]) }
   };
 }
 function abrirTurno(estado, cfg) {
@@ -4673,7 +4827,25 @@ function empezarTurno(estado, cfg) {
   estado.fase = "turno";
   return [...eventos, abrirTurno(estado, cfg)];
 }
+function descubrir(estado) {
+  return ZONAS2.flatMap((zona) => sinergiasEn(estado.zonas[zona], estado.activo).flatMap((id) => {
+    if (id in estado.sinergias) return [];
+    estado.sinergias[id] = 0;
+    return [{ tipo: "sinergia", bando: estado.activo, zona, id, nivel: 1 }];
+  }));
+}
+function practicar(estado, cfg) {
+  return ZONAS2.flatMap((zona) => sinergiasEn(estado.zonas[zona], estado.activo).flatMap((id) => {
+    const antes = estado.sinergias[id] ?? 0;
+    estado.sinergias[id] = antes + 1;
+    const nivel = nivelSinergia(antes + 1, cfg);
+    return nivel > nivelSinergia(antes, cfg) ? [{ tipo: "sinergia", bando: estado.activo, zona, id, nivel }] : [];
+  }));
+}
 function cerrarTurno(estado, cfg) {
+  return [...practicar(estado, cfg), ...avanzar(estado, cfg)];
+}
+function avanzar(estado, cfg) {
   const fin = estado.turno % cfg.turnosPorCara === 0;
   if (!fin) {
     estado.turno++;
@@ -4708,7 +4880,7 @@ function aplicar2(previo, accion, cfg, resolver = pelear) {
     return null;
   };
   const limpiar = (l) => void Object.assign(l, { duenio: null, edificio: null, obra: null, guarnicion: 0 });
-  const listo = (eventos = []) => ({ estado, eventos });
+  const listo = (eventos = []) => ({ estado, eventos: estado.fase === "turno" ? [...eventos, ...descubrir(estado)] : eventos });
   const propio = (zona, lugar2) => {
     const l = estado.zonas[zona]?.[lugar2];
     return l?.duenio === estado.activo ? l : null;
@@ -4719,7 +4891,7 @@ function aplicar2(previo, accion, cfg, resolver = pelear) {
       return listo(empezarTurno(estado, cfg));
     case "comprarPR":
       if (!Number.isInteger(accion.cantidad) || accion.cantidad < 1) return mal("La cantidad tiene que ser un entero positivo");
-      if (!pagar(accion.cantidad * cfg.precioPR)) return mal("No alcanza el oro");
+      if (!pagar(precioPR(estado, cfg, accion.cantidad))) return mal("No alcanza el oro");
       reino.pr += accion.cantidad;
       return listo();
     case "entrenar":
@@ -4738,9 +4910,9 @@ function aplicar2(previo, accion, cfg, resolver = pelear) {
       if (reino.zona !== accion.zona && !estado.zonas[accion.zona].some((o) => o.duenio === estado.activo)) return mal("Para entrar en una zona hay que estar ahí");
       if (ocupada(accion.zona)) return mal("Ya hay una obra en esa zona");
       if (estado.zonas[accion.zona].some((o) => o.duenio === estado.activo && o.edificio?.tipo === accion.edificio)) return mal("Ya tenés uno igual en esa zona");
-      const error = costear(precioObra(accion.edificio, 1), guarnicion(cfg, accion.lugar, 1));
+      const error = costear(precioObra(estado, cfg, accion.edificio, 1), guarnicion(cfg, accion.lugar, 1));
       if (error) return mal(error);
-      Object.assign(l, { duenio: estado.activo, guarnicion: guarnicion(cfg, accion.lugar, 1), obra: { tipo: accion.edificio, nivel: { por: estado.activo, mejora: accion.mejora }, faltan: EDIFICIOS2[accion.edificio].turnos } });
+      Object.assign(l, { duenio: estado.activo, guarnicion: guarnicion(cfg, accion.lugar, 1), obra: { tipo: accion.edificio, nivel: { por: estado.activo, mejora: accion.mejora }, faltan: turnosObra(estado, cfg, accion.edificio) } });
       return listo();
     }
     case "ampliar": {
@@ -4750,10 +4922,10 @@ function aplicar2(previo, accion, cfg, resolver = pelear) {
       if (nivel >= cfg.nivelMaximoEdificio) return mal("Ya está en su nivel máximo");
       if (ocupada(accion.zona)) return mal("Ya hay una obra en esa zona");
       if (!elige(accion.mejora)) return mal("Hay que elegir la mejora base o la propia");
-      const error = costear(precioObra(tipo, nivel + 1), guarnicion(cfg, accion.lugar, nivel + 1) - l.guarnicion);
+      const error = costear(precioObra(estado, cfg, tipo, nivel + 1), guarnicion(cfg, accion.lugar, nivel + 1) - l.guarnicion);
       if (error) return mal(error);
       l.guarnicion = guarnicion(cfg, accion.lugar, nivel + 1);
-      l.obra = { tipo, nivel: { por: estado.activo, mejora: accion.mejora }, faltan: EDIFICIOS2[tipo].turnos };
+      l.obra = { tipo, nivel: { por: estado.activo, mejora: accion.mejora }, faltan: turnosObra(estado, cfg, tipo) };
       return listo();
     }
     case "demoler": {
@@ -4777,8 +4949,13 @@ function aplicar2(previo, accion, cfg, resolver = pelear) {
       if (tomar && estado.zonas[reino.zona].some((o) => o.duenio === estado.activo && (o.edificio ?? o.obra)?.tipo === (l.edificio ?? l.obra)?.tipo)) return mal("Ya tenés uno igual en esa zona");
       const resultado = resolver(encargo(estado, cfg, accion.lugar, accion.ejercito));
       if ("error" in resultado) return mal(resultado.error);
-      const evento = { tipo: "batalla", bando: estado.activo, zona: reino.zona, lugar: accion.lugar, contra: l.duenio, defensa: l.guarnicion, gasto, gana: resultado.gana, segundos: resultado.segundos, destruye: l.duenio !== VERDE && !tomar };
-      reino.pr -= gasto;
+      const evento = { tipo: "batalla", bando: estado.activo, zona: reino.zona, lugar: accion.lugar, contra: l.duenio, defensa: l.guarnicion, gasto, gana: resultado.gana, segundos: resultado.segundos, destruye: l.duenio !== VERDE && !tomar, recupera: 0, botin: 0 };
+      const { propias = 0, rivales = 0 } = resultado.bajas ?? {};
+      const vuelve = (id, pr2) => Math.round(pr2 * Math.min(100, sumaAjuste(estado, estado.activo, cfg, id)) / 100);
+      evento.recupera = vuelve("bajas", propias) + vuelve("cosecha", rivales);
+      evento.botin = resultado.gana ? sumaAjuste(estado, estado.activo, cfg, "botin") : 0;
+      reino.pr += evento.recupera - gasto;
+      reino.oro += evento.botin;
       estado.batallas++;
       if (resultado.gana && tomar) {
         reino.pr -= l.guarnicion;
@@ -4809,6 +4986,7 @@ var serializar = (estado) => JSON.stringify(estado);
 function restaurar(texto, cfg) {
   const estado = JSON.parse(texto);
   if (estado.version !== cfg.version) throw new Error("La partida es de otra versión del balance");
+  estado.sinergias ??= {};
   const tipos = Object.values(estado.zonas).flat().flatMap((l) => [l.edificio?.tipo, l.obra?.tipo]);
   if (tipos.some((t) => t && !(t in EDIFICIOS2))) throw new Error("La partida tiene un edificio que ya no existe");
   return estado;
@@ -5008,6 +5186,76 @@ function postal(zona, l, k) {
   return c;
 }
 
+// src/gestion/energia.ts
+var COLORES2 = {
+  comun: ["#ffc83d", "#fff0a8"],
+  astral: ["#3ea6ff", "#aee9ff"],
+  umbral: ["#ff3f4f", "#ffa06b"],
+  regional: ["#4fdc6a", "#d6ff8f"],
+  cruzada: ["#ff4a5c", "#48b0ff"]
+};
+function energia(tono) {
+  const c = lienzo(320, 160);
+  c.className = "energia";
+  c.setAttribute("aria-hidden", "true");
+  const g = c.getContext("2d");
+  const color2 = g.createLinearGradient(0, 0, c.width, 0);
+  COLORES2[tono].forEach((k, i) => color2.addColorStop(i, k));
+  const quieto = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const medio = c.height / 2;
+  function rayo(ancho, alto) {
+    const n = 14;
+    const borde = 14;
+    g.beginPath();
+    g.moveTo(borde, medio);
+    for (let i = 1; i < n; i++) g.lineTo(borde + (c.width - 2 * borde) * i / n, medio + (Math.random() * 2 - 1) * alto * Math.sin(Math.PI * i / n));
+    g.lineTo(c.width - borde, medio);
+    for (const [grosor, tinta2, brillo] of [[ancho * 3, color2, 0.3], [ancho, color2, 1], [ancho * 0.4, "#ffffff", 1]]) {
+      g.globalAlpha = brillo;
+      g.lineWidth = grosor;
+      g.strokeStyle = tinta2;
+      g.stroke();
+    }
+  }
+  function pintar2(t) {
+    g.globalAlpha = 1;
+    g.clearRect(0, 0, c.width, c.height);
+    g.globalCompositeOperation = "lighter";
+    g.lineJoin = "round";
+    const radio2 = 40 + 7 * Math.sin(t / 170);
+    const halo = g.createRadialGradient(c.width / 2, medio, 0, c.width / 2, medio, radio2);
+    halo.addColorStop(0, "#ffffff");
+    halo.addColorStop(0.25, COLORES2[tono][1]);
+    halo.addColorStop(1, "transparent");
+    g.globalAlpha = 0.75;
+    g.fillStyle = halo;
+    g.fillRect(0, 0, c.width, c.height);
+    rayo(3, 52);
+    rayo(3, 38);
+    rayo(6, 16);
+    for (let i = 0; i < 16; i++) {
+      const p = (t / 900 + i / 16) % 1;
+      const lado = i % 2 ? 1 : -1;
+      g.globalAlpha = 1 - p * 0.6;
+      g.fillStyle = color2;
+      g.fillRect(c.width / 2 + lado * (1 - p) * 140, medio + Math.sin(i * 7 + p * 5) * 34 * Math.sin(Math.PI * p), 4, 4);
+    }
+    g.globalCompositeOperation = "source-over";
+  }
+  let ultimo2 = 0;
+  function cuadro2(t) {
+    if (!c.isConnected) return;
+    if (t - ultimo2 > 55) {
+      pintar2(t);
+      ultimo2 = t;
+    }
+    requestAnimationFrame(cuadro2);
+  }
+  pintar2(0);
+  if (!quieto) requestAnimationFrame(cuadro2);
+  return c;
+}
+
 // src/gestion/pantalla.ts
 var GUARDADO = "anverso-campania";
 var PERSONAJE = ["Héroe", "Villano"];
@@ -5018,6 +5266,22 @@ var iconoDe = ({ oro: oro2, pr: pr2, combate }) => oro2 ? "oro" : pr2 ? "casco" 
 var grupoDe = (id) => {
   const { grupo } = EDIFICIOS2[id];
   return grupo === "comun" ? "Comunes" : grupo === "heroe" ? "Del héroe" : grupo === "villano" ? "Del villano" : "De la región";
+};
+var TONOS = { C: "comun", A: "astral", U: "umbral", R: "regional", X: "cruzada" };
+var FALTA = {
+  tecnologia: "Va a servir cuando esté la tecnología.",
+  incursiones: "Va a servir cuando los goblins hagan incursiones.",
+  combate: "Va a servir cuando el combate tenga esa mecánica."
+};
+var estrellas = (nivel) => {
+  const e = h("span", "estrellas", "★".repeat(nivel), h("i", "", "★".repeat(CONFIG_GESTION.experiencia.length - nivel)));
+  e.setAttribute("role", "img");
+  e.setAttribute("aria-label", `Nivel ${nivel} de ${CONFIG_GESTION.experiencia.length}`);
+  return e;
+};
+var parrafos = (id, nivel) => {
+  const { efectos: efectos2, beneficio, pendiente } = SINERGIAS[id];
+  return pendiente ? [h("b", "", beneficio), h("small", "", FALTA[pendiente])] : efectos2.map((e) => h("b", "", textoEfecto(e, nivel)));
 };
 var seleccionInicial = (zona) => zona === "Valdepuente" ? 2 : 0;
 function h(etiqueta, clase, ...hijos) {
@@ -5041,7 +5305,8 @@ function barra(actual, max, clase = "") {
   return b;
 }
 var signo = (v) => `${v > 0 ? "+" : ""}${v.toLocaleString("es")}`;
-function textoEfecto({ oro: oro2, pr: pr2, combate }, veces = 1) {
+function textoEfecto({ oro: oro2, pr: pr2, combate, ajuste: ajuste2 }, veces = 1) {
+  if (ajuste2) return AJUSTES[ajuste2.id].replace("{}", (ajuste2.valor * veces).toLocaleString("es"));
   if (oro2) return `${signo(oro2 * veces)} oro por turno`;
   if (pr2) return `${signo(pr2 * veces)} PR por turno`;
   if (!combate) return "";
@@ -5055,6 +5320,9 @@ function crearCampania({ contenedor, pelear: pelear2, salir }) {
   let aviso = "";
   let panel = null;
   let proyecto = null;
+  let consulta = null;
+  let hallazgos = [];
+  let herencia = {};
   let mensaje;
   function cargar() {
     try {
@@ -5064,7 +5332,9 @@ function crearCampania({ contenedor, pelear: pelear2, salir }) {
     }
   }
   function empezar2(primero) {
-    estado = crearPartida(CONFIG_GESTION, semillaNueva(), primero).estado;
+    estado = crearPartida(CONFIG_GESTION, semillaNueva(), primero, herencia).estado;
+    herencia = {};
+    hallazgos = [];
     vista = "Valdepuente";
     elegido2 = seleccionInicial(vista);
     panel = null;
@@ -5086,6 +5356,7 @@ function crearCampania({ contenedor, pelear: pelear2, salir }) {
       estado = paso.estado;
       if (panel !== "cuartel") panel = proyecto = null;
       aviso = contar(paso.eventos);
+      hallazgos.push(...paso.eventos.filter((e) => e.tipo === "sinergia").filter((e) => e.nivel === 1));
       guardar2();
     }
     mostrar();
@@ -5093,10 +5364,11 @@ function crearCampania({ contenedor, pelear: pelear2, salir }) {
   const contar = (eventos) => eventos.map((e) => {
     if (e.tipo === "obra") return `${EDIFICIOS2[e.edificio].nombre} de ${e.zona} llegó al nivel ${e.nivel}.`;
     if (e.tipo === "turno") return `Cobraste ${e.oro} de oro y ${e.pr} PR.`;
+    if (e.tipo === "sinergia") return e.nivel > 1 ? `${SINERGIAS[e.id].nombre} subió al nivel ${e.nivel}.` : "";
     if (e.tipo !== "batalla") return "";
     const quien = e.contra === VERDE ? "los goblins" : `el ${PERSONAJE[e.contra].toLowerCase()}`;
     const fin = !e.gana ? `El lugar resistió y su guarnición está completa` : e.contra === VERDE || e.destruye ? "El lugar quedó limpio: es de quien construya primero" : "El edificio ahora es tuyo";
-    return `${e.gana ? "Victoria" : "Derrota"} contra ${quien}. Gastaste ${e.gasto} PR. ${fin}.`;
+    return `${e.gana ? "Victoria" : "Derrota"} contra ${quien}. Gastaste ${e.gasto} PR${e.recupera ? ` y recuperaste ${e.recupera}` : ""}. ${e.botin ? `Botín de ${e.botin} de oro. ` : ""}${fin}.`;
   }).filter(Boolean).join(" ");
   async function atacar(lugar2, destruir) {
     const e = estado;
@@ -5112,6 +5384,22 @@ function crearCampania({ contenedor, pelear: pelear2, salir }) {
     proyecto = null;
     aviso = "";
     mostrar();
+  }
+  function consultar(tipo) {
+    consulta = { tipo, vuelve: panel };
+    abrir("sinergias");
+  }
+  function renglon(id, ...dibujos) {
+    const exp = estado.sinergias[id] ?? 0;
+    const nivel = nivelSinergia(exp, CONFIG_GESTION);
+    const sigue = CONFIG_GESTION.experiencia[nivel];
+    return h(
+      "div",
+      "pareja",
+      ...dibujos,
+      h("div", "", h("h3", TONOS[id[0]], SINERGIAS[id].nombre), ...parrafos(id, nivel)),
+      h("div", "progreso", estrellas(nivel), h("small", "", sigue === void 0 ? "Nivel máximo" : `${exp} / ${sigue} EXP`))
+    );
   }
   function cabecera() {
     const e = estado;
@@ -5183,6 +5471,11 @@ function crearCampania({ contenedor, pelear: pelear2, salir }) {
       oro2 += p.oro;
       pr2 += p.pr;
     }
+    const parejas = sinergiasEn(lugares, e.activo);
+    for (const { efecto, veces } of efectosDeSinergias(e, e.activo, CONFIG_GESTION, [vista])) {
+      oro2 += (efecto.oro ?? 0) * veces;
+      pr2 += (efecto.pr ?? 0) * veces;
+    }
     const obra2 = lugares.find((l) => l.duenio === e.activo && l.obra)?.obra;
     const fila = (id, nombre, valor) => h("div", "dato", icono(id), nombre, h("b", "", signo(valor)));
     const tuyos = lugares.filter((l) => l.duenio === e.activo).length;
@@ -5223,6 +5516,7 @@ function crearCampania({ contenedor, pelear: pelear2, salir }) {
         h("small", "", obra2.faltan + (obra2.faltan === 1 ? " turno" : " turnos"))
       )) : h("p", "sin-obra", icono("martillo"), "Sin obras en curso"),
       obra2 && barra(EDIFICIOS2[obra2.tipo].turnos - obra2.faltan, EDIFICIOS2[obra2.tipo].turnos, "amarilla"),
+      parejas.length > 0 && boton("parejas", () => abrir("parejas"), void 0, icono("balanza"), parejas.length === 1 ? "1 sinergia" : parejas.length + " sinergias"),
       h("div", "abajo", r.zona === vista ? h("div", "ubicacion", avatar(e.activo), "Estás en esta zona") : boton("viaje oro", () => hacer(viaje), impide(viaje), "Viajar acá", h("small", "", "Termina el turno")))
     );
   }
@@ -5323,6 +5617,8 @@ function crearCampania({ contenedor, pelear: pelear2, salir }) {
       );
     }
     lado.append(h("small", "defensa", "Guarnición de " + l.guarnicion + " PR · +" + CONFIG_GESTION.defensa * Math.max(1, nivel) + " % defensa"));
+    const suyas = sinergiasDe(tipo);
+    if (l.edificio && suyas.length) lado.append(boton("parejas", () => consultar(tipo), void 0, icono("balanza"), `Sinergias ${suyas.filter((s) => s in e.sinergias).length}/${suyas.length}`));
     if (l.obra) lado.append(h("p", "beneficio", icono("martillo"), "En obra · " + l.obra.faltan + (l.obra.faltan === 1 ? " turno" : " turnos")));
     if (l.duenio === yo) {
       const a = { tipo: "ampliar", zona: vista, lugar: elegido2, mejora: "base" };
@@ -5331,7 +5627,7 @@ function crearCampania({ contenedor, pelear: pelear2, salir }) {
         "div",
         "abajo",
         motivo && h("small", "", motivo),
-        nivel < CONFIG_GESTION.nivelMaximoEdificio && boton("oro", () => abrir("mejora"), motivo, icono("martillo"), "Mejorar", icono("oro"), String(precioObra(tipo, nivel + 1))),
+        nivel < CONFIG_GESTION.nivelMaximoEdificio && boton("oro", () => abrir("mejora"), motivo, icono("martillo"), "Mejorar", icono("oro"), String(precioObra(e, CONFIG_GESTION, tipo, nivel + 1))),
         boton("demoler", () => abrir("demoler"), void 0, "Demoler")
       ));
     } else {
@@ -5367,11 +5663,33 @@ function crearCampania({ contenedor, pelear: pelear2, salir }) {
       );
     }
     const { fase, activo, reinos } = estado;
-    const nueva = () => boton("chico", () => {
+    const nueva = (sigue = false) => boton(sigue ? "oro" : "chico", () => {
       panel = null;
+      herencia = sigue ? estado.sinergias : {};
       estado = null;
       mostrar();
-    }, void 0, "Empezar otra campaña");
+    }, void 0, sigue ? "Empezar la próxima era" : "Empezar otra campaña", sigue && h("small", "", "Conserva las sinergias"));
+    if (fase === "turno" && hallazgos.length) {
+      const { id, zona } = hallazgos[0];
+      const [a, b] = SINERGIAS[id].partes;
+      const nivel = nivelSinergia(estado.sinergias[id] ?? 0, CONFIG_GESTION);
+      const lado = (tipo) => {
+        const l = estado.zonas[zona].find((o) => o.edificio?.tipo === tipo);
+        return h("figure", "", miniatura2(tipo, l ? influye(l) : activo), h("figcaption", "", EDIFICIOS2[tipo].nombre));
+      };
+      const c = cartel(
+        SINERGIAS[id].nombre,
+        "Nueva sinergia descubierta en " + zona,
+        h("div", "union", lado(b), energia(TONOS[id[0]]), lado(a)),
+        h("div", "logro", estrellas(nivel), ...parrafos(id, nivel)),
+        boton("oro", () => {
+          hallazgos.shift();
+          mostrar();
+        }, void 0, hallazgos.length > 1 ? `Siguiente (${hallazgos.length - 1} más)` : "Continuar")
+      );
+      c.firstElementChild.classList.add("hallazgo", TONOS[id[0]]);
+      return c;
+    }
     if (fase === "giro") {
       return cartel(
         `Gira la moneda: ahora sos el ${PERSONAJE[activo].toLowerCase()}`,
@@ -5388,17 +5706,51 @@ function crearCampania({ contenedor, pelear: pelear2, salir }) {
         boton("oro", () => hacer({ tipo: "seguir" }), void 0, "Girar la moneda", h("small", "", "Otra vuelta para los dos"))
       );
     }
-    if (fase === "duelo") return cartel("Enfrentamiento final", `El héroe llega con ${reinos[AZUL].pr} PR y el villano, con ${reinos[ROJO].pr}. La batalla final todavía no está hecha.`, nueva(), boton("chico", salir, void 0, "Volver al simulador"));
+    if (fase === "duelo") return cartel("Enfrentamiento final", `El héroe llega con ${reinos[AZUL].pr} PR y el villano, con ${reinos[ROJO].pr}. La batalla final todavía no está hecha.`, nueva(true), nueva(), boton("chico", salir, void 0, "Volver al simulador"));
     const cerrar = () => abrir(null);
     const volver = () => boton("chico", cerrar, void 0, "Cerrar");
     if (panel === "glosario") {
-      return cartel(
+      const c = cartel(
         "Glosario",
         "Los PR son puntos de reclutamiento. Se usan para reunir tropas y defender edificios.",
         h("p", "", "Viajar termina el turno. Atacar no lo gasta. Tras derrotar a los goblins, construí en el lugar libre para ocuparlo."),
         h("p", "", "Con tres de los cinco lugares dominás una región. El estandarte indica quién la controla. La influencia de un edificio cuenta cuántos niveles pagó cada bando, y su aspecto es el del que más pagó."),
         h("p", "", "Hay edificios que solo construye el héroe o el villano. El otro puede conquistarlos."),
+        h("h3", "grupo", `Sinergias · ${Object.keys(estado.sinergias).length} de ${IDS_SINERGIAS.length} descubiertas`),
+        h("p", "", "Algunos edificios dan un beneficio extra si están juntos en la misma zona. Cada zona que los tenga suma 1 de EXP por turno a esa sinergia, hasta el nivel 5. Lo aprendido vale para los dos y no se pierde al cambiar de era."),
+        ...IDS_EDIFICIOS.filter((id) => sinergiasDe(id).length).map((id) => {
+          const suyas = sinergiasDe(id);
+          const sabe = suyas.filter((s) => s in estado.sinergias).length;
+          return boton("plano" + (sabe ? "" : " oculto"), () => consultar(id), void 0, miniatura2(id, activo), h("b", "", EDIFICIOS2[id].nombre), h("small", "", `${sabe} / ${suyas.length}`));
+        }),
         volver()
+      );
+      c.firstElementChild.classList.add("ancho");
+      return c;
+    }
+    if (panel === "parejas") {
+      const lugares = estado.zonas[vista];
+      return cartel(
+        "Sinergias de " + vista,
+        "Suman 1 de EXP al cerrar cada turno tuyo.",
+        ...sinergiasEn(lugares, activo).map((id) => renglon(id, ...SINERGIAS[id].partes.map((p) => miniatura2(p, influye(lugares.find((l) => l.edificio?.tipo === p)))))),
+        volver()
+      );
+    }
+    if (panel === "sinergias" && consulta) {
+      const { tipo, vuelve } = consulta;
+      const suyas = sinergiasDe(tipo);
+      const sabidas = suyas.filter((id) => id in estado.sinergias);
+      return cartel(
+        EDIFICIOS2[tipo].nombre,
+        `Descubriste ${sabidas.length} de sus ${suyas.length} sinergias.`,
+        ...sabidas.map((id) => {
+          const otro = SINERGIAS[id].partes.find((p) => p !== tipo);
+          const dibujo2 = miniatura2(otro, activo);
+          return renglon(id, h("figure", "", dibujo2, h("figcaption", "", EDIFICIOS2[otro].nombre)));
+        }),
+        ...suyas.filter((id) => !(id in estado.sinergias)).map(() => h("div", "pareja oculta", h("figure", "", h("b", "", "???")), h("div", "", h("h3", "", "Sin descubrir")))),
+        boton("chico", () => abrir(vuelve), void 0, vuelve ? "Volver" : "Cerrar")
       );
     }
     if (panel === "legado") {
@@ -5447,7 +5799,7 @@ function crearCampania({ contenedor, pelear: pelear2, salir }) {
             "",
             h("b", clase, nombre),
             h("small", "", textoEfecto(ficha2[clase])),
-            h("small", "", precioObra(tipo, n) + " oro · " + pr2 + " PR · " + ficha2.turnos + (ficha2.turnos === 1 ? " turno" : " turnos")),
+            h("small", "", precioObra(e, CONFIG_GESTION, tipo, n) + " oro · " + pr2 + " PR · " + turnosObra(e, CONFIG_GESTION, tipo) + (turnosObra(e, CONFIG_GESTION, tipo) === 1 ? " turno" : " turnos")),
             motivo && h("small", "motivo", motivo)
           )
         );
@@ -5484,7 +5836,7 @@ function crearCampania({ contenedor, pelear: pelear2, salir }) {
           const b = boton("plano", () => {
             proyecto = id;
             mostrar();
-          }, motivo, miniatura2(id, activo), h("b", "", EDIFICIOS2[id].nombre), h("small", motivo ? "motivo" : "", motivo ?? precioObra(id, 1) + " oro · " + guarnicion(CONFIG_GESTION, elegido2, 1) + " PR"));
+          }, motivo, miniatura2(id, activo), h("b", "", EDIFICIOS2[id].nombre), h("small", motivo ? "motivo" : "", motivo ?? precioObra(e, CONFIG_GESTION, id, 1) + " oro · " + guarnicion(CONFIG_GESTION, elegido2, 1) + " PR"));
           b.title = motivo ?? textoEfecto(EDIFICIOS2[id].base);
           return b;
         })
@@ -5496,7 +5848,7 @@ function crearCampania({ contenedor, pelear: pelear2, salir }) {
       const r = reinos[activo];
       const comprar = (cantidad) => {
         const a = { tipo: "comprarPR", cantidad };
-        return boton("oro", () => hacer(a), impide(a), `Comprar ${cantidad} PR`, h("small", "", `${cantidad * CONFIG_GESTION.precioPR} oro`));
+        return boton("oro", () => hacer(a), impide(a), `Comprar ${cantidad} PR`, h("small", "", `${precioPR(estado, CONFIG_GESTION, cantidad)} oro`));
       };
       const sube = CONFIG_GESTION.entrenar[r.nivelTropa - 1];
       return cartel(

@@ -1,7 +1,7 @@
 /** Un jugador automatico simple, para simular campanias. Usa las mismas acciones que una persona. */
 import type { Bando } from "../motor.ts";
 import { esPaso, ZONAS, type Config, type IdEdificio, type IdZona } from "./config.ts";
-import { aplicar, encargo, guarnicion, VERDE, precioObra, type Accion, type Estado, type Evento } from "./partida.ts";
+import { aplicar, encargo, guarnicion, VERDE, precioObra, precioPR, type Accion, type Estado, type Evento } from "./partida.ts";
 import { costoEjercito, EJERCITOS, pelear, type Batallon } from "./pelea.ts";
 
 export interface Politica {
@@ -79,7 +79,7 @@ export function jugarCara(inicio: Estado, cfg: Config, politica: Politica): { es
     if (faltan > politica.cierre) {
       for (const zona of ZONAS) invertir(zona);
     } else {
-      const pr = Math.floor(reino().oro / cfg.precioPR);
+      const pr = Math.floor(reino().oro / precioPR(estado, cfg, 100) * 100);
       if (pr) hacer({ tipo: "comprarPR", cantidad: pr });
     }
     const destino = faltan > politica.ahorro ? buscar() : null;
@@ -97,7 +97,7 @@ export function jugarCara(inicio: Estado, cfg: Config, politica: Politica): { es
       if (k < 0) continue;
       const nivel = lugares()[k].edificio!.niveles.length;
       const pide = (nivel < cfg.nivelMaximoEdificio ? guarnicion(cfg, k, nivel + 1) : Infinity) - lugares()[k].guarnicion;
-      if (estado.reinos[yo].pr - pide >= politica.reserva && precioObra(edificio, nivel + 1) <= estado.reinos[yo].oro && hacer({ tipo: "ampliar", zona, lugar: k, mejora: nivel % 2 ? "propia" : "base" })) return;
+      if (estado.reinos[yo].pr - pide >= politica.reserva && precioObra(estado, cfg, edificio, nivel + 1) <= estado.reinos[yo].oro && hacer({ tipo: "ampliar", zona, lugar: k, mejora: nivel % 2 ? "propia" : "base" })) return;
     }
   }
   /** La zona con el objetivo mas barato que ya podria pagar al llegar, si no queda ninguno donde esta. */

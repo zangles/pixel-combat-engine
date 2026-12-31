@@ -68,6 +68,7 @@ En **Cuartel** podés comprar PR y entrenar tropas. **Glosario** resume las regl
 El código de campaña se encuentra en `src/gestion/`.
 
 - `edificios.ts`: los 33 edificios, con su grupo, precio y efectos.
+- `sinergias.ts`: las 71 parejas y lo que suma cada una por nivel.
 - `partida.ts`: las reglas. `crearPartida` y `aplicar(estado, accion, config)`, que devuelve el estado nuevo y lo que pasó, o un error sin cambiar nada. Una partida es su semilla y sus acciones.
 - `config.ts`: todos los números, provisorios.
 - `pelea.ts`: arma la batalla de campaña y la juega sin dibujar. `armar` devuelve la misma batalla lista para mostrarla.
@@ -83,9 +84,13 @@ Cinco zonas con cinco lugares cada una, que empiezan ocupados por goblins. Viaja
 - **Grupos:** los comunes los construyen los dos. Hay ocho exclusivos del héroe y ocho del villano, que el otro solo consigue conquistándolos. Cada zona tiene uno regional. Sobre el río de Valdepuente solo va el Puente. Los tres híbridos ya tienen dibujo, pero quedan para el endgame.
 - **Goblins:** defienden igual en todas las zonas.
 - **Atacar un edificio rival:** su guarnición pelea con un bono de defensa por nivel. Si aguanta queda completa y si cae se pierde. El que gana lo toma, pagando otra guarnición, o lo destruye por oro y deja el lugar limpio.
+- **Beneficios:** los de todos los edificios y sinergias se suman, también los de copias en distintas zonas.
+- **Sinergias:** dos edificios de una pareja, terminados, en la misma zona y del mismo dueño, dan un beneficio extra. Se descubren al terminar una obra o al tomar un edificio, y se anuncian una vez. Cada zona que las tiene suma 1 de EXP al cerrar el turno propio, y el beneficio crece del nivel 1 al 5. Lo aprendido es común a los dos bandos, no se pierde al romper la pareja y pasa a la era siguiente. Las consultas están en la ficha de cada edificio, en la de la zona y en el Glosario.
 - **Batallones:** tienen cinco niveles y el quinto es el completo del simulador.
 
 Una batalla de campaña se despliega en el simulador y, al volver al mapa, se juega otra vez sin dibujar para aplicar el resultado: con la misma semilla y el mismo despliegue sale igual.
+
+Hay 20 sinergias que se descubren y suben de nivel, pero todavía no hacen nada, y el juego lo aclara. En `sinergias.ts` son las que usan `espera`: 7 dependen de la tecnología, 2 de las incursiones goblins y 11 de mecánicas que el combate no tiene, como críticos, veneno o penetración.
 
 **Para el balance fino.** Los números de `config.ts` solo sirven para probar las mecánicas. Lo que hay que revisar:
 

@@ -57,13 +57,22 @@ La orden vive en `Bloque.ruta` (`src/motor.ts`). Reemplaza a Tomar posición y a
 
 ## Gestión
 
-La campaña está en `src/gestion/` y se abre con **Campaña**, junto a los modos. Usa el simulador para pelear, pero el motor no sabe que existe: fuera de esa carpeta solo la importa `main.ts`.
+Abrí **Campaña** junto a los modos del simulador. En una partida nueva se muestra Valdepuente con el puente seleccionado. Elegir una región cambia la vista. Para mover al personaje y terminar el turno, usá **Viajar acá**.
+
+[Mapa de campaña en una partida de prueba](capturas/campania.png)
+
+Cada región distribuye sus cinco lugares según el paisaje. En Albor están entre trigales, en Fresneda alrededor del estanque y sobre el muelle, en Risco Alto sobre tres terrazas y en Umbra a ambos lados de la lava. El puente identifica el lugar central de Valdepuente. Sus estandartes muestran el bando y la ficha indica qué edificio tiene, si lo hay. El mapa de campaña y el terreno de cada batalla son independientes.
+
+En **Cuartel** podés comprar PR y entrenar tropas. **Glosario** resume las reglas y **Legado** muestra los dominios y bendiciones de ambos bandos. **Simulador** sale de la campaña y conserva la partida guardada.
+
+El código de campaña se encuentra en `src/gestion/`.
 
 - `partida.ts`: las reglas. `crearPartida` y `aplicar(estado, accion, config)`, que devuelve el estado nuevo y lo que pasó, o un error sin cambiar nada. Una partida es su semilla y sus acciones.
 - `config.ts`: todos los números, provisorios.
 - `pelea.ts`: arma la batalla de campaña y la juega sin dibujar. `armar` devuelve la misma batalla lista para mostrarla.
 - `estrategia.ts`: un jugador automático simple.
-- `pantalla.ts`: el mapa. Dibuja el estado y convierte los toques en acciones, sin decidir reglas.
+- `pantalla.ts` dibuja el mapa y convierte los toques en acciones.
+- `arte.ts` y `campania.css` componen la escena y la interfaz a partir de las [ilustraciones de campaña](src/arte/campania.md).
 
 Cinco zonas con cinco lugares cada una, que empiezan ocupados por goblins. Viajar o esperar cierra el turno; atacar, construir y comprar, no.
 
@@ -73,7 +82,7 @@ Cinco zonas con cinco lugares cada una, que empiezan ocupados por goblins. Viaja
 - **Atacar un edificio rival:** su guarnición pelea con un bono de defensa por nivel. Si aguanta queda completa y si cae se pierde. El que gana lo toma, pagando otra guarnición, o lo destruye por oro y deja el lugar limpio.
 - **Batallones:** tienen cinco niveles y el quinto es el completo del simulador.
 
-Una batalla de campaña se despliega en el simulador y, al volver al mapa, se juega otra vez sin dibujar para aplicar el resultado: con la misma semilla y el mismo despliegue sale igual. Los edificios y su dibujo son provisorios.
+Una batalla de campaña se despliega en el simulador y, al volver al mapa, se juega otra vez sin dibujar para aplicar el resultado: con la misma semilla y el mismo despliegue sale igual.
 
 **Para el balance fino.** Los números de `config.ts` solo sirven para probar las mecánicas. Lo que hay que revisar:
 

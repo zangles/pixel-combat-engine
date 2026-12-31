@@ -1,9 +1,8 @@
 /** La pantalla de la campania. Dibuja el estado y convierte los toques en acciones; las reglas estan en partida.ts. */
-import { panorama, retrato, sprites } from "../arte.ts";
+import { panorama, retrato } from "../arte.ts";
 import { ATRIBUTOS } from "../modificadores.ts";
-import { AZUL, CONFIG, ROJO, type Bando } from "../motor.ts";
-import { paisaje } from "../paisaje.ts";
-import { generar } from "../generador.ts";
+import { AZUL, ROJO, type Bando } from "../motor.ts";
+import { escenas, esPaso, icono, mapa, miniatura, pendon, postal, sitio, type Icono } from "./arte.ts";
 import { semillaNueva } from "../azar.ts";
 import { NOMBRES } from "../unidades.ts";
 import { BENDICIONES, CONFIG_GESTION as cfg, EDIFICIOS, ZONAS, type Efecto, type FichaEdificio, type IdBendicion, type IdEdificio, type IdZona } from "./config.ts";
@@ -15,8 +14,9 @@ const PERSONAJE = ["Héroe", "Villano"] as const;
 const DOMINIO = ["Dominio del héroe", "Dominio del villano", "Territorio goblin"] as const;
 const INFLUENCIA = ["Astral", "Umbral"] as const;
 const CLASE: Record<Clase, string> = { base: "Base", astral: "Astral", umbral: "Umbral" };
-/** Donde se dibuja cada lugar, en porcentaje de la escena. */
-const SITIOS = [[23, 26], [77, 25], [50, 52], [23, 78], [77, 77]] as const;
+const INSIGNIA: Record<IdEdificio, Icono> = { mercado: "balanza", granero: "trigo", cuartel: "escudo", herreria: "martillo", arqueria: "armas" };
+type Panel = "cuartel" | "glosario" | "legado" | "mejora" | "obras" | "demoler";
+const seleccionInicial = (zona: IdZona) => zona === "Valdepuente" ? 2 : 0;
 
 type Hijo = Node | string | null | false | undefined;
 function h(etiqueta: string, clase: string, ...hijos: Hijo[]): HTMLElement {
@@ -32,26 +32,13 @@ function boton(clase: string, alTocar: () => void, motivo: string | undefined, .
   b.addEventListener("click", alTocar);
   return b;
 }
-const copia = (c: HTMLCanvasElement): HTMLCanvasElement => {
-  const n = document.createElement("canvas");
-  n.width = c.width;
-  n.height = c.height;
-  n.getContext("2d")!.drawImage(c, 0, 0);
-  n.setAttribute("aria-hidden", "true");
-  return n;
-};
-/** El estandarte de una faccion. Los goblins usan el rojo teñido de verde. */
-const estandarte = (f: Faccion): HTMLElement => h("span", `estandarte${f === VERDE ? " goblin" : ""}`, copia(sprites[f === AZUL ? 8 : 9]));
-const dibujo = (svg: string, clase: string): HTMLElement => {
-  const e = h("span", clase);
-  e.innerHTML = `<svg viewBox="0 0 48 44" shape-rendering="crispEdges" aria-hidden="true">${svg}</svg>`;
-  return e;
-};
-// Genericos hasta que esten definidos los edificios.
-const CASA = `<path fill="#0b0f14" d="M4 20 24 3l20 17v3h-3v19H7V23H4z"/><path fill="#d9b987" d="M9 22h30v18H9z"/><path fill="#b08a5a" d="M9 34h30v6H9z"/><path fill="var(--techo)" d="M6 20 24 5l18 15v1H6z"/><path fill="#0004" d="M24 5l18 15v1H24z"/><path fill="#5a3517" d="M20 28h8v12h-8z"/><path fill="#ffe08a" d="M12 26h5v5h-5zM31 26h5v5h-5z"/>`;
-const TIENDA = `<path fill="#0b0f14" d="M3 40 22 6h4l19 34v2H3z"/><path fill="#7a9a35" d="M6 40 24 8l18 32z"/><path fill="#4f6b1f" d="M24 8l18 32H29z"/><path fill="#1a1208" d="M24 20 17 40h14z"/><path fill="#e8e0c0" d="M20 3h8v6h-8z"/><path fill="#1a1208" d="M21 5h2v2h-2zM25 5h2v2h-2z"/>`;
-const PARCELA = `<path fill="#8a6a3c" d="M6 20 24 12l18 8-18 12z"/><path fill="none" stroke="#e8d9b0" stroke-width="1.5" d="M6 18 24 10l18 8-18 12z"/><path fill="#5a3f1e" d="M5 13h3v9H5zM23 5h3v9h-3zM40 13h3v9h-3zM23 25h3v9h-3z"/>`;
-
+function barra(actual: number, max: number, clase = "") {
+  const relleno = h("i", "");
+  relleno.style.width = Math.min(100, actual / max * 100) + "%";
+  const b = h("div", "avance " + clase, relleno);
+  b.setAttribute("aria-label", actual + " de " + max);
+  return b;
+}
 const signo = (v: number): string => `${v > 0 ? "+" : ""}${v.toLocaleString("es")}`;
 function textoEfecto({ oro, pr, combate }: Efecto, veces = 1): string {
   if (oro) return `${signo(oro * veces)} oro por turno`;
@@ -69,11 +56,11 @@ export interface Enlace {
 
 export function crearCampania({ contenedor, pelear, salir }: Enlace): { mostrar(): void } {
   let estado: Estado | null = cargar();
-  let vista: IdZona = estado?.reinos[estado.activo].zona ?? "Albor";
-  let elegido = 0;
+  let vista: IdZona = estado?.reinos[estado.activo].zona ?? "Valdepuente";
+  let elegido = seleccionInicial(vista);
   let aviso = "";
-  let cuartel = false;
-  const escenas = new Map<string, HTMLCanvasElement>();
+  let panel: Panel | null = null;
+  let mensaje: ReturnType<typeof setTimeout> | undefined;
 
   function cargar(): Estado | null {
     try {
@@ -85,9 +72,10 @@ export function crearCampania({ contenedor, pelear, salir }: Enlace): { mostrar(
 
   function empezar(primero: Bando): void {
     estado = crearPartida(cfg, semillaNueva(), primero).estado;
-    vista = "Albor";
-    elegido = 0;
-    aviso = "Elegí una zona y viajá: el viaje lleva un turno.";
+    vista = "Valdepuente";
+    elegido = seleccionInicial(vista);
+    panel = null;
+    aviso = "";
     guardar();
     mostrar();
   }
@@ -106,6 +94,7 @@ export function crearCampania({ contenedor, pelear, salir }: Enlace): { mostrar(
     if (paso.error) aviso = paso.error;
     else {
       estado = paso.estado;
+      if (panel !== "cuartel") panel = null;
       aviso = contar(paso.eventos);
       guardar();
     }
@@ -131,180 +120,193 @@ export function crearCampania({ contenedor, pelear, salir }: Enlace): { mostrar(
     else mostrar();
   }
 
-  function escena(zona: IdZona): HTMLCanvasElement {
-    const clave = `${estado!.semilla}/${zona}`;
-    let c = escenas.get(clave);
-    if (!c) {
-      c = document.createElement("canvas");
-      const e = 6;
-      c.width = CONFIG.ancho * e;
-      c.height = CONFIG.alto * e;
-      const ctx = c.getContext("2d")!;
-      const { arcos } = paisaje(ctx, generar(CONFIG.ancho, CONFIG.alto, { zona, semilla: clave }), e, document.createElement("canvas"), false);
-      for (const { frente, x, y } of arcos) ctx.drawImage(frente, x, y);
-      c.setAttribute("aria-hidden", "true");
-      escenas.set(clave, c);
-    }
-    return c;
+  function abrir(p: Panel | null) {
+    panel = p;
+    aviso = "";
+    mostrar();
   }
-
-  const lateral = (bando: Bando): HTMLElement => {
-    const r = estado!.reinos[bando];
-    return h("div", `quien ${bando === AZUL ? "azul" : "rojo r"}${estado!.activo === bando ? " activo" : ""}`,
-      estandarte(bando), retrato(10 + bando),
-      h("div", "", h("b", "", PERSONAJE[bando]), h("small", "", r.zona ? `En ${r.zona}` : "En su cuartel")));
-  };
 
   function cabecera(): HTMLElement {
     const e = estado!;
     const r = e.reinos[e.activo];
-    const { oro, pr } = ingresos(e, e.activo, cfg);
+    const renta = ingresos(e, e.activo, cfg);
+    const lateral = (b: Bando) => {
+      const zona = e.reinos[b].zona;
+      return h("div", "quien" + (b === ROJO ? " rival" : "") + (b === e.activo ? " activo" : ""),
+        pendon(b), retrato(10 + b),
+        h("div", "", h("b", "", PERSONAJE[b]), h("small", "", zona ? "En " + zona : "En su cuartel")));
+    };
+    const saldo = (id: Icono, texto: string, pista: string) => {
+      const s = h("span", "", icono(id), texto);
+      s.title = pista;
+      return s;
+    };
     const largo = cfg.turnosPorCara;
-    return h("header", "mapa-cabecera",
-      lateral(AZUL),
-      h("div", "saldos", h("span", "", h("i", "moneda"), h("b", "", String(r.oro)), h("small", "", `${signo(oro)} por turno`)), h("span", "", h("i", "casco"), h("b", "", `${r.pr} PR`), h("small", "", `${signo(pr)} por turno`))),
+    return h("header", "mapa-cabecera", lateral(AZUL),
+      h("div", "saldos",
+        saldo("oro", r.oro + " oro", signo(renta.oro) + " de oro por turno"),
+        saldo("libro", "Nv. " + r.nivelTropa, "Nivel de tropa"),
+        saldo("casco", r.pr + " PR", signo(renta.pr) + " PR por turno")),
       h("h1", "", "ANVERSO"),
-      h("div", "saldos", h("span", "", h("b", "", `Turno ${((e.turno - 1) % largo) + 1} / ${largo}`), h("small", "", `Vuelta ${Math.floor((e.turno - 1) / (largo * 2)) + 1}${r.bendicion ? ` · ${BENDICIONES[r.bendicion].nombre}` : ""}`))),
+      h("div", "turnos", h("b", "", "Turno " + ((e.turno - 1) % largo + 1) + " / " + largo),
+        h("small", "", "Vuelta " + (Math.floor((e.turno - 1) / (largo * 2)) + 1))),
       lateral(ROJO));
   }
 
   function tira(): HTMLElement {
-    return h("nav", "zonas", ...ZONAS.map((zona) => {
+    const nav = h("nav", "zonas marco", ...ZONAS.map((zona) => {
       const duenio = duenioDeZona(estado!.zonas[zona]);
-      const b = boton(`zona${zona === vista ? " elegida" : ""}`, () => {
+      const b = boton("zona" + (zona === vista ? " elegida" : ""), () => {
         vista = zona;
-        elegido = 0;
-        mostrar();
-      }, undefined, panorama(zona), h("span", "", duenio !== null && estandarte(duenio), zona));
+        elegido = seleccionInicial(zona);
+        abrir(null);
+      }, undefined, panorama(zona), h("span", "", duenio !== null && pendon(duenio), zona));
       b.setAttribute("aria-pressed", String(zona === vista));
-      for (const bando of [AZUL, ROJO] as const) if (estado!.reinos[bando].zona === zona) b.append(h("em", `aca ${bando === AZUL ? "azul" : "rojo"}`, retrato(10 + bando)));
+      b.title = duenio === null ? "Zona repartida" : DOMINIO[duenio];
+      for (const f of [AZUL, ROJO] as const) if (estado!.reinos[f].zona === zona) {
+        b.append(h("em", f === AZUL ? "aca" : "aca rival", retrato(10 + f)));
+      }
       return b;
     }));
+    nav.setAttribute("aria-label", "Regiones");
+    return nav;
   }
 
   function izquierda(): HTMLElement {
     const e = estado!;
     const lugares = e.zonas[vista];
+    const r = e.reinos[e.activo];
     const duenio = duenioDeZona(lugares);
-    const total = { oro: 0, pr: 0 };
+    let oro = 0, pr = 0;
     for (const l of lugares) if (l.duenio === e.activo && l.edificio) {
       const p = produccion(l.edificio);
-      total.oro += p.oro;
-      total.pr += p.pr;
+      oro += p.oro;
+      pr += p.pr;
     }
     const obra = lugares.find((l) => l.duenio === e.activo && l.obra)?.obra;
-    const fila = (nombre: string, valor: string) => h("p", "fila", nombre, h("b", "", valor));
-    const aqui = e.reinos[e.activo].zona === vista;
-    const motivo = impide({ tipo: "viajar", zona: vista });
-    return h("aside", "lado",
-      h("h2", "", vista), h("small", "", duenio === null ? "Zona repartida" : DOMINIO[duenio]), h("hr", ""),
-      h("h3", "", "Lugares"),
-      ...([AZUL, ROJO, VERDE] as const).map((f) => fila(["Héroe", "Villano", "Goblins"][f], String(lugares.filter((l) => l.duenio === f).length))),
-      fila("Limpios", String(lugares.filter((l) => l.duenio === null).length)), h("hr", ""),
-      h("h3", "", "Tu producción acá"), fila("Oro", signo(total.oro)), fila("Reclutamiento", signo(total.pr)),
-      obra && h("hr", ""), obra && h("h3", "", "En obra"), obra && fila(EDIFICIOS[obra.tipo].nombre, `${obra.faltan} ${obra.faltan === 1 ? "turno" : "turnos"}`),
-      h("div", "abajo", aqui ? h("small", "", "Estás en esta zona.") : boton("oro", () => hacer({ tipo: "viajar", zona: vista }), motivo, "Viajar acá", h("small", "", "Termina el turno"))));
+    const fila = (id: Icono, nombre: string, valor: number) => h("div", "dato", icono(id), nombre, h("b", "", signo(valor)));
+    const tuyos = lugares.filter(l => l.duenio === e.activo).length;
+    const viaje: Accion = { tipo: "viajar", zona: vista };
+    return h("aside", "lado territorio marco",
+      h("div", "titular", duenio !== null && pendon(duenio), h("div", "",
+        h("h2", "", vista), h("small", "", duenio === null ? "Zona repartida" : DOMINIO[duenio]))),
+      h("hr", ""), h("h3", "", "Por turno"),
+      fila("oro", "Oro", oro), fila("casco", "Reclutamiento", pr),
+      h("hr", ""), h("h3", "", "Control de la zona"),
+      h("div", "dominios", ...lugares.map((l, i) => {
+        const b = boton("dominio", () => { elegido = i; abrir(null); }, undefined, l.duenio === null ? "+" : pendon(l.duenio));
+        b.title = "Lugar " + (i + 1) + " · " + (l.duenio === null ? "Libre" : DOMINIO[l.duenio]);
+        b.setAttribute("aria-label", b.title);
+        b.setAttribute("aria-pressed", String(i === elegido));
+        return b;
+      })),
+      h("p", "centrado", tuyos + " de " + lugares.length + " lugares propios"), barra(tuyos, lugares.length),
+      h("hr", ""), h("h3", "", "Construcción"),
+      obra ? h("div", "en-obra", icono("martillo"), miniatura(obra.tipo), h("div", "", EDIFICIOS[obra.tipo].nombre,
+        h("small", "", obra.faltan + (obra.faltan === 1 ? " turno" : " turnos")))) : h("p", "sin-obra", icono("martillo"), "Sin obras en curso"),
+      obra && barra(EDIFICIOS[obra.tipo].turnos - obra.faltan, EDIFICIOS[obra.tipo].turnos, "amarilla"),
+      h("div", "abajo", r.zona === vista ? h("div", "ubicacion", retrato(10 + e.activo), "Estás en esta zona")
+        : boton("viaje oro", () => hacer(viaje), impide(viaje), "Viajar acá", h("small", "", "Termina el turno"))));
   }
 
   function centro(): HTMLElement {
     const e = estado!;
-    const c = h("div", "escena", escena(vista));
+    const { lugares, personajes } = escenas[vista];
+    const c = h("div", vista === "Valdepuente" ? "escena valle" : "escena", mapa(vista));
+    function colocar(pieza: HTMLElement, [x, y]: [number, number]) {
+      pieza.style.left = x + "%";
+      pieza.style.top = y + "%";
+      c.append(pieza);
+    }
     e.zonas[vista].forEach((l, k) => {
-      const [x, y] = SITIOS[k];
+      const paso = esPaso(vista, k);
       const nivel = l.edificio?.niveles.length ?? 0;
-      const nombre = l.duenio === VERDE ? `Goblins · ${l.guarnicion} PR` : l.edificio ? `${EDIFICIOS[l.edificio.tipo].nombre} · Nv. ${nivel}` : l.obra ? `${EDIFICIOS[l.obra.tipo].nombre} en obra` : "Lugar limpio";
-      const b = boton(`sitio${k === elegido ? " elegido" : ""}`, () => {
+      const tipo = (l.edificio ?? l.obra)?.tipo;
+      const nombre = l.duenio === VERDE ? (paso ? "Puente" : "Goblins") + " · " + l.guarnicion + " PR"
+        : l.edificio ? EDIFICIOS[l.edificio.tipo].nombre + " · Nv. " + nivel
+        : l.obra ? EDIFICIOS[l.obra.tipo].nombre + " en obra" : paso ? "Puente libre" : "Lugar limpio";
+      const insignia = l.obra ? icono("martillo") : tipo ? icono(INSIGNIA[tipo]) : l.duenio === null ? "+" : null;
+      const b = boton("sitio" + (k === elegido ? " elegido" : "") + (paso ? " cruce" : "") +
+        (l.duenio === VERDE ? " hostil" : "") + (l.duenio === null ? " libre" : ""), () => {
         elegido = k;
-        mostrar();
-      }, undefined,
-        dibujo(l.duenio === VERDE ? TIENDA : l.edificio || l.obra ? CASA : PARCELA, `edificio${l.duenio === ROJO ? " rojo" : ""}${!l.edificio && l.obra ? " sin-terminar" : ""}`),
-        l.duenio !== null && estandarte(l.duenio), l.obra && h("em", "faltan", `⚒ ${l.obra.faltan}`), h("span", "rotulo", nombre));
-      b.style.left = `${x}%`;
-      b.style.top = `${y}%`;
+        abrir(null);
+      }, undefined, sitio(vista, l, k), h("i", "seleccion"),
+        l.duenio !== null && (l.duenio !== VERDE || k === 1 || k === 2) && pendon(l.duenio), paso && l.duenio !== null && pendon(l.duenio),
+        insignia && h("span", "insignia", insignia), l.obra && h("span", "faltan", String(l.obra.faltan)),
+        h("span", "rotulo", nombre));
+      b.setAttribute("aria-label", nombre + " · Lugar " + (k + 1));
       b.setAttribute("aria-pressed", String(k === elegido));
-      c.append(b);
+      colocar(b, lugares[k]);
     });
-    for (const bando of [AZUL, ROJO] as const) if (e.reinos[bando].zona === vista) c.append(h("span", `personaje ${bando === AZUL ? "azul" : "rojo"}`, retrato(10 + bando)));
+    for (const bando of [AZUL, ROJO] as const) if (e.reinos[bando].zona === vista) {
+      colocar(h("span", "personaje", retrato(10 + bando)), personajes[bando]);
+    }
     return c;
   }
 
   function derecha(): HTMLElement {
     const e = estado!;
     const l = e.zonas[vista][elegido];
+    const paso = esPaso(vista, elegido);
     const yo = e.activo;
     const r = e.reinos[yo];
     const aca = r.zona === vista;
-    const lado = h("aside", "lado");
-    const minimo = Math.min(...[0, 1, 2, 3].map((t) => costo(t as 0, r.nivelTropa)));
-    const paraAtacar = (reserva: number): string | undefined => (!aca ? "Tenés que estar en la zona" : r.pr - reserva < minimo ? "No te alcanzan los PR" : undefined);
-    const precios = (oro: number, pr: number) => h("small", "", `${oro} oro${pr ? ` y ${pr} PR` : ""}`);
-
+    const lado = h("aside", "lado detalle marco", postal(vista, l, elegido));
+    const minimo = Math.min(...[0, 1, 2, 3].map(t => costo(t as 0, r.nivelTropa)));
+    const paraAtacar = (reserva: number) => !aca ? "Viajá a esta zona para atacar" : r.pr - reserva < minimo ? "No te alcanzan los PR" : undefined;
+    const ataque = (destruir: boolean, texto: string, reserva: number) => {
+      const motivo = paraAtacar(reserva);
+      return boton(destruir ? "" : "oro", () => atacar(elegido, destruir), motivo, icono(destruir ? "martillo" : "armas"), texto);
+    };
     if (l.duenio === VERDE) {
       const motivo = paraAtacar(0);
-      lado.append(h("h2", "", "Campamento goblin"), h("p", "", `Defienden con ${l.guarnicion} PR. Si ganás, el lugar queda limpio para construir.`),
-        h("div", "abajo", boton("oro", () => atacar(elegido, false), motivo, "Atacar", h("small", "", motivo ?? "No gasta el turno"))));
+      lado.append(h("h2", "", paso ? "Puente" : "Campamento"), h("p", "centrado", "Dominio goblin"), h("hr", ""),
+        h("h3", "", "Defensa"), h("p", "dato", icono("casco"), "Guarnición", h("b", "", l.guarnicion + " PR")),
+        h("hr", ""), h("h3", "", "Conquista"), h("p", "", "Si ganás, el lugar queda libre y podés construir."),
+        h("div", "abajo", h("small", "", motivo ?? "Atacar no gasta el turno"), ataque(false, "Atacar", 0)));
       return lado;
     }
     if (l.duenio === null) {
-      lado.append(h("h2", "", "Lugar limpio"), h("p", "", "Es de quien construya primero. Los PR quedan como guarnición."));
-      for (const tipo of Object.keys(EDIFICIOS) as IdEdificio[]) {
-        const a: Accion = { tipo: "construir", zona: vista, lugar: elegido, edificio: tipo };
-        const motivo = impide(a);
-        lado.append(boton("opcion", () => hacer(a), motivo, h("b", "", EDIFICIOS[tipo].nombre), h("span", "", textoEfecto(EDIFICIOS[tipo].base)), motivo ? h("small", "", motivo) : precios(precioObra(e, tipo, 1), guarnicion(cfg, vista, elegido, 1))));
-      }
+      lado.append(h("h2", "", paso ? "Puente libre" : "Lugar limpio"), h("hr", ""), h("p", "", "Quien construya primero se queda con el lugar. Los PR se asignan a la guarnición."),
+        h("div", "abajo", boton("oro", () => abrir("obras"), undefined, icono("martillo"), "Construir")));
       return lado;
     }
-    lado.append(...ficha(l).filter((x): x is Node | string => !!x));
+    const tipo = (l.edificio ?? l.obra)!.tipo;
+    const niveles = l.edificio?.niveles ?? [];
+    const nivel = niveles.length;
+    lado.append(h("h2", "", EDIFICIOS[tipo].nombre), h("p", "centrado", "Nivel " + nivel + " / " + cfg.nivelMaximoEdificio), h("hr", ""));
+    if (l.edificio) {
+      const parte = Math.round(100 * niveles.filter(n => n.por === AZUL).length / nivel);
+      lado.append(h("h3", "", "Influencia"),
+        h("div", "influencia", ...Array.from({ length: cfg.nivelMaximoEdificio }, (_, i) =>
+          h("i", niveles[i] ? (niveles[i].por === AZUL ? "sol" : "luna") : "", niveles[i] && (niveles[i].por === AZUL ? "☀" : "☾")))),
+        h("p", "partes", h("span", "astral", parte + " % " + INFLUENCIA[0]), h("span", "umbral", (100 - parte) + " % " + INFLUENCIA[1])),
+        h("hr", ""), h("h3", "", "Beneficios"),
+        ...beneficios(l.edificio).map(({ veces, efecto }) => h("p", "beneficio", icono(efecto.oro ? "oro" : efecto.pr ? "casco" :
+          efecto.combate?.atributo === "defensa" ? "escudo" : "armas"), textoEfecto(efecto, veces))));
+    }
+    lado.append(h("small", "defensa", "Guarnición de " + l.guarnicion + " PR · +" + cfg.defensa * Math.max(1, nivel) + " % defensa"));
+    if (l.obra) lado.append(h("p", "beneficio", icono("martillo"), "En obra · " + l.obra.faltan + (l.obra.faltan === 1 ? " turno" : " turnos")));
     if (l.duenio === yo) {
-      if (l.obra) lado.append(h("p", "", `${l.edificio ? "Sube de nivel" : "Se termina"} en ${l.obra.faltan} ${l.obra.faltan === 1 ? "turno" : "turnos"}.`));
-      else if (l.edificio) {
-        const { tipo, niveles } = l.edificio;
-        const datos: FichaEdificio = EDIFICIOS[tipo];
-        lado.append(h("h3", "", "Subir de nivel"));
-        for (const mejora of ["base", "propia"] as const) {
-          const clase = claseDe({ por: yo, mejora });
-          const a: Accion = { tipo: "ampliar", zona: vista, lugar: elegido, mejora };
-          const motivo = impide(a);
-          lado.append(boton("opcion", () => hacer(a), motivo, h("b", clase, CLASE[clase]), h("span", "", textoEfecto(datos[clase])), motivo ? h("small", "", motivo) : precios(precioObra(e, tipo, niveles.length + 1), guarnicion(cfg, vista, elegido, niveles.length + 1) - l.guarnicion)));
-        }
-        lado.append(h("div", "abajo", boton("chico", () => hacer({ tipo: "demoler", zona: vista, lugar: elegido }), undefined, "Demoler")));
-      }
-      return lado;
+      const a: Accion = { tipo: "ampliar", zona: vista, lugar: elegido, mejora: "base" };
+      const motivo = impide(a);
+      if (!l.obra) lado.append(h("div", "abajo", motivo && h("small", "", motivo),
+        nivel < cfg.nivelMaximoEdificio && boton("oro", () => abrir("mejora"), motivo, icono("martillo"), "Mejorar", icono("oro"), String(precioObra(e, tipo, nivel + 1))),
+        boton("demoler", () => abrir("demoler"), undefined, "Demoler")));
+    } else {
+      lado.append(h("div", "abajo", h("small", "", paraAtacar(l.guarnicion) ?? "Tomarlo reserva " + l.guarnicion + " PR. Destruirlo da oro."),
+        ataque(false, "Tomarlo", l.guarnicion), ataque(true, "Destruirlo", 0)));
     }
-    const tomar = paraAtacar(l.guarnicion);
-    const destruir = paraAtacar(0);
-    lado.append(h("div", "abajo",
-      boton("oro", () => atacar(elegido, false), tomar, "Tomarlo", h("small", "", tomar && aca ? `${tomar}: reservás ${l.guarnicion} para defenderlo` : tomar ?? `Reservás ${l.guarnicion} PR para defenderlo`)),
-      boton("", () => atacar(elegido, true), destruir, "Destruirlo", h("small", "", destruir ?? "Da oro y deja el lugar limpio"))));
     return lado;
   }
 
-  /** Nivel, influencia, beneficios y defensa de un edificio. */
-  function ficha(l: Lugar): Hijo[] {
-    const tipo = (l.edificio ?? l.obra)!.tipo;
-    const niveles = l.edificio?.niveles ?? [];
-    const de = (b: Bando) => niveles.filter((n) => n.por === b).length;
-    const parte = (b: Bando) => Math.round((100 * de(b)) / niveles.length);
-    return [
-      h("h2", "", EDIFICIOS[tipo].nombre), h("small", "", `${l.duenio === AZUL ? "Del héroe" : "Del villano"} · Nivel ${niveles.length} / ${cfg.nivelMaximoEdificio}`), h("hr", ""),
-      niveles.length > 0 && h("h3", "", "Influencia"),
-      niveles.length > 0 && h("div", "influencia", ...Array.from({ length: cfg.nivelMaximoEdificio }, (_, i) => h("i", niveles[i] ? (niveles[i].por === AZUL ? "sol" : "luna") : "", niveles[i] ? (niveles[i].por === AZUL ? "☀" : "☾") : ""))),
-      niveles.length > 0 && h("p", "partes", ...([AZUL, ROJO] as const).filter((b) => de(b)).map((b) => h("span", b === AZUL ? "astral" : "umbral", `${parte(b)} % ${INFLUENCIA[b]}`))),
-      l.edificio && h("h3", "", "Beneficios"),
-      ...(l.edificio ? beneficios(l.edificio).map(({ clase, veces, efecto }) => h("p", `beneficio ${clase}`, textoEfecto(efecto, veces))) : []),
-      h("p", "", `Guarnición: ${l.guarnicion} PR, con ${cfg.defensa * Math.max(1, niveles.length)} % más de defensa.`), h("hr", ""),
-    ];
-  }
-
   function pie(): HTMLElement {
-    return h("footer", "mapa-pie",
-      boton("chico", salir, undefined, "Volver al simulador"),
-      boton("chico", () => {
-        cuartel = true;
-        mostrar();
-      }, undefined, "Cuartel"),
-      h("p", "", aviso),
-      boton("oro", () => hacer({ tipo: "esperar" }), estado!.fase === "turno" ? undefined : "", "Finalizar turno"));
+    return h("footer", "mapa-pie marco",
+      boton("", () => abrir("cuartel"), undefined, icono("armas"), "Cuartel"),
+      boton("", () => abrir("glosario"), undefined, icono("libro"), "Glosario"),
+      boton("", () => abrir("legado"), undefined, icono("laurel"), "Legado"),
+      boton("", salir, undefined, icono("pergamino"), "Simulador"),
+      boton("oro", () => hacer({ tipo: "esperar" }), estado!.fase === "turno" ? undefined : "", icono("reloj"), "Finalizar turno"));
   }
 
   /** Una pregunta por encima del mapa. */
@@ -317,6 +319,7 @@ export function crearCampania({ contenedor, pelear, salir }: Enlace): { mostrar(
     }
     const { fase, activo, reinos } = estado;
     const nueva = () => boton("chico", () => {
+      panel = null;
       estado = null;
       mostrar();
     }, undefined, "Empezar otra campaña");
@@ -334,12 +337,52 @@ export function crearCampania({ contenedor, pelear, salir }: Enlace): { mostrar(
         boton("oro", () => hacer({ tipo: "duelo" }), undefined, "Enfrentamiento final", h("small", "", "Cierra la era")), boton("oro", () => hacer({ tipo: "seguir" }), undefined, "Girar la moneda", h("small", "", "Otra vuelta para los dos")));
     }
     if (fase === "duelo") return cartel("Enfrentamiento final", `El héroe llega con ${reinos[AZUL].pr} PR y el villano, con ${reinos[ROJO].pr}. La batalla final todavía no está hecha.`, nueva(), boton("chico", salir, undefined, "Volver al simulador"));
-    if (cuartel) {
-      const r = reinos[activo];
-      const cerrar = () => {
-        cuartel = false;
-        mostrar();
+    const cerrar = () => abrir(null);
+    const volver = () => boton("chico", cerrar, undefined, "Cerrar");
+    if (panel === "glosario") {
+      return cartel("Glosario", "Los PR son puntos de reclutamiento. Se usan para reunir tropas y defender edificios.",
+        h("p", "", "Viajar termina el turno. Atacar no lo gasta. Tras derrotar a los goblins, construí en el lugar libre para ocuparlo."),
+        h("p", "", "Con tres de los cinco lugares dominás una región. El estandarte indica quién la controla. La influencia de un edificio cuenta cuántos niveles pagó cada bando."), volver());
+    }
+    if (panel === "legado") {
+      const e = estado;
+      return cartel("Legado", "Vuelta " + (Math.floor((e.turno - 1) / (2 * cfg.turnosPorCara)) + 1) + " · " + e.batallas + " batallas",
+        ...([AZUL, ROJO] as const).map(f => {
+          const total = ZONAS.filter(z => duenioDeZona(e.zonas[z]) === f).length;
+          const posesiones = ZONAS.flatMap(z => e.zonas[z]).filter(l => l.duenio === f).length;
+          const bendicion = reinos[f].bendicion;
+          return h("div", "resumen-reino", pendon(f), h("h3", "", PERSONAJE[f]), h("p", "", total + " regiones · " + posesiones + " lugares"),
+            h("small", "", "Tropas de nivel " + reinos[f].nivelTropa), bendicion && h("small", "", BENDICIONES[bendicion].nombre));
+        }), volver());
+    }
+    if (panel === "demoler") {
+      return cartel("Demoler edificio", "Perderás el edificio y el lugar quedará libre.",
+        boton("oro", () => hacer({ tipo: "demoler", zona: vista, lugar: elegido }), undefined, "Demoler"), volver());
+    }
+    if (panel === "obras" || panel === "mejora") {
+      const e = estado;
+      const l = e.zonas[vista][elegido];
+      const opcion = (a: Extract<Accion, {tipo: "ampliar" | "construir"}>, tipo: IdEdificio, nombre: string, clase: Clase) => {
+        const n = (l.edificio?.niveles.length ?? 0) + 1;
+        const motivo = impide(a);
+        const pr = guarnicion(cfg, vista, elegido, n) - l.guarnicion;
+        const ficha: FichaEdificio = EDIFICIOS[tipo];
+        return boton("opcion", () => hacer(a), motivo, miniatura(tipo),
+          h("span", "", h("b", clase, nombre), h("small", "", textoEfecto(ficha[clase])),
+            h("small", "", precioObra(e, tipo, n) + " oro · " + pr + " PR · " + ficha.turnos + (ficha.turnos === 1 ? " turno" : " turnos")),
+            motivo && h("small", "motivo", motivo)));
       };
+      if (panel === "obras") return cartel("Construir", "Elegí el edificio que ocupará este lugar.",
+        ...(Object.keys(EDIFICIOS) as IdEdificio[]).map(tipo => opcion({ tipo: "construir", zona: vista, lugar: elegido, edificio: tipo }, tipo, EDIFICIOS[tipo].nombre, "base")), volver());
+      const tipo = l.edificio!.tipo;
+      return cartel("Mejorar " + EDIFICIOS[tipo].nombre, "Elegí la bonificación para el próximo nivel.",
+        ...(["base", "propia"] as const).map(mejora => {
+          const clase = claseDe({ por: activo, mejora });
+          return opcion({ tipo: "ampliar", zona: vista, lugar: elegido, mejora }, tipo, CLASE[clase], clase);
+        }), volver());
+    }
+    if (panel === "cuartel") {
+      const r = reinos[activo];
       const comprar = (cantidad: number) => {
         const a: Accion = { tipo: "comprarPR", cantidad };
         return boton("oro", () => hacer(a), impide(a), `Comprar ${cantidad} PR`, h("small", "", `${precio(estado!, cantidad * cfg.precioPR)} oro`));
@@ -355,7 +398,38 @@ export function crearCampania({ contenedor, pelear, salir }: Enlace): { mostrar(
 
   function mostrar(): void {
     const p = pregunta();
-    contenedor.replaceChildren(...(estado ? [cabecera(), tira(), h("div", "mapa-cuerpo", izquierda(), centro(), derecha()), pie()] : []), ...(p ? [p] : []));
+    const contenido = estado ? [cabecera(), tira(), h("div", "mapa-cuerpo", izquierda(), centro(), derecha()), pie()] : [h("div", "portada", mapa("Valdepuente"))];
+    if (p) {
+      contenido.forEach(el => el.inert = true);
+      p.firstElementChild!.setAttribute("role", "dialog");
+      p.firstElementChild!.setAttribute("aria-modal", "true");
+    }
+    contenedor.replaceChildren(...contenido, ...(p ? [p] : []));
+    if (estado && !p) {
+      requestAnimationFrame(() => {
+        const zonas = contenedor.querySelector<HTMLElement>(".zonas");
+        const actual = zonas?.querySelector<HTMLElement>(".elegida");
+        if (zonas && actual && zonas.scrollWidth > zonas.clientWidth) {
+          zonas.scrollLeft = actual.offsetLeft + (actual.offsetWidth - zonas.clientWidth) / 2;
+        }
+      });
+    }
+    if (p) {
+      const dialogo = p.querySelector<HTMLElement>(".cartel")!;
+      dialogo.tabIndex = -1;
+      dialogo.focus({ preventScroll: true });
+    }
+    clearTimeout(mensaje);
+    if (aviso && !p && estado) {
+      const nota = h("div", "aviso", aviso);
+      nota.setAttribute("role", "status");
+      contenedor.append(nota);
+      mensaje = setTimeout(() => nota.remove(), 4500);
+      aviso = "";
+    }
   }
+  contenedor.addEventListener("keydown", e => {
+    if (e.key === "Escape" && panel) abrir(null);
+  });
   return { mostrar };
 }

@@ -5,5 +5,5 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 const obrero = await build({ entryPoints: ["src/obrero.ts"], bundle: true, minify: true, format: "iife", target: "es2022", charset: "utf8", write: false });
 const r = await build({ define: { OBRERO: JSON.stringify(obrero.outputFiles[0].text) }, entryPoints: ["src/main.ts"], bundle: true, loader: { ".jpg": "dataurl", ".png": "dataurl" }, format: "esm", target: "es2022", charset: "utf8", write: false });
 mkdirSync("dist", { recursive: true });
-const html = readFileSync("src/index.html", "utf8").replace("/*ESTILO*/", () => readFileSync("src/corte.css", "utf8")).replace("/*MOTOR*/", () => r.outputFiles[0].text);
+const html = readFileSync("src/index.html", "utf8").replace("/*ESTILO*/", () => ["src/corte.css", "src/gestion/campania.css"].map(f => readFileSync(f, "utf8")).join("\n")).replace("/*MOTOR*/", () => r.outputFiles[0].text);
 writeFileSync("dist/index.html", html);

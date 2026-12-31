@@ -1,0 +1,239 @@
+/* Campaña. Las medidas de la vista completa siguen un tablero de 16:9. */
+main.en-mapa{--u:min(1vw,max(8.6px,1.775svh),22px);max-width:calc(100 * var(--u));padding:calc(.27 * var(--u))}
+main.en-mapa>:not(#campania),#campania[hidden]{display:none}
+#campania{
+  --filete:#e6bd5f;--canto:linear-gradient(#fff4b5,#ca8a2d 50%,#fddb80);
+  display:grid;position:relative;gap:calc(.53 * var(--u));
+  grid-template-rows:4.35em 6.6em 38em 5em;
+  font-size:var(--u);text-shadow:1px 1px 2px #000;
+}
+#campania :is(h1,h2,h3,p,small,b){margin:0;line-height:1.13}
+#campania :is(h2,h3){color:var(--marfil)}
+#campania h2{font-size:1.78em;text-align:center}
+#campania h3{font-size:1.5em}
+#campania small{font-size:1.1em}
+#campania button{
+  display:flex;gap:.46em;align-items:center;justify-content:center;
+  min-height:0;font-size:1.35em;padding:.38em .68em;line-height:1.12;
+  color:var(--marfil);text-shadow:1px 1px 2px #000;
+}
+#campania button:disabled{opacity:.65}
+#campania button.oro{
+  background:linear-gradient(#fff6ae,#ffdc53 40%,#ffba1e 87%,#eb8a04) padding-box,var(--canto) border-box;
+  box-shadow:inset 0 0 0 2px #8f5106,inset 0 0 0 3px #fff3af,0 2px 4px #0009;
+  color:#1d1100;text-shadow:0 1px #fff3a6;font-weight:bold;
+}
+#campania .marco{position:relative;background:var(--panel);box-shadow:0 0 0 1px #b7934b}
+#campania .marco::before{
+  content:"";pointer-events:none;position:absolute;inset:-1px;z-index:2;
+  border:1.4em solid transparent;border-image:var(--esquinas) 28 stretch;
+}
+#campania .icono{display:block;width:1.5em;height:1.5em;object-fit:contain;flex:none;filter:drop-shadow(0 .08em .05em #000a)}
+#campania .pendon{height:3.95em;width:auto;object-fit:contain;filter:drop-shadow(1px 2px 2px #0009)}
+/* Encabezado y franja de territorios */
+#campania .mapa-cabecera{display:grid;grid-template-columns:19% 25% 23% 14% 19%;gap:0;height:100%;margin:0;align-items:center}
+#campania .quien{display:flex;align-items:center;gap:.64em;padding:0 .54em}
+#campania .quien.rival{flex-direction:row-reverse;text-align:right}
+#campania .quien>canvas:not(.pendon){height:4em;filter:drop-shadow(0 .1em .1em #000)}
+#campania .quien b{font-size:1.72em}
+#campania .quien.activo b{color:#ffe6a1}
+#campania .quien small{font-size:1.12em;white-space:nowrap}
+#campania .saldos,#campania .turnos{border-left:2px solid var(--filete)}
+#campania .saldos{display:flex;justify-content:space-evenly;align-items:center;height:66%}
+#campania .saldos span{display:flex;align-items:center;font-size:1.36em;gap:.43em;white-space:nowrap}
+#campania h1{font-size:2.38em;letter-spacing:.09em;width:max-content;margin:auto;padding-bottom:.12em}
+#campania .turnos{text-align:center;border-right:2px solid var(--filete)}
+#campania .turnos b{font-size:1.53em}
+#campania .turnos small{font-size:1.16em}
+#campania .zonas{display:grid;width:100%;height:100%;grid-template-columns:repeat(5,1fr);padding:.48em 2.85em;gap:1.1em;z-index:3}
+#campania .zona{
+  flex-direction:column;width:100%;padding:0;gap:0;position:relative;min-height:0;
+  background:#031320;border:1.5px solid var(--filete);border-radius:.41em;font-size:1.48em;
+}
+.zona>canvas{display:block;width:100%;height:60%;object-fit:cover;object-position:center 43%;border-bottom:1px solid #d6af68;border-radius:.36em .36em 0 0}
+#campania .zona>span{position:relative;display:grid;place-items:center;height:40%;width:100%}
+#campania .zona .pendon{position:absolute;bottom:-.03em;left:5%;height:1.98em}
+#campania .zona.elegida{border-color:#fffbd0;box-shadow:0 0 0 2px #fba71c,inset 0 0 5px #ffb82c,0 0 .48em #ffb300}
+#campania .zona.elegida::after,.rotulo::after{
+  content:"";position:absolute;left:50%;transform:translateX(-50%);top:97%;border:.51em solid transparent;
+  border-top:.67em solid #ffcc32;filter:drop-shadow(0 2px 1px #6f2e00);
+}
+#campania .aca{position:absolute;right:.16em;top:.06em}
+#campania .aca.rival{right:auto;left:.16em}
+.aca canvas{height:1.89em;filter:drop-shadow(0 1px 2px #000)}
+/* Campo y piezas de los cinco lugares */
+.mapa-cuerpo{display:grid;gap:.6em;grid-template-columns:17.4% minmax(0,1fr) 19.6%;min-height:0}
+#campania .escena{position:relative;isolation:isolate;overflow:hidden;border:2px solid var(--filete);background:#203c13}
+#campania .paisaje{position:absolute;inset:0;width:100%;height:100%;display:block}
+#campania .sitio{
+  position:absolute;transform:translate(-50%,-50%);width:29%;height:32%;padding:0;gap:0;display:grid;
+  background:none;border:0;box-shadow:none;color:var(--marfil);font-size:1em;overflow:visible;justify-items:center;
+}
+#campania .sitio.hostil{width:24%;height:30%}
+#campania .sitio.cruce{width:32%;height:27%}
+#campania .sitio.libre:not(.cruce){width:23%;height:24%}
+#campania .escena:not(.valle) .sitio{max-width:24%;max-height:26%}
+#campania .sitio:active:not(:disabled){transform:translate(-50%,-49%)}
+#campania .sitio .edificio{position:absolute;width:100%;height:100%;object-fit:contain;filter:drop-shadow(.1em .36em .18em #21140385)}
+#campania .cruce .edificio{object-fit:fill}
+#campania .sitio .pendon{position:absolute;height:29%;left:42%;top:29%;pointer-events:none}
+#campania .sitio.hostil:not(.cruce) .pendon{left:13%;top:19%}
+#campania .cruce .pendon{top:51%;left:7%;height:29%}
+#campania .cruce .pendon+.pendon{left:auto;right:7%}
+#campania .sitio .insignia,#campania .faltan{
+  position:absolute;right:14%;bottom:13%;width:2.86em;height:2.86em;display:grid;place-items:center;background:#031321;
+  border:.19em solid var(--oro);border-radius:50%;box-shadow:0 .16em .26em #000b;
+}
+#campania .insignia .icono{width:1.8em;height:1.8em}
+#campania .libre .insignia{inset:50% auto auto 50%;transform:translate(-50%,-50%);border-radius:.24em;color:var(--oro);font-size:2.1em;width:1.4em;height:1.4em;border-width:1px}
+#campania .cruce:not(.libre) .insignia{right:40%;bottom:42%}
+#campania .faltan{bottom:5%;right:9%;width:1.55em;height:1.55em;border-width:1px}
+#campania .sitio.elegido .edificio{filter:drop-shadow(0 0 2px #fff) drop-shadow(0 0 .34em #ffb300)}
+#campania .sitio.elegido{z-index:1}
+#campania .elegido .seleccion{
+  position:absolute;inset:2%;pointer-events:none;--a:linear-gradient(#ffec60 0 0);
+  background:var(--a) top left,var(--a) top right,var(--a) bottom left,var(--a) bottom right,
+             var(--a) top left,var(--a) top right,var(--a) bottom left,var(--a) bottom right;
+  background-size:1.23em .18em,1.23em .18em,1.23em .18em,1.23em .18em,.18em 1.23em,.18em 1.23em,.18em 1.23em,.18em 1.23em;
+  background-repeat:no-repeat;filter:drop-shadow(0 0 .18em #ffae00) drop-shadow(0 0 .17em #fc0);
+}
+#campania .cruce.elegido .seleccion{inset:14% 3% 4%}
+#campania .sitio .rotulo{
+  position:absolute;bottom:102%;left:50%;transform:translateX(-50%);white-space:nowrap;pointer-events:none;
+  border:1.5px solid #ffdc62;background:#041724f5;padding:.19em .82em;border-radius:.34em;font-size:1.3em;
+  box-shadow:0 .12em .25em #160e03aa;opacity:0;
+}
+#campania .sitio.cruce .rotulo{bottom:91%}
+#campania .sitio:is(.elegido,:hover,:focus-visible) .rotulo{opacity:1}
+#campania .personaje{position:absolute;transform:translate(-50%,-50%);pointer-events:none;z-index:2}
+#campania .personaje canvas{height:4.3em;filter:drop-shadow(0 .26em .12em #000b)}
+
+/* Paneles de la zona y del lugar elegido */
+#campania .lado{padding:1em 1.25em;display:flex;flex-direction:column;gap:.54em;min-height:0;line-height:1.2}
+#campania .lado hr{overflow:visible;border:0;flex:none;width:100%;height:.13em;background:var(--linea);margin:.32em auto;position:relative}
+#campania .lado hr::after{content:"";position:absolute;width:.65em;height:.65em;top:50%;left:50%;transform:translate(-50%,-50%) rotate(45deg);background:#ffe479}
+#campania .lado p{font-size:1.29em;line-height:1.19}
+#campania .centrado{text-align:center}
+#campania .titular{display:flex;align-items:center;justify-content:center;gap:.91em;text-align:center}
+#campania .titular small{margin-top:.13em;font-size:1.2em}
+#campania .dato,#campania .beneficio,#campania .sin-obra{display:flex;gap:.56em;align-items:center;font-size:1.22em}
+#campania .dato b{margin-left:auto}
+#campania .dominios,#campania .influencia{display:flex;justify-content:space-evenly;align-items:center;gap:.34em}
+#campania .dominio{background:transparent;box-shadow:none;border:0;padding:.08em;font-size:1em}
+#campania .dominio[aria-pressed=true]{filter:drop-shadow(0 0 .28em #ffce45)}
+#campania .dominio .pendon{height:2.35em}
+#campania .avance{width:93%;margin:.07em auto;flex:none;border:1px solid var(--filete);box-shadow:0 1px 2px black,inset 0 0 .29em #000;height:1em;background:#0b1a22;border-radius:.28em;padding:.09em}
+#campania .avance i{display:block;height:100%;background:linear-gradient(#aaffff,#0be1de 44%,#06a4b8);border-radius:.16em}
+#campania .avance.amarilla i{background:linear-gradient(#fffc96,#ffc115,#ff9704)}
+#campania .en-obra{display:flex;gap:.42em;align-items:center;font-size:1.22em}
+#campania .en-obra small{font-size:.88em}
+#campania .miniatura{width:3em;height:2.25em;object-fit:contain}
+#campania .abajo{margin-top:auto;display:grid;gap:.38em;justify-items:stretch;text-align:center}
+#campania .abajo button{width:100%;min-height:2.18em;padding-inline:.45em}
+#campania .abajo .viaje{display:grid;gap:0;font-size:1.31em}
+#campania .viaje small{font-size:.75em;color:#4a2a00;text-shadow:none}
+#campania .ubicacion{display:flex;align-items:center;justify-content:center;font-size:1.16em;gap:.5em}
+#campania .ubicacion canvas{height:2.5em}
+#campania .detalle{padding:.88em 1.18em;gap:.36em}
+#campania .detalle:has(.influencia){gap:.26em}
+#campania .detalle:has(.influencia) .beneficio{font-size:1.15em}
+#campania .detalle:has(.influencia) .beneficio .icono{height:1.3em;width:1.3em}
+#campania .detalle:has(.influencia) .postal{height:7.8em}
+#campania .detalle:has(.influencia) .abajo{gap:.18em}
+#campania .detalle:has(.influencia) .abajo small{font-size:.95em}
+#campania .detalle:has(.influencia) .abajo button:not(.demoler){min-height:2em;padding-block:.22em}
+@media(min-width:851px) and (min-aspect-ratio:11/10){
+  #campania .lado{overflow-y:auto;scrollbar-width:thin;scrollbar-color:#bd9642 #02101d}
+}
+#campania .postal{width:100%;height:8.45em;flex:none;object-fit:cover;border:1px solid var(--filete);border-radius:.5em;box-shadow:0 .18em .36em #0009}
+#campania .influencia{padding:.22em 0}
+#campania .influencia i{font-style:normal;font:700 1.8em/1 Georgia;display:grid;place-items:center;width:1.34em;aspect-ratio:1;color:#ffdf42;border:.06em solid #81785d;border-radius:.13em;background:#020e19}
+#campania .influencia .sol{background:#064892;border-color:#ffca38}
+#campania .influencia .luna{background:#9a1218;border-color:#ffca38}
+#campania .lado .partes{display:flex;justify-content:space-evenly;font-size:1.23em}
+#campania .astral{color:#5bd7ff}
+#campania .umbral{color:#ff8068}
+#campania .defensa{color:#e4d3af;font-size:.94em;text-align:center}
+#campania .abajo .demoler{background:none;min-height:0;border:none;box-shadow:none;font-size:1em;padding:.06em;color:#d5c8b1}
+/* Acciones y cuadros */
+#campania .mapa-pie{display:grid;grid-template-columns:1fr 1fr 1fr 1fr 1.46fr;gap:3em;align-items:center;padding:.68em 2.5em}
+#campania .mapa-pie button{font-size:1.49em;height:100%;padding:.17em .46em;position:relative;gap:.7em}
+#campania .mapa-pie button+button::before{position:absolute;content:"✦";font-size:calc(1.25 * var(--u));left:calc(-1.5 * var(--u) - 2px);transform:translateX(-50%);color:#ffda67;text-shadow:0 1px black}
+#campania .mapa-pie .oro{font-size:1.81em;gap:.5em;box-shadow:inset 0 0 0 2px #a84f02,inset 0 0 0 4px #ffec78,0 0 0 1px #ef9e18,0 0 12px #ffb40099}
+#campania .mapa-pie .oro .icono{height:1.21em;width:1.21em}
+.portada{position:absolute;inset:0}
+#campania .portada .paisaje{object-fit:cover;filter:brightness(.74)}
+#campania .velo{position:absolute;inset:0;display:grid;place-items:center;z-index:6;background:#000b17a6}
+#campania .cartel{
+  display:grid;max-width:min(92%,41em);max-height:95%;overflow:auto;gap:1em;padding:1.45em 1.85em;text-align:center;
+  background:var(--panel);box-shadow:0 .5em 2.6em #000b,inset 0 0 0 3px #091528,inset 0 0 0 4px #b89753;
+  border:2px solid var(--oro);border-radius:.5em;font-size:max(14px,1.18em);
+}
+#campania .cartel:focus{outline:none}
+#campania .cartel h2{background:var(--linea) center bottom/100% 2px no-repeat;padding-bottom:.34em;color:#ffdf89}
+#campania .cartel p{line-height:1.4}
+#campania .opciones{display:flex;flex-wrap:wrap;gap:.7em;justify-content:center;align-items:stretch}
+#campania .opciones button{font-size:1.14em;flex-wrap:wrap;padding:.57em 1em}
+#campania .opciones small{font-size:.83em;line-height:1.25}
+#campania .opciones .oro small{color:#412908;text-shadow:none}
+#campania .opciones .opcion{text-align:left;flex:1 1 14em;justify-content:flex-start;flex-wrap:nowrap}
+#campania .opciones .opcion small{margin-top:.2em}
+#campania .opciones .opcion .motivo{color:#ffb58b}
+#campania .personaje-opcion{display:grid;justify-items:center;flex:1 1 38%}
+#campania .personaje-opcion canvas{height:6em}
+#campania .resumen-reino{flex:1 1 40%;display:grid;justify-items:center;gap:.33em}
+#campania .aviso{pointer-events:none;position:absolute;left:50%;transform:translateX(-50%);bottom:5.7em;max-width:55%;padding:.4em 1em;font-size:1.13em;text-align:center;border:1px solid #e9c260;background:#001320f0;z-index:4;border-radius:.4em}
+/* En vertical, la ficha de la selección queda junto al resumen, debajo del mapa. */
+@media(max-width:850px),(max-aspect-ratio: 11/10){
+  main.en-mapa{max-width:100%;padding:5px;--u:clamp(11px,2vw,17px)}
+  #campania{grid-template-rows:auto auto auto auto;gap:9px}
+  #campania .mapa-cabecera{grid-template-columns:1fr 1fr;gap:7px}
+  #campania .mapa-cabecera h1{display:none}
+  #campania .quien{font-size:.9em;padding:0;gap:.15em}
+  #campania .quien .pendon{height:3em}
+  #campania .quien.rival{grid-area:1/2}
+  #campania .saldos{border:0;gap:.6em;font-size:.85em;justify-content:start;margin-left:5px}
+  #campania .saldos span{gap:.2em}
+  #campania .turnos{border:0;display:flex;align-items:center;gap:.7em;justify-content:end;margin-right:.5em;font-size:.88em}
+  #campania .zonas{display:flex;overflow-x:auto;gap:.75em;scrollbar-width:thin;padding:.8em 1.3em 1.2em}
+  #campania .zona{flex:1 0 8.8em;height:4.4em;font-size:1.12em}
+  .mapa-cuerpo{grid-template-columns:46% 1fr;gap:8px}
+  #campania .escena{grid-column:1/-1;grid-row:1;aspect-ratio:1.62;width:100%;font-size:1.52vw}
+  #campania .lado{padding:1em .8em;gap:.55em}
+  #campania .lado h2{font-size:1.55em}
+  #campania .titular{gap:.28em}
+  #campania .titular .pendon{height:2.48em}
+  #campania .titular small{font-size:1em}
+  #campania .dominios{gap:0}
+  #campania .dominio .pendon{height:2em}
+  #campania .lado .partes,#campania .lado .dato{font-size:1.1em}
+  #campania .mapa-pie{grid-template-columns:1fr 1fr;gap:.65em;padding:1.1em}
+  #campania .mapa-pie button{min-height:40px;font-size:1.26em}
+  #campania .mapa-pie button+button::before{display:none}
+  #campania .mapa-pie .oro{grid-column:1/-1;min-height:46px;font-size:1.58em}
+  #campania .velo{position:fixed}
+  #campania .cartel{padding:1.1em}
+  #campania .opciones .opcion{flex-basis:15em}
+  #campania .opciones .opcion .miniatura{width:3.35em}
+  #campania .detalle .abajo button{font-size:1.18em}
+  #campania .sitio .rotulo{font-size:max(1.3em,10px)}
+  #campania .lado:has(.influencia) .beneficio{font-size:1.1em}
+  #campania .titular h2{font-size:1.32em}
+  #campania .cartel{max-height:90svh}
+  #campania .saldos span{flex-shrink:0}
+  #campania:has(.portada){min-height:97svh}
+  #campania .aviso{position:fixed;bottom:2em;max-width:96%;width:max-content}
+}
+
+@media(max-width:440px){
+  #campania .sitio .rotulo{bottom:91%;padding:.12em .4em;font-size:min(10px,2.8vw)}
+}
+
+@media(max-width:370px){
+  #campania .saldos span{font-size:1.2em}
+  #campania .turnos{font-size:.76em}
+  #campania .titular .pendon{display:none}
+  #campania .lado .dato{gap:.27em;font-size:1em}
+  #campania .dominio .pendon{height:1.65em}
+  #campania .detalle .abajo button{font-size:1.03em}
+}

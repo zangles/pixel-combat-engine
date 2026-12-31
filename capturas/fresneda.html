@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="es">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fresneda · Edificios de Anverso</title>
+<link rel="stylesheet" href="edificios.css">
+<main class="fresneda">
+  <h1>Fresneda</h1>
+  <nav aria-label="Comparar edificios">
+    <div role="group" aria-label="Estilo">
+      <button data-estilo="pixel/" aria-pressed="true">Píxel</button>
+      <button data-estilo="" aria-pressed="false">Anterior</button>
+    </div>
+    <div role="group" aria-label="Influencia">
+      <button data-influencia="astral" aria-pressed="true">Astral</button>
+      <button data-influencia="neutral" aria-pressed="false">Neutral</button>
+      <button data-influencia="umbral" aria-pressed="false">Umbral</button>
+    </div>
+  </nav>
+  <section aria-label="Vista de los cuatro edificios en Fresneda">
+    <img style="left:29%;top:21%" alt="Granero" data-edificio="granero">
+    <img style="left:68%;top:22%" alt="Mercado" data-edificio="mercado">
+    <img style="left:18%;top:47%" alt="Almacén" data-edificio="almacen">
+    <img style="left:69%;top:72%" alt="Herrería" data-edificio="herreria">
+    <div class="solar"></div>
+  </section>
+  <a href="granero.html">Granero</a> · <a href="mercado.html">Mercado</a> ·
+  <a href="almacen.html">Almacén</a> · <a href="herreria.html">Herrería</a> ·
+  <a href="laboratorio.html">Laboratorio</a> · <a href="cuartel.html">Cuartel local</a> ·
+  <a href="torre.html">Torre</a>
+</main>
+<script>
+  function mostrar() {
+    const { estilo } = document.querySelector('[data-estilo][aria-pressed=true]').dataset;
+    const { influencia } = document.querySelector('[data-influencia][aria-pressed=true]').dataset;
+    document.querySelector('section').classList.toggle('anterior', !estilo);
+    for (const img of document.querySelectorAll('[data-edificio]')) {
+      img.src = `../src/arte/${estilo}${img.dataset.edificio}/${influencia}.png`;
+    }
+  }
+  for (const grupo of document.querySelectorAll('[role=group]')) {
+    const botones = grupo.querySelectorAll('button');
+    for (const boton of botones) boton.onclick = () => {
+      for (const otro of botones) otro.setAttribute('aria-pressed', String(boton === otro));
+      mostrar();
+    };
+  }
+  mostrar();
+</script>
+</html>

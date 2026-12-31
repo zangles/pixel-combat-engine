@@ -2,7 +2,7 @@ import atlas from "./arte/figuras.png";
 import suelos from "./arte/terreno.jpg";
 import paisajes from "./arte/zonas.jpg";
 
-async function imagen(url: string) {
+export async function imagen(url: string) {
   const img = new Image();
   img.src = url;
   await img.decode();
@@ -17,7 +17,7 @@ export function lienzo(w: number, h: number) {
 }
 
 const [figuras, texturas, vistas] = await Promise.all([imagen(atlas), imagen(suelos), imagen(paisajes)]);
-function recorte(img: HTMLImageElement, x: number, y: number, w: number, h: number) {
+export function recorte(img: HTMLImageElement, x: number, y: number, w: number, h: number) {
   const c = lienzo(w,h);
   c.getContext("2d")!.drawImage(img, x,y,w,h, 0,0,w,h);
   return c;

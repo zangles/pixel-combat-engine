@@ -355,6 +355,22 @@ main.en-mapa>:not(#campania),#campania[hidden]{display:none}
 #campania .ficha p{line-height:1.35}
 #campania .ficha small{font-size:.88em;line-height:1.3}
 #campania .ficha>small:first-of-type{color:var(--tono,#ffd45e)}
+#campania .ficha .pide{list-style:none;margin:0;padding:0;display:grid;gap:.25em}
+#campania .ficha .pide li{display:flex;gap:.5em;line-height:1.3;color:#e8b9a0}
+#campania .ficha .pide .si{color:#a9dba0}
+#campania .condiciones{position:absolute;right:1em;top:4.4em;bottom:4.6em;z-index:1;width:min(23em,calc(100% - 1.2em));overflow-y:auto;overscroll-behavior:contain;padding:1.1em 1.2em;background:#071826fa;border:1.5px solid var(--filete);border-radius:.5em;box-shadow:0 .4em 1.6em #000a}
+#campania .condiciones[hidden]{display:none}
+#campania .condiciones h3{font-size:1.35em}
+#campania .condiciones p{line-height:1.35;margin:.4em 0 .7em}
+#campania .condiciones .acciones{display:flex;flex-wrap:wrap;gap:.5em}
+#campania .condiciones .acciones button{font-size:.9em}
+#campania .condiciones summary{cursor:pointer;padding:.8em 0 .35em;color:#ffdf89;font-weight:bold}
+#campania .condicion{display:grid;grid-template-columns:1fr 2.3em 2.8em 2.3em;align-items:center;gap:.3em;padding:.15em 0;color:#9fb0bd}
+#campania .condicion.tiene{color:#fff3cf}
+#campania .condicion.probada output{color:#7fe0b0;text-decoration:underline dotted}
+#campania .condicion output{text-align:center;font-weight:bold}
+#campania .condicion button{min-height:0;width:2.3em;height:2.3em;padding:0}
+#campania .condiciones .cerrar-ficha{position:absolute;top:.5em;right:.5em;min-height:0;width:2em;height:2em;padding:0;font-size:1.1em}
 #campania .ficha .convergencia{--tono:#fff}
 #campania .ficha .estado{font-style:italic;color:#d9c08a}
 #campania .ficha .prueba{opacity:.7}
@@ -365,5 +381,7 @@ main.en-mapa>:not(#campania),#campania[hidden]{display:none}
   #campania .arbol-barra .personaje{margin-right:auto}
   #campania .arbol-islas{justify-content:flex-start;padding:.6em}
   #campania .arbol-zoom{right:.6em}
+  #campania .condiciones{right:.6em;top:auto;height:52%}
+  #campania .arbol-barra button{padding:.4em .6em;font-size:.92em}
   #campania .ficha{left:.6em;width:calc(100% - 5em)}
 }

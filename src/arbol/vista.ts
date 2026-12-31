@@ -1,6 +1,7 @@
 /** El arbol en pantalla completa: se arrastra, se acerca y se toca. Dibuja lo que dicen arbol.ts y nodos.ts. */
 import type { Bando } from "../motor.ts";
 import { ajena, ALCANCE, CAMINOS, centro, estadoDe, estadoDelCamino, hexDe, RAMA_DE, type Arbol, type EstadoNodo } from "./arbol.ts";
+import { cumple, nombradas, valoresDe, type Condicion, type Requisito, type Valores } from "./condiciones.ts";
 import { ISLAS, NODOS, NOMBRE_ISLA, type Dibujo, type IdIsla, type Nodo, type Rama } from "./nodos.ts";
 
 /** Un hexagono de punta a punta mide PASO; todo lo demas sale de ahi. */
@@ -17,19 +18,25 @@ const TINTA = {
   nada: { linea: "#8a5a33", sombra: "#2e1c0f", fondo: "#1a1712", borde: "#8a5a33" },
 };
 const NOMBRE_RAMA: Record<Rama, string> = { tronco: "Tronco común", astral: "Rama astral", umbral: "Rama umbral", convergencia: "Convergencia" };
-const ESTADO: Record<EstadoNodo, string> = { oculto: "", silueta: "Descubierta en otra era", visible: "Todavía no se puede investigar", disponible: "Se puede investigar", investigado: "Investigada" };
+const ESTADO: Record<EstadoNodo, string> = { oculto: "", silueta: "Descubierta en otra era", visible: "Todavía no se puede investigar", trabado: "Falta cumplir lo que pide", disponible: "Se puede investigar", investigado: "Investigada" };
 
 export interface Enlace {
   arbol(): Arbol;
   nombres: [string, string];
   /** Con que personaje se abre. */
   bando: Bando;
+  /** Todo lo que el arbol sabe del juego, ya traducido. */
+  condiciones(b: Bando): Condicion[];
   /** Guarda el cambio. false si no se pudo. */
-  marcar(bando: Bando, id: string, si: boolean): boolean;
+  marcar(bando: Bando, id: string, si: boolean, valores: Valores): boolean;
   icono(d: Dibujo): HTMLCanvasElement;
   retrato(b: Bando): HTMLCanvasElement;
   cerrar(): void;
 }
+
+const secreto = (n: Nodo): boolean => n.visibilidad === "oculto" || !!n.revela;
+/** Las condiciones que alguna tecnologia mira. */
+const USADAS = new Set(NODOS.flatMap((n) => [...(n.pide ?? []), ...(n.revela ?? [])].flatMap(nombradas)));
 
 const LUGAR = new Map(NODOS.map((n) => [n, centro(hexDe(n)).map((v) => v * PASO) as [number, number]]));
 /** El hueco entre las dos ramas, donde va el nombre de la isla. */
@@ -66,6 +73,13 @@ export function mostrarArbol(enlace: Enlace): HTMLElement {
   let bando = enlace.bando;
   let elegido: Nodo | null = null;
   let sobre: Nodo | null = null;
+  // Mientras el arbol esta abierto la partida no cambia: las condiciones se leen una vez por personaje.
+  const reales = [enlace.condiciones(0), enlace.condiciones(1)];
+  /** Los numeros cambiados a mano para probar. No se guardan. */
+  const probados: [Record<string, number>, Record<string, number>] = [{}, {}];
+  let valores: Valores = {};
+  const leer = () => { valores = { ...valoresDe(reales[bando]), ...probados[bando] }; };
+  leer();
   const lienzo = document.createElement("canvas");
   lienzo.tabIndex = 0;
   lienzo.setAttribute("role", "img");
@@ -73,12 +87,21 @@ export function mostrarArbol(enlace: Enlace): HTMLElement {
   const g = lienzo.getContext("2d")!;
   const ficha = h("aside", "ficha");
   ficha.setAttribute("aria-live", "polite");
+  const panel = h("aside", "condiciones");
+  panel.hidden = true;
+  panel.setAttribute("aria-label", "Condiciones");
+  const abrirPanel = boton("", "Condiciones", "", () => {
+    panel.hidden = !panel.hidden;
+    abrirPanel.setAttribute("aria-expanded", String(!panel.hidden));
+    if (!panel.hidden) listar();
+  });
+  abrirPanel.setAttribute("aria-expanded", "false");
   const cambiar = boton("personaje", "", "", () => girar());
   const raiz = h("div", "arbol", lienzo,
-    h("div", "arbol-barra", h("h2", "", "Árbol tecnológico"), cambiar, boton("cerrar", "Volver al mapa", "", () => cerrar())),
+    h("div", "arbol-barra", h("h2", "", "Árbol tecnológico"), cambiar, abrirPanel, boton("cerrar", "Volver al mapa", "", () => cerrar())),
     h("div", "arbol-islas", ...ISLAS.map((i) => boton("", NOMBRE_ISLA[i], "", () => irA(i)))),
     h("div", "arbol-zoom", boton("", "+", "Acercar", () => acercar(1.35)), boton("", "−", "Alejar", () => acercar(1 / 1.35)), boton("", "⌂", "Ver todo", () => encuadrar())),
-    ficha);
+    panel, ficha);
   raiz.setAttribute("role", "dialog");
   raiz.setAttribute("aria-modal", "true");
   raiz.setAttribute("aria-label", "Árbol tecnológico");
@@ -192,13 +215,13 @@ export function mostrarArbol(enlace: Enlace): HTMLElement {
     g.globalAlpha = 1;
 
     // Primero los sin conectar, para que los de color queden arriba.
-    const caminos = CAMINOS.map((c) => ({ c, e: estadoDelCamino(arbol, bando, c) })).filter(({ e }) => e.visible !== "oculto").sort((a, b) => Number(!!a.e.color) - Number(!!b.e.color));
+    const caminos = CAMINOS.map((c) => ({ c, e: estadoDelCamino(arbol, bando, c, valores) })).filter(({ e }) => e.visible !== "oculto").sort((a, b) => Number(!!a.e.color) - Number(!!b.e.color));
     for (const { c, e } of caminos) {
       const a = c.desde ? LUGAR.get(c.desde)! : [0, 0];
       const b = LUGAR.get(c.hasta)!;
       const t = TINTA[e.color ?? "nada"];
       const apagado = !e.color && ajena(c.hasta, bando);
-      const k = c.hasta.rama === "convergencia" ? entrada(c.hasta) : 1;
+      const k = secreto(c.hasta) ? entrada(c.hasta) : 1;
       const punta = [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k];
       g.globalAlpha = apagado ? 0.45 : e.visible === "silueta" ? 0.4 : 1;
       g.setLineDash(e.visible === "silueta" ? [6, 13] : []);
@@ -214,13 +237,13 @@ export function mostrarArbol(enlace: Enlace): HTMLElement {
     g.globalAlpha = 1;
 
     for (const n of NODOS) {
-      const estado = estadoDe(arbol, bando, n);
+      const estado = estadoDe(arbol, bando, n, valores);
       if (estado === "oculto") continue;
       const [nx, ny] = LUGAR.get(n)!;
       const deOtro = ajena(n, bando);
       const listo = estado === "investigado";
       const t = listo ? TINTA[n.rama] : TINTA.nada;
-      const k = n.rama === "convergencia" ? entrada(n) : 1;
+      const k = secreto(n) ? entrada(n) : 1;
       // Empieza de un punto y se pasa apenas antes de asentarse.
       const r = RADIO[n.tamanio] * Math.max(0.3, k < 1 ? 1 - (1 - k) ** 3 * Math.cos(k * 5) : 1);
       const grande = n.tamanio === "grande";
@@ -241,7 +264,7 @@ export function mostrarArbol(enlace: Enlace): HTMLElement {
       g.fillStyle = estado === "silueta" ? "#0a1722" : t.fondo;
       g.fill();
       g.lineWidth = grande ? 5.5 : 4;
-      g.strokeStyle = estado === "disponible" ? "#d99a55" : deOtro && !listo ? "#7a3a32" : t.borde;
+      g.strokeStyle = estado === "disponible" ? "#d99a55" : estado === "trabado" ? "#b58b62" : deOtro && !listo ? "#7a3a32" : t.borde;
       g.setLineDash(estado === "silueta" ? [7, 8] : []);
       g.stroke();
       g.setLineDash([]);
@@ -250,7 +273,7 @@ export function mostrarArbol(enlace: Enlace): HTMLElement {
         g.globalAlpha *= 0.65;
         circulo(nx, ny, r - 9);
         g.stroke();
-        g.globalAlpha = listo ? 1 : estado === "disponible" ? 0.8 : deOtro ? 0.28 : 0.42;
+        g.globalAlpha = listo ? 1 : estado === "disponible" ? 0.8 : estado === "trabado" ? 0.6 : deOtro ? 0.28 : 0.42;
         const dibujo = n.dibujo && icono(n.dibujo);
         if (dibujo) {
           const lado = r * 1.12;
@@ -264,6 +287,7 @@ export function mostrarArbol(enlace: Enlace): HTMLElement {
         g.fill();
       }
       g.globalAlpha = 1;
+      if (estado === "trabado") candado(nx + r * 0.72, ny - r * 0.72);
       if (n === elegido || n === sobre) {
         g.lineWidth = 3;
         g.strokeStyle = n === elegido ? "#fff6cf" : "#fff6cf88";
@@ -273,7 +297,7 @@ export function mostrarArbol(enlace: Enlace): HTMLElement {
     }
     // Los nombres van al final, para que ningun camino los tape.
     for (const n of NODOS) {
-      const estado = estadoDe(arbol, bando, n);
+      const estado = estadoDe(arbol, bando, n, valores);
       if (estado === "oculto" || estado === "silueta" || (z < (n.tamanio === "grande" ? 0.62 : 0.9) && n !== elegido && n !== sobre)) continue;
       const [nx, ny] = LUGAR.get(n)!;
       g.globalAlpha = estado === "visible" ? 0.7 : 1;
@@ -281,6 +305,22 @@ export function mostrarArbol(enlace: Enlace): HTMLElement {
     }
     g.globalAlpha = 1;
     moneda(ahora);
+  }
+
+  /** Se llego hasta el nodo, pero falta algo de afuera. */
+  function candado(x: number, y: number): void {
+    circulo(x, y, 13);
+    g.fillStyle = "#0a1a28";
+    g.fill();
+    g.lineWidth = 2;
+    g.strokeStyle = "#b58b62";
+    g.stroke();
+    g.strokeStyle = g.fillStyle = "#ffd9a0";
+    g.lineWidth = 2.4;
+    g.beginPath();
+    g.arc(x, y - 2, 4, Math.PI, 0);
+    g.stroke();
+    g.fillRect(x - 6, y - 2, 12, 8.5);
   }
 
   function moneda(ahora: number): void {
@@ -352,7 +392,7 @@ export function mostrarArbol(enlace: Enlace): HTMLElement {
     const [x, y] = enArbol(px, py);
     const arbol = enlace.arbol();
     // De lejos los nodos son chiquitos: se perdona hasta 14 pixeles.
-    const cerca = NODOS.map((n) => ({ n, d: Math.hypot(LUGAR.get(n)![0] - x, LUGAR.get(n)![1] - y) })).filter(({ n, d }) => d <= Math.max(RADIO[n.tamanio], 14 / camara.z) && estadoDe(arbol, bando, n) !== "oculto");
+    const cerca = NODOS.map((n) => ({ n, d: Math.hypot(LUGAR.get(n)![0] - x, LUGAR.get(n)![1] - y) })).filter(({ n, d }) => d <= Math.max(RADIO[n.tamanio], 14 / camara.z) && estadoDe(arbol, bando, n, valores) !== "oculto");
     return cerca.sort((a, b) => a.d - b.d)[0]?.n ?? null;
   };
   const donde = (e: MouseEvent): [number, number] => {
@@ -409,7 +449,9 @@ export function mostrarArbol(enlace: Enlace): HTMLElement {
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     const paso = 70 / camara.z;
     const flecha: Record<string, [number, number]> = { ArrowLeft: [-paso, 0], ArrowRight: [paso, 0], ArrowUp: [0, -paso], ArrowDown: [0, paso] };
-    if (e.key === "Escape") elegido ? elegir(null) : cerrar();
+    // En un campo o un boton del panel, solo Escape es del arbol.
+    if (panel.contains(e.target as Node) && e.key !== "Escape") return;
+    if (e.key === "Escape") !panel.hidden ? abrirPanel.click() : elegido ? elegir(null) : cerrar();
     else if (flecha[e.key]) { const base = meta ?? camara; viajar({ x: base.x + flecha[e.key][0], y: base.y + flecha[e.key][1], z: base.z }); }
     else if (e.key === "+" || e.key === "=") acercar(1.25);
     else if (e.key === "-") acercar(0.8);
@@ -423,7 +465,7 @@ export function mostrarArbol(enlace: Enlace): HTMLElement {
   // --- Ficha y personaje
   function recordar(estrenar: boolean): void {
     const arbol = enlace.arbol();
-    for (const n of NODOS) if (n.rama === "convergencia" && estadoDe(arbol, bando, n) !== "oculto" && !conocidos.has(`${bando}/${n.id}`)) {
+    for (const n of NODOS) if (secreto(n) && estadoDe(arbol, bando, n, valores) !== "oculto" && !conocidos.has(`${bando}/${n.id}`)) {
       conocidos.add(`${bando}/${n.id}`);
       if (estrenar) nacio.set(n.id, performance.now());
     }
@@ -433,15 +475,15 @@ export function mostrarArbol(enlace: Enlace): HTMLElement {
     ficha.hidden = !n;
     if (n) {
       const arbol = enlace.arbol();
-      const estado = estadoDe(arbol, bando, n);
+      const estado = estadoDe(arbol, bando, n, valores);
       const deOtro = ajena(n, bando);
       const listo = estado === "investigado";
       const secreta = estado === "silueta";
       const falta = estado !== "visible" && !secreta ? "" : n.rama === "convergencia"
-        ? `Pide ${n.desde.map((d) => NODOS.find((x) => x.id === d)!).map((x) => (estadoDe(arbol, bando, x) === "oculto" || estadoDe(arbol, bando, x) === "silueta" ? "algo sin descubrir" : x.nombre)).join(" y ")}.`
+        ? `Pide ${n.desde.map((d) => NODOS.find((x) => x.id === d)!).map((x) => (estadoDe(arbol, bando, x, valores) === "oculto" || estadoDe(arbol, bando, x, valores) === "silueta" ? "algo sin descubrir" : x.nombre)).join(" y ")}.`
         : `Antes hay que llegar por ${n.desde.map((d) => NODOS.find((x) => x.id === d)!.nombre).join(" o ")}.`;
       const probar = boton("oro", listo ? "Quitar" : "Investigar", "", () => {
-        if (!enlace.marcar(bando, n.id, !listo)) return;
+        if (!enlace.marcar(bando, n.id, !listo, valores)) return;
         recordar(true);
         elegir(n);
       });
@@ -452,12 +494,84 @@ export function mostrarArbol(enlace: Enlace): HTMLElement {
         h("h3", "", secreta ? "Sin recordar" : n.nombre),
         h("p", "", secreta ? "Sabés que acá hay algo. Hay que volver a unir las dos ramas." : n.efecto),
         h("p", "estado", ESTADO[estado]),
+        ...(n.pide && !secreta && !listo ? [h("ul", "pide", ...n.pide.map(renglon))] : []),
         ...(falta ? [h("small", "", falta)] : []),
         ...(deOtro && !listo ? [h("small", "", `Es del ${bando === 0 ? "villano" : "héroe"}: se va a aprender conquistando sus edificios.`)] : []),
         probar,
         h("small", "prueba", "Modo de prueba: no cuesta nada ni tiene efecto."));
     }
     pedir();
+  }
+  /** Lo que pide un nodo, con lo que hay ahora si todavia falta. */
+  function renglon(r: Requisito): HTMLElement {
+    const lee = (x: Requisito): string => ("alguno" in x ? x.alguno.map(lee).join(" o ") : reales[bando].find((c) => c.id === x.de)?.pedir(x.min ?? 1) ?? x.de);
+    const si = cumple(r, valores);
+    const cuenta = !si && "de" in r && (r.min ?? 1) > 1 ? ` (tenés ${valores[r.de] ?? 0})` : "";
+    const fila = h("li", si ? "si" : "no", h("span", "", si ? "✓" : "✗"), `${lee(r)}${cuenta}`);
+    fila.firstElementChild!.setAttribute("aria-label", si ? "Cumplido:" : "Falta:");
+    return fila;
+  }
+
+  // --- Condiciones: lo que llega de afuera, y se puede mover para probar.
+  let todas = false;
+  const abiertos = new Set<string>();
+  const refrescar = () => {
+    leer();
+    recordar(true);
+    elegir(elegido && estadoDe(enlace.arbol(), bando, elegido, valores) !== "oculto" ? elegido : null);
+  };
+  function listar(): void {
+    const arriba = panel.scrollTop;
+    const lista = reales[bando].filter((c) => todas || USADAS.has(c.id));
+    const grupos = [...new Set(lista.map((c) => c.grupo))];
+    const soltar = boton("chico", "Volver a los números reales", "", () => {
+      probados[bando] = {};
+      refrescar();
+      listar();
+    });
+    const revisar = () => { soltar.disabled = !Object.keys(probados[bando]).length; };
+    revisar();
+    const ver = boton("chico", todas ? "Ver solo las que usa el árbol" : `Ver todas (${reales[bando].length})`, "", () => {
+      todas = !todas;
+      listar();
+    });
+    const fila = (c: Condicion): HTMLElement => {
+      const numero = h("output", "");
+      const poner = () => {
+        const v = valores[c.id];
+        numero.textContent = String(v);
+        e.classList.toggle("tiene", v > 0);
+        e.classList.toggle("probada", c.id in probados[bando]);
+        menos.disabled = v <= 0;
+        mas.disabled = v >= (c.max ?? Infinity);
+      };
+      const mover = (por: number) => {
+        const v = Math.max(0, Math.min(c.max ?? Infinity, valores[c.id] + por * (c.paso ?? 1)));
+        if (v === c.valor) delete probados[bando][c.id];
+        else probados[bando][c.id] = v;
+        refrescar();
+        poner();
+        revisar();
+      };
+      const menos = boton("", "−", `Bajar ${c.nombre}`, () => mover(-1));
+      const mas = boton("", "+", `Subir ${c.nombre}`, () => mover(1));
+      const e = h("div", "condicion", h("span", "", c.nombre), menos, numero, mas);
+      poner();
+      return e;
+    };
+    panel.replaceChildren(
+      boton("cerrar-ficha", "×", "Cerrar", () => abrirPanel.click()),
+      h("h3", "", "Condiciones"),
+      h("p", "", `Lo que el árbol sabe de la partida de ${enlace.nombres[bando]}. Con − y + se prueban otros números, sin tocar la campaña.`),
+      h("div", "acciones", soltar, ver),
+      ...grupos.map((grupo) => {
+        const suyas = lista.filter((c) => c.grupo === grupo);
+        const d = h("details", "", h("summary", "", grupo), ...suyas.map(fila)) as HTMLDetailsElement;
+        d.open = !todas || abiertos.has(grupo);
+        d.addEventListener("toggle", () => { if (todas) d.open ? abiertos.add(grupo) : abiertos.delete(grupo); });
+        return d;
+      }));
+    panel.scrollTop = arriba;
   }
   function rotular(): void {
     const nombre = enlace.nombres[bando];
@@ -469,9 +583,11 @@ export function mostrarArbol(enlace: Enlace): HTMLElement {
     bando = bando === 0 ? 1 : 0;
     giro = quieto ? 1 : 0;
     desdeGiro = performance.now();
+    leer();
+    if (!panel.hidden) listar();
     recordar(false);
     rotular();
-    elegir(elegido && estadoDe(enlace.arbol(), bando, elegido) !== "oculto" ? elegido : null);
+    elegir(elegido && estadoDe(enlace.arbol(), bando, elegido, valores) !== "oculto" ? elegido : null);
   }
   function cerrar(): void {
     tamanio.disconnect();

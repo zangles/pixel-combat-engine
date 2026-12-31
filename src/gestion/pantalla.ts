@@ -4,7 +4,9 @@ import { ATRIBUTOS } from "../modificadores.ts";
 import { AZUL, ROJO, VERSION_MOTOR, type Bando } from "../motor.ts";
 import { narrar, nombreDeEra, textos } from "../textos/index.ts";
 import { relatar } from "./cronica.ts";
+import { nodoDe } from "../arbol/arbol.ts";
 import { mostrarArbol } from "../arbol/vista.ts";
+import { condicionesDe } from "./condiciones.ts";
 import { archivoDe, libro } from "./libro.ts";
 import { LARGO_MUNDO, leerMundo, sortearMundo } from "./personajes.ts";
 import { avatar, escenas, icono, mapa, miniatura, pendon, postal, sitio, type Icono } from "./arte.ts";
@@ -153,6 +155,7 @@ export function crearCampania({ contenedor, pelear, repetir, pensar, salir }: En
     if (e.tipo === "obra") return `${EDIFICIOS[e.edificio].nombre} de ${e.zona} ${e.reconstruido ? "volvió a estar en pie con" : "llegó al"} nivel ${e.nivel}.`;
     if (e.tipo === "turno") return `Cobraste ${e.oro} de oro y ${e.pr} PR.`;
     if (e.tipo === "sinergia") return e.nivel > 1 ? `${SINERGIAS[e.id].nombre} subió al nivel ${e.nivel}.` : "";
+    if (e.tipo === "revelacion") return `Apareció una tecnología nueva: ${nodoDe(e.nodo)!.nombre}.`;
     if (e.tipo !== "batalla") return "";
     const quien = e.contra === VERDE ? "los goblins" : `el ${PERSONAJE[e.contra].toLowerCase()}`;
     const fin = !e.gana ? `El lugar resistió y su guarnición está completa` : e.contra === VERDE || e.destruye ? "El lugar quedó limpio: es de quien construya primero" : "El edificio ahora es tuyo";
@@ -408,8 +411,9 @@ export function crearCampania({ contenedor, pelear, repetir, pensar, salir }: En
       arbol: () => estado!.arbol,
       nombres: estado!.nombres,
       bando: estado!.activo,
-      marcar(bando, nodo, si) {
-        const paso = aplicar(estado!, { tipo: "marcar", bando, nodo, si }, cfg);
+      condiciones: (b) => condicionesDe(estado!, b, cfg),
+      marcar(bando, nodo, si, valores) {
+        const paso = aplicar(estado!, { tipo: "marcar", bando, nodo, si, valores }, cfg);
         if (paso.error) return false;
         estado = paso.estado;
         guardar();

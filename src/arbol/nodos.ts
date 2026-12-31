@@ -1,11 +1,13 @@
 /**
  * Todo el contenido del arbol tecnologico. Para cambiarlo alcanza con este archivo: el dibujo y las reglas lo leen.
- * Los nombres y efectos son de ejemplo y todavia no hacen nada en el juego.
+ * Los nombres, efectos y requisitos son de ejemplo. Los efectos todavia no hacen nada en el juego.
  *
  * Cada isla se describe acostada, como si saliera de la moneda hacia la derecha, y despues se gira a su lado.
  * `en: [adelante, costado]` cuenta hexagonos. Adelante se aleja de la moneda. El costado va en diagonal: positivo
  * para la rama astral y negativo para la umbral.
  */
+import type { Requisito } from "./condiciones.ts";
+
 export type Rama = "tronco" | "astral" | "umbral" | "convergencia";
 export type Tamanio = "chico" | "grande";
 /** oculto: no existe para el jugador hasta cumplir lo que pide. silueta: se ve que hay algo. visible: se ve entero. */
@@ -26,6 +28,10 @@ export interface Nodo {
   /** Solo si el camino que llega tiene que verse distinto de lo que dicen sus dos puntas. */
   camino?: Visibilidad;
   dibujo?: Dibujo;
+  /** Lo que hace falta para investigarlo, ademas de haber llegado. Una vez investigado no se pierde. */
+  pide?: Requisito[];
+  /** Lo que hace falta para que aparezca. Hasta entonces no existe; despues se recuerda, tambien en otras eras. */
+  revela?: Requisito[];
 }
 
 export const ISLAS = ["economia", "guerra", "tactica", "inteligencia", "quimica", "mistica"] as const;
@@ -94,7 +100,7 @@ const CONTENIDO: Record<IdIsla, Isla> = {
       ["Puntería paciente", "Los arqueros que no se movieron pegan más fuerte."],
     ],
     umbral: [
-      ["Filos dentados", "+4 % de ataque para la infantería."],
+      ["Forja de armas", "+4 % de ataque para la infantería."],
       ["Golpe certero", "Los golpes pueden ser críticos.", "armas"],
       ["Puntas templadas", "Los golpes ignoran parte del bono de defensa."],
       ["Ejecución", "Los críticos rematan a quien tiene poca vida.", "armas"],
@@ -180,4 +186,36 @@ const CONTENIDO: Record<IdIsla, Isla> = {
   },
 };
 
-export const NODOS: Nodo[] = ISLAS.flatMap((isla) => armar(isla, CONTENIDO[isla]));
+const tener = (edificio: string, min = 1): Requisito => ({ de: `edificio/${edificio}`, min });
+const llegar = (de: string, min = 1): Requisito => ({ de, min });
+/** Los nombres de las condiciones estan en src/gestion/condiciones.ts. */
+const PIDE: Record<string, Requisito[]> = {
+  "guerra/forja-de-armas": [{ alguno: [tener("herreria"), tener("forja-volcanica")] }],
+  "guerra/puntas-templadas": [tener("herreria", 2)],
+  "guerra/guardia-real": [tener("cuartel", 3), llegar("grandeza-conjunta", 300)],
+  "guerra/carga-brutal": [tener("establo")],
+  "economia/administracion": [llegar("regiones")],
+  "economia/grandes-obras": [tener("taller", 2), llegar("grandeza-conjunta", 150)],
+  "tactica/gran-maniobra": [tener("academia-militar", 2)],
+  "inteligencia/contrainteligencia": [{ alguno: [tener("gremio-de-espias"), tener("campanario")] }],
+  "inteligencia/saqueo-de-archivos": [llegar("conquistas")],
+  "quimica/medicina": [tener("hospital")],
+  "quimica/toxinas": [tener("laboratorio-alquimico")],
+  "quimica/ultimo-aliento": [tener("hospital", 3), llegar("grandeza", 200)],
+  "mistica/plegaria": [{ alguno: [tener("catedral"), tener("santuario-solar")] }],
+  "mistica/ofrenda": [{ alguno: [tener("necropolis"), tener("altar-de-sangre")] }],
+  "mistica/eclipse": [tener("santuario-solar"), tener("santuario-lunar")],
+};
+const REVELA: Record<string, Requisito[]> = {
+  "economia/arqueologia": [llegar("ruinas")],
+  "inteligencia/sabotaje": [llegar("perdidos")],
+  "mistica/intuicion-arquitectonica": [llegar("sinergias", 5)],
+};
+/** Para que las pruebas avisen si quedo un id mal escrito. */
+export const CON_REQUISITOS = [...Object.keys(PIDE), ...Object.keys(REVELA)];
+
+export const NODOS: Nodo[] = ISLAS.flatMap((isla) => armar(isla, CONTENIDO[isla])).map((n) => ({
+  ...n,
+  ...(PIDE[n.id] ? { pide: PIDE[n.id] } : {}),
+  ...(REVELA[n.id] ? { revela: REVELA[n.id] } : {}),
+}));

@@ -1,11 +1,12 @@
 /** Las reglas del arbol. Puro: no dibuja ni sabe de turnos o puntos de investigacion, que se conectan despues. */
 import type { Bando } from "../motor.ts";
+import { cumpleTodo, type Valores } from "./condiciones.ts";
 import { ISLAS, NODOS, type Nodo, type Rama, type Visibilidad } from "./nodos.ts";
 
 export interface Arbol {
   /** Lo que investigo cada bando en esta era. */
   sabe: [string[], string[]];
-  /** Convergencias que el jugador ya descubrio. Pasan de una era a la otra: despues se ven en silueta. */
+  /** Lo que estaba oculto y el jugador ya descubrio. Pasa de una era a la otra. */
   vistos: string[];
 }
 export const plantar = (vistos: string[] = []): Arbol => ({ sabe: [[], []], vistos: [...vistos] });
@@ -29,18 +30,21 @@ function alcanzable(n: Nodo, sabe: Set<string>): boolean {
   return n.rama === "convergencia" ? n.desde.every((d) => sabe.has(d)) : VECINOS.get(n.id)!.some((v) => sabe.has(v));
 }
 
-export type EstadoNodo = Visibilidad | "disponible" | "investigado";
-export function estadoDe({ sabe, vistos }: Arbol, bando: Bando, n: Nodo): EstadoNodo {
+/** trabado: se llego hasta el, pero le faltan condiciones. */
+export type EstadoNodo = Visibilidad | "trabado" | "disponible" | "investigado";
+export function estadoDe({ sabe, vistos }: Arbol, bando: Bando, n: Nodo, valores: Valores): EstadoNodo {
   const propios = new Set(sabe[bando]);
   if (propios.has(n.id)) return "investigado";
-  if (alcanzable(n, propios)) return "disponible";
+  // Lo que revelo un acontecimiento queda a la vista; una convergencia olvidada, en silueta.
+  if (n.revela && !vistos.includes(n.id) && !cumpleTodo(n.revela, valores)) return "oculto";
+  if (alcanzable(n, propios)) return cumpleTodo(n.pide, valores) ? "disponible" : "trabado";
   return n.visibilidad === "oculto" && vistos.includes(n.id) ? "silueta" : n.visibilidad;
 }
 
 export type EstadoCamino = { visible: Visibilidad; /** null: sin conectar. */ color: Exclude<Rama, "tronco"> | null };
-export function estadoDelCamino(arbol: Arbol, bando: Bando, { desde, hasta }: Camino): EstadoCamino {
+export function estadoDelCamino(arbol: Arbol, bando: Bando, { desde, hasta }: Camino, valores: Valores): EstadoCamino {
   const puntas = [desde, hasta].flatMap((n) => (n ? [n] : []));
-  const estados = puntas.map((n) => estadoDe(arbol, bando, n));
+  const estados = puntas.map((n) => estadoDe(arbol, bando, n, valores));
   const conectado = estados.every((e) => e === "investigado");
   const visible = conectado ? "visible" : hasta.camino ?? (estados.includes("oculto") ? "oculto" : estados.includes("silueta") ? "silueta" : "visible");
   if (!conectado) return { visible, color: null };
@@ -49,10 +53,19 @@ export function estadoDelCamino(arbol: Arbol, bando: Bando, { desde, hasta }: Ca
 }
 const PESO: Record<Rama, number> = { tronco: 0, astral: 1, umbral: 1, convergencia: 2 };
 
-/** Agrega o saca un nodo. Al sacar uno se pierden los que solo llegaban a traves de el. null: no se puede. */
-export function marcar(arbol: Arbol, bando: Bando, id: string, si: boolean): Arbol | null {
+/** Anota lo que acaba de aparecer para ese bando. Devuelve el mismo arbol si no hay nada nuevo. */
+export function descubrir(arbol: Arbol, bando: Bando, valores: Valores, cuales: (n: Nodo) => boolean = () => true): Arbol {
+  const nuevos = NODOS.filter((n) => cuales(n) && (n.revela || n.visibilidad === "oculto") && !arbol.vistos.includes(n.id) && estadoDe(arbol, bando, n, valores) !== "oculto").map((n) => n.id);
+  return nuevos.length ? { ...arbol, vistos: [...arbol.vistos, ...nuevos] } : arbol;
+}
+
+/**
+ * Agrega o saca un nodo. Al sacar uno se pierden los que solo llegaban a traves de el. null: no se puede.
+ * Las condiciones se miran solo al investigar: perder el edificio despues no quita lo aprendido.
+ */
+export function marcar(arbol: Arbol, bando: Bando, id: string, si: boolean, valores: Valores): Arbol | null {
   const n = POR_ID.get(id);
-  if (!n || estadoDe(arbol, bando, n) !== (si ? "disponible" : "investigado")) return null;
+  if (!n || estadoDe(arbol, bando, n, valores) !== (si ? "disponible" : "investigado")) return null;
   let suyos: string[];
   if (si) suyos = [...arbol.sabe[bando], id];
   else {
@@ -66,9 +79,8 @@ export function marcar(arbol: Arbol, bando: Bando, id: string, si: boolean): Arb
     suyos = arbol.sabe[bando].filter((x) => llego.has(x));
   }
   const sabe = arbol.sabe.map((s, b) => (b === bando ? suyos : s)) as Arbol["sabe"];
-  const tiene = new Set(suyos);
-  const nuevos = NODOS.filter((x) => x.visibilidad === "oculto" && !arbol.vistos.includes(x.id) && alcanzable(x, tiene)).map((x) => x.id);
-  return { sabe, vistos: [...arbol.vistos, ...nuevos] };
+  // Lo que aparece por un acontecimiento lo anota la partida, con sus numeros de verdad.
+  return descubrir({ ...arbol, sabe }, bando, valores, (x) => !x.revela);
 }
 
 /** Cuantos nodos hay entre la moneda y la punta de una isla, para encuadrar. */

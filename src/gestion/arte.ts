@@ -1,4 +1,4 @@
-import { imagen, lienzo, recorte, sprites } from "../arte.ts";
+import { imagen, lienzo, recorte, retratoDe, sprites } from "../arte.ts";
 import valle from "../arte/valdepuente.png";
 import albor from "../arte/albor.png";
 import fresneda from "../arte/fresneda.png";
@@ -6,11 +6,12 @@ import risco from "../arte/risco.png";
 import umbra from "../arte/umbra.png";
 import edificios from "../arte/edificios.png";
 import emblemas from "../arte/emblemas.png";
+import goblin from "../arte/goblin.png";
 import type { IdEdificio, IdZona } from "./config.ts";
 import { VERDE, type Faccion, type Lugar } from "./partida.ts";
 
-const [campos, bosque, rio, monte, lava, obras, signos] = await Promise.all(
-  [albor, fresneda, valle, risco, umbra, edificios, emblemas].map(imagen)
+const [campos, bosque, rio, monte, lava, obras, signos, jefeGoblin] = await Promise.all(
+  [albor, fresneda, valle, risco, umbra, edificios, emblemas, goblin].map(imagen)
 );
 
 // Centros en porcentajes del fondo. El índice coincide con el lugar guardado en la partida.
@@ -72,6 +73,7 @@ export function icono(nombre: Icono) {
 }
 const bandera = recorte(signos, 355, 646, 232, 259);
 export const pendon = (f: Faccion) => copia(f === VERDE ? bandera : sprites[8 + f], "pendon");
+export const avatar = (f: Faccion, invertir = false) => retratoDe(f === VERDE ? jefeGoblin : sprites[10 + f], invertir);
 const edificiosDe: Record<IdEdificio, HTMLCanvasElement> = {
   mercado: recorte(obras, 32, 2, 474, 328),
   granero: recorte(obras, 545, 8, 448, 332),

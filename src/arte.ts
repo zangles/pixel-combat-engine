@@ -46,12 +46,15 @@ sprites.push(flores);
 export const materiales = [0,1,2,3].map(i => recorte(texturas, 3 + (i%2)*627, 3 + (i>>1)*627,620,620));
 
 export function retrato(id: number) {
+  return retratoDe(sprites[id], id >= 4 && id < 8);
+}
+
+export function retratoDe(s: HTMLCanvasElement | HTMLImageElement, invertir = false) {
   const c = lienzo(120,120);
   const ctx = c.getContext("2d")!;
-  const s = sprites[id];
   const w = 120 * s.width / s.height;
   ctx.imageSmoothingQuality = "high";
-  if (id >= 4 && id < 8) ctx.setTransform(-1,0,0,1,120,0);
+  if (invertir) ctx.setTransform(-1,0,0,1,120,0);
   ctx.drawImage(s,(120-w)/2,0,w,120);
   c.setAttribute("aria-hidden","true");
   return c;

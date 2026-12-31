@@ -1,8 +1,8 @@
 /** La pantalla de la campania. Dibuja el estado y convierte los toques en acciones; las reglas estan en partida.ts. */
-import { panorama, retrato } from "../arte.ts";
+import { panorama } from "../arte.ts";
 import { ATRIBUTOS } from "../modificadores.ts";
 import { AZUL, ROJO, type Bando } from "../motor.ts";
-import { escenas, esPaso, icono, mapa, miniatura, pendon, postal, sitio, type Icono } from "./arte.ts";
+import { avatar, escenas, esPaso, icono, mapa, miniatura, pendon, postal, sitio, type Icono } from "./arte.ts";
 import { semillaNueva } from "../azar.ts";
 import { NOMBRES } from "../unidades.ts";
 import { BENDICIONES, CONFIG_GESTION as cfg, EDIFICIOS, ZONAS, type Efecto, type FichaEdificio, type IdBendicion, type IdEdificio, type IdZona } from "./config.ts";
@@ -133,7 +133,7 @@ export function crearCampania({ contenedor, pelear, salir }: Enlace): { mostrar(
     const lateral = (b: Bando) => {
       const zona = e.reinos[b].zona;
       return h("div", "quien" + (b === ROJO ? " rival" : "") + (b === e.activo ? " activo" : ""),
-        pendon(b), retrato(10 + b),
+        pendon(b), avatar(b),
         h("div", "", h("b", "", PERSONAJE[b]), h("small", "", zona ? "En " + zona : "En su cuartel")));
     };
     const saldo = (id: Icono, texto: string, pista: string) => {
@@ -164,7 +164,7 @@ export function crearCampania({ contenedor, pelear, salir }: Enlace): { mostrar(
       b.setAttribute("aria-pressed", String(zona === vista));
       b.title = duenio === null ? "Zona repartida" : DOMINIO[duenio];
       for (const f of [AZUL, ROJO] as const) if (estado!.reinos[f].zona === zona) {
-        b.append(h("em", f === AZUL ? "aca" : "aca rival", retrato(10 + f)));
+        b.append(h("em", f === AZUL ? "aca" : "aca rival", avatar(f)));
       }
       return b;
     }));
@@ -205,7 +205,7 @@ export function crearCampania({ contenedor, pelear, salir }: Enlace): { mostrar(
       obra ? h("div", "en-obra", icono("martillo"), miniatura(obra.tipo), h("div", "", EDIFICIOS[obra.tipo].nombre,
         h("small", "", obra.faltan + (obra.faltan === 1 ? " turno" : " turnos")))) : h("p", "sin-obra", icono("martillo"), "Sin obras en curso"),
       obra && barra(EDIFICIOS[obra.tipo].turnos - obra.faltan, EDIFICIOS[obra.tipo].turnos, "amarilla"),
-      h("div", "abajo", r.zona === vista ? h("div", "ubicacion", retrato(10 + e.activo), "Estás en esta zona")
+      h("div", "abajo", r.zona === vista ? h("div", "ubicacion", avatar(e.activo), "Estás en esta zona")
         : boton("viaje oro", () => hacer(viaje), impide(viaje), "Viajar acá", h("small", "", "Termina el turno"))));
   }
 
@@ -239,7 +239,7 @@ export function crearCampania({ contenedor, pelear, salir }: Enlace): { mostrar(
       colocar(b, lugares[k]);
     });
     for (const bando of [AZUL, ROJO] as const) if (e.reinos[bando].zona === vista) {
-      colocar(h("span", "personaje", retrato(10 + bando)), personajes[bando]);
+      colocar(h("span", "personaje", avatar(bando)), personajes[bando]);
     }
     return c;
   }
@@ -260,7 +260,8 @@ export function crearCampania({ contenedor, pelear, salir }: Enlace): { mostrar(
     };
     if (l.duenio === VERDE) {
       const motivo = paraAtacar(0);
-      lado.append(h("h2", "", paso ? "Puente" : "Campamento"), h("p", "centrado", "Dominio goblin"), h("hr", ""),
+      lado.append(h("div", "titular", h("div", "", h("h2", "", paso ? "Puente" : "Campamento"),
+        h("small", "", "Dominio goblin")), avatar(VERDE)), h("hr", ""),
         h("h3", "", "Defensa"), h("p", "dato", icono("casco"), "Guarnición", h("b", "", l.guarnicion + " PR")),
         h("hr", ""), h("h3", "", "Conquista"), h("p", "", "Si ganás, el lugar queda libre y podés construir."),
         h("div", "abajo", h("small", "", motivo ?? "Atacar no gasta el turno"), ataque(false, "Atacar", 0)));
@@ -315,7 +316,7 @@ export function crearCampania({ contenedor, pelear, salir }: Enlace): { mostrar(
   function pregunta(): HTMLElement | null {
     if (!estado) {
       return cartel("Nueva campaña", "¿Quién abre la era? El otro juega después, sobre el mundo que le dejes.",
-        ...([AZUL, ROJO] as const).map((b) => boton("personaje-opcion", () => empezar(b), undefined, retrato(10 + b), h("b", "", PERSONAJE[b]))), boton("chico", salir, undefined, "Volver al simulador"));
+        ...([AZUL, ROJO] as const).map((b) => boton("personaje-opcion", () => empezar(b), undefined, avatar(b), h("b", "", PERSONAJE[b]))), boton("chico", salir, undefined, "Volver al simulador"));
     }
     const { fase, activo, reinos } = estado;
     const nueva = () => boton("chico", () => {

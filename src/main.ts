@@ -8,6 +8,7 @@ import { Dibujo } from "./dibujo.ts";
 import { EDIFICIOS, NIVEL_MAXIMO, type Edificio, type IdEdificio } from "./edificios.ts";
 import { hayObreros, repartirPruebas } from "./cuadrilla.ts";
 import { MEJORAS_IA, MEJORAS_JUGADOR, planear, prepararEncuentro, VERSION_IA, type Encuentro } from "./encuentro.ts";
+import { avatar, pendon } from "./gestion/arte.ts";
 import { CONFIG_GESTION } from "./gestion/config.ts";
 import { crearCampania } from "./gestion/pantalla.ts";
 import { VERDE, type Faccion } from "./gestion/partida.ts";
@@ -519,11 +520,20 @@ function empezar(semilla = semillaNueva()): void {
   });
 }
 
-const alcanza = (bando: Bando, tipo: Tipo) => !completo(bando) && costos()[tipo] <= saldo(bando);
+const alcanzanPR = (bando: Bando, tipo: Tipo) => costos()[tipo] <= saldo(bando);
+
+function mostrarBandos(goblins: Bando | null) {
+  dibujo.goblins = goblins;
+  $("informe").classList.toggle("goblins", goblins !== null);
+  for (const bando of [AZUL, ROJO] as const) {
+    const faccion = bando === goblins ? VERDE : bando;
+    const cabecera = $(bando === AZUL ? "sol" : "luna");
+    cabecera.replaceChildren(pendon(faccion), avatar(faccion, faccion === VERDE && bando === AZUL));
+  }
+}
+mostrarBandos(null);
 
 const partes = [AZUL,ROJO].map(bando=>{
-  const cabecera = $(bando===AZUL ? "sol" : "luna");
-  cabecera.append(retrato(8+bando), retrato(10+bando));
   const panel = $(bando===AZUL ? "parte-azul" : "parte-rojo");
   return TIPOS.map(t=>{
     const fila=document.createElement("div");
@@ -576,7 +586,10 @@ function actualizar(): void {
     $(bando === AZUL ? "pr-azul" : "pr-rojo").textContent = `${saldo(bando)} / ${presupuesto()} PR`;
   }
   for (const b of paleta.querySelectorAll("button")) {
-    b.setAttribute("aria-disabled", String(!alcanza(Number(b.dataset.bando) as Bando, Number(b.dataset.tipo) as Tipo)));
+    const bando = Number(b.dataset.bando) as Bando;
+    const sinPR = !alcanzanPR(bando, Number(b.dataset.tipo) as Tipo);
+    b.classList.toggle("sin-pr", sinPR);
+    b.setAttribute("aria-disabled", String(sinPR || completo(bando)));
   }
   paleta.hidden = !desplegando;
   $("partes").hidden = desplegando;
@@ -875,7 +888,7 @@ function arrastrar(e: PointerEvent): void {
   if (puesto) ajustarOrdenes();
   if (!puesto && bloques.includes(bloque)) bloques.splice(bloques.indexOf(bloque), 1);
   fantasma.hidden = puesto;
-  fantasma.textContent = !adentro ? NOMBRES[bloque.tipo] : completo(bando) ? `Entran ${CONFIG_GESTION.cupo} batallones` : alcanza(bando, bloque.tipo) ? "No entra más" : "No alcanzan los PR";
+  fantasma.textContent = !adentro ? NOMBRES[bloque.tipo] : completo(bando) ? `Entran ${CONFIG_GESTION.cupo} batallones` : alcanzanPR(bando, bloque.tipo) ? "No entra más" : "No alcanzan los PR";
   fantasma.style.setProperty("--c", COLORES[bando][bloque.tipo]);
   fantasma.style.transform = `translate(${e.clientX + 10}px, ${e.clientY - 48}px)`;
   preparar(() => 0.5);
@@ -1026,7 +1039,7 @@ for (const bando of [AZUL, ROJO] as const) for (const tipo of TIPOS) {
     }
     seleccionarModo("tropas");
     const bloque: Bloque = batallon(tipo);
-    const hayPR = alcanza(bando, tipo);
+    const hayPR = alcanzanPR(bando, tipo);
     const lleno = completo(bando);
     const entro = !lleno && ubicar(despliegue[bando], bando, bloque, ...lugarSugerido(bando, bloque, CONFIG), CONFIG, costos(), presupuesto());
     ajustarOrdenes();
@@ -1382,8 +1395,7 @@ function pelearCampania(encargo: Encargo, cuanto: number, contra: Faccion): Prom
         const peleo = ejercito?.map(({ tipo, x, y, comportamiento, ruta }) => ({ tipo, x, y, comportamiento, ...(ruta ? { ruta } : {}) })) ?? null;
         campania = null;
         ({ despliegue, terreno, pedido, efectos, iaManeja, creativo, conocida, planIA, modo } = previo);
-        dibujo.goblins = null;
-        $("informe").classList.remove("goblins");
+        mostrarBandos(null);
         mostrarPrecios();
         mostrarEfectos();
         desplegar();
@@ -1396,8 +1408,7 @@ function pelearCampania(encargo: Encargo, cuanto: number, contra: Faccion): Prom
     despliegue = bando === AZUL ? [[], rivales] : [rivales, []];
     [terreno, pedido, efectos, creativo, conocida, modo] = [campo, { zona: encargo.zona, semilla: encargo.mapa }, mejoras, false, false, "tropas"];
     planIA = contra === VERDE ? "Campamento goblin" : "Guarnición";
-    dibujo.goblins = contra === VERDE ? iaManeja : null;
-    $("informe").classList.toggle("goblins", contra === VERDE);
+    mostrarBandos(contra === VERDE ? iaManeja : null);
     verCampania(false);
     mostrarPrecios();
     desplegar();

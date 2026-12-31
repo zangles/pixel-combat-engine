@@ -15,7 +15,7 @@ main{max-width:calc(var(--u)*100);padding:calc(var(--u)*.55)}
 header{grid-template-columns:auto 1fr auto 1fr auto;gap:calc(var(--u)*.72);margin:0 0 calc(var(--u)*.72);height:calc(var(--u)*5.6);text-shadow:1px 2px 2px #000}
 .casa{display:flex;height:100%;align-items:center}
 .casa canvas{width:calc(5.15*var(--u));filter:drop-shadow(1px 2px 1px #000)}
-.casa canvas:first-child{margin-inline:-.44em -.2em}
+.casa canvas:first-child{margin-inline:-.44em -.2em;aspect-ratio:1;object-fit:contain}
 #luna{flex-direction:row-reverse}
 header>.azul,header>.rojo{display:grid;grid-template-columns:1fr auto;align-items:center;position:relative;font-size:calc(var(--u)*1.57)}
 header>.r{grid-template-columns:auto 1fr}
@@ -77,6 +77,7 @@ h1{background:var(--linea) center bottom/100% 2px no-repeat}
 .paleta small,.parte b{grid-area:2/2;align-self:start;margin-top:.15em}
 .paleta button{align-items:end}
 .paleta button[aria-disabled=true]{opacity:1;filter:saturate(.78);background:linear-gradient(#112331,#040e1a) padding-box,linear-gradient(#d3a861,#83622e) border-box}
+.paleta button.sin-pr{filter:grayscale(1)}
 .paleta button[aria-disabled=true] small{color:#e6bd95}
 .parte>div{grid-template-rows:1fr 1fr;border-bottom:2px solid transparent;border-image:linear-gradient(90deg,var(--tinta) var(--resto),#233342 var(--resto)) 1}
 .parte b{color:var(--tinta);font-size:1.27em}.agotada{opacity:.4}

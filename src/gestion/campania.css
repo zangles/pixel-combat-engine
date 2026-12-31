@@ -116,6 +116,7 @@ main.en-mapa>:not(#campania),#campania[hidden]{display:none}
 #campania .centrado{text-align:center}
 #campania .titular{display:flex;align-items:center;justify-content:center;gap:.91em;text-align:center}
 #campania .titular small{margin-top:.13em;font-size:1.2em}
+#campania .detalle .titular canvas{height:3.6em;max-width:25%;object-fit:contain;filter:drop-shadow(0 .1em .1em #000)}
 #campania .dato,#campania .beneficio,#campania .sin-obra{display:flex;gap:.56em;align-items:center;font-size:1.22em}
 #campania .dato b{margin-left:auto}
 #campania .dominios,#campania .influencia{display:flex;justify-content:space-evenly;align-items:center;gap:.34em}

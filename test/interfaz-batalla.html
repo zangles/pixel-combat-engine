@@ -43,11 +43,31 @@ function comprobarDirecto() {
   comprobar(buscar("#reproductor").hidden && !buscar("main").classList.contains("viendo") && !buscar("#desenlace").open, "El directo no debe precargar ni abrir el reproductor");
   comprobar(!buscar("#posicion").getClientRects().length && buscar("#pausa-vivo").getClientRects().length && texto("#tiempo").endsWith(" s"), "Faltan los controles clásicos");
 }
+const estilo = selector => marco.contentWindow.getComputedStyle(buscar(selector));
+const marcador = lado => [estilo("#marcador-" + lado + " b").color, estilo("#marcador-" + lado + " i").backgroundImage];
+function comprobarGoblins(lado, originales) {
+  const propio = lado === "azul" ? "rojo" : "azul";
+  const verde = (r, g, b) => g > r + 20 && g > b + 20;
+  const esVerde = color => verde(...color.match(/\d+/g).map(Number));
+  const [numero, barra] = marcador(lado);
+  comprobar(texto("#nombre-" + lado) === "Goblins" && esVerde(numero) && esVerde(barra), "Marcador goblin incorrecto en el lado " + lado);
+  comprobar(marcador(propio).join() === originales[propio], "Cambió el color del jugador");
+  comprobar(esVerde(estilo("#final-" + lado + " b").color), "Falta el verde en el resultado");
+  for (const fila of buscar("#parte-" + lado).querySelectorAll("div")) {
+    const c = fila.querySelector("canvas");
+    const p = c.getContext("2d").getImageData(0, 0, c.width, c.height).data;
+    let verdes = 0;
+    for (let i = 0; i < p.length; i += 4) if (p[i + 3] > 128 && verde(p[i], p[i + 1], p[i + 2])) verdes++;
+    comprobar(verdes > 100 && esVerde(marco.contentWindow.getComputedStyle(fila.querySelector("b")).color),
+      "Falta el verde en " + fila.querySelector("span").textContent + " del lado " + lado);
+  }
+}
 async function probar() {
   comprobar(localStorage.length === 0, "Usá el puerto nuevo de test/servir-interfaz.ts para no tocar partidas existentes");
   marco.src = "/dist/index.html";
   await esperar(() => buscar("#tropas-azul button") && !buscar("main").inert, "El simulador no arrancó");
   comprobar(!buscar("#omitir").checked, "Omitir debe empezar desmarcado");
+  const originales = { azul: marcador("azul").join(), rojo: marcador("rojo").join() };
   click("#creador");
   click('[data-ia=""]');
   click("#vaciar");
@@ -123,6 +143,7 @@ async function probar() {
     click("#ver-batalla");
     comprobar(viendo(), "Repetir debe abrir el reproductor sin resolver de nuevo");
     click("#pausa");
+    comprobarGoblins("rojo", originales);
     const barra = buscar("#posicion");
     barra.value = "152";
     barra.dispatchEvent(new Event("input"));
@@ -165,7 +186,25 @@ async function probar() {
   click("#ver-resultado");
   click("#volver-batalla");
   await esperar(() => partida().batallas === 3, "No se registró el directo de campaña");
-  aviso.textContent = "OK · Directo clásico, pausa, omisión, salto al final, repeticiones y un solo gasto por ataque.";
+  aviso.textContent = "Comprobando los goblins del lado izquierdo con el Villano…";
+  for (let i = 0; i < 20 && boton("Finalizar turno"); i++) boton("Finalizar turno").click();
+  boton("Empezar").click();
+  boton("Fresneda").click();
+  click(".viaje");
+  boton("Atacar").click();
+  click("#tropas-rojo button");
+  click("#principal");
+  comprobarDirecto();
+  comprobarGoblins("azul", originales);
+  await omitir("#principal");
+  click("#volver-batalla");
+  await esperar(() => boton("Simulador"), "No volvió al mapa del Villano");
+  boton("Simulador").click();
+  for (const lado of ["azul", "rojo"]) {
+    comprobar(marcador(lado).join() === originales[lado] && texto("#parte-" + lado + " h2") !== "Goblins",
+      "Quedó el color goblin en el simulador");
+  }
+  aviso.textContent = "OK · Directo, pausa, omisión, repeticiones, un gasto por ataque y goblins verdes en ambos lados.";
   marco.remove();
 }
 probar().catch(error => { aviso.textContent = "Error · " + error.message; });

@@ -94,6 +94,7 @@ button:focus-visible{outline:3px solid #ffc44d;outline-offset:2px}
 :root{
   --u:min(1vw,1.8vh,21px);
   --oro:#ffcf49;
+  --verde-goblin:#9ee65c;
   --marfil:#fff5dc;
   --fondo:#02111d;
   --linea:linear-gradient(90deg,transparent,#d69316 15%,#ffe16c 48%,#d69316 85%,transparent);
@@ -120,6 +121,8 @@ header>.azul::before,header>.r::before{content:"";position:absolute;inset:-.25em
 .barra{height:calc(1*var(--u));grid-column:1/-1;margin-top:calc(.32*var(--u));background:#08101a;border:1px solid currentColor;border-radius:5px;box-shadow:0 2px 3px #000;overflow:hidden}
 .barra i{background:linear-gradient(#86efff,#13caff 18%,#0084fb);box-shadow:inset 0 0 0 1px #ffffff4a}
 .r .barra i{background:linear-gradient(#ffb490,#ff6144 20%,#d91e0a)}
+header>.goblins,header>.goblins span[id^=nombre]{color:var(--verde-goblin)}
+header>.goblins .barra i{background:linear-gradient(#e0ff97,#89df39 20%,#399017)}
 nav{width:calc(var(--u)*22.4);align-self:center;gap:calc(.38*var(--u))}
 h1{font-size:calc(2.32*var(--u));line-height:1.1;letter-spacing:.13em;margin:0;display:flex;align-items:center;gap:.38em;position:relative;padding-bottom:.13em}
 h1::after,h1::before{content:"☼";font:700 1.13em/1 Georgia;color:var(--oro);text-shadow:0 0 6px #ff9d2f87}
@@ -279,8 +282,8 @@ main[inert] #campo,main[inert] #paleta{opacity:.55}
 @media(min-width:801px){#debajo{grid-template-columns:auto 1fr auto}#acciones{justify-content:center;flex-wrap:wrap}#debajo button{padding-inline:.8em}#debajo #principal{min-width:calc(11*var(--u))}}
 #informe.derecha #plan{background:#2c0f0c;border-color:#ff8a6b;color:#ffece4}
 
-.goblins #fuerzas canvas{filter:hue-rotate(95deg)}
-.goblins:not(.derecha) #fuerzas canvas{filter:hue-rotate(-105deg)}
+#informe.goblins #plan{background:#132d12;border-color:var(--verde-goblin);color:#eaffcc}
+#informe.goblins #fuerzas b,#informe.goblins #gasto-ia,#informe.goblins .incognita,.parte.goblins h2{color:var(--verde-goblin)}
 #semilla-encuentro:empty{display:none}
 
 #desenlace{width:min(440px,94vw);padding:24px clamp(14px,4vw,32px);text-align:center;color:var(--marfil);background:var(--panel) padding-box,linear-gradient(#fff4aa,#ae721e 55%,#ffdc68) border-box;border:2px solid transparent;border-radius:12px;box-shadow:0 14px 65px #000b,inset 0 0 0 4px #03121f,inset 0 0 0 5px #c993344d;text-shadow:1px 2px 2px #000}
@@ -301,6 +304,8 @@ main[inert] #campo,main[inert] #paleta{opacity:.55}
 #ejercitos-finales b{display:block;font-variant-numeric:tabular-nums}
 #ejercitos-finales span{color:#bcccd5;font-size:15px}
 #ejercitos-finales small{color:#c5d6df;margin:6px 3px 0;text-wrap:balance}
+#ejercitos-finales .goblins{color:var(--verde-goblin)}
+#ejercitos-finales .goblins :is(span,small){color:#c2e5aa}
 #acciones-desenlace{display:flex;gap:12px;justify-content:center;margin-top:20px}
 #acciones-desenlace button{width:42%;padding:0 4px;font-size:17px}
 #volver-batalla{background:var(--bronce);color:#281600;text-shadow:0 1px #fff4ba}
@@ -800,7 +805,7 @@ main.en-mapa>:not(#campania),#campania[hidden]{display:none}
 <main>
 <header>
 <div id="sol" class="casa"></div>
-<div class="azul"><span id="nombre-azul">Azules · IA</span><b id="azules">0</b><div class="barra"><i id="barra-azul"></i></div></div>
+<div id="marcador-azul" class="azul"><span id="nombre-azul">Azules · IA</span><b id="azules">0</b><div class="barra"><i id="barra-azul"></i></div></div>
 <nav aria-label="Reproducción">
 <h1>ANVERSO</h1>
 <div id="ritmo">
@@ -810,7 +815,7 @@ main.en-mapa>:not(#campania),#campania[hidden]{display:none}
 <button data-vel="4" aria-pressed="false">4×</button>
 </div>
 </nav>
-<div class="rojo r"><span id="nombre-rojo">Rojos · Vos</span><b id="rojos">0</b><div class="barra"><i id="barra-roja"></i></div></div>
+<div id="marcador-rojo" class="rojo r"><span id="nombre-rojo">Rojos · Vos</span><b id="rojos">0</b><div class="barra"><i id="barra-roja"></i></div></div>
 <div id="luna" class="casa"></div>
 </header>
 <section id="campania" aria-label="Campaña" hidden></section>
@@ -1838,8 +1843,31 @@ for (let i = 0; i < color.data.length; i += 4) {
 petalos.putImageData(color, 0, 0);
 sprites.push(flores);
 var materiales = [0, 1, 2, 3].map((i) => recorte(texturas, 3 + i % 2 * 627, 3 + (i >> 1) * 627, 620, 620));
-function retrato(id2) {
-  return retratoDe(sprites[id2], id2 >= 4 && id2 < 8);
+var figurasGoblin = [];
+function figuraTropa(id2, goblin) {
+  if (!goblin) return sprites[id2];
+  const tipo = id2 % 4;
+  if (figurasGoblin[tipo]) return figurasGoblin[tipo];
+  const base = sprites[tipo];
+  const figura2 = lienzo(base.width, base.height);
+  const ctx = figura2.getContext("2d");
+  ctx.drawImage(base, 0, 0);
+  const pixels = ctx.getImageData(0, 0, figura2.width, figura2.height);
+  const p2 = pixels.data;
+  for (let i = 0; i < p2.length; i += 4) {
+    if (p2[i + 2] <= Math.max(p2[i], p2[i + 1]) + 12) continue;
+    const fondo = Math.min(p2[i], p2[i + 1]);
+    const tono = p2[i + 2] - fondo;
+    p2[i] = fondo + 0.43 * tono;
+    p2[i + 1] = fondo + 0.88 * tono;
+    p2[i + 2] = fondo + 0.12 * tono;
+  }
+  ctx.putImageData(pixels, 0, 0);
+  figurasGoblin[tipo] = figura2;
+  return figura2;
+}
+function retrato(id2, goblin = false) {
+  return retratoDe(figuraTropa(id2, goblin), id2 >= 4 && id2 < 8);
 }
 function retratoDe(s, invertir2 = false) {
   const c = lienzo(120, 120);
@@ -3360,7 +3388,6 @@ function paisaje(ctx, t, e, plano, editor) {
 }
 
 // src/tropas.ts
-var TENIR = ["hue-rotate(-105deg)", "hue-rotate(95deg)"];
 function miniatura(id2, e, goblin) {
   const tipo = id2 % 4;
   const w = [1.98, 2.18, 2.82, 2.52][tipo] * e;
@@ -3412,8 +3439,8 @@ function miniatura(id2, e, goblin) {
     ctx.drawImage(ficha2, 1, 0, w, h2);
     return c;
   }
-  ctx.filter = `${goblin ? TENIR[id2 < 4 ? 0 : 1] + " " : ""}saturate(155%) contrast(115%)`;
-  ctx.drawImage(sprites[id2], 1, 0, w, h2);
+  ctx.filter = "saturate(155%) contrast(115%)";
+  ctx.drawImage(figuraTropa(id2, goblin), 1, 0, w, h2);
   return c;
 }
 var Tropas = class {
@@ -3562,6 +3589,7 @@ var COLORES = [
   ["#3f9bff", "#c4e3ff", "#25d9c4", "#a98bff"],
   ["#ff4a36", "#ffc9a3", "#ffa81f", "#ff6fc3"]
 ];
+var COLORES_GOBLIN = ["#9ee65c", "#cbffa1", "#61dc86", "#b9e846"];
 var ICONOS = {
   asalto: "M4 12H19M13 6L19 12L13 18",
   caceria: "M12 5A7 7 0 1 0 12 19A7 7 0 1 0 12 5M12 2V8M12 16V22M2 12H8M16 12H22",
@@ -3582,6 +3610,7 @@ var ESTALLIDO = 8;
 var Dibujo = class {
   ctx;
   lienzo;
+  pendonGoblin;
   tropas = new Tropas();
   arcos = [];
   brillos = [];
@@ -3598,8 +3627,21 @@ var Dibujo = class {
   set goblins(bando) {
     this.tropas.goblins = bando;
   }
-  constructor(lienzo2) {
+  get goblins() {
+    return this.tropas.goblins;
+  }
+  colores(bando) {
+    return bando === this.goblins ? COLORES_GOBLIN : COLORES[bando];
+  }
+  bandera(bando) {
+    return bando === this.goblins ? this.pendonGoblin : sprites[8 + bando];
+  }
+  fondoInsignia(bando) {
+    return bando === this.goblins ? "#102509" : bando === AZUL ? "#061522" : "#220e0a";
+  }
+  constructor(lienzo2, pendonGoblin) {
     this.lienzo = lienzo2;
+    this.pendonGoblin = pendonGoblin;
     this.ctx = lienzo2.getContext("2d");
   }
   /** Guarda las posiciones previas al paso, para suavizar el movimiento entre pasos. */
@@ -3655,7 +3697,7 @@ var Dibujo = class {
     ctx.lineWidth = Math.max(1, 0.3 * escala);
     for (const f of this.flechas) {
       const t = (b.paso - f.paso + alfa) / VUELO;
-      const color2 = COLORES[f.bando][f.tipo];
+      const color2 = this.colores(f.bando)[f.tipo];
       if (f.tipo === MAGO) {
         const s = (t - 1) * VUELO / ESTALLIDO;
         if (s >= 1) continue;
@@ -3781,7 +3823,7 @@ var Dibujo = class {
       puestas.push([x, y, w]);
       ctx.fillStyle = "#15110ee0";
       ctx.fillRect(x - w / 2, y - alto / 2, w, alto);
-      ctx.fillStyle = COLORES[m.bando][INFANTERIA];
+      ctx.fillStyle = this.colores(m.bando)[INFANTERIA];
       ctx.fillRect(x - w / 2, y + alto / 2 - 2 * this.densidad, w, 2 * this.densidad);
       ctx.fillStyle = "#fff";
       ctx.fillText(m.nombre, x, y);
@@ -3830,7 +3872,7 @@ var Dibujo = class {
       const [izq, der] = sector(bando, cfg);
       const limite = (bando === AZUL ? der : izq) * e;
       ctx.globalAlpha = 1;
-      ctx.strokeStyle = bando === AZUL ? "#22afff" : "#ff3828";
+      ctx.strokeStyle = bando === this.goblins ? COLORES_GOBLIN[INFANTERIA] : bando === AZUL ? "#22afff" : "#ff3828";
       ctx.lineWidth = e * 0.57;
       ctx.setLineDash([e * 2.15, e * 1.12]);
       ctx.beginPath();
@@ -3846,7 +3888,7 @@ var Dibujo = class {
           this.sinIdentificar(b, bando);
           continue;
         }
-        ctx.fillStyle = ctx.strokeStyle = COLORES[bando][b.tipo];
+        ctx.fillStyle = ctx.strokeStyle = this.colores(bando)[b.tipo];
         const { mx, my } = medidas(b, cfg);
         const [bx, by] = proyectar(this.relieve, b.x, b.y);
         const caja = [(bx - mx) * e, (by - my) * e, mx * 2 * e, my * 2 * e];
@@ -3860,9 +3902,7 @@ var Dibujo = class {
         }
         const ancho = 5.8 * e;
         const xBandera = Math.max(0, Math.min(this.lienzo.width - ancho, caja[0] - 0.6 * e));
-        if (this.tropas.goblins === bando) ctx.filter = TENIR[bando];
-        ctx.drawImage(sprites[8 + bando], xBandera, Math.max(0.25 * e, caja[1] - 5.4 * e), ancho, 7.4 * e);
-        ctx.filter = "none";
+        ctx.drawImage(this.bandera(bando), xBandera, Math.max(0.25 * e, caja[1] - 5.4 * e), ancho, 7.4 * e);
         if (visto && !(visto.rutaCompleta && visto.comportamiento)) {
           const tam = Math.min(32 * this.densidad, mx * 1.7 * e);
           if (visto.comportamiento) this.icono(ICONOS[b.comportamiento], bx * e, by * e, tam, bando, b.comportamiento === "asalto", "#fff3ca");
@@ -3900,14 +3940,14 @@ var Dibujo = class {
     const ancho = 11 * e;
     const alto = ancho * 7.4 / 5.8;
     this.ctx.globalAlpha = 1;
-    this.ctx.drawImage(sprites[8 + bando], x * e - ancho / 2, Math.max(0, y * e - alto * 0.75), ancho, alto);
+    this.ctx.drawImage(this.bandera(bando), x * e - ancho / 2, Math.max(0, y * e - alto * 0.75), ancho, alto);
     this.letra("?", x * e, y * e, Math.max(7 * e, 24 * this.densidad), bando, "#fff3ca");
   }
   /** Punteado: marcha sin pelear. Continuo: pelea en el camino. El ultimo punto muestra que hace al llegar, o "?" si `sigue` y no se sabe. */
   pintarRuta(b, ruta2, bando, elegida, sigue = false) {
     const { ctx, densidad } = this;
     const e = this.lienzo.width / CONFIG.ancho;
-    const color2 = COLORES[bando][b.tipo];
+    const color2 = this.colores(bando)[b.tipo];
     const alfa = elegida ? 1 : 0.7;
     ctx.lineCap = "round";
     let [ax, ay] = proyectar(this.relieve, b.x, b.y);
@@ -3961,7 +4001,7 @@ var Dibujo = class {
     ctx.save();
     ctx.setLineDash([]);
     ctx.globalAlpha = 1;
-    ctx.fillStyle = bando === AZUL ? "#061522" : "#220e0a";
+    ctx.fillStyle = this.fondoInsignia(bando);
     ctx.strokeStyle = borde2;
     ctx.lineWidth = 2 * densidad;
     ctx.beginPath();
@@ -3980,7 +4020,7 @@ var Dibujo = class {
     ctx.save();
     ctx.globalAlpha = 1;
     ctx.translate(x, y);
-    ctx.fillStyle = bando === AZUL ? "#061522ef" : "#220e0aef";
+    ctx.fillStyle = this.fondoInsignia(bando) + "ef";
     ctx.beginPath();
     ctx.arc(0, 0, tam / 2, 0, 7);
     ctx.fill();
@@ -8965,7 +9005,7 @@ var Reproductor = class {
 // src/main.ts
 var $ = (id2) => document.getElementById(id2);
 var campo = $("campo");
-var dibujo = new Dibujo(campo);
+var dibujo = new Dibujo(campo, pendon(VERDE));
 var principal = $("principal");
 var omitir = $("omitir");
 var resolver = $("resolver-batalla");
@@ -9278,7 +9318,7 @@ function mostrarInforme() {
   };
   const fuerzas = TIPOS.flatMap((tipo) => {
     const cantidad = despliegue[suyo()].filter((b, k) => b.tipo === tipo && (conocido?.[k].tipo ?? true)).length;
-    return cantidad ? [fila(retrato(tipo + suyo() * 4), NOMBRES[tipo], cantidad)] : [];
+    return cantidad ? [fila(retrato(tipo + suyo() * 4, dibujo.goblins === suyo()), NOMBRES[tipo], cantidad)] : [];
   });
   const ocultos = conocido?.filter((v) => !v.tipo).length ?? 0;
   if (ocultos) {
@@ -9470,7 +9510,7 @@ function mostrarDesenlace(omitida = false) {
     const cantidad = despliegue[b].reduce((s, bloque) => s + bloque.soldados, 0);
     const bajas = cantidad - fin.vivos[b];
     const nombre2 = $("nombre-" + BANDO[b]).textContent;
-    panel.querySelector("h3").replaceChildren(pendon(campania?.contra === VERDE && b === iaManeja ? VERDE : b), nombre2);
+    panel.querySelector("h3").replaceChildren(pendon(dibujo.goblins === b ? VERDE : b), nombre2);
     panel.querySelector("b").textContent = `${fin.vivos[b]} de ${cantidad} en pie`;
     panel.querySelector("span").textContent = bajas === 1 ? "1 baja" : bajas + " bajas";
     panel.querySelector("small").textContent = (ataques[b] === 1 ? "1 ataque" : ataques[b].toLocaleString("es-AR") + " ataques") + " · " + sinAtacar[b] + " sin atacar";
@@ -9486,28 +9526,34 @@ function mostrarDesenlace(omitida = false) {
   $("volver-batalla").focus({ preventScroll: true });
 }
 var alcanzanPR = (bando, tipo) => costos()[tipo] <= saldo(bando);
+var partes = [[], []];
 function mostrarBandos(goblins) {
   dibujo.goblins = goblins;
   $("informe").classList.toggle("goblins", goblins !== null);
   for (const bando of [AZUL, ROJO]) {
-    const faccion = bando === goblins ? VERDE : bando;
+    const esGoblin = bando === goblins;
+    const faccion = esGoblin ? VERDE : bando;
     const cabecera = $(bando === AZUL ? "sol" : "luna");
-    cabecera.replaceChildren(pendon(faccion), avatar(faccion, faccion === VERDE && bando === AZUL));
+    cabecera.replaceChildren(pendon(faccion), avatar(faccion, esGoblin && bando === AZUL));
+    const lado = BANDO[bando];
+    const panel = $("parte-" + lado);
+    for (const elemento of [$("marcador-" + lado), panel, $("final-" + lado)]) {
+      elemento.classList.toggle("goblins", esGoblin);
+    }
+    const titulo = panel.querySelector("h2");
+    titulo.textContent = esGoblin ? "Goblins" : bando === AZUL ? "Azules" : "Rojos";
+    partes[bando] = TIPOS.map((t) => {
+      const fila = document.createElement("div");
+      const nombre2 = document.createElement("span");
+      nombre2.textContent = NOMBRES[t];
+      fila.append(retrato(t + 4 * bando, esGoblin), nombre2, document.createElement("b"));
+      fila.style.setProperty("--tinta", dibujo.colores(bando)[t]);
+      return fila;
+    });
+    panel.replaceChildren(titulo, ...partes[bando]);
   }
 }
 mostrarBandos(null);
-var partes = [AZUL, ROJO].map((bando) => {
-  const panel = $(bando === AZUL ? "parte-azul" : "parte-rojo");
-  return TIPOS.map((t) => {
-    const fila = document.createElement("div");
-    const nombre2 = document.createElement("span");
-    nombre2.textContent = NOMBRES[t];
-    fila.append(retrato(t + 4 * bando), nombre2, document.createElement("b"));
-    fila.style.setProperty("--tinta", COLORES[bando][t]);
-    panel.append(fila);
-    return fila;
-  });
-});
 function actualizar() {
   repintar = true;
   const n = Math.max(1, ...despliegue.map((bs) => bs.reduce((s, b) => s + b.soldados, 0)));
@@ -9571,10 +9617,9 @@ function actualizar() {
   $("informe").hidden = !contraIA();
   $("informe").classList.toggle("derecha", iaManeja === ROJO);
   const quien2 = (bando) => !contraIA() ? "" : bando === iaManeja ? " · IA" : " · Vos";
-  const nombre2 = (bando) => campania?.contra === VERDE && bando === iaManeja ? "Goblins" : `${bando === AZUL ? "Azules" : "Rojos"}${quien2(bando)}`;
+  const nombre2 = (bando) => dibujo.goblins === bando ? "Goblins" : `${bando === AZUL ? "Azules" : "Rojos"}${quien2(bando)}`;
   $("nombre-azul").textContent = nombre2(AZUL);
   $("nombre-rojo").textContent = nombre2(ROJO);
-  for (const bando of [AZUL, ROJO]) $(bando === AZUL ? "parte-azul" : "parte-rojo").querySelector("h2").textContent = campania?.contra === VERDE && bando === iaManeja ? "Goblins" : bando === AZUL ? "Azules" : "Rojos";
   vaciar.textContent = contraIA() ? `Vaciar ${PLURAL[mio()]}` : "Vaciar";
   const viejo = desplegando && planViejo();
   $("desplegar-ia").hidden = !desplegando || !contraIA() || !(creativo || viejo) || campania !== null;
@@ -10336,7 +10381,6 @@ function pelearCampania(encargo2, cuanto, contra, final = false, versionRepetici
     campania = {
       encargo: encargo2,
       presupuesto: cuanto,
-      contra,
       final,
       registrar() {
         if (versionRepeticion !== void 0 || jugada) return;

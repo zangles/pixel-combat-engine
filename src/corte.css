@@ -2,6 +2,7 @@
 :root{
   --u:min(1vw,1.8vh,21px);
   --oro:#ffcf49;
+  --verde-goblin:#9ee65c;
   --marfil:#fff5dc;
   --fondo:#02111d;
   --linea:linear-gradient(90deg,transparent,#d69316 15%,#ffe16c 48%,#d69316 85%,transparent);
@@ -28,6 +29,8 @@ header>.azul::before,header>.r::before{content:"";position:absolute;inset:-.25em
 .barra{height:calc(1*var(--u));grid-column:1/-1;margin-top:calc(.32*var(--u));background:#08101a;border:1px solid currentColor;border-radius:5px;box-shadow:0 2px 3px #000;overflow:hidden}
 .barra i{background:linear-gradient(#86efff,#13caff 18%,#0084fb);box-shadow:inset 0 0 0 1px #ffffff4a}
 .r .barra i{background:linear-gradient(#ffb490,#ff6144 20%,#d91e0a)}
+header>.goblins,header>.goblins span[id^=nombre]{color:var(--verde-goblin)}
+header>.goblins .barra i{background:linear-gradient(#e0ff97,#89df39 20%,#399017)}
 nav{width:calc(var(--u)*22.4);align-self:center;gap:calc(.38*var(--u))}
 h1{font-size:calc(2.32*var(--u));line-height:1.1;letter-spacing:.13em;margin:0;display:flex;align-items:center;gap:.38em;position:relative;padding-bottom:.13em}
 h1::after,h1::before{content:"☼";font:700 1.13em/1 Georgia;color:var(--oro);text-shadow:0 0 6px #ff9d2f87}
@@ -187,8 +190,8 @@ main[inert] #campo,main[inert] #paleta{opacity:.55}
 @media(min-width:801px){#debajo{grid-template-columns:auto 1fr auto}#acciones{justify-content:center;flex-wrap:wrap}#debajo button{padding-inline:.8em}#debajo #principal{min-width:calc(11*var(--u))}}
 #informe.derecha #plan{background:#2c0f0c;border-color:#ff8a6b;color:#ffece4}
 
-.goblins #fuerzas canvas{filter:hue-rotate(95deg)}
-.goblins:not(.derecha) #fuerzas canvas{filter:hue-rotate(-105deg)}
+#informe.goblins #plan{background:#132d12;border-color:var(--verde-goblin);color:#eaffcc}
+#informe.goblins #fuerzas b,#informe.goblins #gasto-ia,#informe.goblins .incognita,.parte.goblins h2{color:var(--verde-goblin)}
 #semilla-encuentro:empty{display:none}
 
 #desenlace{width:min(440px,94vw);padding:24px clamp(14px,4vw,32px);text-align:center;color:var(--marfil);background:var(--panel) padding-box,linear-gradient(#fff4aa,#ae721e 55%,#ffdc68) border-box;border:2px solid transparent;border-radius:12px;box-shadow:0 14px 65px #000b,inset 0 0 0 4px #03121f,inset 0 0 0 5px #c993344d;text-shadow:1px 2px 2px #000}
@@ -209,6 +212,8 @@ main[inert] #campo,main[inert] #paleta{opacity:.55}
 #ejercitos-finales b{display:block;font-variant-numeric:tabular-nums}
 #ejercitos-finales span{color:#bcccd5;font-size:15px}
 #ejercitos-finales small{color:#c5d6df;margin:6px 3px 0;text-wrap:balance}
+#ejercitos-finales .goblins{color:var(--verde-goblin)}
+#ejercitos-finales .goblins :is(span,small){color:#c2e5aa}
 #acciones-desenlace{display:flex;gap:12px;justify-content:center;margin-top:20px}
 #acciones-desenlace button{width:42%;padding:0 4px;font-size:17px}
 #volver-batalla{background:var(--bronce);color:#281600;text-shadow:0 1px #fff4ba}

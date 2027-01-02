@@ -1,13 +1,10 @@
 import type { Arco } from "./puentes.ts";
 import { cota, elevar, proyectar, tapado } from "./relieve.ts";
 import { CASILLA, type Terreno } from "./terreno.ts";
-import { lienzo, sprites } from "./arte.ts";
+import { figuraTropa, lienzo } from "./arte.ts";
 import { type Bando, type Batalla, MAGO, CABALLERIA, INFANTERIA } from "./motor.ts";
 
 type Contexto = CanvasRenderingContext2D;
-
-/** Lleva al verde goblin los colores del bando azul y del rojo. */
-export const TENIR = ["hue-rotate(-105deg)","hue-rotate(95deg)"] as const;
 
 // Prepara las miniaturas una vez por escala. El orden de dibujo no afecta a la simulación.
 function miniatura(id:number, e:number, goblin:boolean) {
@@ -61,8 +58,8 @@ function miniatura(id:number, e:number, goblin:boolean) {
     ctx.drawImage(ficha,1,0,w,h);
     return c;
   }
-  ctx.filter=`${goblin ? TENIR[id<4 ? 0 : 1]+" " : ""}saturate(155%) contrast(115%)`;
-  ctx.drawImage(sprites[id],1,0,w,h);
+  ctx.filter="saturate(155%) contrast(115%)";
+  ctx.drawImage(figuraTropa(id,goblin),1,0,w,h);
   return c;
 }
 

@@ -45,8 +45,34 @@ petalos.putImageData(color,0,0);
 sprites.push(flores);
 export const materiales = [0,1,2,3].map(i => recorte(texturas, 3 + (i%2)*627, 3 + (i>>1)*627,620,620));
 
-export function retrato(id: number) {
-  return retratoDe(sprites[id], id >= 4 && id < 8);
+// Ambos lados usan la misma librea verde. Solo cambiamos los azules y violetas
+// del uniforme para conservar el metal, el cuero y los adornos dorados.
+const figurasGoblin: HTMLCanvasElement[] = [];
+export function figuraTropa(id: number, goblin: boolean) {
+  if (!goblin) return sprites[id];
+  const tipo = id % 4;
+  if (figurasGoblin[tipo]) return figurasGoblin[tipo];
+  const base = sprites[tipo];
+  const figura = lienzo(base.width, base.height);
+  const ctx = figura.getContext("2d")!;
+  ctx.drawImage(base, 0, 0);
+  const pixels = ctx.getImageData(0, 0, figura.width, figura.height);
+  const p = pixels.data;
+  for (let i = 0; i < p.length; i += 4) {
+    if (p[i + 2] <= Math.max(p[i], p[i + 1]) + 12) continue;
+    const fondo = Math.min(p[i], p[i + 1]);
+    const tono = p[i + 2] - fondo;
+    p[i] = fondo + .43 * tono;
+    p[i + 1] = fondo + .88 * tono;
+    p[i + 2] = fondo + .12 * tono;
+  }
+  ctx.putImageData(pixels, 0, 0);
+  figurasGoblin[tipo] = figura;
+  return figura;
+}
+
+export function retrato(id: number, goblin = false) {
+  return retratoDe(figuraTropa(id, goblin), id >= 4 && id < 8);
 }
 
 export function retratoDe(s: HTMLCanvasElement | HTMLImageElement, invertir = false) {

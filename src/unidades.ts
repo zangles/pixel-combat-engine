@@ -8,6 +8,7 @@ export const COLORES: [PorTipo<string>, PorTipo<string>] = [
   ["#3f9bff", "#c4e3ff", "#25d9c4", "#a98bff"],
   ["#ff4a36", "#ffc9a3", "#ffa81f", "#ff6fc3"],
 ];
+export const COLORES_GOBLIN: PorTipo<string> = ["#9ee65c", "#cbffa1", "#61dc86", "#b9e846"];
 /** Tamanio del dibujo respecto de un infante. */
 export const ESCALAS: PorTipo<number> = [1, 1, 1.45, 1.15];
 /** Trazos en una caja de 24 x 24. Se usan en el campo y en el menu. */

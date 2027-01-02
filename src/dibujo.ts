@@ -2,14 +2,14 @@ import type { Arco } from "./puentes.ts";
 import { proyectar } from "./relieve.ts";
 import { sprites } from "./arte.ts";
 import { paisaje, type Brillo } from "./paisaje.ts";
-import { TENIR, Tropas } from "./tropas.ts";
+import { Tropas } from "./tropas.ts";
 import { COMPORTAMIENTOS, type Comportamiento } from "./comportamientos.ts";
 import { medidas, sector, tramoTransitable } from "./despliegue.ts";
 import type { Lectura } from "./lectura.ts";
 import type { Visto } from "./espionaje.ts";
 import { AZUL, CONFIG, INFANTERIA, MAGO, ROJO, type Bando, type Batalla, type Bloque, type Config, type Despliegue, type Tramo } from "./motor.ts";
 import { CASILLA, DESNIVEL_QUE_GOLPEA, PUENTE, type Terreno } from "./terreno.ts";
-import { COLORES, ICONOS, RUTA } from "./unidades.ts";
+import { COLORES, COLORES_GOBLIN, ICONOS, RUTA } from "./unidades.ts";
 
 /** Pasos que tarda en verse volar una flecha. Es solo visual: el danio ya se aplico. */
 const VUELO = 7;
@@ -20,6 +20,7 @@ const ESTALLIDO = 8;
 export class Dibujo {
   private readonly ctx: CanvasRenderingContext2D;
   private readonly lienzo: HTMLCanvasElement;
+  private readonly pendonGoblin: HTMLCanvasElement;
   private readonly tropas = new Tropas();
   private arcos: Arco[] = [];
   private brillos: Brillo[] = [];
@@ -39,8 +40,25 @@ export class Dibujo {
     this.tropas.goblins = bando;
   }
 
-  constructor(lienzo: HTMLCanvasElement) {
+  get goblins() {
+    return this.tropas.goblins;
+  }
+
+  colores(bando: Bando) {
+    return bando === this.goblins ? COLORES_GOBLIN : COLORES[bando];
+  }
+
+  private bandera(bando: Bando) {
+    return bando === this.goblins ? this.pendonGoblin : sprites[8 + bando];
+  }
+
+  private fondoInsignia(bando: Bando) {
+    return bando === this.goblins ? "#102509" : bando === AZUL ? "#061522" : "#220e0a";
+  }
+
+  constructor(lienzo: HTMLCanvasElement, pendonGoblin: HTMLCanvasElement) {
     this.lienzo = lienzo;
+    this.pendonGoblin = pendonGoblin;
     this.ctx = lienzo.getContext("2d")!;
   }
 
@@ -101,7 +119,7 @@ export class Dibujo {
     ctx.lineWidth = Math.max(1, 0.3 * escala);
     for (const f of this.flechas) {
       const t = (b.paso - f.paso + alfa) / VUELO;
-      const color = COLORES[f.bando as 0 | 1][f.tipo as 0 | 1 | 2 | 3];
+      const color = this.colores(f.bando as Bando)[f.tipo as 0 | 1 | 2 | 3];
       if (f.tipo === MAGO) {
         // Una bola que viaja y al llegar estalla marcando el area afectada.
         const s = ((t - 1) * VUELO) / ESTALLIDO;
@@ -235,7 +253,7 @@ export class Dibujo {
       puestas.push([x, y, w]);
       ctx.fillStyle = "#15110ee0";
       ctx.fillRect(x - w / 2, y - alto / 2, w, alto);
-      ctx.fillStyle = COLORES[m.bando][INFANTERIA];
+      ctx.fillStyle = this.colores(m.bando)[INFANTERIA];
       ctx.fillRect(x - w / 2, y + alto / 2 - 2 * this.densidad, w, 2 * this.densidad);
       ctx.fillStyle = "#fff";
       ctx.fillText(m.nombre, x, y);
@@ -286,7 +304,7 @@ export class Dibujo {
       const [izq, der] = sector(bando, cfg);
       const limite = (bando === AZUL ? der : izq) * e;
       ctx.globalAlpha = 1;
-      ctx.strokeStyle = bando === AZUL ? "#22afff" : "#ff3828";
+      ctx.strokeStyle = bando === this.goblins ? COLORES_GOBLIN[INFANTERIA] : bando === AZUL ? "#22afff" : "#ff3828";
       ctx.lineWidth = e * .57;
       ctx.setLineDash([e*2.15,e*1.12]);
       ctx.beginPath();
@@ -303,7 +321,7 @@ export class Dibujo {
           this.sinIdentificar(b, bando);
           continue;
         }
-        ctx.fillStyle = ctx.strokeStyle = COLORES[bando][b.tipo];
+        ctx.fillStyle = ctx.strokeStyle = this.colores(bando)[b.tipo];
         const { mx, my } = medidas(b, cfg);
         const [bx,by]=proyectar(this.relieve,b.x,b.y);
         const caja = [(bx - mx) * e, (by - my) * e, mx * 2 * e, my * 2 * e] as const;
@@ -317,9 +335,7 @@ export class Dibujo {
         }
         const ancho = 5.8*e;
         const xBandera=Math.max(0, Math.min(this.lienzo.width-ancho, caja[0]-.6*e));
-        if (this.tropas.goblins === bando) ctx.filter = TENIR[bando];
-        ctx.drawImage(sprites[8+bando],xBandera,Math.max(.25*e,caja[1]-5.4*e),ancho,7.4*e);
-        ctx.filter = "none";
+        ctx.drawImage(this.bandera(bando),xBandera,Math.max(.25*e,caja[1]-5.4*e),ancho,7.4*e);
         if (visto && !(visto.rutaCompleta && visto.comportamiento)) {
           // La marca del batallon dice lo que se sabe: que va a hacer, o nada.
           const tam = Math.min(32 * this.densidad, mx * 1.7 * e);
@@ -360,7 +376,7 @@ export class Dibujo {
     const ancho = 11 * e;
     const alto = ancho * 7.4 / 5.8;
     this.ctx.globalAlpha = 1;
-    this.ctx.drawImage(sprites[8 + bando], x * e - ancho / 2, Math.max(0, y * e - alto * .75), ancho, alto);
+    this.ctx.drawImage(this.bandera(bando), x * e - ancho / 2, Math.max(0, y * e - alto * .75), ancho, alto);
     this.letra("?", x * e, y * e, Math.max(7 * e, 24 * this.densidad), bando, "#fff3ca");
   }
 
@@ -368,7 +384,7 @@ export class Dibujo {
   private pintarRuta(b: Bloque, ruta: Tramo[], bando: 0 | 1, elegida: boolean, sigue = false): void {
     const { ctx, densidad } = this;
     const e = this.lienzo.width / CONFIG.ancho;
-    const color = COLORES[bando][b.tipo];
+    const color = this.colores(bando)[b.tipo];
     const alfa = elegida ? 1 : 0.7;
     ctx.lineCap = "round";
     let [ax, ay] = proyectar(this.relieve, b.x, b.y);
@@ -426,7 +442,7 @@ export class Dibujo {
     ctx.save();
     ctx.setLineDash([]);
     ctx.globalAlpha = 1;
-    ctx.fillStyle = bando === AZUL ? "#061522" : "#220e0a";
+    ctx.fillStyle = this.fondoInsignia(bando);
     ctx.strokeStyle = borde;
     ctx.lineWidth = 2 * densidad;
     ctx.beginPath();
@@ -446,7 +462,7 @@ export class Dibujo {
     ctx.save();
     ctx.globalAlpha = 1;
     ctx.translate(x, y);
-    ctx.fillStyle = bando === AZUL ? "#061522ef" : "#220e0aef";
+    ctx.fillStyle = this.fondoInsignia(bando) + "ef";
     ctx.beginPath();
     ctx.arc(0, 0, tam / 2, 0, 7);
     ctx.fill();

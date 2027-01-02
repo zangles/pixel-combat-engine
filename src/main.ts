@@ -23,7 +23,7 @@ import { COLORES, ICONOS, NOMBRES, RUTA, tonoAltura, VISTA_TERRENO } from "./uni
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const campo = $<HTMLCanvasElement>("campo");
-const dibujo = new Dibujo(campo);
+const dibujo = new Dibujo(campo, pendon(VERDE));
 const principal = $<HTMLButtonElement>("principal");
 const omitir = $<HTMLInputElement>("omitir");
 const resolver = $<HTMLButtonElement>("resolver-batalla");
@@ -140,7 +140,7 @@ const seEspia = () => desplegando && contraIA() && !conocida && !(creativo && re
 /** Lo que se conoce de cada batallon de la IA; null si se ve todo. */
 const vistos = (): Visto[] | null => seEspia() ? espiar(despliegue[suyo()], efectos[suyo()], efectivo(), pedido.semilla) : null;
 /** Una batalla de la campania: el laboratorio queda guardado y vuelve al terminar. */
-let campania: { encargo: Encargo; presupuesto: number; contra: Faccion; final: boolean; registrar(): void; cerrar(): void } | null = null;
+let campania: { encargo: Encargo; presupuesto: number; final: boolean; registrar(): void; cerrar(): void } | null = null;
 const costos = () => campania ? TIPOS.map((t) => costo(t, campania!.encargo.atacante.nivelTropa)) as unknown as typeof COSTOS : contraIA() ? COSTOS : COSTOS_CREATIVO;
 const presupuesto = () => campania?.presupuesto ?? PRESUPUESTO;
 const saldo = (bando: Bando) => disponible(despliegue[bando], costos(), presupuesto());
@@ -402,7 +402,7 @@ function mostrarInforme(): void {
   };
   const fuerzas = TIPOS.flatMap((tipo) => {
     const cantidad = despliegue[suyo()].filter((b, k) => b.tipo === tipo && (conocido?.[k].tipo ?? true)).length;
-    return cantidad ? [fila(retrato(tipo + suyo() * 4), NOMBRES[tipo], cantidad)] : [];
+    return cantidad ? [fila(retrato(tipo + suyo() * 4, dibujo.goblins === suyo()), NOMBRES[tipo], cantidad)] : [];
   });
   const ocultos = conocido?.filter((v) => !v.tipo).length ?? 0;
   if (ocultos) {
@@ -618,7 +618,7 @@ function mostrarDesenlace(omitida = false): void {
     const cantidad = despliegue[b].reduce((s, bloque) => s + bloque.soldados, 0);
     const bajas = cantidad - fin.vivos[b];
     const nombre = $("nombre-" + BANDO[b]).textContent!;
-    panel.querySelector("h3")!.replaceChildren(pendon(campania?.contra === VERDE && b === iaManeja ? VERDE : b), nombre);
+    panel.querySelector("h3")!.replaceChildren(pendon(dibujo.goblins === b ? VERDE : b), nombre);
     panel.querySelector("b")!.textContent = `${fin.vivos[b]} de ${cantidad} en pie`;
     panel.querySelector("span")!.textContent = bajas === 1 ? "1 baja" : bajas + " bajas";
     panel.querySelector("small")!.textContent = (ataques[b] === 1 ? "1 ataque" : ataques[b].toLocaleString("es-AR") + " ataques") + " · " + sinAtacar[b] + " sin atacar";
@@ -636,29 +636,34 @@ function mostrarDesenlace(omitida = false): void {
 
 const alcanzanPR = (bando: Bando, tipo: Tipo) => costos()[tipo] <= saldo(bando);
 
+const partes: HTMLDivElement[][] = [[], []];
 function mostrarBandos(goblins: Bando | null) {
   dibujo.goblins = goblins;
   $("informe").classList.toggle("goblins", goblins !== null);
   for (const bando of [AZUL, ROJO] as const) {
-    const faccion = bando === goblins ? VERDE : bando;
+    const esGoblin = bando === goblins;
+    const faccion = esGoblin ? VERDE : bando;
     const cabecera = $(bando === AZUL ? "sol" : "luna");
-    cabecera.replaceChildren(pendon(faccion), avatar(faccion, faccion === VERDE && bando === AZUL));
+    cabecera.replaceChildren(pendon(faccion), avatar(faccion, esGoblin && bando === AZUL));
+    const lado = BANDO[bando];
+    const panel = $("parte-" + lado);
+    for (const elemento of [$("marcador-" + lado), panel, $("final-" + lado)]) {
+      elemento.classList.toggle("goblins", esGoblin);
+    }
+    const titulo = panel.querySelector("h2")!;
+    titulo.textContent = esGoblin ? "Goblins" : bando === AZUL ? "Azules" : "Rojos";
+    partes[bando] = TIPOS.map(t => {
+      const fila = document.createElement("div");
+      const nombre = document.createElement("span");
+      nombre.textContent = NOMBRES[t];
+      fila.append(retrato(t + 4 * bando, esGoblin), nombre, document.createElement("b"));
+      fila.style.setProperty("--tinta", dibujo.colores(bando)[t]);
+      return fila;
+    });
+    panel.replaceChildren(titulo, ...partes[bando]);
   }
 }
 mostrarBandos(null);
-
-const partes = [AZUL,ROJO].map(bando=>{
-  const panel = $(bando===AZUL ? "parte-azul" : "parte-rojo");
-  return TIPOS.map(t=>{
-    const fila=document.createElement("div");
-    const nombre=document.createElement("span");
-    nombre.textContent=NOMBRES[t];
-    fila.append(retrato(t+4*bando),nombre,document.createElement("b"));
-    fila.style.setProperty("--tinta",COLORES[bando][t]);
-    panel.append(fila);
-    return fila;
-  });
-});
 
 function actualizar(): void {
   repintar = true;
@@ -726,10 +731,9 @@ function actualizar(): void {
   $("informe").hidden = !contraIA();
   $("informe").classList.toggle("derecha", iaManeja === ROJO);
   const quien = (bando: Bando) => (!contraIA() ? "" : bando === iaManeja ? " · IA" : " · Vos");
-  const nombre = (bando: Bando) => (campania?.contra === VERDE && bando === iaManeja ? "Goblins" : `${bando === AZUL ? "Azules" : "Rojos"}${quien(bando)}`);
+  const nombre = (bando: Bando) => (dibujo.goblins === bando ? "Goblins" : `${bando === AZUL ? "Azules" : "Rojos"}${quien(bando)}`);
   $("nombre-azul").textContent = nombre(AZUL);
   $("nombre-rojo").textContent = nombre(ROJO);
-  for (const bando of [AZUL, ROJO] as const) $(bando === AZUL ? "parte-azul" : "parte-rojo").querySelector("h2")!.textContent = campania?.contra === VERDE && bando === iaManeja ? "Goblins" : bando === AZUL ? "Azules" : "Rojos";
   vaciar.textContent = contraIA() ? `Vaciar ${PLURAL[mio()]}` : "Vaciar";
   const viejo = desplegando && planViejo();
   $("desplegar-ia").hidden = !desplegando || !contraIA() || !(creativo || viejo) || campania !== null;
@@ -1557,7 +1561,7 @@ function pelearCampania(encargo: Encargo, cuanto: number, contra: Faccion, final
   return new Promise((listo) => {
     let jugada: BatallaJugada | null = null;
     campania = {
-      encargo, presupuesto: cuanto, contra, final,
+      encargo, presupuesto: cuanto, final,
       registrar() {
         if (versionRepeticion !== undefined || jugada) return;
         jugada = {

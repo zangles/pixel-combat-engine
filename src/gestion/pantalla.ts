@@ -1,9 +1,13 @@
 /** La pantalla de la campania. Dibuja el estado y convierte los toques en acciones; las reglas estan en partida.ts. */
 import { panorama } from "../arte.ts";
 import { ATRIBUTOS } from "../modificadores.ts";
-import { AZUL, ROJO, VERSION_MOTOR, type Bando } from "../motor.ts";
+import { AZUL, ROJO, versionReproducible, type Bando } from "../motor.ts";
 import { narrar, nombreDeEra, textos } from "../textos/index.ts";
 import { relatar } from "./cronica.ts";
+import { NOMBRE_ISLA } from "../arbol/nodos.ts";
+import { restantes } from "./investigacion.ts";
+import { vistaInvestigacion } from "./vista-investigacion.ts";
+import { h, boton, barra, type Hijo } from "./elementos.ts";
 import { nodoDe } from "../arbol/arbol.ts";
 import { mostrarArbol } from "../arbol/vista.ts";
 import { traducir } from "./bonus.ts";
@@ -18,7 +22,7 @@ import { energia, type Tono } from "./energia.ts";
 import { aplicar, beneficios, claseDe, crearPartida, duenioDeZona, efectosDeSinergias, encargo, guarnicion, influye, ingresos, nivelSinergia, nivelEn, nivelTropa, precioObra, precioPR, precioRuina, produccion, restaurar, serializar, sinergiasEn, topeDe, turnosObra, vedado, VERDE, type Accion, type Clase, type Estado, type Evento, type Faccion, type Lugar } from "./partida.ts";
 import type { Tanda } from "../encuentro.ts";
 import { campoFinal, encargoFinal, nivelFinal, prepararFinal, presupuestoFinal } from "./final.ts";
-import { costo, type Batallon, type Encargo } from "./pelea.ts";
+import { costo, type BatallaJugada, type Batallon, type Encargo, type Resolver } from "./pelea.ts";
 
 const GUARDADO = "anverso-campania";
 const PERSONAJE = ["Héroe", "Villano"] as const;
@@ -42,32 +46,12 @@ const estrellas = (nivel: number): HTMLElement => {
 const parrafos = (id: IdSinergia, nivel: number): HTMLElement[] => SINERGIAS[id].efectos.map((e) => h("b", "", textoEfecto(e, nivel)));
 const seleccionInicial = (zona: IdZona) => zona === "Valdepuente" ? 2 : 0;
 
-type Hijo = Node | string | null | false | undefined;
-function h(etiqueta: string, clase: string, ...hijos: Hijo[]): HTMLElement {
-  const e = document.createElement(etiqueta);
-  if (clase) e.className = clase;
-  e.append(...hijos.filter((x): x is Node | string => !!x));
-  return e;
-}
-function boton(clase: string, alTocar: () => void, motivo: string | undefined, ...hijos: Hijo[]): HTMLButtonElement {
-  const b = h("button", clase, ...hijos) as HTMLButtonElement;
-  b.disabled = motivo !== undefined;
-  if (motivo) b.title = motivo;
-  b.addEventListener("click", alTocar);
-  return b;
-}
-function barra(actual: number, max: number, clase = "") {
-  const relleno = h("i", "");
-  relleno.style.width = Math.min(100, actual / max * 100) + "%";
-  const b = h("div", "avance " + clase, relleno);
-  b.setAttribute("aria-label", actual + " de " + max);
-  return b;
-}
 const edificios = (n: number): string => (n === 1 ? "1 edificio" : `${n} edificios`);
 const signo = (v: number): string => `${v > 0 ? "+" : ""}${v.toLocaleString("es")}`;
-function textoEfecto({ oro, pr, combate, ajuste }: Efecto, veces = 1): string {
+function textoEfecto({ oro, pr, pi, combate, ajuste }: Efecto, veces = 1): string {
   if (ajuste) return AJUSTES[ajuste.id].replace("{}", (ajuste.valor * veces).toLocaleString("es"));
   if (oro) return `${signo(oro * veces)} oro por turno`;
+  if (pi) return signo(pi * veces) + " PI por turno";
   if (pr) return `${signo(pr * veces)} PR por turno`;
   if (!combate) return "";
   const { nombre, unidad } = ATRIBUTOS[combate.atributo];
@@ -77,20 +61,21 @@ function textoEfecto({ oro, pr, combate, ajuste }: Efecto, veces = 1): string {
 
 export interface Enlace {
   contenedor: HTMLElement;
-  /** Despliega y juega la batalla en el simulador. Devuelve el ejercito que peleo, o null si se arrepintio. */
-  pelear(encargo: Encargo, presupuesto: number, contra: Faccion, final?: boolean): Promise<Batallon[] | null>;
+  /** Devuelve el ejército y el resultado del simulador, o null si el jugador se retiró. */
+  pelear(encargo: Encargo, presupuesto: number, contra: Faccion, final?: boolean): Promise<BatallaJugada | null>;
   /** Muestra otra vez una batalla ya peleada. */
-  repetir(encargo: Encargo): Promise<void>;
+  repetir(encargo: Encargo, version: number): Promise<void>;
   /** Juega las pruebas que pide la IA para decidir. */
   pensar<T>(proceso: Generator<Tanda, T, number[]>): Promise<T>;
   salir(): void;
 }
 
 export function crearCampania({ contenedor, pelear, repetir, pensar, salir }: Enlace): { mostrar(): void } {
+  const migracion: string[] = [];
   let estado: Estado | null = cargar();
   let vista: IdZona = estado?.reinos[estado.activo].zona ?? "Valdepuente";
   let elegido = seleccionInicial(vista);
-  let aviso = "";
+  let aviso = migracion.join(" ");
   let panel: Panel | null = null;
   /** El edificio elegido para construir, mientras se decide su primera mejora. */
   let proyecto: IdEdificio | null = null;
@@ -110,7 +95,7 @@ export function crearCampania({ contenedor, pelear, repetir, pensar, salir }: En
 
   function cargar(): Estado | null {
     try {
-      return restaurar(localStorage.getItem(GUARDADO)!, cfg);
+      return restaurar(localStorage.getItem(GUARDADO)!, cfg, (nota) => migracion.push(nota));
     } catch {
       return null;
     }
@@ -144,8 +129,8 @@ export function crearCampania({ contenedor, pelear, repetir, pensar, salir }: En
 
   /** Que pasaria con una accion, sin hacerla. undefined: se puede. */
   const impide = (a: Accion): string | undefined => aplicar(estado!, a, cfg).error;
-  function hacer(a: Accion): void {
-    const paso = aplicar(estado!, a, cfg);
+  function hacer(a: Accion, resolver?: Resolver): void {
+    const paso = aplicar(estado!, a, cfg, resolver);
     if (paso.error) aviso = paso.error;
     else {
       estado = paso.estado;
@@ -159,7 +144,11 @@ export function crearCampania({ contenedor, pelear, repetir, pensar, salir }: En
   }
   const contar = (eventos: Evento[]): string => eventos.map((e) => {
     if (e.tipo === "obra") return `${EDIFICIOS[e.edificio].nombre} de ${e.zona} ${e.reconstruido ? "volvió a estar en pie con" : "llegó al"} nivel ${e.nivel}.`;
-    if (e.tipo === "turno") return `Cobraste ${e.oro} de oro y ${e.pr} PR.`;
+    if (e.tipo === "turno") return `Cobraste ${e.oro} de oro, ${e.pr} PR y ${e.pi} PI.`;
+    if (e.tipo === "aprendizaje") return "Aprendiste " + nodoDe(e.nodo)!.nombre + ".";
+    if (e.tipo === "inicio" && nodoDe(e.nodo)?.rama !== "tronco" && nodoDe(e.nodo)?.da) return "Proyecto iniciado · " + nodoDe(e.nodo)!.nombre + ".";
+    if (e.tipo === "compraPI") return "Compraste " + e.pi + " PI.";
+    if (e.tipo === "recompensa") return [e.pi && signo(e.pi) + " PI", e.conocimiento && signo(e.conocimiento) + " de conocimiento " + e.rama + " de " + NOMBRE_ISLA[e.isla]].filter(Boolean).join(" · ");
     if (e.tipo === "sinergia") return e.nivel > 1 ? `${SINERGIAS[e.id].nombre} subió al nivel ${e.nivel}.` : "";
     if (e.tipo === "revelacion") return `Apareció una tecnología nueva: ${nodoDe(e.nodo)!.nombre}.`;
     if (e.tipo !== "batalla") return "";
@@ -173,9 +162,8 @@ export function crearCampania({ contenedor, pelear, repetir, pensar, salir }: En
     const l = e.zonas[vista][lugar];
     const tomar = l.duenio !== VERDE && !destruir;
     const pr = Math.min(topeDe(cfg, l, lugar), e.reinos[e.activo].pr - (tomar ? l.guarnicion : 0));
-    const ejercito = await pelear(encargo(e, cfg, lugar, []), pr, l.duenio!);
-    // Se vuelve a jugar sin dibujar: la misma semilla y el mismo despliegue dan el mismo resultado que se vio.
-    if (ejercito) hacer({ tipo: "atacar", lugar, ejercito, destruir });
+    const jugada = await pelear(encargo(e, cfg, lugar, []), pr, l.duenio!);
+    if (jugada) hacer({ tipo: "atacar", lugar, ejercito: jugada.ejercito, destruir }, () => jugada.resultado);
     else mostrar();
   }
 
@@ -187,8 +175,8 @@ export function crearCampania({ contenedor, pelear, repetir, pensar, salir }: En
     const suyos = await pensar(prepararFinal(e, cfg, rival));
     preparando = null;
     const con = (propios: Batallon[]): [Batallon[], Batallon[]] => (jugador === AZUL ? [propios, suyos] : [suyos, propios]);
-    const ejercito = await pelear(encargoFinal(e, cfg, jugador, con([])), presupuestoFinal(e, cfg, jugador), rival, true);
-    if (ejercito) hacer({ tipo: "final", jugador, ejercitos: con(ejercito) });
+    const jugada = await pelear(encargoFinal(e, cfg, jugador, con([])), presupuestoFinal(e, cfg, jugador), rival, true);
+    if (jugada) hacer({ tipo: "final", jugador, ejercitos: con(jugada.ejercito) }, () => jugada.resultado);
     else mostrar();
   }
 
@@ -224,13 +212,15 @@ export function crearCampania({ contenedor, pelear, repetir, pensar, salir }: En
       return s;
     };
     const largo = cfg.turnosPorCara;
+    const i = e.investigacion[yo];
     const partes = [
       h("div", "quien", pendon(yo), avatar(yo), h("div", "", h("b", "", e.nombres[yo]), h("small", "", PERSONAJE[yo] + " · " + (r.zona ? "En " + r.zona : "En su cuartel")))),
       h("div", "saldos",
         saldo("oro", r.oro + " oro", signo(renta.oro) + " de oro por turno"),
         saldo("libro", "Nv. " + nivelTropa(e, yo, cfg), "Nivel de tropa"),
         saldo("casco", r.pr + " PR", signo(renta.pr) + " PR por turno")),
-      h("h1", "", "ANVERSO"),
+      h("div", "resumen-pi", h("b", "", i.pi + " PI · +" + renta.pi + "/turno"),
+        h("small", "", i.activo ? nodoDe(i.activo.nodo)!.nombre + " · " + restantes(i, cfg) + " t" : i.cola.length ? "Cola en pausa" : "Sin investigación")),
       h("div", "turnos", h("b", "", "Turno " + ((e.turno - 1) % largo + 1) + " / " + largo),
         h("small", "", (e.fase === "fin" || e.fase === "mundo" ? nombreDeEra(e.eras, e.eras.length - 1) : textos().eras.enCurso) + " · Vuelta " + (Math.floor((e.turno - 1) / (largo * 2)) + 1))),
     ];
@@ -261,9 +251,10 @@ export function crearCampania({ contenedor, pelear, repetir, pensar, salir }: En
     const lugares = e.zonas[vista];
     const r = e.reinos[e.activo];
     const duenio = duenioDeZona(lugares);
-    let oro = 0, pr = 0;
+    let oro = 0, pr = 0, pi = 0;
     for (const l of lugares) if (l.duenio === e.activo && l.edificio) {
-      const p = produccion(l.edificio);
+      const p = produccion(l.edificio, cfg);
+      pi += p.pi;
       oro += p.oro;
       pr += p.pr;
     }
@@ -280,7 +271,7 @@ export function crearCampania({ contenedor, pelear, repetir, pensar, salir }: En
       h("div", "titular", duenio !== null && pendon(duenio), h("div", "",
         h("h2", "", vista), h("small", "", duenio === null ? "Zona repartida" : DOMINIO[duenio]))),
       h("hr", ""), h("h3", "", "Por turno"),
-      fila("oro", "Oro", oro), fila("casco", "Reclutamiento", pr),
+      fila("oro", "Oro", oro), fila("casco", "Reclutamiento", pr), pi > 0 && fila("libro", "Investigación", pi),
       h("hr", ""), h("h3", "", "Control de la zona"),
       h("div", "dominios", ...lugares.map((l, i) => {
         const b = boton("dominio", () => { elegido = i; abrir(null); }, undefined, l.duenio === null ? "+" : pendon(l.duenio));
@@ -392,6 +383,7 @@ export function crearCampania({ contenedor, pelear, repetir, pensar, salir }: En
           h("i", niveles[i] ? (niveles[i].por === AZUL ? "sol" : "luna") : "", niveles[i] && (niveles[i].por === AZUL ? "☀" : "☾")))),
         h("p", "partes", h("span", "astral", parte + " % " + INFLUENCIA[0]), h("span", "umbral", (100 - parte) + " % " + INFLUENCIA[1])),
         h("hr", ""), h("h3", "", "Beneficios"),
+        ...(cfg.investigacion.produccion[tipo] ? [h("p", "beneficio", icono("libro"), textoEfecto({ pi: cfg.investigacion.produccion[tipo] }))] : []),
         ...beneficios(l.edificio).map(({ veces, efecto }) => h("p", "beneficio", icono(iconoDe(efecto)), textoEfecto(efecto, veces))));
     }
     lado.append(h("small", "defensa", "Guarnición de " + l.guarnicion + " PR · +" + cfg.defensa * Math.max(1, nivel) + " % defensa"));
@@ -413,6 +405,7 @@ export function crearCampania({ contenedor, pelear, repetir, pensar, salir }: En
 
   function verArbol(antes?: number): void {
     contenedor.querySelectorAll<HTMLElement>(":scope > *").forEach((e) => (e.inert = true));
+    let mensajePI = "";
     contenedor.append(mostrarArbol({
       arbol: () => estado!.arbol,
       nombres: estado!.nombres,
@@ -423,12 +416,17 @@ export function crearCampania({ contenedor, pelear, repetir, pensar, salir }: En
         return { destino: t?.destino === "combate" ? "Van al combate" : "Van a la campaña", texto: t ? textoEfecto(t.efecto) : bonus.id };
       },
       condiciones: (b) => condicionesDe(estado!, b, cfg),
-      marcar(bando, nodo, si, valores) {
-        const paso = aplicar(estado!, { tipo: "marcar", bando, nodo, si, valores }, cfg);
-        if (paso.error) return false;
-        estado = paso.estado;
-        guardar();
-        return true;
+      economia(bando, n, refrescar) {
+        return vistaInvestigacion(estado!, bando, n, cfg, mensajePI, (orden) => {
+          const paso = aplicar(estado!, orden, cfg);
+          if (!paso.error) {
+            aviso = contar(paso.eventos.filter((evento) => evento.tipo === "revelacion"));
+            estado = paso.estado;
+            guardar();
+          }
+          mensajePI = paso.error ?? contar(paso.eventos);
+          refrescar();
+        });
       },
       icono, retrato: (b) => avatar(b),
       cerrar: mostrar,
@@ -503,7 +501,7 @@ export function crearCampania({ contenedor, pelear, repetir, pensar, salir }: En
       return c;
     }
     if (fase === "giro") {
-      return cartel(`Gira la moneda: ahora sos ${estado.nombres[activo]}, el ${PERSONAJE[activo].toLowerCase()}`, "Tenés veinte turnos sobre el mundo que dejó tu rival.",
+      return cartel(`Gira la moneda: ahora sos ${estado.nombres[activo]}, el ${PERSONAJE[activo].toLowerCase()}`, "Tenés veinte turnos sobre el mundo que dejó tu rival. " + aviso,
         avatar(activo), boton("oro", () => hacer({ tipo: "entrar" }), undefined, "Empezar"));
     }
     if (preparando !== null) return cartel(`${estado.nombres[preparando]} prepara su ejército`, "Estudia el campo de batalla y decide con qué va a pelear.", avatar(preparando));
@@ -514,7 +512,7 @@ export function crearCampania({ contenedor, pelear, repetir, pensar, salir }: En
         boton("chico", () => abrir(null), undefined, "Volver"));
     }
     if (fase === "decision") {
-      return cartel("Se completó la vuelta", `El héroe guarda ${reinos[AZUL].pr} PR y el villano, ${reinos[ROJO].pr}.`,
+      return cartel("Se completó la vuelta", `El héroe guarda ${reinos[AZUL].pr} PR y el villano, ${reinos[ROJO].pr} PR. ${aviso}`,
         boton("oro", () => abrir("final"), undefined, "Batalla final", h("small", "", "Cierra la era")), boton("oro", () => hacer({ tipo: "seguir" }), undefined, "Girar la moneda", h("small", "", "Otra vuelta para los dos")));
     }
     if (fase === "fin" && panel === "era") {
@@ -617,7 +615,8 @@ export function crearCampania({ contenedor, pelear, repetir, pensar, salir }: En
       }
       if (proyecto) {
         const tipo = proyecto;
-        return cartel(EDIFICIOS[tipo].nombre, "Elegí con qué beneficio empieza.", miniatura(tipo, activo),
+        const pi = cfg.investigacion.produccion[tipo];
+        return cartel(EDIFICIOS[tipo].nombre, "Elegí con qué beneficio empieza." + (pi ? " También aporta " + pi + " PI por turno, una vez por edificio." : ""), miniatura(tipo, activo),
           ...elegir(tipo, mejora => ({ tipo: "construir", zona: vista, lugar: elegido, edificio: tipo, mejora })),
           boton("chico", () => abrir("obras"), undefined, "Elegir otro"));
       }
@@ -676,9 +675,9 @@ export function crearCampania({ contenedor, pelear, repetir, pensar, salir }: En
       h("div", "caido retrato", avatar(b), h("small", "", t.llego(reinos[b].lugares, reinos[b].pr))),
       h("blockquote", vencedor === AZUL ? "astral" : "umbral", ...frases.map((f) => h("p", "", f)), h("footer", "", avatar(vencedor), "— " + t.firma(nombres[vencedor], nombreDeEra(eras, tumba)))),
       boton("oro", async () => {
-        await repetir(final.encargo);
+        await repetir(final.encargo, final.motor);
         mostrar();
-      }, final.motor === VERSION_MOTOR ? undefined : t.otraVersion, icono("armas"), t.verBatalla),
+      }, versionReproducible(final.motor) ? undefined : t.otraVersion, icono("armas"), t.verBatalla),
       // Desde el final de la era se vuelve ahi; desde el mapa, a la lista de la zona.
       boton("chico", () => abrir(fase === "turno" ? "caidos" : null), undefined, t.volver));
     c.firstElementChild!.classList.add("ancho", "lapida");

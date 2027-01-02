@@ -36,16 +36,17 @@ interface Red {
 }
 
 const redes = new WeakMap<Terreno, Map<string, Red>>();
+type Criterio = "tiempo" | "distancia";
 const iguales = (a: Uint8Array, b: Uint8Array): boolean => {
   for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return false;
   return true;
 };
 
 /** Se calcula una vez por mapa. Compara las casillas porque el editor y los edificios las cambian en el lugar. */
-function redDe(terreno: Terreno, tipo: Tipo, dominio: number): Red {
+function redDe(terreno: Terreno, tipo: Tipo, dominio: number, criterio: Criterio): Red {
   let propias = redes.get(terreno);
   if (!propias) redes.set(terreno, (propias = new Map()));
-  const clave = `${tipo}/${dominio}`;
+  const clave = `${tipo}/${criterio === "distancia" ? criterio : dominio}`;
   const previa = propias.get(clave);
   const { columnas, filas, casillas, alturas } = terreno;
   if (previa && iguales(previa.casillas, casillas) && iguales(previa.alturas, alturas)) return previa;
@@ -56,6 +57,7 @@ function redDe(terreno: Terreno, tipo: Tipo, dominio: number): Red {
   const lento = (i: number) => 1 / ritmoEn(casillas[i] as TipoTerreno, tipo, dominio);
   const tramo = (desde: number, hasta: number, largo: number) => {
     if (!terreno.comunica(desde, hasta, tipo)) return Infinity;
+    if (criterio === "distancia") return largo * CASILLA;
     return (largo * CASILLA * (lento(desde) + lento(hasta))) / 2 + CASILLA * (1 / ritmoCuesta(alturas[hasta] - alturas[desde]) - 1);
   };
   for (let i = 0; i < n; i++) {
@@ -77,10 +79,10 @@ function redDe(terreno: Terreno, tipo: Tipo, dominio: number): Red {
 }
 
 /** `metas`: casillas de destino con un costo inicial, en metros de suelo. */
-export function calcularFlujo(terreno: Terreno, tipo: Tipo, metas: Map<number, number>, dominio = 0): Flujo {
+export function calcularFlujo(terreno: Terreno, tipo: Tipo, metas: Map<number, number>, dominio = 0, criterio: Criterio = "tiempo"): Flujo {
   const { columnas, filas } = terreno;
   const n = columnas * filas;
-  const { vecina, ida, vuelta, derecho } = redDe(terreno, tipo, dominio);
+  const { vecina, ida, vuelta, derecho } = redDe(terreno, tipo, dominio, criterio);
   const costo = new Float64Array(n).fill(Infinity);
 
   // Dijkstra desde los destinos hacia afuera, con un monticulo binario.

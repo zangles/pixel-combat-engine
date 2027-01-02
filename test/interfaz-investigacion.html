@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="es">
+<meta charset="utf-8">
+<title>Prueba de investigación · Anverso</title>
+<style>body{margin:0;background:#071826;color:white;font:16px system-ui}p{padding:0 1rem}iframe{border:0;width:100%;height:90vh}</style>
+<p role="status">Comprobando el árbol de campaña…</p>
+<iframe title="Campaña de prueba"></iframe>
+<script type="module">
+const aviso = document.querySelector("p");
+const marco = document.querySelector("iframe");
+const clave = "anverso-campania";
+const doc = () => marco.contentDocument;
+const buscar = selector => doc().querySelector(selector);
+function comprobar(condicion, mensaje) {
+  if (!condicion) throw Error(mensaje);
+}
+async function abrir() {
+  await new Promise(resolve => {
+    marco.onload = resolve;
+    marco.src = "/dist/index.html";
+  });
+  const inicio = buscar("#ver-campania");
+  // Los módulos esperan la decodificación de los sprites después de load.
+  for (let i = 0; i < 300 && buscar("#campania").hidden; i++) {
+    await new Promise(r => setTimeout(r, 100));
+    if (!buscar("main").inert) inicio.click();
+  }
+}
+function click(texto) {
+  const b = [...doc().querySelectorAll("#campania button")].find(x =>
+    !x.disabled && x.getClientRects().length && x.textContent.trim() === texto);
+  comprobar(b, "Falta el botón " + texto + " · " + buscar("#campania").innerText.slice(0, 120));
+  b.click();
+}
+const contiene = (selector, texto) => comprobar(buscar(selector)?.innerText.includes(texto), selector + " debería mostrar " + texto);
+async function probar() {
+  comprobar(localStorage.getItem(clave) === null, "Usá un puerto nuevo para no tocar una partida existente.");
+  try {
+    await abrir();
+    click("Héroe");
+    click("Tecnología");
+    click("Economía");
+    click("Encolar");
+    buscar(".saldo-pi").click();
+    contiene(".ciencia", "En pausa");
+    contiene(".ciencia", "65 oro y 0 PI tras iniciar la cola");
+    click("Comprar 1 PI por 5 oro");
+    contiene(".ciencia", "65 oro");
+    contiene(".ficha", "Investigada");
+    click("Condiciones");
+    click("Modo de prueba");
+    click("Química");
+    click("Investigar");
+    contiene(".ficha", "Investigada");
+    buscar(".saldo-pi").click();
+    contiene(".ficha", "Faltan 2 PI");
+    buscar(".saldo-pi").click();
+    contiene(".ciencia", "0 PI · +1/t · 65 oro");
+    click("Volver al mapa");
+    await abrir();
+    contiene(".resumen-pi", "0 PI");
+    click("Tecnología");
+    click("Economía");
+    contiene(".ficha", "Investigada");
+    buscar(".arbol-barra .personaje").click();
+    contiene(".ficha", "Solo lectura");
+    click("Volver al mapa");
+    for (let t = 0; t < 20; t++) click("Finalizar turno");
+    click("Empezar");
+    contiene(".quien", "Villano");
+    contiene(".resumen-pi", "1 PI");
+    aviso.textContent = "OK · Compra, cola en pausa, copia de prueba, recuperación, lectura y cambio de bando.";
+  } finally {
+    localStorage.removeItem(clave);
+    marco.remove();
+  }
+}
+probar().catch(error => { aviso.textContent = "Error · " + error.message; });
+</script>
+</html>

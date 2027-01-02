@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="es">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Prueba de batallas · Anverso</title>
+<style>body{margin:0;background:#071826;color:white;font:16px system-ui}p{padding:0 1rem}iframe{border:0;width:100%;height:90vh}</style>
+<p role="status">Preparando el simulador…</p>
+<iframe title="Batalla de prueba"></iframe>
+<script type="module">
+const aviso = document.querySelector("p");
+const marco = document.querySelector("iframe");
+const buscar = selector => marco.contentDocument.querySelector(selector);
+const texto = selector => buscar(selector).textContent.trim();
+const click = selector => {
+  const b = buscar(selector);
+  comprobar(b?.getClientRects().length && !b.disabled, "No se puede pulsar " + selector);
+  b.click();
+};
+function comprobar(bien, mensaje) {
+  if (!bien) throw Error(mensaje);
+}
+async function esperar(condicion, mensaje) {
+  const fin = performance.now() + 45000;
+  while (!condicion()) {
+    comprobar(performance.now() < fin, mensaje);
+    await new Promise(resolve => setTimeout(resolve, 50));
+  }
+}
+const resultado = () => buscar("#desenlace").open && !buscar("#balance-batalla").hidden;
+async function omitir(selector) {
+  click(selector);
+  comprobar(buscar("#desenlace").open && texto("#titulo-desenlace") === "Simulando batalla…", "Falta el aviso de carga");
+  await esperar(resultado, "La batalla omitida no terminó");
+  comprobar(!buscar("#ver-batalla").hidden && !buscar("#ver-batalla").disabled, "Falta el acceso a la repetición");
+}
+const viendo = () => !buscar("#reproductor").hidden && !buscar("#desenlace").open;
+function comprobarIcono(selector, accion) {
+  const boton = buscar(selector);
+  comprobar(!texto(selector) && boton.title === accion && boton.getAttribute("aria-label") === accion
+    && boton.querySelector("svg path")?.getBoundingClientRect().width, "Falta el icono de " + accion + " en " + selector);
+}
+function comprobarDirecto() {
+  comprobar(buscar("#reproductor").hidden && !buscar("main").classList.contains("viendo") && !buscar("#desenlace").open, "El directo no debe precargar ni abrir el reproductor");
+  comprobar(!buscar("#posicion").getClientRects().length && buscar("#pausa-vivo").getClientRects().length && texto("#tiempo").endsWith(" s"), "Faltan los controles clásicos");
+}
+async function probar() {
+  comprobar(localStorage.length === 0, "Usá el puerto nuevo de test/servir-interfaz.ts para no tocar partidas existentes");
+  marco.src = "/dist/index.html";
+  await esperar(() => buscar("#tropas-azul button") && !buscar("main").inert, "El simulador no arrancó");
+  comprobar(!buscar("#omitir").checked, "Omitir debe empezar desmarcado");
+  click("#creador");
+  click('[data-ia=""]');
+  click("#vaciar");
+  click("#tropas-azul button");
+  click("#tropas-rojo button");
+  click('#ritmo [data-vel="4"]');
+  click("#principal");
+  comprobarDirecto();
+  comprobarIcono("#pausa-vivo", "Pausar");
+  click("#pausa-vivo");
+  comprobarIcono("#pausa-vivo", "Reproducir");
+  click("#pausa-vivo");
+  await esperar(resultado, "El directo no terminó");
+  const balanceVivo = texto("#ejercitos-finales");
+  click("#ver-batalla");
+  comprobar(viendo(), "Ver de nuevo debe abrir el reproductor");
+  click("#ver-resultado");
+  comprobar(texto("#ejercitos-finales") === balanceVivo, "La repetición cambió el directo");
+  click("#volver-batalla");
+  click("#omitir");
+  await omitir("#principal");
+  comprobar(["Victoria azul", "Victoria roja", "Empate"].includes(texto("#titulo-desenlace")), "Sin IA debe indicarse el bando vencedor o el empate");
+  const parte = texto("#estado");
+  const cifras = texto("#ejercitos-finales");
+  await esperar(() => buscar("#codigo").value, "Falta el código de la batalla");
+  click("#volver-batalla");
+  comprobar(texto("#principal") === "Empezar", "No volvió al despliegue");
+  aviso.textContent = "Comparando la batalla omitida con su repetición a 4×…";
+  click('[data-vel="4"]');
+  click("#cargar");
+  await esperar(viendo, "No arrancó la repetición");
+  comprobar(buscar('#velocidades [data-vel="4"]').getAttribute("aria-pressed") === "true", "No conservó la velocidad");
+  comprobarIcono("#pausa", "Pausar");
+  click("#pausa");
+  comprobarIcono("#pausa", "Reproducir");
+  for (const [ancho, alto] of [[390, 844], [844, 390], [1366, 768]]) {
+    marco.style.width = ancho + "px";
+    marco.style.height = alto + "px";
+    await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+    for (const id of ["campo", "parte-azul", "parte-rojo", "posicion", "pausa", "ver-resultado"]) {
+      const caja = buscar("#" + id).getBoundingClientRect();
+      comprobar(caja.width && caja.height && caja.left >= 0 && caja.top >= 0 && caja.right <= ancho && caja.bottom <= alto,
+        id + " fuera del reproductor en " + ancho + " × " + alto);
+    }
+  }
+  marco.removeAttribute("style");
+  click("#pausa");
+  await esperar(resultado, "Falta el resultado al mirar la batalla completa");
+  comprobar(texto("#estado") === parte && texto("#ejercitos-finales") === cifras, "El resultado cambió al reproducir la batalla");
+  click("#cerrar-desenlace");
+  click("#ver-resultado");
+  click("#volver-batalla");
+  aviso.textContent = "Comprobando el ataque y la vuelta al mapa…";
+  click("#ver-campania");
+  const boton = nombre => [...marco.contentDocument.querySelectorAll("#campania button")].find(b => b.textContent.trim() === nombre && !b.disabled && b.getClientRects().length);
+  boton("Héroe").click();
+  boton("Albor").click();
+  click(".viaje");
+  const partida = () => JSON.parse(localStorage.getItem("anverso-campania"));
+  boton("Atacar").click();
+  click("#retirada");
+  await esperar(() => boton("Atacar"), "No volvió al mapa al retirarse");
+  comprobar(partida().batallas === 0, "Retirarse no debe contar como ataque");
+  boton("Atacar").click();
+  click("#tropas-azul button");
+  const pr = partida().reinos[0].pr;
+  const costo = Number(buscar("#tropas-azul button small").textContent.match(/(\d+) PR/)[1]);
+  await omitir("#resolver-batalla");
+  const titulo = texto("#titulo-desenlace");
+  const balance = texto("#ejercitos-finales");
+  comprobar(["Victoria", "Derrota"].includes(titulo) && texto("#final-rojo").includes("Goblins"), "Resultado incorrecto para la campaña");
+  for (let i = 0; i < 2; i++) {
+    click("#ver-batalla");
+    comprobar(viendo(), "Repetir debe abrir el reproductor sin resolver de nuevo");
+    click("#pausa");
+    const barra = buscar("#posicion");
+    barra.value = "152";
+    barra.dispatchEvent(new Event("input"));
+    click("#atras-5");
+    comprobar(barra.value === "2", "Error al retroceder cinco segundos");
+    click("#paso-atras");
+    comprobar(barra.value === "1", "Error al retroceder un paso");
+    click("#paso-adelante");
+    click("#adelante-5");
+    comprobar(barra.value === "152", "Error al avanzar");
+    click('#velocidades [data-vel="0.25"]');
+    click('#velocidades [data-vel="8"]');
+    click("#ver-resultado");
+    comprobar(texto("#titulo-desenlace") === titulo && texto("#ejercitos-finales") === balance, "La navegación alteró el resultado");
+    comprobar(partida().batallas === 0 && partida().reinos[0].pr === pr, "Repetir alteró la campaña");
+  }
+  click("#volver-batalla");
+  await esperar(() => buscar("#campania").innerText.includes(titulo + " contra los goblins"), "El mapa no coincide con el resultado");
+  comprobar(partida().batallas === 1 && partida().reinos[0].pr === pr - costo, "El ataque debe contarse y cobrarse una vez");
+  click("#campania .dominio:nth-child(2)");
+  boton("Atacar").click();
+  click("#tropas-azul button");
+  comprobar(texto("#principal") === "Ver batalla", "Falta Ver batalla");
+  click("#principal");
+  comprobarDirecto();
+  comprobar(texto("#principal") === "Saltar al final", "Falta saltar al final en campaña");
+  await esperar(() => texto("#tiempo") !== "0 s", "No avanza el directo");
+  click("#pausa-vivo");
+  await omitir("#principal");
+  click("#volver-batalla");
+  await esperar(() => partida().batallas === 2, "El salto al final no se registró");
+  click("#campania .dominio:nth-child(3)");
+  boton("Atacar").click();
+  click("#tropas-azul button");
+  click("#principal");
+  comprobarDirecto();
+  await esperar(resultado, "Falta el resultado del directo de campaña");
+  click("#ver-batalla");
+  comprobar(viendo(), "La repetición de campaña debe abrir el reproductor");
+  click("#ver-resultado");
+  click("#volver-batalla");
+  await esperar(() => partida().batallas === 3, "No se registró el directo de campaña");
+  aviso.textContent = "OK · Directo clásico, pausa, omisión, salto al final, repeticiones y un solo gasto por ataque.";
+  marco.remove();
+}
+probar().catch(error => { aviso.textContent = "Error · " + error.message; });
+</script>
+</html>

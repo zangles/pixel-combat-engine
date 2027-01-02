@@ -338,7 +338,7 @@ main.en-mapa>:not(#campania),#campania[hidden]{display:none}
 
 /* Arbol tecnologico */
 #campania .arbol{position:fixed;inset:0;z-index:20;background:#050d14;overflow:hidden;font-size:clamp(14px,1.05vw,17px);--lado:#7cd0ff}
-#campania .arbol.umbral{--lado:#ff8b93}
+#campania .arbol.umbral{--lado:#ff8b93;color:var(--marfil)}
 #campania .arbol canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab;outline:none}
 #campania .arbol button{font-size:1em;min-height:2.5em;padding:.4em .85em}
 #campania .arbol-barra{position:absolute;inset:0 0 auto;display:flex;align-items:center;gap:.8em;padding:.8em 1em;pointer-events:none;background:linear-gradient(#050d14ee,#050d1400)}
@@ -391,4 +391,32 @@ main.en-mapa>:not(#campania),#campania[hidden]{display:none}
   #campania .salida{height:auto;max-height:52%}
   #campania .arbol-barra button{padding:.4em .55em;font-size:.82em}
   #campania .ficha{left:.6em;width:calc(100% - 5em)}
+}
+/* Investigación */
+#campania .resumen-pi{text-align:center;display:grid;gap:.15em}
+#campania .resumen-pi b{color:#ffdf89;font-size:1.4em}
+#campania .arbol .saldo-pi{border-color:var(--filete);color:#ffdf89}
+#campania .muestra .saldo-pi{background:#782741;color:white}
+#campania .arbol .datos-pi{display:grid;gap:.6em}
+#campania .arbol .datos-pi :is(h4,b){margin:0;color:#ffdf89}
+#campania .arbol .datos-pi h4{margin-top:.65em}
+#campania .arbol .datos-pi small{font-size:.95em;line-height:1.35}
+#campania .datos-pi .alerta{color:#ffb58b}
+#campania .datos-pi :is(.acciones,.fila-pi){display:flex;align-items:center;gap:.4em}
+#campania .datos-pi .fila-pi span{flex:1}
+#campania .datos-pi .fila-pi button{font-size:.86em;padding:.25em .45em}
+#campania .datos-pi input{width:6em;background:#06131e;color:white;border:1px solid var(--filete);font:inherit;padding:.45em;border-radius:.25em}
+#campania .arbol .ficha{max-height:calc(100% - 9em);overflow-y:auto;overscroll-behavior:contain}
+#campania .arbol .datos-pi .avance{height:.6em}
+@media(max-width:850px),(max-aspect-ratio:11/10){
+  #campania .resumen-pi{grid-area:3/1/auto/-1;display:flex;align-items:center;justify-content:center;gap:1em}
+}
+@media(max-width:960px){
+  #campania .arbol-barra h2{display:none}
+  #campania .arbol-barra{justify-content:space-between;flex-wrap:wrap}
+}
+@media(max-width:575px){
+  #campania .arbol-horizonte{top:6.5em}
+  #campania .arbol .ficha{max-height:calc(100% - 11em)}
+  #campania .arbol-barra{gap:.3em}
 }

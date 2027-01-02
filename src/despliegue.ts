@@ -105,6 +105,11 @@ export function aislados(d: Despliegue, terreno: Terreno): Bloque[] {
   });
 }
 
+/** La línea representa el centro de la formación. Un terreno lento no invalida el tramo. */
+export function tramoTransitable(terreno: Terreno, tipo: Tipo, desde: Pick<Bloque, "x" | "y">, hasta: Pick<Bloque, "x" | "y">): boolean {
+  return terreno.pasable(desde.x, desde.y, hasta.x, hasta.y, tipo);
+}
+
 /** Batallones con algun punto de la ruta al que no se puede llegar. Van a ir hasta el lugar accesible mas cercano. */
 export function sinLlegada(d: Despliegue, terreno: Terreno): Bloque[] {
   if (terreno.llano) return [];

@@ -4,7 +4,7 @@ import { sprites } from "./arte.ts";
 import { paisaje, type Brillo } from "./paisaje.ts";
 import { TENIR, Tropas } from "./tropas.ts";
 import { COMPORTAMIENTOS, type Comportamiento } from "./comportamientos.ts";
-import { medidas, sector } from "./despliegue.ts";
+import { medidas, sector, tramoTransitable } from "./despliegue.ts";
 import type { Lectura } from "./lectura.ts";
 import type { Visto } from "./espionaje.ts";
 import { AZUL, CONFIG, INFANTERIA, MAGO, ROJO, type Bando, type Batalla, type Bloque, type Config, type Despliegue, type Tramo } from "./motor.ts";
@@ -372,10 +372,11 @@ export class Dibujo {
     const alfa = elegida ? 1 : 0.7;
     ctx.lineCap = "round";
     let [ax, ay] = proyectar(this.relieve, b.x, b.y);
-    for (const t of ruta) {
+    for (const [k, t] of ruta.entries()) {
       const [px, py] = proyectar(this.relieve, t.x, t.y);
+      const cortado = this.relieve && !tramoTransitable(this.relieve, b.tipo, ruta[k - 1] ?? b, t);
       // Un borde oscuro debajo, para que se lea sobre el pasto y sobre el agua.
-      for (const [tinta, grosor] of [["#0b0f14", 6], [color, 3]] as const) {
+      for (const [tinta, grosor] of [["#0b0f14", 6], [cortado ? "#ff534a" : color, 3]] as const) {
         ctx.globalAlpha = alfa;
         ctx.strokeStyle = tinta;
         ctx.lineWidth = grosor * densidad;
@@ -385,6 +386,7 @@ export class Dibujo {
         ctx.lineTo(px * e, py * e);
         ctx.stroke();
       }
+      if (cortado) this.letra("!", (ax + px) * e / 2, (ay + py) * e / 2, 20 * densidad, bando, "#ff534a");
       [ax, ay] = [px, py];
     }
     if (sigue && !ruta.length) {

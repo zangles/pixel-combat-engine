@@ -16,7 +16,7 @@ export type Destino = "combate" | "campania";
  */
 export function traducir({ id, valor, tropa }: Bonus): { destino: Destino; efecto: Efecto } | null {
   const [clase, cual] = id.split("/");
-  if (id === "oro" || id === "pr") return { destino: "campania", efecto: { [id]: valor } };
+  if (id === "oro" || id === "pr" || id === "pi") return { destino: "campania", efecto: { [id]: valor } };
   if (clase === "regla" && Object.hasOwn(AJUSTES, cual)) return { destino: "campania", efecto: { ajuste: { id: cual as IdAjuste, valor } } };
   if (clase === "combate" && Object.hasOwn(ATRIBUTOS, cual)) return { destino: "combate", efecto: { combate: { atributo: cual as IdAtributo, valor, ...(tropa === undefined ? {} : { tipo: tropa as Tipo }) } } };
   return null;

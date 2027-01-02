@@ -2,10 +2,11 @@
 import assert from "node:assert/strict";
 import { crearAzar } from "../src/azar.ts";
 import type { IdComportamiento } from "../src/comportamientos.ts";
-import { formar, sinLlegada } from "../src/despliegue.ts";
+import { formar, sinLlegada, tramoTransitable } from "../src/despliegue.ts";
+import { generar } from "../src/generador.ts";
 import { ARQUERO, AZUL, CABALLERIA, CONFIG, INFANTERIA, MAGO, Batalla, ROJO, TIPOS, type Bloque, type Config, type Tipo, type Tramo } from "../src/motor.ts";
 import { leerModificadores, type Modificador } from "../src/modificadores.ts";
-import { RIO, Terreno } from "../src/terreno.ts";
+import { PUENTE, RIO, Terreno } from "../src/terreno.ts";
 
 const cfg: Config = { ...CONFIG, filasPorBloque: [1, 1, 1, 1] };
 const uno = (tipo: Tipo, x: number, y: number, comportamiento: IdComportamiento = "guardia", ruta?: Tramo[]): Bloque => ({ tipo, x, y, soldados: 1, comportamiento, ruta });
@@ -124,6 +125,51 @@ for (const modo of ["pelear", "marchar"] as const) {
   const b = new Batalla([[azul], [uno(INFANTERIA, 150, 56, "asalto")]], cfg, () => 0.5, t);
   while (b.resultado === null) b.avanzar();
   assert.ok(b.golpes[0] > 0 && b.resultado !== "empate");
+}
+
+// Flanqueo al sur del puente de Valdepuente, con el enemigo lejos para aislar la elección del cruce.
+{
+  const t = generar(CONFIG.ancho, CONFIG.alto, { zona: "Valdepuente", semilla: "418404" });
+  const ruta = [a(137, 108), a(91, 108), a(13, 108)];
+  const caballeria = { ...uno(CABALLERIA, 187, 101, "caceria", ruta), soldados: 60 };
+  ruta.forEach((p, k) => assert.ok(tramoTransitable(t, CABALLERIA, ruta[k - 1] ?? caballeria, p)));
+  function cruce(version?: number) {
+    const b = new Batalla([[uno(INFANTERIA, 190, 12)], [caballeria]], CONFIG, crearAzar("42", "combate"), t, undefined, version);
+    const puente = new Set<number>(), sur = new Set<number>(), llegaron = new Set<number>();
+    while (b.paso < 1100 && b.resultado === null && llegaron.size < 60) {
+      b.avanzar();
+      for (let i = 1; i < b.total; i++) {
+        if (llegaron.has(i)) continue;
+        const suelo = t.casillas[t.indice(b.x[i], b.y[i])];
+        if (suelo === PUENTE) puente.add(i);
+        if (suelo === RIO && b.y[i] >= 96 && Math.abs(b.x[i] - 80) < 0.5) sur.add(i);
+        if (b.x[i] < 30) llegaron.add(i);
+      }
+    }
+    return { puente: puente.size, sur: sur.size, llegaron: llegaron.size };
+  }
+  const anterior = cruce(7), actual = cruce();
+  assert.deepEqual(anterior, { puente: 46, sur: 0, llegaron: 60 });
+  assert.deepEqual(actual, { puente: 0, sur: 60, llegaron: 60 });
+  console.log("Flanqueo en Valdepuente", { anterior, actual });
+}
+
+// Una pared que se puede rodear sigue cortando la línea de la caballería, pero la infantería la sube.
+{
+  const t = new Terreno(cfg.ancho, cfg.alto);
+  t.alturas[t.indice(98, 54)] = 2;
+  const origen = uno(CABALLERIA, 70, 54, "guardia", [a(130, 54)]);
+  assert.equal(tramoTransitable(t, CABALLERIA, origen, a(130, 54)), false);
+  assert.equal(tramoTransitable(t, INFANTERIA, origen, a(130, 54)), true);
+  assert.equal(tramoTransitable(t, CABALLERIA, origen, a(98, 42)), true);
+  assert.equal(tramoTransitable(t, CABALLERIA, a(98, 42), a(130, 54)), true);
+  // Si cambió el relieve después de trazar la ruta, el motor aún respeta el risco.
+  const b = new Batalla([[origen], [uno(INFANTERIA, 190, 100)]], cfg, () => 0.5, t);
+  while (b.paso < 300 && cerca(b, 0, 130, 54) > 1) {
+    b.avanzar();
+    assert.equal(t.altura(b.x[0], b.y[0]), 0);
+  }
+  assert.ok(cerca(b, 0, 130, 54) <= 1);
 }
 
 // Una ruta larga y lenta no se confunde con una batalla trabada.

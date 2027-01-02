@@ -81,6 +81,13 @@ export function descubrir(arbol: Arbol, bando: Bando, valores: Valores, cuales: 
   return nuevos.length ? { ...arbol, vistos: [...arbol.vistos, ...nuevos] } : arbol;
 }
 
+/** Registra un nodo ya validado. Al completar un proyecto no se vuelven a pedir edificios. */
+export function aprender(arbol: Arbol, bando: Bando, id: string): Arbol {
+  const sabe: Arbol["sabe"] = [...arbol.sabe];
+  sabe[bando] = [...sabe[bando], id];
+  return { ...arbol, sabe };
+}
+
 /**
  * Agrega o saca un nodo. Al sacar uno se pierden los que solo llegaban a traves de el. null: no se puede.
  * Las condiciones se miran solo al investigar: perder el edificio despues no quita lo aprendido.
@@ -88,19 +95,16 @@ export function descubrir(arbol: Arbol, bando: Bando, valores: Valores, cuales: 
 export function marcar(arbol: Arbol, bando: Bando, id: string, si: boolean, valores: Valores): Arbol | null {
   const n = POR_ID.get(id);
   if (!n || estadoDe(arbol, bando, n, valores) !== (si ? "disponible" : "investigado")) return null;
-  let suyos: string[];
-  if (si) suyos = [...arbol.sabe[bando], id];
-  else {
-    // Se vuelve a caminar desde la moneda con lo que queda.
-    const quedan = NODOS.filter((x) => x.id !== id && arbol.sabe[bando].includes(x.id));
-    const llego = new Set<string>();
-    for (let antes = -1; antes !== llego.size; ) {
-      antes = llego.size;
-      for (const x of quedan) if (alcanzable(x, llego)) llego.add(x.id);
-    }
-    suyos = arbol.sabe[bando].filter((x) => llego.has(x));
+  if (si) return descubrir(aprender(arbol, bando, id), bando, valores, (x) => !x.revela);
+  // Se vuelve a caminar desde la moneda con lo que queda.
+  const quedan = NODOS.filter((x) => x.id !== id && arbol.sabe[bando].includes(x.id));
+  const llego = new Set<string>();
+  for (let antes = -1; antes !== llego.size; ) {
+    antes = llego.size;
+    for (const x of quedan) if (alcanzable(x, llego)) llego.add(x.id);
   }
-  const sabe = arbol.sabe.map((s, b) => (b === bando ? suyos : s)) as Arbol["sabe"];
+  const sabe: Arbol["sabe"] = [...arbol.sabe];
+  sabe[bando] = arbol.sabe[bando].filter((x) => llego.has(x));
   // Lo que aparece por un acontecimiento lo anota la partida, con sus numeros de verdad.
   return descubrir({ ...arbol, sabe }, bando, valores, (x) => !x.revela);
 }

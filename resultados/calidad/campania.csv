@@ -1,0 +1,1201 @@
+ensayo,perfil,variante,zona,semilla,lado,soldados,rivales,prUsados,prRival,resultado,vivos,vivosRival,segundos
+desarrollo,0,base,Albor,0,0,200,300,28,42,D,0,155,35.40
+desarrollo,0,base,Albor,0,1,200,300,28,42,D,0,156,37.20
+desarrollo,0,ciencia,Albor,0,0,200,300,28,42,D,0,115,44.37
+desarrollo,0,ciencia,Albor,0,1,200,300,28,42,D,0,138,44.20
+desarrollo,0,guardia,Albor,0,0,200,300,28,42,D,0,129,51.23
+desarrollo,0,guardia,Albor,0,1,200,300,28,42,D,0,121,53.80
+desarrollo,1,base,Albor,0,0,200,300,28,42,D,0,87,48.57
+desarrollo,1,base,Albor,0,1,200,300,28,42,D,0,105,50.67
+desarrollo,1,ciencia,Albor,0,0,200,300,28,42,D,0,62,55.33
+desarrollo,1,ciencia,Albor,0,1,200,300,28,42,D,0,67,57.57
+desarrollo,1,guardia,Albor,0,0,200,300,28,42,D,0,55,68.17
+desarrollo,1,guardia,Albor,0,1,200,300,28,42,D,0,62,66.47
+desarrollo,2,base,Albor,0,0,200,300,28,42,V,31,0,56.27
+desarrollo,2,base,Albor,0,1,200,300,28,42,V,33,0,70.67
+desarrollo,2,ciencia,Albor,0,0,200,300,28,42,V,34,0,57.37
+desarrollo,2,ciencia,Albor,0,1,200,300,28,42,V,39,0,72.00
+desarrollo,2,guardia,Albor,0,0,200,300,28,42,V,36,0,79.17
+desarrollo,2,guardia,Albor,0,1,200,300,28,42,V,31,0,75.77
+desarrollo,3,base,Albor,0,0,200,300,28,42,V,96,0,47.30
+desarrollo,3,base,Albor,0,1,200,300,28,42,V,105,0,41.17
+desarrollo,3,ciencia,Albor,0,0,200,300,28,42,V,100,0,47.53
+desarrollo,3,ciencia,Albor,0,1,200,300,28,42,V,109,0,42.23
+desarrollo,3,guardia,Albor,0,0,200,300,28,42,V,100,0,51.60
+desarrollo,3,guardia,Albor,0,1,200,300,28,42,V,112,0,50.37
+desarrollo,0,base,Fresneda,0,0,200,300,28,42,D,0,150,54.27
+desarrollo,0,base,Fresneda,0,1,200,300,28,42,D,0,151,44.47
+desarrollo,0,ciencia,Fresneda,0,0,200,300,28,42,D,0,121,60.20
+desarrollo,0,ciencia,Fresneda,0,1,200,300,28,42,D,0,117,55.67
+desarrollo,0,guardia,Fresneda,0,0,200,300,28,42,D,0,108,68.00
+desarrollo,0,guardia,Fresneda,0,1,200,300,28,42,D,0,110,70.40
+desarrollo,1,base,Fresneda,0,0,200,300,28,42,D,0,93,62.67
+desarrollo,1,base,Fresneda,0,1,200,300,28,42,D,0,84,59.23
+desarrollo,1,ciencia,Fresneda,0,0,200,300,28,42,D,0,68,66.80
+desarrollo,1,ciencia,Fresneda,0,1,200,300,28,42,D,0,63,67.10
+desarrollo,1,guardia,Fresneda,0,0,200,300,28,42,D,0,62,78.50
+desarrollo,1,guardia,Fresneda,0,1,200,300,28,42,D,0,57,84.73
+desarrollo,2,base,Fresneda,0,0,200,300,28,42,V,31,0,70.47
+desarrollo,2,base,Fresneda,0,1,200,300,28,42,V,31,0,69.43
+desarrollo,2,ciencia,Fresneda,0,0,200,300,28,42,V,33,0,71.10
+desarrollo,2,ciencia,Fresneda,0,1,200,300,28,42,V,38,0,66.10
+desarrollo,2,guardia,Fresneda,0,0,200,300,28,42,V,42,0,91.77
+desarrollo,2,guardia,Fresneda,0,1,200,300,28,42,V,29,0,97.30
+desarrollo,3,base,Fresneda,0,0,200,300,28,42,V,90,0,60.47
+desarrollo,3,base,Fresneda,0,1,200,300,28,42,V,95,0,50.73
+desarrollo,3,ciencia,Fresneda,0,0,200,300,28,42,V,91,0,60.73
+desarrollo,3,ciencia,Fresneda,0,1,200,300,28,42,V,96,0,50.67
+desarrollo,3,guardia,Fresneda,0,0,200,300,28,42,V,103,0,57.63
+desarrollo,3,guardia,Fresneda,0,1,200,300,28,42,V,97,0,63.50
+desarrollo,0,base,Valdepuente,0,0,200,300,28,42,D,0,142,66.30
+desarrollo,0,base,Valdepuente,0,1,200,300,28,42,D,0,128,66.93
+desarrollo,0,ciencia,Valdepuente,0,0,200,300,28,42,D,0,121,74.10
+desarrollo,0,ciencia,Valdepuente,0,1,200,300,28,42,D,0,110,71.13
+desarrollo,0,guardia,Valdepuente,0,0,200,300,28,42,D,0,95,78.90
+desarrollo,0,guardia,Valdepuente,0,1,200,300,28,42,D,0,102,97.70
+desarrollo,1,base,Valdepuente,0,0,200,300,28,42,D,0,75,87.47
+desarrollo,1,base,Valdepuente,0,1,200,300,28,42,D,0,74,86.60
+desarrollo,1,ciencia,Valdepuente,0,0,200,300,28,42,D,0,50,97.07
+desarrollo,1,ciencia,Valdepuente,0,1,200,300,28,42,D,0,52,96.63
+desarrollo,1,guardia,Valdepuente,0,0,200,300,28,42,D,0,46,98.47
+desarrollo,1,guardia,Valdepuente,0,1,200,300,28,42,D,0,58,108.27
+desarrollo,2,base,Valdepuente,0,0,200,300,28,42,V,26,0,93.17
+desarrollo,2,base,Valdepuente,0,1,200,300,28,42,V,29,0,87.60
+desarrollo,2,ciencia,Valdepuente,0,0,200,300,28,42,V,26,0,92.73
+desarrollo,2,ciencia,Valdepuente,0,1,200,300,28,42,V,31,0,88.07
+desarrollo,2,guardia,Valdepuente,0,0,200,300,28,42,V,35,0,100.83
+desarrollo,2,guardia,Valdepuente,0,1,200,300,28,42,V,30,0,125.90
+desarrollo,3,base,Valdepuente,0,0,200,300,28,42,V,93,0,58.73
+desarrollo,3,base,Valdepuente,0,1,200,300,28,42,V,92,0,76.87
+desarrollo,3,ciencia,Valdepuente,0,0,200,300,28,42,V,93,0,58.83
+desarrollo,3,ciencia,Valdepuente,0,1,200,300,28,42,V,96,0,76.70
+desarrollo,3,guardia,Valdepuente,0,0,200,300,28,42,V,98,0,87.60
+desarrollo,3,guardia,Valdepuente,0,1,200,300,28,42,V,78,0,115.13
+desarrollo,0,base,Risco Alto,0,0,200,300,28,42,D,0,143,66.50
+desarrollo,0,base,Risco Alto,0,1,200,300,28,42,D,0,124,76.03
+desarrollo,0,ciencia,Risco Alto,0,0,200,300,28,42,D,0,122,71.50
+desarrollo,0,ciencia,Risco Alto,0,1,200,300,28,42,D,0,108,80.80
+desarrollo,0,guardia,Risco Alto,0,0,200,300,28,42,D,0,114,126.27
+desarrollo,0,guardia,Risco Alto,0,1,200,300,28,42,D,0,126,110.27
+desarrollo,1,base,Risco Alto,0,0,200,300,28,42,D,0,81,71.37
+desarrollo,1,base,Risco Alto,0,1,200,300,28,42,D,0,80,87.77
+desarrollo,1,ciencia,Risco Alto,0,0,200,300,28,42,D,0,46,78.63
+desarrollo,1,ciencia,Risco Alto,0,1,200,300,28,42,D,0,53,95.13
+desarrollo,1,guardia,Risco Alto,0,0,200,300,28,42,D,0,67,115.40
+desarrollo,1,guardia,Risco Alto,0,1,200,300,28,42,D,0,71,127.70
+desarrollo,2,base,Risco Alto,0,0,200,300,28,42,V,34,0,79.27
+desarrollo,2,base,Risco Alto,0,1,200,300,28,42,V,36,0,94.73
+desarrollo,2,ciencia,Risco Alto,0,0,200,300,28,42,V,33,0,83.60
+desarrollo,2,ciencia,Risco Alto,0,1,200,300,28,42,V,46,0,95.00
+desarrollo,2,guardia,Risco Alto,0,0,200,300,28,42,V,10,0,162.73
+desarrollo,2,guardia,Risco Alto,0,1,200,300,28,42,V,23,0,141.40
+desarrollo,3,base,Risco Alto,0,0,200,300,28,42,V,85,0,63.37
+desarrollo,3,base,Risco Alto,0,1,200,300,28,42,V,77,0,84.33
+desarrollo,3,ciencia,Risco Alto,0,0,200,300,28,42,V,87,0,62.97
+desarrollo,3,ciencia,Risco Alto,0,1,200,300,28,42,V,84,0,84.73
+desarrollo,3,guardia,Risco Alto,0,0,200,300,28,42,V,67,0,114.13
+desarrollo,3,guardia,Risco Alto,0,1,200,300,28,42,V,81,0,115.70
+desarrollo,0,base,Umbra,0,0,200,300,28,42,D,0,137,53.30
+desarrollo,0,base,Umbra,0,1,200,300,28,42,D,0,132,50.77
+desarrollo,0,ciencia,Umbra,0,0,200,300,28,42,D,0,123,58.47
+desarrollo,0,ciencia,Umbra,0,1,200,300,28,42,D,0,120,53.67
+desarrollo,0,guardia,Umbra,0,0,200,300,28,42,D,0,117,62.83
+desarrollo,0,guardia,Umbra,0,1,200,300,28,42,D,0,105,78.93
+desarrollo,1,base,Umbra,0,0,200,300,28,42,D,0,93,65.40
+desarrollo,1,base,Umbra,0,1,200,300,28,42,D,0,92,59.73
+desarrollo,1,ciencia,Umbra,0,0,200,300,28,42,D,0,66,68.77
+desarrollo,1,ciencia,Umbra,0,1,200,300,28,42,D,0,51,65.60
+desarrollo,1,guardia,Umbra,0,0,200,300,28,42,D,0,68,73.57
+desarrollo,1,guardia,Umbra,0,1,200,300,28,42,D,0,55,88.90
+desarrollo,2,base,Umbra,0,0,200,300,28,42,V,13,0,90.20
+desarrollo,2,base,Umbra,0,1,200,300,28,42,V,50,0,68.23
+desarrollo,2,ciencia,Umbra,0,0,200,300,28,42,V,14,0,88.40
+desarrollo,2,ciencia,Umbra,0,1,200,300,28,42,V,52,0,67.77
+desarrollo,2,guardia,Umbra,0,0,200,300,28,42,V,28,0,83.83
+desarrollo,2,guardia,Umbra,0,1,200,300,28,42,V,50,0,72.40
+desarrollo,3,base,Umbra,0,0,200,300,28,42,V,78,0,57.33
+desarrollo,3,base,Umbra,0,1,200,300,28,42,V,99,0,60.13
+desarrollo,3,ciencia,Umbra,0,0,200,300,28,42,V,78,0,57.47
+desarrollo,3,ciencia,Umbra,0,1,200,300,28,42,V,96,0,59.27
+desarrollo,3,guardia,Umbra,0,0,200,300,28,42,V,109,0,55.30
+desarrollo,3,guardia,Umbra,0,1,200,300,28,42,V,109,0,52.50
+desarrollo,0,base,Albor,1,0,200,300,28,42,D,0,155,35.57
+desarrollo,0,base,Albor,1,1,200,300,28,42,D,0,157,36.70
+desarrollo,0,ciencia,Albor,1,0,200,300,28,42,D,0,112,50.60
+desarrollo,0,ciencia,Albor,1,1,200,300,28,42,D,0,137,43.33
+desarrollo,0,guardia,Albor,1,0,200,300,28,42,D,0,126,51.47
+desarrollo,0,guardia,Albor,1,1,200,300,28,42,D,0,134,46.10
+desarrollo,1,base,Albor,1,0,200,300,28,42,D,0,91,54.13
+desarrollo,1,base,Albor,1,1,200,300,28,42,D,0,97,49.60
+desarrollo,1,ciencia,Albor,1,0,200,300,28,42,D,0,62,57.93
+desarrollo,1,ciencia,Albor,1,1,200,300,28,42,D,0,67,56.53
+desarrollo,1,guardia,Albor,1,0,200,300,28,42,D,0,69,69.60
+desarrollo,1,guardia,Albor,1,1,200,300,28,42,D,0,64,65.90
+desarrollo,2,base,Albor,1,0,200,300,28,42,V,38,0,55.77
+desarrollo,2,base,Albor,1,1,200,300,28,42,V,26,0,58.70
+desarrollo,2,ciencia,Albor,1,0,200,300,28,42,V,44,0,56.77
+desarrollo,2,ciencia,Albor,1,1,200,300,28,42,V,29,0,57.27
+desarrollo,2,guardia,Albor,1,0,200,300,28,42,V,34,0,72.93
+desarrollo,2,guardia,Albor,1,1,200,300,28,42,V,32,0,82.17
+desarrollo,3,base,Albor,1,0,200,300,28,42,V,96,0,44.27
+desarrollo,3,base,Albor,1,1,200,300,28,42,V,100,0,44.47
+desarrollo,3,ciencia,Albor,1,0,200,300,28,42,V,98,0,43.67
+desarrollo,3,ciencia,Albor,1,1,200,300,28,42,V,100,0,44.30
+desarrollo,3,guardia,Albor,1,0,200,300,28,42,V,101,0,53.77
+desarrollo,3,guardia,Albor,1,1,200,300,28,42,V,106,0,50.63
+desarrollo,0,base,Fresneda,1,0,200,300,28,42,D,0,142,62.70
+desarrollo,0,base,Fresneda,1,1,200,300,28,42,D,0,135,60.17
+desarrollo,0,ciencia,Fresneda,1,0,200,300,28,42,D,0,130,67.80
+desarrollo,0,ciencia,Fresneda,1,1,200,300,28,42,D,0,118,64.00
+desarrollo,0,guardia,Fresneda,1,0,200,300,28,42,D,0,133,66.03
+desarrollo,0,guardia,Fresneda,1,1,200,300,28,42,D,0,111,60.40
+desarrollo,1,base,Fresneda,1,0,200,300,28,42,D,0,99,71.03
+desarrollo,1,base,Fresneda,1,1,200,300,28,42,D,0,93,69.50
+desarrollo,1,ciencia,Fresneda,1,0,200,300,28,42,D,0,75,80.83
+desarrollo,1,ciencia,Fresneda,1,1,200,300,28,42,D,0,76,73.13
+desarrollo,1,guardia,Fresneda,1,0,200,300,28,42,D,0,76,72.80
+desarrollo,1,guardia,Fresneda,1,1,200,300,28,42,D,0,52,76.47
+desarrollo,2,base,Fresneda,1,0,200,300,28,42,V,20,0,92.93
+desarrollo,2,base,Fresneda,1,1,200,300,28,42,V,29,0,75.97
+desarrollo,2,ciencia,Fresneda,1,0,200,300,28,42,V,30,0,91.73
+desarrollo,2,ciencia,Fresneda,1,1,200,300,28,42,V,27,0,74.37
+desarrollo,2,guardia,Fresneda,1,0,200,300,28,42,V,17,0,86.10
+desarrollo,2,guardia,Fresneda,1,1,200,300,28,42,V,35,0,79.83
+desarrollo,3,base,Fresneda,1,0,200,300,28,42,V,79,0,71.10
+desarrollo,3,base,Fresneda,1,1,200,300,28,42,V,88,0,61.20
+desarrollo,3,ciencia,Fresneda,1,0,200,300,28,42,V,78,0,71.70
+desarrollo,3,ciencia,Fresneda,1,1,200,300,28,42,V,89,0,60.33
+desarrollo,3,guardia,Fresneda,1,0,200,300,28,42,V,98,0,56.80
+desarrollo,3,guardia,Fresneda,1,1,200,300,28,42,V,97,0,57.60
+desarrollo,0,base,Valdepuente,1,0,200,300,28,42,D,0,122,64.40
+desarrollo,0,base,Valdepuente,1,1,200,300,28,42,D,0,148,60.87
+desarrollo,0,ciencia,Valdepuente,1,0,200,300,28,42,D,0,100,70.63
+desarrollo,0,ciencia,Valdepuente,1,1,200,300,28,42,D,0,130,65.00
+desarrollo,0,guardia,Valdepuente,1,0,200,300,28,42,D,0,109,86.87
+desarrollo,0,guardia,Valdepuente,1,1,200,300,28,42,D,0,125,85.27
+desarrollo,1,base,Valdepuente,1,0,200,300,28,42,D,0,79,75.47
+desarrollo,1,base,Valdepuente,1,1,200,300,28,42,D,0,103,70.60
+desarrollo,1,ciencia,Valdepuente,1,0,200,300,28,42,D,0,52,78.87
+desarrollo,1,ciencia,Valdepuente,1,1,200,300,28,42,D,0,84,72.90
+desarrollo,1,guardia,Valdepuente,1,0,200,300,28,42,D,0,45,123.17
+desarrollo,1,guardia,Valdepuente,1,1,200,300,28,42,D,0,83,95.60
+desarrollo,2,base,Valdepuente,1,0,200,300,28,42,V,37,0,80.53
+desarrollo,2,base,Valdepuente,1,1,200,300,28,42,D,0,9,90.47
+desarrollo,2,ciencia,Valdepuente,1,0,200,300,28,42,V,35,0,81.77
+desarrollo,2,ciencia,Valdepuente,1,1,200,300,28,42,D,0,18,85.47
+desarrollo,2,guardia,Valdepuente,1,0,200,300,28,42,V,29,0,112.57
+desarrollo,2,guardia,Valdepuente,1,1,200,300,28,42,D,0,18,112.97
+desarrollo,3,base,Valdepuente,1,0,200,300,28,42,V,89,0,66.93
+desarrollo,3,base,Valdepuente,1,1,200,300,28,42,V,73,0,68.20
+desarrollo,3,ciencia,Valdepuente,1,0,200,300,28,42,V,92,0,66.43
+desarrollo,3,ciencia,Valdepuente,1,1,200,300,28,42,V,74,0,68.83
+desarrollo,3,guardia,Valdepuente,1,0,200,300,28,42,V,87,0,89.03
+desarrollo,3,guardia,Valdepuente,1,1,200,300,28,42,V,64,0,104.13
+desarrollo,0,base,Risco Alto,1,0,200,300,28,42,D,0,132,56.93
+desarrollo,0,base,Risco Alto,1,1,200,300,28,42,D,0,132,54.83
+desarrollo,0,ciencia,Risco Alto,1,0,200,300,28,42,D,0,117,62.30
+desarrollo,0,ciencia,Risco Alto,1,1,200,300,28,42,D,0,121,56.63
+desarrollo,0,guardia,Risco Alto,1,0,200,300,28,42,D,0,114,81.50
+desarrollo,0,guardia,Risco Alto,1,1,200,300,28,42,D,0,115,61.60
+desarrollo,1,base,Risco Alto,1,0,200,300,28,42,D,0,91,67.40
+desarrollo,1,base,Risco Alto,1,1,200,300,28,42,D,0,85,62.10
+desarrollo,1,ciencia,Risco Alto,1,0,200,300,28,42,D,0,65,78.67
+desarrollo,1,ciencia,Risco Alto,1,1,200,300,28,42,D,0,55,78.23
+desarrollo,1,guardia,Risco Alto,1,0,200,300,28,42,D,0,76,85.40
+desarrollo,1,guardia,Risco Alto,1,1,200,300,28,42,D,0,43,81.57
+desarrollo,2,base,Risco Alto,1,0,200,300,28,42,V,23,0,98.30
+desarrollo,2,base,Risco Alto,1,1,200,300,28,42,V,26,0,82.73
+desarrollo,2,ciencia,Risco Alto,1,0,200,300,28,42,V,23,0,99.07
+desarrollo,2,ciencia,Risco Alto,1,1,200,300,28,42,V,26,0,84.67
+desarrollo,2,guardia,Risco Alto,1,0,200,300,28,42,V,13,0,115.70
+desarrollo,2,guardia,Risco Alto,1,1,200,300,28,42,V,43,0,90.47
+desarrollo,3,base,Risco Alto,1,0,200,300,28,42,V,82,0,59.53
+desarrollo,3,base,Risco Alto,1,1,200,300,28,42,V,95,0,58.87
+desarrollo,3,ciencia,Risco Alto,1,0,200,300,28,42,V,82,0,59.53
+desarrollo,3,ciencia,Risco Alto,1,1,200,300,28,42,V,95,0,57.97
+desarrollo,3,guardia,Risco Alto,1,0,200,300,28,42,V,79,0,76.17
+desarrollo,3,guardia,Risco Alto,1,1,200,300,28,42,V,98,0,71.37
+desarrollo,0,base,Umbra,1,0,200,300,28,42,D,0,149,52.03
+desarrollo,0,base,Umbra,1,1,200,300,28,42,D,0,147,52.50
+desarrollo,0,ciencia,Umbra,1,0,200,300,28,42,D,0,139,52.33
+desarrollo,0,ciencia,Umbra,1,1,200,300,28,42,D,0,130,56.73
+desarrollo,0,guardia,Umbra,1,0,200,300,28,42,D,0,126,57.93
+desarrollo,0,guardia,Umbra,1,1,200,300,28,42,D,0,111,55.87
+desarrollo,1,base,Umbra,1,0,200,300,28,42,D,0,106,59.20
+desarrollo,1,base,Umbra,1,1,200,300,28,42,D,0,92,59.50
+desarrollo,1,ciencia,Umbra,1,0,200,300,28,42,D,0,79,63.80
+desarrollo,1,ciencia,Umbra,1,1,200,300,28,42,D,0,60,68.17
+desarrollo,1,guardia,Umbra,1,0,200,300,28,42,D,0,65,70.40
+desarrollo,1,guardia,Umbra,1,1,200,300,28,42,D,0,55,73.30
+desarrollo,2,base,Umbra,1,0,200,300,28,42,V,20,0,78.37
+desarrollo,2,base,Umbra,1,1,200,300,28,42,V,23,0,73.33
+desarrollo,2,ciencia,Umbra,1,0,200,300,28,42,V,24,0,78.23
+desarrollo,2,ciencia,Umbra,1,1,200,300,28,42,V,26,0,75.30
+desarrollo,2,guardia,Umbra,1,0,200,300,28,42,V,11,0,94.03
+desarrollo,2,guardia,Umbra,1,1,200,300,28,42,V,36,0,71.53
+desarrollo,3,base,Umbra,1,0,200,300,28,42,V,90,0,47.80
+desarrollo,3,base,Umbra,1,1,200,300,28,42,V,90,0,50.73
+desarrollo,3,ciencia,Umbra,1,0,200,300,28,42,V,92,0,47.07
+desarrollo,3,ciencia,Umbra,1,1,200,300,28,42,V,91,0,51.20
+desarrollo,3,guardia,Umbra,1,0,200,300,28,42,V,90,0,57.27
+desarrollo,3,guardia,Umbra,1,1,200,300,28,42,V,99,0,49.53
+desarrollo,0,base,Albor,2,0,200,300,28,42,D,0,167,33.67
+desarrollo,0,base,Albor,2,1,200,300,28,42,D,0,147,38.50
+desarrollo,0,ciencia,Albor,2,0,200,300,28,42,D,0,135,37.90
+desarrollo,0,ciencia,Albor,2,1,200,300,28,42,D,0,122,46.87
+desarrollo,0,guardia,Albor,2,0,200,300,28,42,D,0,123,54.50
+desarrollo,0,guardia,Albor,2,1,200,300,28,42,D,0,110,57.00
+desarrollo,1,base,Albor,2,0,200,300,28,42,D,0,93,49.10
+desarrollo,1,base,Albor,2,1,200,300,28,42,D,0,86,54.47
+desarrollo,1,ciencia,Albor,2,0,200,300,28,42,D,0,69,54.47
+desarrollo,1,ciencia,Albor,2,1,200,300,28,42,D,0,63,58.50
+desarrollo,1,guardia,Albor,2,0,200,300,28,42,D,0,69,62.80
+desarrollo,1,guardia,Albor,2,1,200,300,28,42,D,0,56,70.40
+desarrollo,2,base,Albor,2,0,200,300,28,42,V,30,0,61.27
+desarrollo,2,base,Albor,2,1,200,300,28,42,V,36,0,61.27
+desarrollo,2,ciencia,Albor,2,0,200,300,28,42,V,36,0,58.37
+desarrollo,2,ciencia,Albor,2,1,200,300,28,42,V,40,0,57.43
+desarrollo,2,guardia,Albor,2,0,200,300,28,42,V,35,0,69.13
+desarrollo,2,guardia,Albor,2,1,200,300,28,42,V,34,0,80.17
+desarrollo,3,base,Albor,2,0,200,300,28,42,V,88,0,45.80
+desarrollo,3,base,Albor,2,1,200,300,28,42,V,94,0,43.47
+desarrollo,3,ciencia,Albor,2,0,200,300,28,42,V,92,0,45.80
+desarrollo,3,ciencia,Albor,2,1,200,300,28,42,V,96,0,43.93
+desarrollo,3,guardia,Albor,2,0,200,300,28,42,V,103,0,52.93
+desarrollo,3,guardia,Albor,2,1,200,300,28,42,V,100,0,54.97
+desarrollo,0,base,Fresneda,2,0,200,300,28,42,D,0,139,56.77
+desarrollo,0,base,Fresneda,2,1,200,300,28,42,D,0,145,50.10
+desarrollo,0,ciencia,Fresneda,2,0,200,300,28,42,D,0,119,62.30
+desarrollo,0,ciencia,Fresneda,2,1,200,300,28,42,D,0,128,54.80
+desarrollo,0,guardia,Fresneda,2,0,200,300,28,42,D,0,106,64.83
+desarrollo,0,guardia,Fresneda,2,1,200,300,28,42,D,0,100,75.57
+desarrollo,1,base,Fresneda,2,0,200,300,28,42,D,0,84,68.03
+desarrollo,1,base,Fresneda,2,1,200,300,28,42,D,0,100,59.83
+desarrollo,1,ciencia,Fresneda,2,0,200,300,28,42,D,0,63,78.67
+desarrollo,1,ciencia,Fresneda,2,1,200,300,28,42,D,0,79,68.97
+desarrollo,1,guardia,Fresneda,2,0,200,300,28,42,D,0,56,67.43
+desarrollo,1,guardia,Fresneda,2,1,200,300,28,42,D,0,44,94.07
+desarrollo,2,base,Fresneda,2,0,200,300,28,42,V,34,0,81.37
+desarrollo,2,base,Fresneda,2,1,200,300,28,42,V,26,0,65.17
+desarrollo,2,ciencia,Fresneda,2,0,200,300,28,42,V,34,0,82.17
+desarrollo,2,ciencia,Fresneda,2,1,200,300,28,42,V,27,0,66.40
+desarrollo,2,guardia,Fresneda,2,0,200,300,28,42,V,53,0,67.63
+desarrollo,2,guardia,Fresneda,2,1,200,300,28,42,V,46,0,80.63
+desarrollo,3,base,Fresneda,2,0,200,300,28,42,V,88,0,56.07
+desarrollo,3,base,Fresneda,2,1,200,300,28,42,V,89,0,54.57
+desarrollo,3,ciencia,Fresneda,2,0,200,300,28,42,V,93,0,56.57
+desarrollo,3,ciencia,Fresneda,2,1,200,300,28,42,V,88,0,53.97
+desarrollo,3,guardia,Fresneda,2,0,200,300,28,42,V,99,0,57.13
+desarrollo,3,guardia,Fresneda,2,1,200,300,28,42,V,100,0,62.03
+desarrollo,0,base,Valdepuente,2,0,200,300,28,42,D,0,132,52.33
+desarrollo,0,base,Valdepuente,2,1,200,300,28,42,D,0,134,50.70
+desarrollo,0,ciencia,Valdepuente,2,0,200,300,28,42,D,0,115,55.10
+desarrollo,0,ciencia,Valdepuente,2,1,200,300,28,42,D,0,109,58.07
+desarrollo,0,guardia,Valdepuente,2,0,200,300,28,42,D,0,116,71.17
+desarrollo,0,guardia,Valdepuente,2,1,200,300,28,42,D,0,123,72.70
+desarrollo,1,base,Valdepuente,2,0,200,300,28,42,D,0,80,60.90
+desarrollo,1,base,Valdepuente,2,1,200,300,28,42,D,0,86,62.53
+desarrollo,1,ciencia,Valdepuente,2,0,200,300,28,42,D,0,47,63.70
+desarrollo,1,ciencia,Valdepuente,2,1,200,300,28,42,D,0,68,66.67
+desarrollo,1,guardia,Valdepuente,2,0,200,300,28,42,D,0,66,82.70
+desarrollo,1,guardia,Valdepuente,2,1,200,300,28,42,D,0,73,90.93
+desarrollo,2,base,Valdepuente,2,0,200,300,28,42,V,47,0,65.70
+desarrollo,2,base,Valdepuente,2,1,200,300,28,42,V,24,0,82.10
+desarrollo,2,ciencia,Valdepuente,2,0,200,300,28,42,V,50,0,64.90
+desarrollo,2,ciencia,Valdepuente,2,1,200,300,28,42,V,34,0,76.00
+desarrollo,2,guardia,Valdepuente,2,0,200,300,28,42,V,48,0,83.40
+desarrollo,2,guardia,Valdepuente,2,1,200,300,28,42,V,35,0,87.20
+desarrollo,3,base,Valdepuente,2,0,200,300,28,42,V,96,0,53.07
+desarrollo,3,base,Valdepuente,2,1,200,300,28,42,V,87,0,59.63
+desarrollo,3,ciencia,Valdepuente,2,0,200,300,28,42,V,101,0,52.20
+desarrollo,3,ciencia,Valdepuente,2,1,200,300,28,42,V,85,0,59.70
+desarrollo,3,guardia,Valdepuente,2,0,200,300,28,42,V,100,0,66.80
+desarrollo,3,guardia,Valdepuente,2,1,200,300,28,42,V,98,0,64.27
+desarrollo,0,base,Risco Alto,2,0,200,300,28,42,D,0,146,48.87
+desarrollo,0,base,Risco Alto,2,1,200,300,28,42,D,0,135,58.73
+desarrollo,0,ciencia,Risco Alto,2,0,200,300,28,42,D,0,121,58.87
+desarrollo,0,ciencia,Risco Alto,2,1,200,300,28,42,D,0,97,71.43
+desarrollo,0,guardia,Risco Alto,2,0,200,300,28,42,D,0,120,89.80
+desarrollo,0,guardia,Risco Alto,2,1,200,300,28,42,D,0,105,74.83
+desarrollo,1,base,Risco Alto,2,0,200,300,28,42,D,0,78,66.40
+desarrollo,1,base,Risco Alto,2,1,200,300,28,42,D,0,73,75.73
+desarrollo,1,ciencia,Risco Alto,2,0,200,300,28,42,D,0,45,80.97
+desarrollo,1,ciencia,Risco Alto,2,1,200,300,28,42,D,0,50,81.97
+desarrollo,1,guardia,Risco Alto,2,0,200,300,28,42,D,0,79,97.00
+desarrollo,1,guardia,Risco Alto,2,1,200,300,28,42,D,0,48,98.60
+desarrollo,2,base,Risco Alto,2,0,200,300,28,42,V,32,0,81.33
+desarrollo,2,base,Risco Alto,2,1,200,300,28,42,V,34,0,81.57
+desarrollo,2,ciencia,Risco Alto,2,0,200,300,28,42,V,35,0,79.13
+desarrollo,2,ciencia,Risco Alto,2,1,200,300,28,42,V,36,0,82.17
+desarrollo,2,guardia,Risco Alto,2,0,200,300,28,42,V,20,0,129.50
+desarrollo,2,guardia,Risco Alto,2,1,200,300,28,42,V,48,0,85.90
+desarrollo,3,base,Risco Alto,2,0,200,300,28,42,V,93,0,60.83
+desarrollo,3,base,Risco Alto,2,1,200,300,28,42,V,90,0,68.83
+desarrollo,3,ciencia,Risco Alto,2,0,200,300,28,42,V,93,0,61.13
+desarrollo,3,ciencia,Risco Alto,2,1,200,300,28,42,V,90,0,69.13
+desarrollo,3,guardia,Risco Alto,2,0,200,300,28,42,V,82,0,99.43
+desarrollo,3,guardia,Risco Alto,2,1,200,300,28,42,V,100,0,67.97
+desarrollo,0,base,Umbra,2,0,200,300,28,42,D,0,158,41.10
+desarrollo,0,base,Umbra,2,1,200,300,28,42,D,0,160,45.97
+desarrollo,0,ciencia,Umbra,2,0,200,300,28,42,D,0,142,42.57
+desarrollo,0,ciencia,Umbra,2,1,200,300,28,42,D,0,136,49.63
+desarrollo,0,guardia,Umbra,2,0,200,300,28,42,D,0,119,62.20
+desarrollo,0,guardia,Umbra,2,1,200,300,28,42,D,0,132,53.60
+desarrollo,1,base,Umbra,2,0,200,300,28,42,D,0,92,52.63
+desarrollo,1,base,Umbra,2,1,200,300,28,42,D,0,113,55.87
+desarrollo,1,ciencia,Umbra,2,0,200,300,28,42,D,0,66,61.13
+desarrollo,1,ciencia,Umbra,2,1,200,300,28,42,D,0,66,72.03
+desarrollo,1,guardia,Umbra,2,0,200,300,28,42,D,0,64,67.30
+desarrollo,1,guardia,Umbra,2,1,200,300,28,42,D,0,75,62.27
+desarrollo,2,base,Umbra,2,0,200,300,28,42,V,22,0,68.30
+desarrollo,2,base,Umbra,2,1,200,300,28,42,V,19,0,80.73
+desarrollo,2,ciencia,Umbra,2,0,200,300,28,42,V,30,0,69.20
+desarrollo,2,ciencia,Umbra,2,1,200,300,28,42,V,21,0,80.67
+desarrollo,2,guardia,Umbra,2,0,200,300,28,42,V,29,0,72.13
+desarrollo,2,guardia,Umbra,2,1,200,300,28,42,V,28,0,76.13
+desarrollo,3,base,Umbra,2,0,200,300,28,42,V,85,0,50.93
+desarrollo,3,base,Umbra,2,1,200,300,28,42,V,89,0,57.13
+desarrollo,3,ciencia,Umbra,2,0,200,300,28,42,V,84,0,50.30
+desarrollo,3,ciencia,Umbra,2,1,200,300,28,42,V,92,0,55.87
+desarrollo,3,guardia,Umbra,2,0,200,300,28,42,V,93,0,52.97
+desarrollo,3,guardia,Umbra,2,1,200,300,28,42,V,90,0,55.30
+desarrollo,0,base,Albor,3,0,200,300,28,42,D,0,160,36.97
+desarrollo,0,base,Albor,3,1,200,300,28,42,D,0,155,37.50
+desarrollo,0,ciencia,Albor,3,0,200,300,28,42,D,0,121,47.07
+desarrollo,0,ciencia,Albor,3,1,200,300,28,42,D,0,132,43.70
+desarrollo,0,guardia,Albor,3,0,200,300,28,42,D,0,116,52.93
+desarrollo,0,guardia,Albor,3,1,200,300,28,42,D,0,132,50.20
+desarrollo,1,base,Albor,3,0,200,300,28,42,D,0,87,52.23
+desarrollo,1,base,Albor,3,1,200,300,28,42,D,0,100,50.23
+desarrollo,1,ciencia,Albor,3,0,200,300,28,42,D,0,66,56.83
+desarrollo,1,ciencia,Albor,3,1,200,300,28,42,D,0,62,60.60
+desarrollo,1,guardia,Albor,3,0,200,300,28,42,D,0,66,65.70
+desarrollo,1,guardia,Albor,3,1,200,300,28,42,D,0,64,65.10
+desarrollo,2,base,Albor,3,0,200,300,28,42,V,31,0,62.13
+desarrollo,2,base,Albor,3,1,200,300,28,42,V,29,0,60.83
+desarrollo,2,ciencia,Albor,3,0,200,300,28,42,V,40,0,57.73
+desarrollo,2,ciencia,Albor,3,1,200,300,28,42,V,34,0,60.73
+desarrollo,2,guardia,Albor,3,0,200,300,28,42,V,23,0,74.53
+desarrollo,2,guardia,Albor,3,1,200,300,28,42,V,38,0,71.03
+desarrollo,3,base,Albor,3,0,200,300,28,42,V,93,0,48.10
+desarrollo,3,base,Albor,3,1,200,300,28,42,V,101,0,46.90
+desarrollo,3,ciencia,Albor,3,0,200,300,28,42,V,97,0,47.23
+desarrollo,3,ciencia,Albor,3,1,200,300,28,42,V,104,0,46.90
+desarrollo,3,guardia,Albor,3,0,200,300,28,42,V,100,0,49.63
+desarrollo,3,guardia,Albor,3,1,200,300,28,42,V,115,0,50.83
+desarrollo,0,base,Fresneda,3,0,200,300,28,42,D,0,142,55.77
+desarrollo,0,base,Fresneda,3,1,200,300,28,42,D,0,138,44.87
+desarrollo,0,ciencia,Fresneda,3,0,200,300,28,42,D,0,125,59.73
+desarrollo,0,ciencia,Fresneda,3,1,200,300,28,42,D,0,125,52.87
+desarrollo,0,guardia,Fresneda,3,0,200,300,28,42,D,0,102,65.13
+desarrollo,0,guardia,Fresneda,3,1,200,300,28,42,D,0,137,49.10
+desarrollo,1,base,Fresneda,3,0,200,300,28,42,D,0,97,65.47
+desarrollo,1,base,Fresneda,3,1,200,300,28,42,D,0,59,64.93
+desarrollo,1,ciencia,Fresneda,3,0,200,300,28,42,D,0,83,68.43
+desarrollo,1,ciencia,Fresneda,3,1,200,300,28,42,D,0,22,86.00
+desarrollo,1,guardia,Fresneda,3,0,200,300,28,42,D,0,46,79.90
+desarrollo,1,guardia,Fresneda,3,1,200,300,28,42,D,0,60,71.70
+desarrollo,2,base,Fresneda,3,0,200,300,28,42,V,36,0,70.50
+desarrollo,2,base,Fresneda,3,1,200,300,28,42,V,45,0,66.90
+desarrollo,2,ciencia,Fresneda,3,0,200,300,28,42,V,38,0,69.13
+desarrollo,2,ciencia,Fresneda,3,1,200,300,28,42,V,45,0,65.70
+desarrollo,2,guardia,Fresneda,3,0,200,300,28,42,V,57,0,72.87
+desarrollo,2,guardia,Fresneda,3,1,200,300,28,42,V,35,0,69.70
+desarrollo,3,base,Fresneda,3,0,200,300,28,42,V,86,0,56.43
+desarrollo,3,base,Fresneda,3,1,200,300,28,42,V,96,0,56.40
+desarrollo,3,ciencia,Fresneda,3,0,200,300,28,42,V,88,0,56.07
+desarrollo,3,ciencia,Fresneda,3,1,200,300,28,42,V,96,0,56.97
+desarrollo,3,guardia,Fresneda,3,0,200,300,28,42,V,104,0,68.13
+desarrollo,3,guardia,Fresneda,3,1,200,300,28,42,V,101,0,58.97
+desarrollo,0,base,Valdepuente,3,0,200,300,28,42,D,0,134,72.57
+desarrollo,0,base,Valdepuente,3,1,200,300,28,42,D,0,139,71.37
+desarrollo,0,ciencia,Valdepuente,3,0,200,300,28,42,D,0,122,75.23
+desarrollo,0,ciencia,Valdepuente,3,1,200,300,28,42,D,0,131,73.93
+desarrollo,0,guardia,Valdepuente,3,0,200,300,28,42,D,0,129,75.37
+desarrollo,0,guardia,Valdepuente,3,1,200,300,28,42,D,0,106,90.17
+desarrollo,1,base,Valdepuente,3,0,200,300,28,42,D,0,81,86.20
+desarrollo,1,base,Valdepuente,3,1,200,300,28,42,D,0,72,92.80
+desarrollo,1,ciencia,Valdepuente,3,0,200,300,28,42,D,0,58,87.33
+desarrollo,1,ciencia,Valdepuente,3,1,200,300,28,42,D,0,41,113.50
+desarrollo,1,guardia,Valdepuente,3,0,200,300,28,42,D,0,70,88.50
+desarrollo,1,guardia,Valdepuente,3,1,200,300,28,42,D,0,48,106.93
+desarrollo,2,base,Valdepuente,3,0,200,300,28,42,V,27,0,103.23
+desarrollo,2,base,Valdepuente,3,1,200,300,28,42,V,37,0,105.47
+desarrollo,2,ciencia,Valdepuente,3,0,200,300,28,42,V,30,0,101.50
+desarrollo,2,ciencia,Valdepuente,3,1,200,300,28,42,V,37,0,106.37
+desarrollo,2,guardia,Valdepuente,3,0,200,300,28,42,V,23,0,103.73
+desarrollo,2,guardia,Valdepuente,3,1,200,300,28,42,V,40,0,105.50
+desarrollo,3,base,Valdepuente,3,0,200,300,28,42,V,77,0,87.53
+desarrollo,3,base,Valdepuente,3,1,200,300,28,42,V,86,0,67.33
+desarrollo,3,ciencia,Valdepuente,3,0,200,300,28,42,V,80,0,86.60
+desarrollo,3,ciencia,Valdepuente,3,1,200,300,28,42,V,89,0,65.67
+desarrollo,3,guardia,Valdepuente,3,0,200,300,28,42,V,88,0,82.43
+desarrollo,3,guardia,Valdepuente,3,1,200,300,28,42,V,88,0,90.13
+desarrollo,0,base,Risco Alto,3,0,200,300,28,42,D,0,144,58.90
+desarrollo,0,base,Risco Alto,3,1,200,300,28,42,D,0,141,48.93
+desarrollo,0,ciencia,Risco Alto,3,0,200,300,28,42,D,0,125,62.63
+desarrollo,0,ciencia,Risco Alto,3,1,200,300,28,42,D,0,126,53.97
+desarrollo,0,guardia,Risco Alto,3,0,200,300,28,42,D,0,119,74.07
+desarrollo,0,guardia,Risco Alto,3,1,200,300,28,42,D,0,110,62.00
+desarrollo,1,base,Risco Alto,3,0,200,300,28,42,D,0,89,69.07
+desarrollo,1,base,Risco Alto,3,1,200,300,28,42,D,0,99,59.60
+desarrollo,1,ciencia,Risco Alto,3,0,200,300,28,42,D,0,71,74.73
+desarrollo,1,ciencia,Risco Alto,3,1,200,300,28,42,D,0,77,60.17
+desarrollo,1,guardia,Risco Alto,3,0,200,300,28,42,D,0,77,84.13
+desarrollo,1,guardia,Risco Alto,3,1,200,300,28,42,D,0,55,74.23
+desarrollo,2,base,Risco Alto,3,0,200,300,28,42,V,23,0,88.20
+desarrollo,2,base,Risco Alto,3,1,200,300,28,42,V,29,0,75.27
+desarrollo,2,ciencia,Risco Alto,3,0,200,300,28,42,V,23,0,87.97
+desarrollo,2,ciencia,Risco Alto,3,1,200,300,28,42,V,30,0,76.90
+desarrollo,2,guardia,Risco Alto,3,0,200,300,28,42,V,29,0,94.20
+desarrollo,2,guardia,Risco Alto,3,1,200,300,28,42,V,59,0,71.07
+desarrollo,3,base,Risco Alto,3,0,200,300,28,42,V,84,0,58.67
+desarrollo,3,base,Risco Alto,3,1,200,300,28,42,V,88,0,54.23
+desarrollo,3,ciencia,Risco Alto,3,0,200,300,28,42,V,88,0,58.13
+desarrollo,3,ciencia,Risco Alto,3,1,200,300,28,42,V,85,0,55.00
+desarrollo,3,guardia,Risco Alto,3,0,200,300,28,42,V,89,0,67.50
+desarrollo,3,guardia,Risco Alto,3,1,200,300,28,42,V,109,0,62.03
+desarrollo,0,base,Umbra,3,0,200,300,28,42,D,0,140,50.47
+desarrollo,0,base,Umbra,3,1,200,300,28,42,D,0,152,48.57
+desarrollo,0,ciencia,Umbra,3,0,200,300,28,42,D,0,125,52.60
+desarrollo,0,ciencia,Umbra,3,1,200,300,28,42,D,0,121,56.53
+desarrollo,0,guardia,Umbra,3,0,200,300,28,42,D,0,115,66.43
+desarrollo,0,guardia,Umbra,3,1,200,300,28,42,D,0,122,69.73
+desarrollo,1,base,Umbra,3,0,200,300,28,42,D,0,83,64.10
+desarrollo,1,base,Umbra,3,1,200,300,28,42,D,0,98,62.73
+desarrollo,1,ciencia,Umbra,3,0,200,300,28,42,D,0,51,70.67
+desarrollo,1,ciencia,Umbra,3,1,200,300,28,42,D,0,72,71.50
+desarrollo,1,guardia,Umbra,3,0,200,300,28,42,D,0,72,73.70
+desarrollo,1,guardia,Umbra,3,1,200,300,28,42,D,0,51,78.63
+desarrollo,2,base,Umbra,3,0,200,300,28,42,V,44,0,63.27
+desarrollo,2,base,Umbra,3,1,200,300,28,42,V,18,0,86.17
+desarrollo,2,ciencia,Umbra,3,0,200,300,28,42,V,45,0,63.53
+desarrollo,2,ciencia,Umbra,3,1,200,300,28,42,V,20,0,86.30
+desarrollo,2,guardia,Umbra,3,0,200,300,28,42,V,26,0,80.57
+desarrollo,2,guardia,Umbra,3,1,200,300,28,42,V,32,0,87.10
+desarrollo,3,base,Umbra,3,0,200,300,28,42,V,97,0,50.53
+desarrollo,3,base,Umbra,3,1,200,300,28,42,V,82,0,54.87
+desarrollo,3,ciencia,Umbra,3,0,200,300,28,42,V,96,0,50.53
+desarrollo,3,ciencia,Umbra,3,1,200,300,28,42,V,83,0,53.67
+desarrollo,3,guardia,Umbra,3,0,200,300,28,42,V,90,0,67.23
+desarrollo,3,guardia,Umbra,3,1,200,300,28,42,V,91,0,70.80
+desarrollo,0,base,Albor,4,0,200,300,28,42,D,0,151,38.20
+desarrollo,0,base,Albor,4,1,200,300,28,42,D,0,142,37.07
+desarrollo,0,ciencia,Albor,4,0,200,300,28,42,D,0,111,48.40
+desarrollo,0,ciencia,Albor,4,1,200,300,28,42,D,0,116,47.77
+desarrollo,0,guardia,Albor,4,0,200,300,28,42,D,0,125,55.10
+desarrollo,0,guardia,Albor,4,1,200,300,28,42,D,0,112,54.87
+desarrollo,1,base,Albor,4,0,200,300,28,42,D,0,84,52.33
+desarrollo,1,base,Albor,4,1,200,300,28,42,D,0,80,54.07
+desarrollo,1,ciencia,Albor,4,0,200,300,28,42,D,0,56,57.87
+desarrollo,1,ciencia,Albor,4,1,200,300,28,42,D,0,53,59.30
+desarrollo,1,guardia,Albor,4,0,200,300,28,42,D,0,67,64.27
+desarrollo,1,guardia,Albor,4,1,200,300,28,42,D,0,53,65.97
+desarrollo,2,base,Albor,4,0,200,300,28,42,V,50,0,56.17
+desarrollo,2,base,Albor,4,1,200,300,28,42,V,41,0,56.63
+desarrollo,2,ciencia,Albor,4,0,200,300,28,42,V,50,0,55.53
+desarrollo,2,ciencia,Albor,4,1,200,300,28,42,V,48,0,57.37
+desarrollo,2,guardia,Albor,4,0,200,300,28,42,V,35,0,83.70
+desarrollo,2,guardia,Albor,4,1,200,300,28,42,V,42,0,65.57
+desarrollo,3,base,Albor,4,0,200,300,28,42,V,97,0,47.53
+desarrollo,3,base,Albor,4,1,200,300,28,42,V,100,0,47.30
+desarrollo,3,ciencia,Albor,4,0,200,300,28,42,V,97,0,47.53
+desarrollo,3,ciencia,Albor,4,1,200,300,28,42,V,99,0,46.07
+desarrollo,3,guardia,Albor,4,0,200,300,28,42,V,91,0,52.30
+desarrollo,3,guardia,Albor,4,1,200,300,28,42,V,118,0,44.37
+desarrollo,0,base,Fresneda,4,0,200,300,28,42,D,0,147,49.93
+desarrollo,0,base,Fresneda,4,1,200,300,28,42,D,0,140,47.63
+desarrollo,0,ciencia,Fresneda,4,0,200,300,28,42,D,0,130,54.37
+desarrollo,0,ciencia,Fresneda,4,1,200,300,28,42,D,0,113,54.40
+desarrollo,0,guardia,Fresneda,4,0,200,300,28,42,D,0,112,65.27
+desarrollo,0,guardia,Fresneda,4,1,200,300,28,42,D,0,108,71.30
+desarrollo,1,base,Fresneda,4,0,200,300,28,42,D,0,97,57.73
+desarrollo,1,base,Fresneda,4,1,200,300,28,42,D,0,80,66.23
+desarrollo,1,ciencia,Fresneda,4,0,200,300,28,42,D,0,73,65.87
+desarrollo,1,ciencia,Fresneda,4,1,200,300,28,42,D,0,54,77.07
+desarrollo,1,guardia,Fresneda,4,0,200,300,28,42,D,0,61,76.87
+desarrollo,1,guardia,Fresneda,4,1,200,300,28,42,D,0,50,90.30
+desarrollo,2,base,Fresneda,4,0,200,300,28,42,V,34,0,66.07
+desarrollo,2,base,Fresneda,4,1,200,300,28,42,V,40,0,71.37
+desarrollo,2,ciencia,Fresneda,4,0,200,300,28,42,V,31,0,67.40
+desarrollo,2,ciencia,Fresneda,4,1,200,300,28,42,V,43,0,72.70
+desarrollo,2,guardia,Fresneda,4,0,200,300,28,42,V,32,0,87.00
+desarrollo,2,guardia,Fresneda,4,1,200,300,28,42,V,58,0,67.93
+desarrollo,3,base,Fresneda,4,0,200,300,28,42,V,87,0,52.83
+desarrollo,3,base,Fresneda,4,1,200,300,28,42,V,87,0,56.20
+desarrollo,3,ciencia,Fresneda,4,0,200,300,28,42,V,88,0,52.57
+desarrollo,3,ciencia,Fresneda,4,1,200,300,28,42,V,89,0,57.40
+desarrollo,3,guardia,Fresneda,4,0,200,300,28,42,V,92,0,65.33
+desarrollo,3,guardia,Fresneda,4,1,200,300,28,42,V,105,0,56.70
+desarrollo,0,base,Valdepuente,4,0,200,300,28,42,D,0,134,64.60
+desarrollo,0,base,Valdepuente,4,1,200,300,28,42,D,0,138,73.33
+desarrollo,0,ciencia,Valdepuente,4,0,200,300,28,42,D,0,96,79.03
+desarrollo,0,ciencia,Valdepuente,4,1,200,300,28,42,D,0,109,80.27
+desarrollo,0,guardia,Valdepuente,4,0,200,300,28,42,D,0,108,67.40
+desarrollo,0,guardia,Valdepuente,4,1,200,300,28,42,D,0,99,75.10
+desarrollo,1,base,Valdepuente,4,0,200,300,28,42,D,0,71,84.90
+desarrollo,1,base,Valdepuente,4,1,200,300,28,42,D,0,85,90.53
+desarrollo,1,ciencia,Valdepuente,4,0,200,300,28,42,D,0,52,87.47
+desarrollo,1,ciencia,Valdepuente,4,1,200,300,28,42,D,0,62,96.80
+desarrollo,1,guardia,Valdepuente,4,0,200,300,28,42,D,0,40,90.37
+desarrollo,1,guardia,Valdepuente,4,1,200,300,28,42,D,0,48,90.87
+desarrollo,2,base,Valdepuente,4,0,200,300,28,42,V,34,0,84.60
+desarrollo,2,base,Valdepuente,4,1,200,300,28,42,V,18,0,124.40
+desarrollo,2,ciencia,Valdepuente,4,0,200,300,28,42,V,37,0,82.73
+desarrollo,2,ciencia,Valdepuente,4,1,200,300,28,42,V,19,0,125.93
+desarrollo,2,guardia,Valdepuente,4,0,200,300,28,42,V,48,0,91.80
+desarrollo,2,guardia,Valdepuente,4,1,200,300,28,42,V,40,0,83.30
+desarrollo,3,base,Valdepuente,4,0,200,300,28,42,V,90,0,62.23
+desarrollo,3,base,Valdepuente,4,1,200,300,28,42,V,82,0,78.70
+desarrollo,3,ciencia,Valdepuente,4,0,200,300,28,42,V,93,0,62.37
+desarrollo,3,ciencia,Valdepuente,4,1,200,300,28,42,V,79,0,77.93
+desarrollo,3,guardia,Valdepuente,4,0,200,300,28,42,V,94,0,90.47
+desarrollo,3,guardia,Valdepuente,4,1,200,300,28,42,V,112,0,69.03
+desarrollo,0,base,Risco Alto,4,0,200,300,28,42,D,0,114,80.70
+desarrollo,0,base,Risco Alto,4,1,200,300,28,42,D,0,136,70.07
+desarrollo,0,ciencia,Risco Alto,4,0,200,300,28,42,D,0,94,86.53
+desarrollo,0,ciencia,Risco Alto,4,1,200,300,28,42,D,0,117,75.37
+desarrollo,0,guardia,Risco Alto,4,0,200,300,28,42,D,0,130,110.43
+desarrollo,0,guardia,Risco Alto,4,1,200,300,28,42,D,0,130,114.70
+desarrollo,1,base,Risco Alto,4,0,200,300,28,42,D,0,65,92.03
+desarrollo,1,base,Risco Alto,4,1,200,300,28,42,D,0,84,79.37
+desarrollo,1,ciencia,Risco Alto,4,0,200,300,28,42,D,0,43,99.07
+desarrollo,1,ciencia,Risco Alto,4,1,200,300,28,42,D,0,61,82.73
+desarrollo,1,guardia,Risco Alto,4,0,200,300,28,42,D,0,69,149.23
+desarrollo,1,guardia,Risco Alto,4,1,200,300,28,42,D,0,97,125.77
+desarrollo,2,base,Risco Alto,4,0,200,300,28,42,V,35,0,90.50
+desarrollo,2,base,Risco Alto,4,1,200,300,28,42,V,40,0,82.63
+desarrollo,2,ciencia,Risco Alto,4,0,200,300,28,42,V,40,0,96.70
+desarrollo,2,ciencia,Risco Alto,4,1,200,300,28,42,V,40,0,84.20
+desarrollo,2,guardia,Risco Alto,4,0,200,300,28,42,D,0,13,170.13
+desarrollo,2,guardia,Risco Alto,4,1,200,300,28,42,D,0,29,140.90
+desarrollo,3,base,Risco Alto,4,0,200,300,28,42,V,83,0,82.20
+desarrollo,3,base,Risco Alto,4,1,200,300,28,42,V,71,0,80.90
+desarrollo,3,ciencia,Risco Alto,4,0,200,300,28,42,V,81,0,83.67
+desarrollo,3,ciencia,Risco Alto,4,1,200,300,28,42,V,75,0,76.70
+desarrollo,3,guardia,Risco Alto,4,0,200,300,28,42,V,66,0,110.23
+desarrollo,3,guardia,Risco Alto,4,1,200,300,28,42,V,51,0,112.90
+desarrollo,0,base,Umbra,4,0,200,300,28,42,D,0,150,44.70
+desarrollo,0,base,Umbra,4,1,200,300,28,42,D,0,149,48.43
+desarrollo,0,ciencia,Umbra,4,0,200,300,28,42,D,0,126,49.90
+desarrollo,0,ciencia,Umbra,4,1,200,300,28,42,D,0,129,51.40
+desarrollo,0,guardia,Umbra,4,0,200,300,28,42,D,0,136,49.07
+desarrollo,0,guardia,Umbra,4,1,200,300,28,42,D,0,133,46.70
+desarrollo,1,base,Umbra,4,0,200,300,28,42,D,0,100,55.70
+desarrollo,1,base,Umbra,4,1,200,300,28,42,D,0,100,57.43
+desarrollo,1,ciencia,Umbra,4,0,200,300,28,42,D,0,79,58.67
+desarrollo,1,ciencia,Umbra,4,1,200,300,28,42,D,0,73,62.20
+desarrollo,1,guardia,Umbra,4,0,200,300,28,42,D,0,60,65.07
+desarrollo,1,guardia,Umbra,4,1,200,300,28,42,D,0,59,64.93
+desarrollo,2,base,Umbra,4,0,200,300,28,42,V,27,0,63.67
+desarrollo,2,base,Umbra,4,1,200,300,28,42,V,31,0,66.90
+desarrollo,2,ciencia,Umbra,4,0,200,300,28,42,V,32,0,62.10
+desarrollo,2,ciencia,Umbra,4,1,200,300,28,42,V,39,0,64.77
+desarrollo,2,guardia,Umbra,4,0,200,300,28,42,V,30,0,80.27
+desarrollo,2,guardia,Umbra,4,1,200,300,28,42,V,36,0,67.37
+desarrollo,3,base,Umbra,4,0,200,300,28,42,V,92,0,48.53
+desarrollo,3,base,Umbra,4,1,200,300,28,42,V,102,0,53.20
+desarrollo,3,ciencia,Umbra,4,0,200,300,28,42,V,91,0,48.10
+desarrollo,3,ciencia,Umbra,4,1,200,300,28,42,V,104,0,53.30
+desarrollo,3,guardia,Umbra,4,0,200,300,28,42,V,100,0,53.23
+desarrollo,3,guardia,Umbra,4,1,200,300,28,42,V,105,0,53.00
+desarrollo,0,base,Albor,5,0,200,300,28,42,D,0,146,42.73
+desarrollo,0,base,Albor,5,1,200,300,28,42,D,0,155,41.47
+desarrollo,0,ciencia,Albor,5,0,200,300,28,42,D,0,113,53.60
+desarrollo,0,ciencia,Albor,5,1,200,300,28,42,D,0,123,52.67
+desarrollo,0,guardia,Albor,5,0,200,300,28,42,D,0,105,61.40
+desarrollo,0,guardia,Albor,5,1,200,300,28,42,D,0,117,55.37
+desarrollo,1,base,Albor,5,0,200,300,28,42,D,0,82,63.83
+desarrollo,1,base,Albor,5,1,200,300,28,42,D,0,93,55.90
+desarrollo,1,ciencia,Albor,5,0,200,300,28,42,D,0,49,74.60
+desarrollo,1,ciencia,Albor,5,1,200,300,28,42,D,0,75,59.93
+desarrollo,1,guardia,Albor,5,0,200,300,28,42,D,0,62,72.40
+desarrollo,1,guardia,Albor,5,1,200,300,28,42,D,0,59,66.40
+desarrollo,2,base,Albor,5,0,200,300,28,42,V,31,0,65.87
+desarrollo,2,base,Albor,5,1,200,300,28,42,V,22,0,68.07
+desarrollo,2,ciencia,Albor,5,0,200,300,28,42,V,36,0,66.73
+desarrollo,2,ciencia,Albor,5,1,200,300,28,42,V,28,0,66.60
+desarrollo,2,guardia,Albor,5,0,200,300,28,42,V,34,0,81.53
+desarrollo,2,guardia,Albor,5,1,200,300,28,42,V,30,0,87.87
+desarrollo,3,base,Albor,5,0,200,300,28,42,V,98,0,47.47
+desarrollo,3,base,Albor,5,1,200,300,28,42,V,93,0,49.87
+desarrollo,3,ciencia,Albor,5,0,200,300,28,42,V,104,0,47.10
+desarrollo,3,ciencia,Albor,5,1,200,300,28,42,V,93,0,49.93
+desarrollo,3,guardia,Albor,5,0,200,300,28,42,V,105,0,56.53
+desarrollo,3,guardia,Albor,5,1,200,300,28,42,V,108,0,49.67
+desarrollo,0,base,Fresneda,5,0,200,300,28,42,D,0,139,45.13
+desarrollo,0,base,Fresneda,5,1,200,300,28,42,D,0,136,46.73
+desarrollo,0,ciencia,Fresneda,5,0,200,300,28,42,D,0,113,56.53
+desarrollo,0,ciencia,Fresneda,5,1,200,300,28,42,D,0,124,50.83
+desarrollo,0,guardia,Fresneda,5,0,200,300,28,42,D,0,109,61.97
+desarrollo,0,guardia,Fresneda,5,1,200,300,28,42,D,0,98,60.63
+desarrollo,1,base,Fresneda,5,0,200,300,28,42,D,0,74,65.13
+desarrollo,1,base,Fresneda,5,1,200,300,28,42,D,0,76,59.63
+desarrollo,1,ciencia,Fresneda,5,0,200,300,28,42,D,0,46,78.23
+desarrollo,1,ciencia,Fresneda,5,1,200,300,28,42,D,0,55,69.20
+desarrollo,1,guardia,Fresneda,5,0,200,300,28,42,D,0,48,84.20
+desarrollo,1,guardia,Fresneda,5,1,200,300,28,42,D,0,49,74.60
+desarrollo,2,base,Fresneda,5,0,200,300,28,42,V,33,0,76.10
+desarrollo,2,base,Fresneda,5,1,200,300,28,42,V,39,0,78.87
+desarrollo,2,ciencia,Fresneda,5,0,200,300,28,42,V,43,0,73.07
+desarrollo,2,ciencia,Fresneda,5,1,200,300,28,42,V,45,0,81.43
+desarrollo,2,guardia,Fresneda,5,0,200,300,28,42,V,44,0,89.67
+desarrollo,2,guardia,Fresneda,5,1,200,300,28,42,V,52,0,68.20
+desarrollo,3,base,Fresneda,5,0,200,300,28,42,V,85,0,60.03
+desarrollo,3,base,Fresneda,5,1,200,300,28,42,V,89,0,59.03
+desarrollo,3,ciencia,Fresneda,5,0,200,300,28,42,V,88,0,59.97
+desarrollo,3,ciencia,Fresneda,5,1,200,300,28,42,V,94,0,59.03
+desarrollo,3,guardia,Fresneda,5,0,200,300,28,42,V,104,0,62.87
+desarrollo,3,guardia,Fresneda,5,1,200,300,28,42,V,109,0,55.60
+desarrollo,0,base,Valdepuente,5,0,200,300,28,42,D,0,141,61.20
+desarrollo,0,base,Valdepuente,5,1,200,300,28,42,D,0,135,52.07
+desarrollo,0,ciencia,Valdepuente,5,0,200,300,28,42,D,0,116,65.83
+desarrollo,0,ciencia,Valdepuente,5,1,200,300,28,42,D,0,116,56.43
+desarrollo,0,guardia,Valdepuente,5,0,200,300,28,42,D,0,107,76.13
+desarrollo,0,guardia,Valdepuente,5,1,200,300,28,42,D,0,122,60.07
+desarrollo,1,base,Valdepuente,5,0,200,300,28,42,D,0,94,69.57
+desarrollo,1,base,Valdepuente,5,1,200,300,28,42,D,0,81,68.90
+desarrollo,1,ciencia,Valdepuente,5,0,200,300,28,42,D,0,51,89.47
+desarrollo,1,ciencia,Valdepuente,5,1,200,300,28,42,D,0,59,87.93
+desarrollo,1,guardia,Valdepuente,5,0,200,300,28,42,D,0,74,85.87
+desarrollo,1,guardia,Valdepuente,5,1,200,300,28,42,D,0,56,67.87
+desarrollo,2,base,Valdepuente,5,0,200,300,28,42,V,20,0,105.27
+desarrollo,2,base,Valdepuente,5,1,200,300,28,42,V,34,0,91.27
+desarrollo,2,ciencia,Valdepuente,5,0,200,300,28,42,V,23,0,102.60
+desarrollo,2,ciencia,Valdepuente,5,1,200,300,28,42,V,35,0,90.30
+desarrollo,2,guardia,Valdepuente,5,0,200,300,28,42,V,16,0,101.00
+desarrollo,2,guardia,Valdepuente,5,1,200,300,28,42,V,48,0,90.00
+desarrollo,3,base,Valdepuente,5,0,200,300,28,42,V,80,0,60.97
+desarrollo,3,base,Valdepuente,5,1,200,300,28,42,V,86,0,64.10
+desarrollo,3,ciencia,Valdepuente,5,0,200,300,28,42,V,83,0,60.77
+desarrollo,3,ciencia,Valdepuente,5,1,200,300,28,42,V,88,0,65.07
+desarrollo,3,guardia,Valdepuente,5,0,200,300,28,42,V,79,0,80.90
+desarrollo,3,guardia,Valdepuente,5,1,200,300,28,42,V,96,0,62.17
+desarrollo,0,base,Risco Alto,5,0,200,300,28,42,D,0,110,73.57
+desarrollo,0,base,Risco Alto,5,1,200,300,28,42,D,0,143,71.47
+desarrollo,0,ciencia,Risco Alto,5,0,200,300,28,42,D,0,108,69.70
+desarrollo,0,ciencia,Risco Alto,5,1,200,300,28,42,D,0,126,75.93
+desarrollo,0,guardia,Risco Alto,5,0,200,300,28,42,D,0,118,151.53
+desarrollo,0,guardia,Risco Alto,5,1,200,300,28,42,D,0,136,122.07
+desarrollo,1,base,Risco Alto,5,0,200,300,28,42,D,0,61,86.77
+desarrollo,1,base,Risco Alto,5,1,200,300,28,42,D,0,102,81.10
+desarrollo,1,ciencia,Risco Alto,5,0,200,300,28,42,D,0,47,89.40
+desarrollo,1,ciencia,Risco Alto,5,1,200,300,28,42,D,0,80,82.63
+desarrollo,1,guardia,Risco Alto,5,0,200,300,28,42,D,0,71,162.70
+desarrollo,1,guardia,Risco Alto,5,1,200,300,28,42,D,0,96,133.80
+desarrollo,2,base,Risco Alto,5,0,200,300,28,42,V,41,0,85.63
+desarrollo,2,base,Risco Alto,5,1,200,300,28,42,V,11,0,99.80
+desarrollo,2,ciencia,Risco Alto,5,0,200,300,28,42,V,40,0,86.20
+desarrollo,2,ciencia,Risco Alto,5,1,200,300,28,42,V,17,0,96.77
+desarrollo,2,guardia,Risco Alto,5,0,200,300,28,42,D,0,8,187.97
+desarrollo,2,guardia,Risco Alto,5,1,200,300,28,42,D,0,27,152.87
+desarrollo,3,base,Risco Alto,5,0,200,300,28,42,V,91,0,75.50
+desarrollo,3,base,Risco Alto,5,1,200,300,28,42,V,83,0,69.63
+desarrollo,3,ciencia,Risco Alto,5,0,200,300,28,42,V,90,0,75.07
+desarrollo,3,ciencia,Risco Alto,5,1,200,300,28,42,V,85,0,69.07
+desarrollo,3,guardia,Risco Alto,5,0,200,300,28,42,V,49,0,163.40
+desarrollo,3,guardia,Risco Alto,5,1,200,300,28,42,V,51,0,132.97
+desarrollo,0,base,Umbra,5,0,200,300,28,42,D,0,139,53.90
+desarrollo,0,base,Umbra,5,1,200,300,28,42,D,0,140,44.87
+desarrollo,0,ciencia,Umbra,5,0,200,300,28,42,D,0,120,59.83
+desarrollo,0,ciencia,Umbra,5,1,200,300,28,42,D,0,119,51.47
+desarrollo,0,guardia,Umbra,5,0,200,300,28,42,D,0,125,60.17
+desarrollo,0,guardia,Umbra,5,1,200,300,28,42,D,0,124,66.13
+desarrollo,1,base,Umbra,5,0,200,300,28,42,D,0,93,62.77
+desarrollo,1,base,Umbra,5,1,200,300,28,42,D,0,91,57.50
+desarrollo,1,ciencia,Umbra,5,0,200,300,28,42,D,0,74,66.83
+desarrollo,1,ciencia,Umbra,5,1,200,300,28,42,D,0,62,66.10
+desarrollo,1,guardia,Umbra,5,0,200,300,28,42,D,0,61,80.23
+desarrollo,1,guardia,Umbra,5,1,200,300,28,42,D,0,72,77.30
+desarrollo,2,base,Umbra,5,0,200,300,28,42,V,22,0,86.60
+desarrollo,2,base,Umbra,5,1,200,300,28,42,V,23,0,68.87
+desarrollo,2,ciencia,Umbra,5,0,200,300,28,42,V,25,0,86.03
+desarrollo,2,ciencia,Umbra,5,1,200,300,28,42,V,30,0,67.17
+desarrollo,2,guardia,Umbra,5,0,200,300,28,42,V,29,0,83.87
+desarrollo,2,guardia,Umbra,5,1,200,300,28,42,D,0,9,96.40
+desarrollo,3,base,Umbra,5,0,200,300,28,42,V,88,0,55.47
+desarrollo,3,base,Umbra,5,1,200,300,28,42,V,95,0,56.33
+desarrollo,3,ciencia,Umbra,5,0,200,300,28,42,V,87,0,55.07
+desarrollo,3,ciencia,Umbra,5,1,200,300,28,42,V,96,0,54.13
+desarrollo,3,guardia,Umbra,5,0,200,300,28,42,V,88,0,63.80
+desarrollo,3,guardia,Umbra,5,1,200,300,28,42,V,99,0,57.60
+desarrollo,0,base,Albor,6,0,200,300,28,42,D,0,139,44.27
+desarrollo,0,base,Albor,6,1,200,300,28,42,D,0,155,45.13
+desarrollo,0,ciencia,Albor,6,0,200,300,28,42,D,0,113,52.87
+desarrollo,0,ciencia,Albor,6,1,200,300,28,42,D,0,116,55.27
+desarrollo,0,guardia,Albor,6,0,200,300,28,42,D,0,122,56.63
+desarrollo,0,guardia,Albor,6,1,200,300,28,42,D,0,104,59.43
+desarrollo,1,base,Albor,6,0,200,300,28,42,D,0,79,62.60
+desarrollo,1,base,Albor,6,1,200,300,28,42,D,0,83,60.10
+desarrollo,1,ciencia,Albor,6,0,200,300,28,42,D,0,72,64.97
+desarrollo,1,ciencia,Albor,6,1,200,300,28,42,D,0,66,65.80
+desarrollo,1,guardia,Albor,6,0,200,300,28,42,D,0,69,72.33
+desarrollo,1,guardia,Albor,6,1,200,300,28,42,D,0,53,77.37
+desarrollo,2,base,Albor,6,0,200,300,28,42,V,27,0,80.30
+desarrollo,2,base,Albor,6,1,200,300,28,42,V,30,0,66.20
+desarrollo,2,ciencia,Albor,6,0,200,300,28,42,V,29,0,76.13
+desarrollo,2,ciencia,Albor,6,1,200,300,28,42,V,42,0,65.97
+desarrollo,2,guardia,Albor,6,0,200,300,28,42,V,32,0,83.80
+desarrollo,2,guardia,Albor,6,1,200,300,28,42,V,40,0,82.60
+desarrollo,3,base,Albor,6,0,200,300,28,42,V,104,0,46.40
+desarrollo,3,base,Albor,6,1,200,300,28,42,V,88,0,54.00
+desarrollo,3,ciencia,Albor,6,0,200,300,28,42,V,104,0,45.73
+desarrollo,3,ciencia,Albor,6,1,200,300,28,42,V,88,0,53.97
+desarrollo,3,guardia,Albor,6,0,200,300,28,42,V,91,0,54.80
+desarrollo,3,guardia,Albor,6,1,200,300,28,42,V,95,0,53.00
+desarrollo,0,base,Fresneda,6,0,200,300,28,42,D,0,129,55.13
+desarrollo,0,base,Fresneda,6,1,200,300,28,42,D,0,141,53.97
+desarrollo,0,ciencia,Fresneda,6,0,200,300,28,42,D,0,114,61.90
+desarrollo,0,ciencia,Fresneda,6,1,200,300,28,42,D,0,118,61.83
+desarrollo,0,guardia,Fresneda,6,0,200,300,28,42,D,0,133,66.90
+desarrollo,0,guardia,Fresneda,6,1,200,300,28,42,D,0,122,70.53
+desarrollo,1,base,Fresneda,6,0,200,300,28,42,D,0,89,67.90
+desarrollo,1,base,Fresneda,6,1,200,300,28,42,D,0,83,71.70
+desarrollo,1,ciencia,Fresneda,6,0,200,300,28,42,D,0,63,77.17
+desarrollo,1,ciencia,Fresneda,6,1,200,300,28,42,D,0,54,91.20
+desarrollo,1,guardia,Fresneda,6,0,200,300,28,42,D,0,91,71.87
+desarrollo,1,guardia,Fresneda,6,1,200,300,28,42,D,0,66,81.50
+desarrollo,2,base,Fresneda,6,0,200,300,28,42,V,31,0,73.67
+desarrollo,2,base,Fresneda,6,1,200,300,28,42,V,28,0,96.50
+desarrollo,2,ciencia,Fresneda,6,0,200,300,28,42,V,34,0,73.63
+desarrollo,2,ciencia,Fresneda,6,1,200,300,28,42,V,31,0,91.90
+desarrollo,2,guardia,Fresneda,6,0,200,300,28,42,D,0,7,98.43
+desarrollo,2,guardia,Fresneda,6,1,200,300,28,42,V,25,0,89.30
+desarrollo,3,base,Fresneda,6,0,200,300,28,42,V,95,0,64.13
+desarrollo,3,base,Fresneda,6,1,200,300,28,42,V,75,0,84.03
+desarrollo,3,ciencia,Fresneda,6,0,200,300,28,42,V,92,0,62.50
+desarrollo,3,ciencia,Fresneda,6,1,200,300,28,42,V,75,0,84.43
+desarrollo,3,guardia,Fresneda,6,0,200,300,28,42,V,94,0,58.47
+desarrollo,3,guardia,Fresneda,6,1,200,300,28,42,V,95,0,74.47
+desarrollo,0,base,Valdepuente,6,0,200,300,28,42,D,0,142,64.23
+desarrollo,0,base,Valdepuente,6,1,200,300,28,42,D,0,133,68.60
+desarrollo,0,ciencia,Valdepuente,6,0,200,300,28,42,D,0,124,69.30
+desarrollo,0,ciencia,Valdepuente,6,1,200,300,28,42,D,0,116,69.13
+desarrollo,0,guardia,Valdepuente,6,0,200,300,28,42,D,0,124,82.70
+desarrollo,0,guardia,Valdepuente,6,1,200,300,28,42,D,0,105,94.63
+desarrollo,1,base,Valdepuente,6,0,200,300,28,42,D,0,84,76.73
+desarrollo,1,base,Valdepuente,6,1,200,300,28,42,D,0,91,82.80
+desarrollo,1,ciencia,Valdepuente,6,0,200,300,28,42,D,0,67,84.27
+desarrollo,1,ciencia,Valdepuente,6,1,200,300,28,42,D,0,53,94.17
+desarrollo,1,guardia,Valdepuente,6,0,200,300,28,42,D,0,67,95.40
+desarrollo,1,guardia,Valdepuente,6,1,200,300,28,42,D,0,54,107.20
+desarrollo,2,base,Valdepuente,6,0,200,300,28,42,V,26,0,97.87
+desarrollo,2,base,Valdepuente,6,1,200,300,28,42,V,26,0,98.10
+desarrollo,2,ciencia,Valdepuente,6,0,200,300,28,42,V,24,0,94.93
+desarrollo,2,ciencia,Valdepuente,6,1,200,300,28,42,V,25,0,104.07
+desarrollo,2,guardia,Valdepuente,6,0,200,300,28,42,V,42,0,93.87
+desarrollo,2,guardia,Valdepuente,6,1,200,300,28,42,V,33,0,104.10
+desarrollo,3,base,Valdepuente,6,0,200,300,28,42,V,87,0,78.60
+desarrollo,3,base,Valdepuente,6,1,200,300,28,42,V,101,0,61.00
+desarrollo,3,ciencia,Valdepuente,6,0,200,300,28,42,V,87,0,77.03
+desarrollo,3,ciencia,Valdepuente,6,1,200,300,28,42,V,99,0,61.07
+desarrollo,3,guardia,Valdepuente,6,0,200,300,28,42,V,99,0,68.80
+desarrollo,3,guardia,Valdepuente,6,1,200,300,28,42,V,106,0,74.23
+desarrollo,0,base,Risco Alto,6,0,200,300,28,42,E,19,156,79.63
+desarrollo,0,base,Risco Alto,6,1,200,300,28,42,D,0,112,78.50
+desarrollo,0,ciencia,Risco Alto,6,0,200,300,28,42,E,19,137,87.83
+desarrollo,0,ciencia,Risco Alto,6,1,200,300,28,42,D,0,96,82.47
+desarrollo,0,guardia,Risco Alto,6,0,200,300,28,42,E,19,135,185.67
+desarrollo,0,guardia,Risco Alto,6,1,200,300,28,42,D,0,123,139.70
+desarrollo,1,base,Risco Alto,6,0,200,300,28,42,E,19,115,91.50
+desarrollo,1,base,Risco Alto,6,1,200,300,28,42,D,0,61,87.93
+desarrollo,1,ciencia,Risco Alto,6,0,200,300,28,42,E,19,104,92.73
+desarrollo,1,ciencia,Risco Alto,6,1,200,300,28,42,D,0,36,98.77
+desarrollo,1,guardia,Risco Alto,6,0,200,300,28,42,E,19,112,188.27
+desarrollo,1,guardia,Risco Alto,6,1,200,300,28,42,D,0,79,161.80
+desarrollo,2,base,Risco Alto,6,0,200,300,28,42,E,19,43,101.70
+desarrollo,2,base,Risco Alto,6,1,200,300,28,42,E,63,19,97.57
+desarrollo,2,ciencia,Risco Alto,6,0,200,300,28,42,E,19,54,95.23
+desarrollo,2,ciencia,Risco Alto,6,1,200,300,28,42,E,64,19,100.20
+desarrollo,2,guardia,Risco Alto,6,0,200,300,28,42,E,19,56,206.90
+desarrollo,2,guardia,Risco Alto,6,1,200,300,28,42,E,8,19,195.07
+desarrollo,3,base,Risco Alto,6,0,200,300,28,42,V,68,0,77.93
+desarrollo,3,base,Risco Alto,6,1,200,300,28,42,E,102,19,92.73
+desarrollo,3,ciencia,Risco Alto,6,0,200,300,28,42,V,71,0,78.17
+desarrollo,3,ciencia,Risco Alto,6,1,200,300,28,42,E,104,19,91.03
+desarrollo,3,guardia,Risco Alto,6,0,200,300,28,42,V,43,0,146.23
+desarrollo,3,guardia,Risco Alto,6,1,200,300,28,42,E,73,19,173.77
+desarrollo,0,base,Umbra,6,0,200,300,28,42,D,0,147,51.43
+desarrollo,0,base,Umbra,6,1,200,300,28,42,D,0,153,44.17
+desarrollo,0,ciencia,Umbra,6,0,200,300,28,42,D,0,123,56.60
+desarrollo,0,ciencia,Umbra,6,1,200,300,28,42,D,0,123,49.23
+desarrollo,0,guardia,Umbra,6,0,200,300,28,42,D,0,125,52.03
+desarrollo,0,guardia,Umbra,6,1,200,300,28,42,D,0,127,60.10
+desarrollo,1,base,Umbra,6,0,200,300,28,42,D,0,108,61.33
+desarrollo,1,base,Umbra,6,1,200,300,28,42,D,0,87,56.37
+desarrollo,1,ciencia,Umbra,6,0,200,300,28,42,D,0,78,66.00
+desarrollo,1,ciencia,Umbra,6,1,200,300,28,42,D,0,51,66.23
+desarrollo,1,guardia,Umbra,6,0,200,300,28,42,D,0,68,67.67
+desarrollo,1,guardia,Umbra,6,1,200,300,28,42,D,0,66,74.27
+desarrollo,2,base,Umbra,6,0,200,300,28,42,V,5,0,87.37
+desarrollo,2,base,Umbra,6,1,200,300,28,42,V,37,0,62.63
+desarrollo,2,ciencia,Umbra,6,0,200,300,28,42,V,11,0,81.90
+desarrollo,2,ciencia,Umbra,6,1,200,300,28,42,V,45,0,61.30
+desarrollo,2,guardia,Umbra,6,0,200,300,28,42,V,34,0,72.77
+desarrollo,2,guardia,Umbra,6,1,200,300,28,42,V,28,0,83.70
+desarrollo,3,base,Umbra,6,0,200,300,28,42,V,85,0,52.37
+desarrollo,3,base,Umbra,6,1,200,300,28,42,V,110,0,48.00
+desarrollo,3,ciencia,Umbra,6,0,200,300,28,42,V,89,0,49.37
+desarrollo,3,ciencia,Umbra,6,1,200,300,28,42,V,110,0,47.87
+desarrollo,3,guardia,Umbra,6,0,200,300,28,42,V,105,0,54.17
+desarrollo,3,guardia,Umbra,6,1,200,300,28,42,V,96,0,59.00
+desarrollo,0,base,Albor,7,0,200,300,28,42,D,0,156,41.20
+desarrollo,0,base,Albor,7,1,200,300,28,42,D,0,153,37.97
+desarrollo,0,ciencia,Albor,7,0,200,300,28,42,D,0,137,46.40
+desarrollo,0,ciencia,Albor,7,1,200,300,28,42,D,0,134,43.23
+desarrollo,0,guardia,Albor,7,0,200,300,28,42,D,0,130,55.33
+desarrollo,0,guardia,Albor,7,1,200,300,28,42,D,0,110,58.80
+desarrollo,1,base,Albor,7,0,200,300,28,42,D,0,102,52.40
+desarrollo,1,base,Albor,7,1,200,300,28,42,D,0,109,51.97
+desarrollo,1,ciencia,Albor,7,0,200,300,28,42,D,0,87,57.50
+desarrollo,1,ciencia,Albor,7,1,200,300,28,42,D,0,76,56.50
+desarrollo,1,guardia,Albor,7,0,200,300,28,42,D,0,65,65.90
+desarrollo,1,guardia,Albor,7,1,200,300,28,42,D,0,61,70.00
+desarrollo,2,base,Albor,7,0,200,300,28,42,V,1,0,82.13
+desarrollo,2,base,Albor,7,1,200,300,28,42,V,24,0,60.33
+desarrollo,2,ciencia,Albor,7,0,200,300,28,42,V,12,0,74.70
+desarrollo,2,ciencia,Albor,7,1,200,300,28,42,V,30,0,58.03
+desarrollo,2,guardia,Albor,7,0,200,300,28,42,V,36,0,68.07
+desarrollo,2,guardia,Albor,7,1,200,300,28,42,V,35,0,81.53
+desarrollo,3,base,Albor,7,0,200,300,28,42,V,79,0,48.13
+desarrollo,3,base,Albor,7,1,200,300,28,42,V,87,0,46.40
+desarrollo,3,ciencia,Albor,7,0,200,300,28,42,V,80,0,48.73
+desarrollo,3,ciencia,Albor,7,1,200,300,28,42,V,90,0,46.00
+desarrollo,3,guardia,Albor,7,0,200,300,28,42,V,98,0,50.53
+desarrollo,3,guardia,Albor,7,1,200,300,28,42,V,107,0,53.43
+desarrollo,0,base,Fresneda,7,0,200,300,28,42,D,0,151,49.97
+desarrollo,0,base,Fresneda,7,1,200,300,28,42,D,0,141,58.27
+desarrollo,0,ciencia,Fresneda,7,0,200,300,28,42,D,0,125,59.37
+desarrollo,0,ciencia,Fresneda,7,1,200,300,28,42,D,0,126,66.67
+desarrollo,0,guardia,Fresneda,7,0,200,300,28,42,D,0,129,64.80
+desarrollo,0,guardia,Fresneda,7,1,200,300,28,42,D,0,125,66.97
+desarrollo,1,base,Fresneda,7,0,200,300,28,42,D,0,104,62.00
+desarrollo,1,base,Fresneda,7,1,200,300,28,42,D,0,91,71.37
+desarrollo,1,ciencia,Fresneda,7,0,200,300,28,42,D,0,77,72.03
+desarrollo,1,ciencia,Fresneda,7,1,200,300,28,42,D,0,72,78.23
+desarrollo,1,guardia,Fresneda,7,0,200,300,28,42,D,0,76,80.47
+desarrollo,1,guardia,Fresneda,7,1,200,300,28,42,D,0,71,75.53
+desarrollo,2,base,Fresneda,7,0,200,300,28,42,V,30,0,70.70
+desarrollo,2,base,Fresneda,7,1,200,300,28,42,V,23,0,88.83
+desarrollo,2,ciencia,Fresneda,7,0,200,300,28,42,V,29,0,69.87
+desarrollo,2,ciencia,Fresneda,7,1,200,300,28,42,V,24,0,88.07
+desarrollo,2,guardia,Fresneda,7,0,200,300,28,42,V,31,0,90.80
+desarrollo,2,guardia,Fresneda,7,1,200,300,28,42,V,20,0,115.43
+desarrollo,3,base,Fresneda,7,0,200,300,28,42,V,86,0,59.13
+desarrollo,3,base,Fresneda,7,1,200,300,28,42,V,88,0,58.73
+desarrollo,3,ciencia,Fresneda,7,0,200,300,28,42,V,90,0,58.53
+desarrollo,3,ciencia,Fresneda,7,1,200,300,28,42,V,88,0,58.00
+desarrollo,3,guardia,Fresneda,7,0,200,300,28,42,V,90,0,65.23
+desarrollo,3,guardia,Fresneda,7,1,200,300,28,42,V,84,0,73.73
+desarrollo,0,base,Valdepuente,7,0,200,300,28,42,D,0,124,73.60
+desarrollo,0,base,Valdepuente,7,1,200,300,28,42,D,0,149,67.13
+desarrollo,0,ciencia,Valdepuente,7,0,200,300,28,42,D,0,111,81.90
+desarrollo,0,ciencia,Valdepuente,7,1,200,300,28,42,D,0,131,69.73
+desarrollo,0,guardia,Valdepuente,7,0,200,300,28,42,D,0,106,68.03
+desarrollo,0,guardia,Valdepuente,7,1,200,300,28,42,D,0,98,108.60
+desarrollo,1,base,Valdepuente,7,0,200,300,28,42,D,0,73,92.37
+desarrollo,1,base,Valdepuente,7,1,200,300,28,42,D,0,93,79.50
+desarrollo,1,ciencia,Valdepuente,7,0,200,300,28,42,D,0,59,99.83
+desarrollo,1,ciencia,Valdepuente,7,1,200,300,28,42,D,0,71,83.57
+desarrollo,1,guardia,Valdepuente,7,0,200,300,28,42,D,0,68,77.63
+desarrollo,1,guardia,Valdepuente,7,1,200,300,28,42,D,0,63,123.30
+desarrollo,2,base,Valdepuente,7,0,200,300,28,42,V,38,0,91.67
+desarrollo,2,base,Valdepuente,7,1,200,300,28,42,V,15,0,92.50
+desarrollo,2,ciencia,Valdepuente,7,0,200,300,28,42,V,40,0,92.60
+desarrollo,2,ciencia,Valdepuente,7,1,200,300,28,42,V,18,0,91.60
+desarrollo,2,guardia,Valdepuente,7,0,200,300,28,42,V,33,0,109.30
+desarrollo,2,guardia,Valdepuente,7,1,200,300,28,42,V,25,0,113.67
+desarrollo,3,base,Valdepuente,7,0,200,300,28,42,V,100,0,73.63
+desarrollo,3,base,Valdepuente,7,1,200,300,28,42,V,88,0,61.00
+desarrollo,3,ciencia,Valdepuente,7,0,200,300,28,42,V,100,0,74.37
+desarrollo,3,ciencia,Valdepuente,7,1,200,300,28,42,V,90,0,61.13
+desarrollo,3,guardia,Valdepuente,7,0,200,300,28,42,V,99,0,68.30
+desarrollo,3,guardia,Valdepuente,7,1,200,300,28,42,V,85,0,82.30
+desarrollo,0,base,Risco Alto,7,0,200,300,28,42,E,25,170,92.00
+desarrollo,0,base,Risco Alto,7,1,200,300,28,42,D,0,107,87.77
+desarrollo,0,ciencia,Risco Alto,7,0,200,300,28,42,E,25,153,91.90
+desarrollo,0,ciencia,Risco Alto,7,1,200,300,28,42,D,0,90,91.90
+desarrollo,0,guardia,Risco Alto,7,0,200,300,28,42,E,25,151,191.00
+desarrollo,0,guardia,Risco Alto,7,1,200,300,28,42,D,0,128,150.57
+desarrollo,1,base,Risco Alto,7,0,200,300,28,42,E,25,125,102.23
+desarrollo,1,base,Risco Alto,7,1,200,300,28,42,D,0,49,109.90
+desarrollo,1,ciencia,Risco Alto,7,0,200,300,28,42,E,25,106,101.53
+desarrollo,1,ciencia,Risco Alto,7,1,200,300,28,42,E,16,24,125.53
+desarrollo,1,guardia,Risco Alto,7,0,200,300,28,42,E,25,118,157.97
+desarrollo,1,guardia,Risco Alto,7,1,200,300,28,42,D,0,82,165.03
+desarrollo,2,base,Risco Alto,7,0,200,300,28,42,E,25,63,109.80
+desarrollo,2,base,Risco Alto,7,1,200,300,28,42,E,67,24,104.50
+desarrollo,2,ciencia,Risco Alto,7,0,200,300,28,42,E,25,57,109.73
+desarrollo,2,ciencia,Risco Alto,7,1,200,300,28,42,E,68,24,103.60
+desarrollo,2,guardia,Risco Alto,7,0,200,300,28,42,E,25,67,165.60
+desarrollo,2,guardia,Risco Alto,7,1,200,300,28,42,E,24,24,194.30
+desarrollo,3,base,Risco Alto,7,0,200,300,28,42,V,66,0,90.73
+desarrollo,3,base,Risco Alto,7,1,200,300,28,42,E,104,24,95.83
+desarrollo,3,ciencia,Risco Alto,7,0,200,300,28,42,V,62,0,91.50
+desarrollo,3,ciencia,Risco Alto,7,1,200,300,28,42,E,105,24,96.90
+desarrollo,3,guardia,Risco Alto,7,0,200,300,28,42,V,57,0,158.17
+desarrollo,3,guardia,Risco Alto,7,1,200,300,28,42,E,57,24,166.87
+desarrollo,0,base,Umbra,7,0,200,300,28,42,D,0,159,44.43
+desarrollo,0,base,Umbra,7,1,200,300,28,42,D,0,150,48.10
+desarrollo,0,ciencia,Umbra,7,0,200,300,28,42,D,0,130,51.30
+desarrollo,0,ciencia,Umbra,7,1,200,300,28,42,D,0,133,51.43
+desarrollo,0,guardia,Umbra,7,0,200,300,28,42,D,0,109,58.67
+desarrollo,0,guardia,Umbra,7,1,200,300,28,42,D,0,104,61.93
+desarrollo,1,base,Umbra,7,0,200,300,28,42,D,0,96,60.20
+desarrollo,1,base,Umbra,7,1,200,300,28,42,D,0,106,54.10
+desarrollo,1,ciencia,Umbra,7,0,200,300,28,42,D,0,78,65.17
+desarrollo,1,ciencia,Umbra,7,1,200,300,28,42,D,0,89,59.90
+desarrollo,1,guardia,Umbra,7,0,200,300,28,42,D,0,55,73.77
+desarrollo,1,guardia,Umbra,7,1,200,300,28,42,D,0,58,70.33
+desarrollo,2,base,Umbra,7,0,200,300,28,42,V,20,0,80.43
+desarrollo,2,base,Umbra,7,1,200,300,28,42,V,8,0,78.40
+desarrollo,2,ciencia,Umbra,7,0,200,300,28,42,V,26,0,78.93
+desarrollo,2,ciencia,Umbra,7,1,200,300,28,42,V,16,0,75.37
+desarrollo,2,guardia,Umbra,7,0,200,300,28,42,V,49,0,69.93
+desarrollo,2,guardia,Umbra,7,1,200,300,28,42,V,25,0,85.03
+desarrollo,3,base,Umbra,7,0,200,300,28,42,V,86,0,49.90
+desarrollo,3,base,Umbra,7,1,200,300,28,42,V,88,0,49.53
+desarrollo,3,ciencia,Umbra,7,0,200,300,28,42,V,88,0,49.93
+desarrollo,3,ciencia,Umbra,7,1,200,300,28,42,V,87,0,47.53
+desarrollo,3,guardia,Umbra,7,0,200,300,28,42,V,104,0,55.30
+desarrollo,3,guardia,Umbra,7,1,200,300,28,42,V,96,0,56.43
+desarrollo,0,base,Albor,8,0,200,300,28,42,D,0,159,42.63
+desarrollo,0,base,Albor,8,1,200,300,28,42,D,0,156,40.80
+desarrollo,0,ciencia,Albor,8,0,200,300,28,42,D,0,118,52.60
+desarrollo,0,ciencia,Albor,8,1,200,300,28,42,D,0,125,49.23
+desarrollo,0,guardia,Albor,8,0,200,300,28,42,D,0,118,59.63
+desarrollo,0,guardia,Albor,8,1,200,300,28,42,D,0,121,55.67
+desarrollo,1,base,Albor,8,0,200,300,28,42,D,0,97,58.03
+desarrollo,1,base,Albor,8,1,200,300,28,42,D,0,99,56.00
+desarrollo,1,ciencia,Albor,8,0,200,300,28,42,D,0,64,63.90
+desarrollo,1,ciencia,Albor,8,1,200,300,28,42,D,0,70,60.00
+desarrollo,1,guardia,Albor,8,0,200,300,28,42,D,0,66,68.87
+desarrollo,1,guardia,Albor,8,1,200,300,28,42,D,0,67,65.03
+desarrollo,2,base,Albor,8,0,200,300,28,42,V,26,0,74.70
+desarrollo,2,base,Albor,8,1,200,300,28,42,V,39,0,60.70
+desarrollo,2,ciencia,Albor,8,0,200,300,28,42,V,28,0,74.57
+desarrollo,2,ciencia,Albor,8,1,200,300,28,42,V,44,0,60.07
+desarrollo,2,guardia,Albor,8,0,200,300,28,42,V,27,0,70.83
+desarrollo,2,guardia,Albor,8,1,200,300,28,42,V,37,0,69.33
+desarrollo,3,base,Albor,8,0,200,300,28,42,V,96,0,49.33
+desarrollo,3,base,Albor,8,1,200,300,28,42,V,87,0,48.90
+desarrollo,3,ciencia,Albor,8,0,200,300,28,42,V,96,0,49.33
+desarrollo,3,ciencia,Albor,8,1,200,300,28,42,V,88,0,49.17
+desarrollo,3,guardia,Albor,8,0,200,300,28,42,V,107,0,46.80
+desarrollo,3,guardia,Albor,8,1,200,300,28,42,V,101,0,49.57
+desarrollo,0,base,Fresneda,8,0,200,300,28,42,D,0,150,47.00
+desarrollo,0,base,Fresneda,8,1,200,300,28,42,D,0,141,45.20
+desarrollo,0,ciencia,Fresneda,8,0,200,300,28,42,D,0,123,54.23
+desarrollo,0,ciencia,Fresneda,8,1,200,300,28,42,D,0,104,53.53
+desarrollo,0,guardia,Fresneda,8,0,200,300,28,42,D,0,106,82.87
+desarrollo,0,guardia,Fresneda,8,1,200,300,28,42,D,0,94,67.30
+desarrollo,1,base,Fresneda,8,0,200,300,28,42,D,0,95,59.30
+desarrollo,1,base,Fresneda,8,1,200,300,28,42,D,0,74,57.97
+desarrollo,1,ciencia,Fresneda,8,0,200,300,28,42,D,0,83,63.77
+desarrollo,1,ciencia,Fresneda,8,1,200,300,28,42,D,0,48,65.50
+desarrollo,1,guardia,Fresneda,8,0,200,300,28,42,D,0,55,93.83
+desarrollo,1,guardia,Fresneda,8,1,200,300,28,42,D,0,18,105.80
+desarrollo,2,base,Fresneda,8,0,200,300,28,42,V,23,0,75.20
+desarrollo,2,base,Fresneda,8,1,200,300,28,42,V,51,0,62.37
+desarrollo,2,ciencia,Fresneda,8,0,200,300,28,42,V,29,0,73.30
+desarrollo,2,ciencia,Fresneda,8,1,200,300,28,42,V,56,0,62.50
+desarrollo,2,guardia,Fresneda,8,0,200,300,28,42,V,31,0,134.53
+desarrollo,2,guardia,Fresneda,8,1,200,300,28,42,V,61,0,74.80
+desarrollo,3,base,Fresneda,8,0,200,300,28,42,V,95,0,50.30
+desarrollo,3,base,Fresneda,8,1,200,300,28,42,V,102,0,49.37
+desarrollo,3,ciencia,Fresneda,8,0,200,300,28,42,V,94,0,50.23
+desarrollo,3,ciencia,Fresneda,8,1,200,300,28,42,V,101,0,49.57
+desarrollo,3,guardia,Fresneda,8,0,200,300,28,42,V,98,0,67.30
+desarrollo,3,guardia,Fresneda,8,1,200,300,28,42,V,105,0,66.40
+desarrollo,0,base,Valdepuente,8,0,200,300,28,42,D,0,140,71.77
+desarrollo,0,base,Valdepuente,8,1,200,300,28,42,D,0,129,72.93
+desarrollo,0,ciencia,Valdepuente,8,0,200,300,28,42,D,0,116,75.83
+desarrollo,0,ciencia,Valdepuente,8,1,200,300,28,42,D,0,103,83.17
+desarrollo,0,guardia,Valdepuente,8,0,200,300,28,42,D,0,137,79.90
+desarrollo,0,guardia,Valdepuente,8,1,200,300,28,42,D,0,121,75.93
+desarrollo,1,base,Valdepuente,8,0,200,300,28,42,D,0,98,81.87
+desarrollo,1,base,Valdepuente,8,1,200,300,28,42,D,0,65,102.97
+desarrollo,1,ciencia,Valdepuente,8,0,200,300,28,42,D,0,72,85.97
+desarrollo,1,ciencia,Valdepuente,8,1,200,300,28,42,D,0,37,111.90
+desarrollo,1,guardia,Valdepuente,8,0,200,300,28,42,D,0,89,89.80
+desarrollo,1,guardia,Valdepuente,8,1,200,300,28,42,D,0,72,86.67
+desarrollo,2,base,Valdepuente,8,0,200,300,28,42,V,8,0,122.57
+desarrollo,2,base,Valdepuente,8,1,200,300,28,42,V,33,0,119.03
+desarrollo,2,ciencia,Valdepuente,8,0,200,300,28,42,V,11,0,120.27
+desarrollo,2,ciencia,Valdepuente,8,1,200,300,28,42,V,37,0,116.33
+desarrollo,2,guardia,Valdepuente,8,0,200,300,28,42,D,0,17,117.27
+desarrollo,2,guardia,Valdepuente,8,1,200,300,28,42,V,13,0,107.83
+desarrollo,3,base,Valdepuente,8,0,200,300,28,42,V,80,0,87.30
+desarrollo,3,base,Valdepuente,8,1,200,300,28,42,V,72,0,101.53
+desarrollo,3,ciencia,Valdepuente,8,0,200,300,28,42,V,83,0,86.53
+desarrollo,3,ciencia,Valdepuente,8,1,200,300,28,42,V,74,0,101.93
+desarrollo,3,guardia,Valdepuente,8,0,200,300,28,42,V,80,0,98.87
+desarrollo,3,guardia,Valdepuente,8,1,200,300,28,42,V,89,0,73.13
+desarrollo,0,base,Risco Alto,8,0,200,300,28,42,D,0,100,82.00
+desarrollo,0,base,Risco Alto,8,1,200,300,28,42,D,0,155,85.73
+desarrollo,0,ciencia,Risco Alto,8,0,200,300,28,42,D,0,74,95.27
+desarrollo,0,ciencia,Risco Alto,8,1,200,300,28,42,D,0,133,87.07
+desarrollo,0,guardia,Risco Alto,8,0,200,300,28,42,D,0,122,146.63
+desarrollo,0,guardia,Risco Alto,8,1,200,300,28,42,D,0,129,131.17
+desarrollo,1,base,Risco Alto,8,0,200,300,28,42,D,0,53,105.23
+desarrollo,1,base,Risco Alto,8,1,200,300,28,42,D,0,114,95.30
+desarrollo,1,ciencia,Risco Alto,8,0,200,300,28,42,D,0,17,116.67
+desarrollo,1,ciencia,Risco Alto,8,1,200,300,28,42,D,0,93,99.77
+desarrollo,1,guardia,Risco Alto,8,0,200,300,28,42,D,0,67,175.67
+desarrollo,1,guardia,Risco Alto,8,1,200,300,28,42,D,0,84,144.50
+desarrollo,2,base,Risco Alto,8,0,200,300,28,42,V,54,0,95.73
+desarrollo,2,base,Risco Alto,8,1,200,300,28,42,D,0,34,107.43
+desarrollo,2,ciencia,Risco Alto,8,0,200,300,28,42,V,57,0,97.03
+desarrollo,2,ciencia,Risco Alto,8,1,200,300,28,42,D,0,34,107.43
+desarrollo,2,guardia,Risco Alto,8,0,200,300,28,42,D,0,4,205.90
+desarrollo,2,guardia,Risco Alto,8,1,200,300,28,42,D,0,27,154.37
+desarrollo,3,base,Risco Alto,8,0,200,300,28,42,V,95,0,91.27
+desarrollo,3,base,Risco Alto,8,1,200,300,28,42,V,61,0,90.33
+desarrollo,3,ciencia,Risco Alto,8,0,200,300,28,42,V,101,0,88.20
+desarrollo,3,ciencia,Risco Alto,8,1,200,300,28,42,V,61,0,92.00
+desarrollo,3,guardia,Risco Alto,8,0,200,300,28,42,V,70,0,118.33
+desarrollo,3,guardia,Risco Alto,8,1,200,300,28,42,V,48,0,146.83
+desarrollo,0,base,Umbra,8,0,200,300,28,42,D,0,150,52.73
+desarrollo,0,base,Umbra,8,1,200,300,28,42,D,0,157,42.77
+desarrollo,0,ciencia,Umbra,8,0,200,300,28,42,D,0,135,56.60
+desarrollo,0,ciencia,Umbra,8,1,200,300,28,42,D,0,139,47.57
+desarrollo,0,guardia,Umbra,8,0,200,300,28,42,D,0,120,59.70
+desarrollo,0,guardia,Umbra,8,1,200,300,28,42,D,0,130,52.97
+desarrollo,1,base,Umbra,8,0,200,300,28,42,D,0,106,61.80
+desarrollo,1,base,Umbra,8,1,200,300,28,42,D,0,87,53.03
+desarrollo,1,ciencia,Umbra,8,0,200,300,28,42,D,0,73,68.57
+desarrollo,1,ciencia,Umbra,8,1,200,300,28,42,D,0,67,59.97
+desarrollo,1,guardia,Umbra,8,0,200,300,28,42,D,0,69,70.20
+desarrollo,1,guardia,Umbra,8,1,200,300,28,42,D,0,78,59.10
+desarrollo,2,base,Umbra,8,0,200,300,28,42,V,17,0,85.93
+desarrollo,2,base,Umbra,8,1,200,300,28,42,V,34,0,62.50
+desarrollo,2,ciencia,Umbra,8,0,200,300,28,42,V,21,0,85.17
+desarrollo,2,ciencia,Umbra,8,1,200,300,28,42,V,33,0,62.83
+desarrollo,2,guardia,Umbra,8,0,200,300,28,42,V,21,0,80.03
+desarrollo,2,guardia,Umbra,8,1,200,300,28,42,V,25,0,74.20
+desarrollo,3,base,Umbra,8,0,200,300,28,42,V,78,0,54.90
+desarrollo,3,base,Umbra,8,1,200,300,28,42,V,91,0,44.93
+desarrollo,3,ciencia,Umbra,8,0,200,300,28,42,V,80,0,54.87
+desarrollo,3,ciencia,Umbra,8,1,200,300,28,42,V,90,0,45.00
+desarrollo,3,guardia,Umbra,8,0,200,300,28,42,V,100,0,54.57
+desarrollo,3,guardia,Umbra,8,1,200,300,28,42,V,102,0,44.23
+desarrollo,0,base,Albor,9,0,200,300,28,42,D,0,147,41.17
+desarrollo,0,base,Albor,9,1,200,300,28,42,D,0,156,41.03
+desarrollo,0,ciencia,Albor,9,0,200,300,28,42,D,0,126,48.03
+desarrollo,0,ciencia,Albor,9,1,200,300,28,42,D,0,131,46.50
+desarrollo,0,guardia,Albor,9,0,200,300,28,42,D,0,117,54.40
+desarrollo,0,guardia,Albor,9,1,200,300,28,42,D,0,130,50.23
+desarrollo,1,base,Albor,9,0,200,300,28,42,D,0,91,55.00
+desarrollo,1,base,Albor,9,1,200,300,28,42,D,0,105,52.67
+desarrollo,1,ciencia,Albor,9,0,200,300,28,42,D,0,62,60.90
+desarrollo,1,ciencia,Albor,9,1,200,300,28,42,D,0,72,59.10
+desarrollo,1,guardia,Albor,9,0,200,300,28,42,D,0,57,69.67
+desarrollo,1,guardia,Albor,9,1,200,300,28,42,D,0,66,60.73
+desarrollo,2,base,Albor,9,0,200,300,28,42,V,31,0,61.00
+desarrollo,2,base,Albor,9,1,200,300,28,42,V,35,0,58.47
+desarrollo,2,ciencia,Albor,9,0,200,300,28,42,V,39,0,57.57
+desarrollo,2,ciencia,Albor,9,1,200,300,28,42,V,37,0,57.83
+desarrollo,2,guardia,Albor,9,0,200,300,28,42,V,46,0,67.53
+desarrollo,2,guardia,Albor,9,1,200,300,28,42,V,26,0,79.37
+desarrollo,3,base,Albor,9,0,200,300,28,42,V,100,0,46.40
+desarrollo,3,base,Albor,9,1,200,300,28,42,V,92,0,46.80
+desarrollo,3,ciencia,Albor,9,0,200,300,28,42,V,101,0,46.50
+desarrollo,3,ciencia,Albor,9,1,200,300,28,42,V,95,0,45.93
+desarrollo,3,guardia,Albor,9,0,200,300,28,42,V,105,0,52.73
+desarrollo,3,guardia,Albor,9,1,200,300,28,42,V,110,0,51.23
+desarrollo,0,base,Fresneda,9,0,200,300,28,42,D,0,143,53.70
+desarrollo,0,base,Fresneda,9,1,200,300,28,42,D,0,150,53.03
+desarrollo,0,ciencia,Fresneda,9,0,200,300,28,42,D,0,116,55.77
+desarrollo,0,ciencia,Fresneda,9,1,200,300,28,42,D,0,122,57.80
+desarrollo,0,guardia,Fresneda,9,0,200,300,28,42,D,0,109,85.23
+desarrollo,0,guardia,Fresneda,9,1,200,300,28,42,D,0,125,63.50
+desarrollo,1,base,Fresneda,9,0,200,300,28,42,D,0,88,65.33
+desarrollo,1,base,Fresneda,9,1,200,300,28,42,D,0,87,68.83
+desarrollo,1,ciencia,Fresneda,9,0,200,300,28,42,D,0,58,71.53
+desarrollo,1,ciencia,Fresneda,9,1,200,300,28,42,D,0,61,82.33
+desarrollo,1,guardia,Fresneda,9,0,200,300,28,42,D,0,71,91.80
+desarrollo,1,guardia,Fresneda,9,1,200,300,28,42,D,0,53,76.30
+desarrollo,2,base,Fresneda,9,0,200,300,28,42,V,27,0,72.00
+desarrollo,2,base,Fresneda,9,1,200,300,28,42,V,30,0,90.67
+desarrollo,2,ciencia,Fresneda,9,0,200,300,28,42,V,28,0,71.40
+desarrollo,2,ciencia,Fresneda,9,1,200,300,28,42,V,31,0,90.50
+desarrollo,2,guardia,Fresneda,9,0,200,300,28,42,V,38,0,94.93
+desarrollo,2,guardia,Fresneda,9,1,200,300,28,42,V,51,0,81.83
+desarrollo,3,base,Fresneda,9,0,200,300,28,42,V,90,0,59.33
+desarrollo,3,base,Fresneda,9,1,200,300,28,42,V,83,0,66.47
+desarrollo,3,ciencia,Fresneda,9,0,200,300,28,42,V,92,0,58.97
+desarrollo,3,ciencia,Fresneda,9,1,200,300,28,42,V,82,0,65.70
+desarrollo,3,guardia,Fresneda,9,0,200,300,28,42,V,92,0,75.83
+desarrollo,3,guardia,Fresneda,9,1,200,300,28,42,V,94,0,66.33
+desarrollo,0,base,Valdepuente,9,0,200,300,28,42,D,0,130,76.40
+desarrollo,0,base,Valdepuente,9,1,200,300,28,42,D,0,135,70.10
+desarrollo,0,ciencia,Valdepuente,9,0,200,300,28,42,D,0,101,89.40
+desarrollo,0,ciencia,Valdepuente,9,1,200,300,28,42,D,0,114,72.87
+desarrollo,0,guardia,Valdepuente,9,0,200,300,28,42,D,0,106,76.47
+desarrollo,0,guardia,Valdepuente,9,1,200,300,28,42,D,0,121,74.60
+desarrollo,1,base,Valdepuente,9,0,200,300,28,42,D,0,76,102.50
+desarrollo,1,base,Valdepuente,9,1,200,300,28,42,D,0,84,91.03
+desarrollo,1,ciencia,Valdepuente,9,0,200,300,28,42,D,0,46,122.07
+desarrollo,1,ciencia,Valdepuente,9,1,200,300,28,42,D,0,65,106.30
+desarrollo,1,guardia,Valdepuente,9,0,200,300,28,42,D,0,48,104.30
+desarrollo,1,guardia,Valdepuente,9,1,200,300,28,42,D,0,61,114.93
+desarrollo,2,base,Valdepuente,9,0,200,300,28,42,V,34,0,119.87
+desarrollo,2,base,Valdepuente,9,1,200,300,28,42,V,21,0,111.10
+desarrollo,2,ciencia,Valdepuente,9,0,200,300,28,42,V,35,0,120.73
+desarrollo,2,ciencia,Valdepuente,9,1,200,300,28,42,V,21,0,110.80
+desarrollo,2,guardia,Valdepuente,9,0,200,300,28,42,V,31,0,107.13
+desarrollo,2,guardia,Valdepuente,9,1,200,300,28,42,V,22,0,109.50
+desarrollo,3,base,Valdepuente,9,0,200,300,28,42,V,82,0,103.10
+desarrollo,3,base,Valdepuente,9,1,200,300,28,42,V,82,0,73.70
+desarrollo,3,ciencia,Valdepuente,9,0,200,300,28,42,V,86,0,101.30
+desarrollo,3,ciencia,Valdepuente,9,1,200,300,28,42,V,83,0,73.70
+desarrollo,3,guardia,Valdepuente,9,0,200,300,28,42,V,104,0,81.93
+desarrollo,3,guardia,Valdepuente,9,1,200,300,28,42,V,88,0,75.97
+desarrollo,0,base,Risco Alto,9,0,200,300,28,42,D,0,138,61.57
+desarrollo,0,base,Risco Alto,9,1,200,300,28,42,D,0,133,61.83
+desarrollo,0,ciencia,Risco Alto,9,0,200,300,28,42,D,0,120,66.00
+desarrollo,0,ciencia,Risco Alto,9,1,200,300,28,42,D,0,109,64.30
+desarrollo,0,guardia,Risco Alto,9,0,200,300,28,42,D,0,124,131.60
+desarrollo,0,guardia,Risco Alto,9,1,200,300,28,42,D,0,117,73.37
+desarrollo,1,base,Risco Alto,9,0,200,300,28,42,D,0,95,70.87
+desarrollo,1,base,Risco Alto,9,1,200,300,28,42,D,0,80,72.50
+desarrollo,1,ciencia,Risco Alto,9,0,200,300,28,42,D,0,62,85.50
+desarrollo,1,ciencia,Risco Alto,9,1,200,300,28,42,D,0,51,92.47
+desarrollo,1,guardia,Risco Alto,9,0,200,300,28,42,D,0,86,141.77
+desarrollo,1,guardia,Risco Alto,9,1,200,300,28,42,D,0,52,85.57
+desarrollo,2,base,Risco Alto,9,0,200,300,28,42,V,23,0,92.63
+desarrollo,2,base,Risco Alto,9,1,200,300,28,42,V,21,0,92.47
+desarrollo,2,ciencia,Risco Alto,9,0,200,300,28,42,V,21,0,97.30
+desarrollo,2,ciencia,Risco Alto,9,1,200,300,28,42,V,27,0,92.40
+desarrollo,2,guardia,Risco Alto,9,0,200,300,28,42,V,14,0,183.57
+desarrollo,2,guardia,Risco Alto,9,1,200,300,28,42,V,22,0,92.93
+desarrollo,3,base,Risco Alto,9,0,200,300,28,42,V,78,0,66.47
+desarrollo,3,base,Risco Alto,9,1,200,300,28,42,V,83,0,70.00
+desarrollo,3,ciencia,Risco Alto,9,0,200,300,28,42,V,80,0,66.07
+desarrollo,3,ciencia,Risco Alto,9,1,200,300,28,42,V,84,0,71.43
+desarrollo,3,guardia,Risco Alto,9,0,200,300,28,42,V,73,0,128.77
+desarrollo,3,guardia,Risco Alto,9,1,200,300,28,42,V,87,0,76.50
+desarrollo,0,base,Umbra,9,0,200,300,28,42,D,0,146,49.53
+desarrollo,0,base,Umbra,9,1,200,300,28,42,D,0,134,49.80
+desarrollo,0,ciencia,Umbra,9,0,200,300,28,42,D,0,118,53.37
+desarrollo,0,ciencia,Umbra,9,1,200,300,28,42,D,0,116,57.47
+desarrollo,0,guardia,Umbra,9,0,200,300,28,42,D,0,106,59.87
+desarrollo,0,guardia,Umbra,9,1,200,300,28,42,D,0,99,63.23
+desarrollo,1,base,Umbra,9,0,200,300,28,42,D,0,96,61.07
+desarrollo,1,base,Umbra,9,1,200,300,28,42,D,0,76,64.90
+desarrollo,1,ciencia,Umbra,9,0,200,300,28,42,D,0,71,71.37
+desarrollo,1,ciencia,Umbra,9,1,200,300,28,42,D,0,50,72.13
+desarrollo,1,guardia,Umbra,9,0,200,300,28,42,D,0,43,87.83
+desarrollo,1,guardia,Umbra,9,1,200,300,28,42,D,0,47,75.33
+desarrollo,2,base,Umbra,9,0,200,300,28,42,V,26,0,66.37
+desarrollo,2,base,Umbra,9,1,200,300,28,42,V,36,0,84.43
+desarrollo,2,ciencia,Umbra,9,0,200,300,28,42,V,28,0,71.30
+desarrollo,2,ciencia,Umbra,9,1,200,300,28,42,V,41,0,84.23
+desarrollo,2,guardia,Umbra,9,0,200,300,28,42,V,66,0,72.23
+desarrollo,2,guardia,Umbra,9,1,200,300,28,42,V,51,0,72.13
+desarrollo,3,base,Umbra,9,0,200,300,28,42,V,97,0,53.90
+desarrollo,3,base,Umbra,9,1,200,300,28,42,V,92,0,52.93
+desarrollo,3,ciencia,Umbra,9,0,200,300,28,42,V,96,0,53.80
+desarrollo,3,ciencia,Umbra,9,1,200,300,28,42,V,91,0,52.93
+desarrollo,3,guardia,Umbra,9,0,200,300,28,42,V,99,0,61.10
+desarrollo,3,guardia,Umbra,9,1,200,300,28,42,V,107,0,57.70

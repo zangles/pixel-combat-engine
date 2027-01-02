@@ -37,7 +37,11 @@ Tocá un batallón y elegí **Trazar ruta**. Cada toque en el mapa suma un punto
 - **Línea punteada:** marcha e ignora a todos hasta llegar. Así empieza cada tramo.
 - **Línea continua:** avanza peleando. Ataca a quien se cruce y después sigue.
 
-Tocá una línea para cambiar el modo y arrastrá un punto para moverlo. En el menú también se cambian y se borran. Sin ruta, el batallón actúa desde el principio. Cada soldado avanza por su cuenta, sin esperar al resto. Si un punto es inaccesible, el juego avisa y el batallón va hasta el lugar más cercano al que pueda llegar.
+Tocá una línea para cambiar el modo y arrastrá un punto para moverlo. En el menú también se cambian y se borran. Sin ruta, el batallón actúa desde el principio.
+
+Las tropas siguen la línea marcada aunque atraviese agua, bosque o una pendiente transitable. Conservan las penalizaciones de velocidad. Cada soldado intenta llegar a su lugar en la formación y puede desviarse por un obstáculo, por empujones o al avanzar peleando. Para flanquear sin detenerse a combatir, elegí **Marcha** hasta el último punto detrás del enemigo.
+
+El editor comprueba el recorrido del centro del batallón según el tipo de tropa. Si un tramo cruza un risco infranqueable, elegí otro punto para rodearlo. Si movés un punto y el nuevo tramo es imposible, se conserva el anterior. Si después cambia el relieve o la posición del batallón, el tramo afectado aparece en rojo con una exclamación. Los soldados buscan el rodeo más corto posible y, si el destino está aislado, se acercan hasta donde pueden.
 
 ## Órdenes desbloqueables
 
@@ -91,16 +95,20 @@ Cinco zonas con cinco lugares cada una, que empiezan ocupados por goblins. Viaja
 - **Beneficios:** los de todos los edificios y sinergias se suman, también los de copias en distintas zonas.
 - **Sinergias:** dos edificios de una pareja, terminados, en la misma zona y del mismo dueño, dan un beneficio extra. Se descubren al terminar una obra o al tomar un edificio, y se anuncian una vez. Cada zona que las tiene suma 1 de EXP al cerrar el turno propio, y el beneficio crece del nivel 1 al 5. Lo aprendido es del jugador, no del personaje: vale para los dos bandos, no se pierde al romper la pareja y pasa a la era siguiente. Las consultas están en la ficha de cada edificio, en la de la zona y en el Glosario.
 - **Batalla final:** al completar una vuelta se puede cerrar la era. Se elige con quién pelear y la IA maneja al otro. Cada uno usa los PR que ahorró, hasta 100, con su nivel de tropa y sus mejoras. El campo sale de la semilla de la era y el empate es de la IA. Después se elige entre una era nueva, que conserva las sinergias, o terminar el mundo.
-- **Tumbas:** cada era trae un héroe y un villano con nombre nuevo. El que pierde la batalla final queda en la piedra azul de la región donde cayó. Ahí se ve con qué llegó, la crónica que cuenta el vencedor y su última batalla, que se puede volver a mirar mientras no cambie `VERSION_MOTOR`.
+- **Tumbas:** cada era trae un héroe y un villano con nombre nuevo. El que pierde la batalla final queda en la piedra azul de la región donde cayó. Ahí se ve con qué llegó, la crónica que cuenta el vencedor y su última batalla, que se puede volver a mirar si la versión guardada es compatible.
 - **Crónicas:** se guarda lo que pasó, nunca el texto. `cronica.ts` elige hasta cuatro momentos de la era y `src/textos/` los pone en palabras con la voz del vencedor: orgulloso el héroe, cruel el villano. Dentro de un mundo no se repite una forma de contar algo hasta haberlas usado todas.
 - **Nombres de las eras:** una era es Astral si la gana el héroe y Umbral si la gana el villano. Cada bando numera las suyas: Era Astral, Era Astral II. Mientras se juega está en disputa.
 - **Mundo:** al empezar una partida se le pone nombre, con uno al azar por defecto. Lo conserva en todas sus eras.
 - **Fin del mundo:** al terminarlo se pueden leer o descargar sus crónicas. Es un HTML que se abre sin conexión, narrado por un historiador que no toma partido, con un capítulo por era, el epitafio que dejó cada vencedor y cómo quedó cada región.
 - **Ruinas:** al empezar otra era, en cada región queda en ruinas uno de los edificios que tuvo, en su mismo lugar y tapado por goblins. Se sortea entre todos los que existieron, también los demolidos. Conserva sus niveles, mejoras e influencia. Una vez limpio, cualquiera de los dos bandos puede reconstruirlo, por la mitad del oro que costó y su guarnición completa, o levantar otra cosa y perderlo.
-- **Memoria:** `hechos` anota las obras, batallas, demoliciones y sinergias de la era en curso. Al cerrarla pasan a `eras`, junto con cómo llegó cada bando y la batalla final completa, que se puede repetir mientras no cambie `VERSION_MOTOR`.
+- **Memoria:** `hechos` anota las obras, batallas, demoliciones y sinergias de la era en curso. Al cerrarla pasan a `eras`, junto con cómo llegó cada bando, la batalla final completa y la versión del motor que la resolvió.
 - **Batallones:** tienen cinco niveles y el quinto es el completo del simulador. En una batalla chica se usan los del mayor nivel en el que entren tres de infantería.
 
-Una batalla de campaña se despliega en el simulador y, al volver al mapa, se juega otra vez sin dibujar para aplicar el resultado: con la misma semilla y el mismo despliegue sale igual.
+En campaña, elegí **Ver batalla** para jugar en vivo o **Resolver batalla** para ir al resultado. En el simulador, **Empezar** inicia la batalla en vivo salvo que marques **Omitir batalla**. La primera vista mantiene el campo clásico, la pausa y las velocidades 1×, 2× y 4×. Mientras mirás se registra el combate. Si elegís **Saltar al final** en campaña, se simula solamente lo que falta.
+
+Al terminar, el resumen muestra la duración, los sobrevivientes, las bajas y los ataques por bando. El reproductor con barra temporal aparece cuando pedís una repetición, también al cargar un código o ver una final guardada.
+
+**Volver al mapa** aplica una vez las consecuencias del combate original, incluido el valor de las bajas en PR. En campaña el empate favorece al defensor. Mirar la batalla, volver a verla, adelantarla o consultar una final histórica no gasta PR adicionales.
 
 Si una sinergia depende de una tecnología, se descubre recién cuando están los dos edificios y la tecnología. Hoy hay 18 así, y otras 2 que esperan las incursiones goblins: no se anuncian ni suman EXP. En `sinergias.ts` son las que usan `espera`.
 
@@ -120,19 +128,28 @@ Si una sinergia depende de una tecnología, se descubre recién cuando están lo
 
 ### Árbol tecnológico
 
-Se abre con **Tecnología**. Se arrastra, se acerca con la rueda, con dos dedos o con los botones, y tocar la moneda cambia de personaje. Por ahora es un modo de prueba: investigar no cuesta nada, pero sus bonus ya valen en la partida, y los nombres son de ejemplo.
+Se abre con **Tecnología**. Se arrastra, se acerca con la rueda, con dos dedos o con los botones, y tocar la moneda cambia de personaje. El árbol rival es de solo lectura. El saldo de PI abre la compra, el proyecto activo, la cola y el conocimiento capturado.
+
+**Primera investigación.** Abrí `dist/index.html`, elegí **Campaña** y empezá con cualquiera de los dos personajes. Con el primer cobro tenés 1 PI. En **Tecnología → Economía**, elegí **Encolar** para Comercio. Abrí el saldo de PI y comprá el punto faltante por 5 de oro. La cola arranca sola, Comercio se aprende al instante y en el próximo turno cobrarás 12 de oro en lugar de 10 si no hay otros efectos.
+
+- Cada apertura propia da 1 PI del cuartel, 1 más con Estudios y la renta de los edificios terminados. Un laboratorio común da 2 PI, la biblioteca y el laboratorio alquímico dan 1 cada uno. Una ampliación conserva la renta sin multiplicarla.
+- Las iniciales cuestan 2 PI. Los menores cuestan 3 y tardan un turno, los mayores 6 y dos turnos, y las convergencias 12 y tres turnos. Hay un proyecto pagado por personaje y hasta tres esperas sin reserva. Las iniciales y los **Pasos de prueba** se pueden aprender mientras otro proyecto avanza.
+- Viajar o finalizar el turno suma 100 de progreso al proyecto. El excedente se conserva. El último cierre cuenta para el duelo y deja la cola sin cobrar hasta la próxima apertura. Cambiar de era borra la economía de investigación y conserva los descubrimientos y la experiencia de las sinergias.
+- Para la otra rama hace falta conocimiento de esa isla. Cada nivel hecho por el rival lo otorga una sola vez al tomar el edificio. Liberar una ruina o reclamarla libre mediante reconstrucción da 1 PI y, si queda influencia rival, un punto especializado. La recompensa es única para ambos personajes en esa era.
+
+Las reglas, las asignaciones de edificios y los resultados de balance están en [Investigación](investigacion.md).
 
 - `src/arbol/nodos.ts`: todo el contenido. Cada nodo tiene isla, rama, tamaño, posición, de qué nodos sale y visibilidad (`oculto`, `silueta` o `visible`). El camino toma la visibilidad de sus puntas, salvo que se le ponga una propia.
 - `src/arbol/arbol.ts`: las reglas. Un nodo se puede investigar si tiene al lado uno investigado; uno de convergencia, si tiene todos los que pide, y hasta entonces no se ve. Las convergencias descubiertas pasan a la era siguiente en silueta.
 - `src/arbol/condiciones.ts`: lo único que el árbol sabe del juego, una lista de condiciones con nombre y número. No sabe de dónde salen, igual que el combate con sus modificadores.
 - `src/gestion/condiciones.ts`: traduce la partida a esa lista (Grandeza, regiones, edificios por nivel, sinergias e historia de la era). Para que un nodo pueda pedir algo nuevo alcanza con agregar una línea acá.
-- `src/arbol/vista.ts`: el dibujo y el manejo. El panel **Condiciones** muestra la lista y deja cambiar los números para probar, sin tocar la campaña.
+- `src/arbol/vista.ts`: el dibujo y el manejo. En **Condiciones → Modo de prueba** podés cambiar los números y marcar o quitar nodos sobre una copia que se descarta al salir.
 
 **La salida** es otra lista, la de bonus, y el árbol tampoco sabe quién la usa:
 
 - `src/arbol/bonus.ts`: qué es un bonus (nombre, número, tipo de tropa y, si hace falta, una condición que lo multiplica) y la suma de todo lo investigado.
 - `DA`, en `nodos.ts`: lo que da cada nodo. El que no figura ahí todavía es una idea y no hace nada.
-- `src/gestion/bonus.ts`: los traduce a los mismos efectos que dan los edificios y las sinergias. `oro` y `pr` son por turno, `combate/...` lleva un atributo de `modificadores.ts` y `regla/...`, un ajuste de `edificios.ts`. Para un efecto nuevo se agrega el ajuste y se lo usa donde corresponda.
+- `src/gestion/bonus.ts`: los traduce a los mismos efectos que dan los edificios y las sinergias. `oro`, `pr` y `pi` son por turno, `combate/...` lleva un atributo de `modificadores.ts` y `regla/...`, un ajuste de `edificios.ts`. Para un efecto nuevo se agrega el ajuste y se lo usa donde corresponda.
 
 Lo que da el árbol no suma Grandeza: si no, investigar agrandaría solo el horizonte.
 
@@ -188,10 +205,33 @@ Con medio nivel, la mitad de los batallones se ve con el de arriba y el resto co
 
 Después de pelear un encuentro, su formación queda revelada. Los niveles se cambian en Efectos. Con los que se empieza son provisorios y están en `src/encuentro.ts`.
 
+## Reproductor de batalla
+
+El motor 8 aplica las rutas directas a los combates nuevos. Los códigos y las finales del motor 7 se reproducen con su criterio original de búsqueda de caminos.
+
+La barra temporal permite elegir un instante y deja la reproducción en pausa. Los botones laterales saltan cinco segundos o un paso del motor (1/30 s) en cada dirección. Hay seis velocidades, desde 0,25× hasta 8×. **Resultado** abre el resumen de la batalla completa desde cualquier instante. La cruz vuelve al campo en pausa. El reproductor ocupa la ventana y permite pasar a pantalla completa cuando el navegador lo admite.
+
+`Reproductor` registra el paso 0, cada múltiplo de 30 y el final exacto. Para saltar usa la instantánea anterior y calcula hasta 29 pasos. El registro se libera al volver al despliegue o al mapa. `Batalla.snapshot()` copia los datos mutables y `restore()` los repone sobre la misma configuración, terreno y despliegue inicial. Los caminos dinámicos conservan las metas y costos originales en orden para reconstruir la grilla al necesitarla. El generador de `crearAzar` expone también `snapshot()` y `restore()`.
+
+### Memoria del registro
+
+Prueba con Node.js, Valdepuente 418404 y semilla de combate 42. Cada bando desplegó de uno a cuatro grupos de 125 infantes, 65 arqueros y 60 jinetes. Los tiempos son simulados. Cada tamaño se midió en un proceso nuevo.
+
+| Soldados totales | Duración | Capturas | Media por captura | Datos binarios | Incremento de memoria |
+|---:|---:|---:|---:|---:|---:|
+| 500 | 68,90 s | 70 | 62,4 KiB | 4,26 MiB | 5,74 MiB |
+| 1.000 | 94,43 s | 96 | 122,7 KiB | 11,51 MiB | 13,19 MiB |
+| 2.000 | 108,77 s | 110 | 244,1 KiB | 26,22 MiB | 28,00 MiB |
+
+Los datos binarios suman las matrices tipadas del registro. El incremento estima la diferencia de `heapUsed + arrayBuffers` entre la batalla recién creada y el final con el registro en memoria, tras recolectar basura. Incluye objetos y cachés del motor y puede variar entre ejecuciones. La medición excluye la interfaz, los recursos gráficos y los picos transitorios. Para comparar partidas de distinta duración, conviene usar la media binaria por captura.
+
 ## Compilar y probar
 
     npm install
     npm run build      # genera dist/index.html, se abre directo en el navegador
+    npm run reproductor  # compara estados completos, saltos, velocidades y resolución en campaña
+    npm run memoria-reproductor  # mide 500, 1.000 y 2.000 soldados
+    npm run interfaz-batalla  # abrir la URL /batalla indicada en la consola
     npm run espejo     # 200 batallas sin dibujar (npm run espejo -- 1000 para más)
     npm run laboratorio  # cruza ocho formaciones entre sí y muestra cuáles son viables
     npm run unidades   # cada tipo contra cada tipo, con tres batallones por bando

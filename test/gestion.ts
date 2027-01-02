@@ -198,9 +198,9 @@ assert.deepEqual([rota.sinergias.C01, ingresos(rota, AZUL, cfg).oro], [cfg.exper
 // Tomar un edificio tambien completa una pareja, incluso cruzada. Lo sabido vale para los dos y no se vuelve a anunciar.
 const cruce = con({ Valdepuente: [edificio("bastion"), edificio("fundicion-infernal", ROJO), vacio, vacio, vacio] });
 const tomo = aplicar(cruce, { tipo: "atacar", lugar: 1, ejercito: uno }, cfg, gana);
-assert.deepEqual(tomo.eventos.map((e) => e.tipo), ["batalla", "sinergia"]);
+assert.deepEqual(tomo.eventos.map((e) => e.tipo), ["batalla", "recompensa", "sinergia"]);
 assert.ok(mejoras(tomo.estado, AZUL, cfg).some((m) => m.atributo === "espinas" && m.valor === 4));
-assert.deepEqual(aplicar({ ...cruce, sinergias: { X02: 9 } }, { tipo: "atacar", lugar: 1, ejercito: uno }, cfg, gana).eventos.map((e) => e.tipo), ["batalla"]);
+assert.deepEqual(aplicar({ ...cruce, sinergias: { X02: 9 } }, { tipo: "atacar", lugar: 1, ejercito: uno }, cfg, gana).eventos.map((e) => e.tipo), ["batalla", "recompensa"]);
 // Otra era del mismo mundo la recuerda, y una partida de antes de las sinergias descubre lo que ya tenia.
 assert.deepEqual(crearPartida(cfg, "2", ROJO, tomo.estado).estado.sinergias, { X02: 0 });
 const { sinergias: _, ...vieja } = doble;

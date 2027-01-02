@@ -1,0 +1,241 @@
+ensayo,perfil,variante,zona,semilla,lado,soldados,rivales,prUsados,prRival,resultado,vivos,vivosRival,segundos
+dispersion,1,base-5,Albor,0,0,200,300,28,42,D,0,49,53.47
+dispersion,1,base-5,Albor,0,1,200,300,28,42,D,0,50,57.17
+dispersion,1,base-10,Albor,0,0,200,300,28,42,D,0,55,53.47
+dispersion,1,base-10,Albor,0,1,200,300,28,42,D,0,52,55.37
+dispersion,1,base-15,Albor,0,0,200,300,28,42,D,0,60,54.83
+dispersion,1,base-15,Albor,0,1,200,300,28,42,D,0,65,54.03
+dispersion,1,escudos-5,Albor,0,0,200,300,28,42,D,0,28,59.90
+dispersion,1,escudos-5,Albor,0,1,200,300,28,42,D,0,27,71.87
+dispersion,1,escudos-10,Albor,0,0,200,300,28,42,D,0,36,57.73
+dispersion,1,escudos-10,Albor,0,1,200,300,28,42,D,0,34,65.70
+dispersion,1,escudos-15,Albor,0,0,200,300,28,42,D,0,44,57.03
+dispersion,1,escudos-15,Albor,0,1,200,300,28,42,D,0,55,57.67
+dispersion,2,base-5,Albor,0,0,200,300,28,42,D,0,32,59.10
+dispersion,2,base-5,Albor,0,1,200,300,28,42,D,0,22,72.23
+dispersion,2,base-10,Albor,0,0,200,300,28,42,D,0,22,64.13
+dispersion,2,base-10,Albor,0,1,200,300,28,42,D,0,15,71.80
+dispersion,2,base-15,Albor,0,0,200,300,28,42,D,0,30,61.80
+dispersion,2,base-15,Albor,0,1,200,300,28,42,D,0,39,59.90
+dispersion,2,escudos-5,Albor,0,0,200,300,28,42,D,0,23,68.13
+dispersion,2,escudos-5,Albor,0,1,200,300,28,42,D,0,23,69.70
+dispersion,2,escudos-10,Albor,0,0,200,300,28,42,D,0,24,60.87
+dispersion,2,escudos-10,Albor,0,1,200,300,28,42,D,0,14,76.03
+dispersion,2,escudos-15,Albor,0,0,200,300,28,42,D,0,27,61.57
+dispersion,2,escudos-15,Albor,0,1,200,300,28,42,D,0,6,77.83
+dispersion,3,base-5,Albor,0,0,200,300,28,42,D,0,12,64.87
+dispersion,3,base-5,Albor,0,1,200,300,28,42,D,0,8,75.17
+dispersion,3,base-10,Albor,0,0,200,300,28,42,D,0,22,64.97
+dispersion,3,base-10,Albor,0,1,200,300,28,42,V,7,0,78.07
+dispersion,3,base-15,Albor,0,0,200,300,28,42,D,0,14,69.93
+dispersion,3,base-15,Albor,0,1,200,300,28,42,V,9,0,74.80
+dispersion,3,escudos-5,Albor,0,0,200,300,28,42,V,22,0,62.03
+dispersion,3,escudos-5,Albor,0,1,200,300,28,42,V,20,0,73.30
+dispersion,3,escudos-10,Albor,0,0,200,300,28,42,V,16,0,63.90
+dispersion,3,escudos-10,Albor,0,1,200,300,28,42,V,16,0,73.93
+dispersion,3,escudos-15,Albor,0,0,200,300,28,42,V,10,0,75.17
+dispersion,3,escudos-15,Albor,0,1,200,300,28,42,V,18,0,77.93
+dispersion,4,base-5,Albor,0,0,200,300,28,42,V,17,0,62.87
+dispersion,4,base-5,Albor,0,1,200,300,28,42,V,26,0,63.00
+dispersion,4,base-10,Albor,0,0,200,300,28,42,V,16,0,62.87
+dispersion,4,base-10,Albor,0,1,200,300,28,42,V,26,0,63.00
+dispersion,4,base-15,Albor,0,0,200,300,28,42,V,23,0,62.33
+dispersion,4,base-15,Albor,0,1,200,300,28,42,V,25,0,72.07
+dispersion,4,escudos-5,Albor,0,0,200,300,28,42,V,31,0,56.27
+dispersion,4,escudos-5,Albor,0,1,200,300,28,42,V,33,0,70.67
+dispersion,4,escudos-10,Albor,0,0,200,300,28,42,V,29,0,56.27
+dispersion,4,escudos-10,Albor,0,1,200,300,28,42,V,35,0,71.73
+dispersion,4,escudos-15,Albor,0,0,200,300,28,42,V,33,0,56.43
+dispersion,4,escudos-15,Albor,0,1,200,300,28,42,V,28,0,70.20
+dispersion,1,base-5,Fresneda,0,0,200,300,28,42,D,0,57,65.27
+dispersion,1,base-5,Fresneda,0,1,200,300,28,42,D,0,54,63.97
+dispersion,1,base-10,Fresneda,0,0,200,300,28,42,D,0,69,66.00
+dispersion,1,base-10,Fresneda,0,1,200,300,28,42,D,0,53,66.23
+dispersion,1,base-15,Fresneda,0,0,200,300,28,42,D,0,65,67.47
+dispersion,1,base-15,Fresneda,0,1,200,300,28,42,D,0,58,65.80
+dispersion,1,escudos-5,Fresneda,0,0,200,300,28,42,D,0,35,68.77
+dispersion,1,escudos-5,Fresneda,0,1,200,300,28,42,D,0,17,76.90
+dispersion,1,escudos-10,Fresneda,0,0,200,300,28,42,D,0,41,68.23
+dispersion,1,escudos-10,Fresneda,0,1,200,300,28,42,D,0,36,71.43
+dispersion,1,escudos-15,Fresneda,0,0,200,300,28,42,D,0,45,68.63
+dispersion,1,escudos-15,Fresneda,0,1,200,300,28,42,D,0,41,68.47
+dispersion,2,base-5,Fresneda,0,0,200,300,28,42,D,0,36,69.47
+dispersion,2,base-5,Fresneda,0,1,200,300,28,42,D,0,25,75.10
+dispersion,2,base-10,Fresneda,0,0,200,300,28,42,D,0,37,68.87
+dispersion,2,base-10,Fresneda,0,1,200,300,28,42,D,0,28,76.43
+dispersion,2,base-15,Fresneda,0,0,200,300,28,42,D,0,37,70.33
+dispersion,2,base-15,Fresneda,0,1,200,300,28,42,D,0,40,68.87
+dispersion,2,escudos-5,Fresneda,0,0,200,300,28,42,D,0,9,82.93
+dispersion,2,escudos-5,Fresneda,0,1,200,300,28,42,D,0,27,75.17
+dispersion,2,escudos-10,Fresneda,0,0,200,300,28,42,D,0,22,74.43
+dispersion,2,escudos-10,Fresneda,0,1,200,300,28,42,D,0,13,88.27
+dispersion,2,escudos-15,Fresneda,0,0,200,300,28,42,D,0,23,72.27
+dispersion,2,escudos-15,Fresneda,0,1,200,300,28,42,D,0,17,74.90
+dispersion,3,base-5,Fresneda,0,0,200,300,28,42,D,0,19,73.23
+dispersion,3,base-5,Fresneda,0,1,200,300,28,42,V,12,0,78.80
+dispersion,3,base-10,Fresneda,0,0,200,300,28,42,D,0,14,76.37
+dispersion,3,base-10,Fresneda,0,1,200,300,28,42,D,0,3,84.90
+dispersion,3,base-15,Fresneda,0,0,200,300,28,42,D,0,25,74.87
+dispersion,3,base-15,Fresneda,0,1,200,300,28,42,D,0,6,85.17
+dispersion,3,escudos-5,Fresneda,0,0,200,300,28,42,V,25,0,72.43
+dispersion,3,escudos-5,Fresneda,0,1,200,300,28,42,V,28,0,71.07
+dispersion,3,escudos-10,Fresneda,0,0,200,300,28,42,V,28,0,72.13
+dispersion,3,escudos-10,Fresneda,0,1,200,300,28,42,V,20,0,76.10
+dispersion,3,escudos-15,Fresneda,0,0,200,300,28,42,V,8,0,89.97
+dispersion,3,escudos-15,Fresneda,0,1,200,300,28,42,V,14,0,79.80
+dispersion,4,base-5,Fresneda,0,0,200,300,28,42,V,23,0,71.07
+dispersion,4,base-5,Fresneda,0,1,200,300,28,42,V,19,0,74.03
+dispersion,4,base-10,Fresneda,0,0,200,300,28,42,V,18,0,76.40
+dispersion,4,base-10,Fresneda,0,1,200,300,28,42,V,20,0,73.77
+dispersion,4,base-15,Fresneda,0,0,200,300,28,42,V,22,0,70.50
+dispersion,4,base-15,Fresneda,0,1,200,300,28,42,V,21,0,72.83
+dispersion,4,escudos-5,Fresneda,0,0,200,300,28,42,V,31,0,70.47
+dispersion,4,escudos-5,Fresneda,0,1,200,300,28,42,V,31,0,69.43
+dispersion,4,escudos-10,Fresneda,0,0,200,300,28,42,V,35,0,68.23
+dispersion,4,escudos-10,Fresneda,0,1,200,300,28,42,V,31,0,69.43
+dispersion,4,escudos-15,Fresneda,0,0,200,300,28,42,V,36,0,67.57
+dispersion,4,escudos-15,Fresneda,0,1,200,300,28,42,V,37,0,66.50
+dispersion,1,base-5,Valdepuente,0,0,200,300,28,42,D,0,53,88.60
+dispersion,1,base-5,Valdepuente,0,1,200,300,28,42,D,0,44,95.73
+dispersion,1,base-10,Valdepuente,0,0,200,300,28,42,D,0,49,88.77
+dispersion,1,base-10,Valdepuente,0,1,200,300,28,42,D,0,52,94.60
+dispersion,1,base-15,Valdepuente,0,0,200,300,28,42,D,0,50,90.97
+dispersion,1,base-15,Valdepuente,0,1,200,300,28,42,D,0,52,95.30
+dispersion,1,escudos-5,Valdepuente,0,0,200,300,28,42,D,0,27,95.60
+dispersion,1,escudos-5,Valdepuente,0,1,200,300,28,42,D,0,15,114.90
+dispersion,1,escudos-10,Valdepuente,0,0,200,300,28,42,D,0,29,95.47
+dispersion,1,escudos-10,Valdepuente,0,1,200,300,28,42,D,0,32,99.27
+dispersion,1,escudos-15,Valdepuente,0,0,200,300,28,42,D,0,31,93.77
+dispersion,1,escudos-15,Valdepuente,0,1,200,300,28,42,D,0,23,102.20
+dispersion,2,base-5,Valdepuente,0,0,200,300,28,42,D,0,27,100.77
+dispersion,2,base-5,Valdepuente,0,1,200,300,28,42,V,8,0,120.27
+dispersion,2,base-10,Valdepuente,0,0,200,300,28,42,D,0,12,98.10
+dispersion,2,base-10,Valdepuente,0,1,200,300,28,42,D,0,15,112.47
+dispersion,2,base-15,Valdepuente,0,0,200,300,28,42,D,0,14,108.13
+dispersion,2,base-15,Valdepuente,0,1,200,300,28,42,D,0,18,108.37
+dispersion,2,escudos-5,Valdepuente,0,0,200,300,28,42,D,0,20,108.83
+dispersion,2,escudos-5,Valdepuente,0,1,200,300,28,42,V,3,0,134.50
+dispersion,2,escudos-10,Valdepuente,0,0,200,300,28,42,D,0,16,101.73
+dispersion,2,escudos-10,Valdepuente,0,1,200,300,28,42,V,11,0,115.67
+dispersion,2,escudos-15,Valdepuente,0,0,200,300,28,42,D,0,7,111.50
+dispersion,2,escudos-15,Valdepuente,0,1,200,300,28,42,D,0,22,98.00
+dispersion,3,base-5,Valdepuente,0,0,200,300,28,42,V,1,0,127.50
+dispersion,3,base-5,Valdepuente,0,1,200,300,28,42,V,8,0,115.30
+dispersion,3,base-10,Valdepuente,0,0,200,300,28,42,V,2,0,123.20
+dispersion,3,base-10,Valdepuente,0,1,200,300,28,42,D,0,1,119.40
+dispersion,3,base-15,Valdepuente,0,0,200,300,28,42,D,0,15,102.80
+dispersion,3,base-15,Valdepuente,0,1,200,300,28,42,V,6,0,117.53
+dispersion,3,escudos-5,Valdepuente,0,0,200,300,28,42,V,21,0,92.83
+dispersion,3,escudos-5,Valdepuente,0,1,200,300,28,42,V,25,0,108.50
+dispersion,3,escudos-10,Valdepuente,0,0,200,300,28,42,V,18,0,99.77
+dispersion,3,escudos-10,Valdepuente,0,1,200,300,28,42,V,25,0,109.57
+dispersion,3,escudos-15,Valdepuente,0,0,200,300,28,42,V,9,0,118.57
+dispersion,3,escudos-15,Valdepuente,0,1,200,300,28,42,V,11,0,114.03
+dispersion,4,base-5,Valdepuente,0,0,200,300,28,42,V,14,0,117.73
+dispersion,4,base-5,Valdepuente,0,1,200,300,28,42,V,24,0,108.17
+dispersion,4,base-10,Valdepuente,0,0,200,300,28,42,V,11,0,119.03
+dispersion,4,base-10,Valdepuente,0,1,200,300,28,42,V,24,0,108.17
+dispersion,4,base-15,Valdepuente,0,0,200,300,28,42,V,14,0,120.70
+dispersion,4,base-15,Valdepuente,0,1,200,300,28,42,V,23,0,109.03
+dispersion,4,escudos-5,Valdepuente,0,0,200,300,28,42,V,26,0,93.17
+dispersion,4,escudos-5,Valdepuente,0,1,200,300,28,42,V,29,0,87.60
+dispersion,4,escudos-10,Valdepuente,0,0,200,300,28,42,V,26,0,91.40
+dispersion,4,escudos-10,Valdepuente,0,1,200,300,28,42,V,29,0,87.30
+dispersion,4,escudos-15,Valdepuente,0,0,200,300,28,42,V,18,0,121.50
+dispersion,4,escudos-15,Valdepuente,0,1,200,300,28,42,V,20,0,108.30
+dispersion,1,base-5,Risco Alto,0,0,200,300,28,42,D,0,51,80.70
+dispersion,1,base-5,Risco Alto,0,1,200,300,28,42,D,0,36,94.20
+dispersion,1,base-10,Risco Alto,0,0,200,300,28,42,D,0,62,71.60
+dispersion,1,base-10,Risco Alto,0,1,200,300,28,42,D,0,35,96.50
+dispersion,1,base-15,Risco Alto,0,0,200,300,28,42,D,0,70,70.73
+dispersion,1,base-15,Risco Alto,0,1,200,300,28,42,D,0,49,92.70
+dispersion,1,escudos-5,Risco Alto,0,0,200,300,28,42,D,0,27,82.70
+dispersion,1,escudos-5,Risco Alto,0,1,200,300,28,42,D,0,14,105.07
+dispersion,1,escudos-10,Risco Alto,0,0,200,300,28,42,D,0,34,80.73
+dispersion,1,escudos-10,Risco Alto,0,1,200,300,28,42,D,0,18,99.63
+dispersion,1,escudos-15,Risco Alto,0,0,200,300,28,42,D,0,25,87.23
+dispersion,1,escudos-15,Risco Alto,0,1,200,300,28,42,D,0,38,98.67
+dispersion,2,base-5,Risco Alto,0,0,200,300,28,42,D,0,13,91.63
+dispersion,2,base-5,Risco Alto,0,1,200,300,28,42,D,0,13,102.77
+dispersion,2,base-10,Risco Alto,0,0,200,300,28,42,D,0,27,83.93
+dispersion,2,base-10,Risco Alto,0,1,200,300,28,42,D,0,25,100.63
+dispersion,2,base-15,Risco Alto,0,0,200,300,28,42,D,0,34,77.47
+dispersion,2,base-15,Risco Alto,0,1,200,300,28,42,D,0,21,102.10
+dispersion,2,escudos-5,Risco Alto,0,0,200,300,28,42,D,0,9,94.33
+dispersion,2,escudos-5,Risco Alto,0,1,200,300,28,42,V,2,0,111.17
+dispersion,2,escudos-10,Risco Alto,0,0,200,300,28,42,V,17,0,89.00
+dispersion,2,escudos-10,Risco Alto,0,1,200,300,28,42,D,0,3,111.47
+dispersion,2,escudos-15,Risco Alto,0,0,200,300,28,42,D,0,8,93.10
+dispersion,2,escudos-15,Risco Alto,0,1,200,300,28,42,V,8,0,111.97
+dispersion,3,base-5,Risco Alto,0,0,200,300,28,42,V,14,0,93.77
+dispersion,3,base-5,Risco Alto,0,1,200,300,28,42,V,6,0,112.27
+dispersion,3,base-10,Risco Alto,0,0,200,300,28,42,V,7,0,90.00
+dispersion,3,base-10,Risco Alto,0,1,200,300,28,42,V,7,0,109.97
+dispersion,3,base-15,Risco Alto,0,0,200,300,28,42,D,0,14,90.43
+dispersion,3,base-15,Risco Alto,0,1,200,300,28,42,V,1,0,120.00
+dispersion,3,escudos-5,Risco Alto,0,0,200,300,28,42,V,39,0,76.23
+dispersion,3,escudos-5,Risco Alto,0,1,200,300,28,42,V,23,0,97.93
+dispersion,3,escudos-10,Risco Alto,0,0,200,300,28,42,V,27,0,84.63
+dispersion,3,escudos-10,Risco Alto,0,1,200,300,28,42,V,16,0,101.60
+dispersion,3,escudos-15,Risco Alto,0,0,200,300,28,42,V,21,0,88.73
+dispersion,3,escudos-15,Risco Alto,0,1,200,300,28,42,V,15,0,104.87
+dispersion,4,base-5,Risco Alto,0,0,200,300,28,42,V,29,0,78.30
+dispersion,4,base-5,Risco Alto,0,1,200,300,28,42,V,19,0,99.23
+dispersion,4,base-10,Risco Alto,0,0,200,300,28,42,V,29,0,78.30
+dispersion,4,base-10,Risco Alto,0,1,200,300,28,42,V,19,0,99.23
+dispersion,4,base-15,Risco Alto,0,0,200,300,28,42,V,27,0,77.07
+dispersion,4,base-15,Risco Alto,0,1,200,300,28,42,V,30,0,95.77
+dispersion,4,escudos-5,Risco Alto,0,0,200,300,28,42,V,34,0,79.27
+dispersion,4,escudos-5,Risco Alto,0,1,200,300,28,42,V,36,0,94.73
+dispersion,4,escudos-10,Risco Alto,0,0,200,300,28,42,V,33,0,76.23
+dispersion,4,escudos-10,Risco Alto,0,1,200,300,28,42,V,40,0,93.97
+dispersion,4,escudos-15,Risco Alto,0,0,200,300,28,42,V,27,0,77.00
+dispersion,4,escudos-15,Risco Alto,0,1,200,300,28,42,V,43,0,94.87
+dispersion,1,base-5,Umbra,0,0,200,300,28,42,D,0,56,66.73
+dispersion,1,base-5,Umbra,0,1,200,300,28,42,D,0,23,84.00
+dispersion,1,base-10,Umbra,0,0,200,300,28,42,D,0,74,64.07
+dispersion,1,base-10,Umbra,0,1,200,300,28,42,D,0,32,71.60
+dispersion,1,base-15,Umbra,0,0,200,300,28,42,D,0,73,66.07
+dispersion,1,base-15,Umbra,0,1,200,300,28,42,D,0,36,69.43
+dispersion,1,escudos-5,Umbra,0,0,200,300,28,42,D,0,46,71.10
+dispersion,1,escudos-5,Umbra,0,1,200,300,28,42,V,16,0,85.67
+dispersion,1,escudos-10,Umbra,0,0,200,300,28,42,D,0,53,69.53
+dispersion,1,escudos-10,Umbra,0,1,200,300,28,42,D,0,8,88.83
+dispersion,1,escudos-15,Umbra,0,0,200,300,28,42,D,0,61,68.80
+dispersion,1,escudos-15,Umbra,0,1,200,300,28,42,D,0,9,90.20
+dispersion,2,base-5,Umbra,0,0,200,300,28,42,D,0,36,71.57
+dispersion,2,base-5,Umbra,0,1,200,300,28,42,V,17,0,86.80
+dispersion,2,base-10,Umbra,0,0,200,300,28,42,D,0,46,68.63
+dispersion,2,base-10,Umbra,0,1,200,300,28,42,V,16,0,89.27
+dispersion,2,base-15,Umbra,0,0,200,300,28,42,D,0,45,70.53
+dispersion,2,base-15,Umbra,0,1,200,300,28,42,D,0,5,88.83
+dispersion,2,escudos-5,Umbra,0,0,200,300,28,42,D,0,33,73.67
+dispersion,2,escudos-5,Umbra,0,1,200,300,28,42,V,19,0,85.13
+dispersion,2,escudos-10,Umbra,0,0,200,300,28,42,D,0,36,72.77
+dispersion,2,escudos-10,Umbra,0,1,200,300,28,42,V,27,0,82.33
+dispersion,2,escudos-15,Umbra,0,0,200,300,28,42,D,0,39,71.73
+dispersion,2,escudos-15,Umbra,0,1,200,300,28,42,V,16,0,86.10
+dispersion,3,base-5,Umbra,0,0,200,300,28,42,D,0,11,87.67
+dispersion,3,base-5,Umbra,0,1,200,300,28,42,V,29,0,79.87
+dispersion,3,base-10,Umbra,0,0,200,300,28,42,D,0,30,73.87
+dispersion,3,base-10,Umbra,0,1,200,300,28,42,V,33,0,74.97
+dispersion,3,base-15,Umbra,0,0,200,300,28,42,D,0,34,75.07
+dispersion,3,base-15,Umbra,0,1,200,300,28,42,V,18,0,84.67
+dispersion,3,escudos-5,Umbra,0,0,200,300,28,42,D,0,15,83.20
+dispersion,3,escudos-5,Umbra,0,1,200,300,28,42,V,41,0,70.67
+dispersion,3,escudos-10,Umbra,0,0,200,300,28,42,D,0,8,87.47
+dispersion,3,escudos-10,Umbra,0,1,200,300,28,42,V,33,0,74.43
+dispersion,3,escudos-15,Umbra,0,0,200,300,28,42,D,0,19,82.00
+dispersion,3,escudos-15,Umbra,0,1,200,300,28,42,V,40,0,72.30
+dispersion,4,base-5,Umbra,0,0,200,300,28,42,V,13,0,73.70
+dispersion,4,base-5,Umbra,0,1,200,300,28,42,V,53,0,68.53
+dispersion,4,base-10,Umbra,0,0,200,300,28,42,V,5,0,86.30
+dispersion,4,base-10,Umbra,0,1,200,300,28,42,V,53,0,68.57
+dispersion,4,base-15,Umbra,0,0,200,300,28,42,V,9,0,83.27
+dispersion,4,base-15,Umbra,0,1,200,300,28,42,V,47,0,69.07
+dispersion,4,escudos-5,Umbra,0,0,200,300,28,42,V,13,0,90.20
+dispersion,4,escudos-5,Umbra,0,1,200,300,28,42,V,50,0,68.23
+dispersion,4,escudos-10,Umbra,0,0,200,300,28,42,V,13,0,83.10
+dispersion,4,escudos-10,Umbra,0,1,200,300,28,42,V,49,0,69.13
+dispersion,4,escudos-15,Umbra,0,0,200,300,28,42,V,14,0,83.73
+dispersion,4,escudos-15,Umbra,0,1,200,300,28,42,V,62,0,66.90

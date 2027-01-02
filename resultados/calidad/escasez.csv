@@ -1,0 +1,401 @@
+ensayo,perfil,variante,zona,semilla,lado,soldados,rivales,prUsados,prRival,resultado,vivos,vivosRival,segundos
+oro,16,ahorro,Albor,0,0,100,150,16,24,D,0,90,33.80
+oro,16,ahorro,Albor,0,1,100,150,16,24,D,0,89,32.33
+oro,16,nivel,Albor,0,0,150,150,21,24,V,24,0,53.40
+oro,16,nivel,Albor,0,1,150,150,21,24,V,5,0,67.07
+oro,16,escudos,Albor,0,0,100,150,16,24,D,0,80,35.50
+oro,16,escudos,Albor,0,1,100,150,16,24,D,0,79,38.77
+oro,16,reclutar,Albor,0,0,150,150,24,24,V,21,0,43.90
+oro,16,reclutar,Albor,0,1,150,150,24,24,D,0,21,43.90
+oro,16,ahorro,Fresneda,0,0,100,150,16,24,D,0,76,41.97
+oro,16,ahorro,Fresneda,0,1,100,150,16,24,D,0,72,43.77
+oro,16,nivel,Fresneda,0,0,150,150,21,24,D,0,7,68.17
+oro,16,nivel,Fresneda,0,1,150,150,21,24,D,0,9,75.20
+oro,16,escudos,Fresneda,0,0,100,150,16,24,D,0,68,45.30
+oro,16,escudos,Fresneda,0,1,100,150,16,24,D,0,69,45.53
+oro,16,reclutar,Fresneda,0,0,150,150,24,24,D,0,17,62.27
+oro,16,reclutar,Fresneda,0,1,150,150,24,24,V,17,0,62.27
+oro,16,ahorro,Valdepuente,0,0,100,150,16,24,D,0,73,63.40
+oro,16,ahorro,Valdepuente,0,1,100,150,16,24,D,0,71,56.27
+oro,16,nivel,Valdepuente,0,0,150,150,21,24,V,18,0,95.30
+oro,16,nivel,Valdepuente,0,1,150,150,21,24,D,0,10,90.67
+oro,16,escudos,Valdepuente,0,0,100,150,16,24,D,0,70,68.07
+oro,16,escudos,Valdepuente,0,1,100,150,16,24,D,0,66,56.60
+oro,16,reclutar,Valdepuente,0,0,150,150,24,24,D,0,4,89.73
+oro,16,reclutar,Valdepuente,0,1,150,150,24,24,V,4,0,89.73
+oro,16,ahorro,Risco Alto,0,0,100,150,16,24,D,0,75,51.93
+oro,16,ahorro,Risco Alto,0,1,100,150,16,24,D,0,69,53.63
+oro,16,nivel,Risco Alto,0,0,150,150,21,24,D,0,8,79.50
+oro,16,nivel,Risco Alto,0,1,150,150,21,24,V,9,0,85.30
+oro,16,escudos,Risco Alto,0,0,100,150,16,24,D,0,68,54.77
+oro,16,escudos,Risco Alto,0,1,100,150,16,24,D,0,66,54.17
+oro,16,reclutar,Risco Alto,0,0,150,150,24,24,D,0,11,75.47
+oro,16,reclutar,Risco Alto,0,1,150,150,24,24,V,11,0,75.47
+oro,16,ahorro,Umbra,0,0,100,150,16,24,D,0,77,38.07
+oro,16,ahorro,Umbra,0,1,100,150,16,24,D,0,85,38.80
+oro,16,nivel,Umbra,0,0,150,150,21,24,D,0,6,70.97
+oro,16,nivel,Umbra,0,1,150,150,21,24,V,27,0,62.70
+oro,16,escudos,Umbra,0,0,100,150,16,24,D,0,70,42.40
+oro,16,escudos,Umbra,0,1,100,150,16,24,D,0,77,42.03
+oro,16,reclutar,Umbra,0,0,150,150,24,24,D,0,16,59.80
+oro,16,reclutar,Umbra,0,1,150,150,24,24,V,16,0,59.80
+oro,16,ahorro,Albor,1,0,100,150,16,24,D,0,100,29.90
+oro,16,ahorro,Albor,1,1,100,150,16,24,D,0,88,34.40
+oro,16,nivel,Albor,1,0,150,150,21,24,V,17,0,72.00
+oro,16,nivel,Albor,1,1,150,150,21,24,V,21,0,68.00
+oro,16,escudos,Albor,1,0,100,150,16,24,D,0,81,35.37
+oro,16,escudos,Albor,1,1,100,150,16,24,D,0,75,38.57
+oro,16,reclutar,Albor,1,0,150,150,24,24,D,0,4,57.33
+oro,16,reclutar,Albor,1,1,150,150,24,24,V,4,0,57.33
+oro,16,ahorro,Fresneda,1,0,100,150,16,24,D,0,77,51.47
+oro,16,ahorro,Fresneda,1,1,100,150,16,24,D,0,74,44.10
+oro,16,nivel,Fresneda,1,0,150,150,21,24,V,9,0,73.30
+oro,16,nivel,Fresneda,1,1,150,150,21,24,V,5,0,64.03
+oro,16,escudos,Fresneda,1,0,100,150,16,24,D,0,71,53.27
+oro,16,escudos,Fresneda,1,1,100,150,16,24,D,0,61,49.67
+oro,16,reclutar,Fresneda,1,0,150,150,24,24,D,0,24,64.37
+oro,16,reclutar,Fresneda,1,1,150,150,24,24,V,24,0,64.37
+oro,16,ahorro,Valdepuente,1,0,100,150,16,24,D,0,72,50.47
+oro,16,ahorro,Valdepuente,1,1,100,150,16,24,D,0,80,47.10
+oro,16,nivel,Valdepuente,1,0,150,150,21,24,V,14,0,73.57
+oro,16,nivel,Valdepuente,1,1,150,150,21,24,D,0,14,68.87
+oro,16,escudos,Valdepuente,1,0,100,150,16,24,D,0,60,54.73
+oro,16,escudos,Valdepuente,1,1,100,150,16,24,D,0,69,50.03
+oro,16,reclutar,Valdepuente,1,0,150,150,24,24,D,0,6,75.30
+oro,16,reclutar,Valdepuente,1,1,150,150,24,24,V,6,0,75.30
+oro,16,ahorro,Risco Alto,1,0,100,150,16,24,D,0,75,41.67
+oro,16,ahorro,Risco Alto,1,1,100,150,16,24,D,0,77,43.80
+oro,16,nivel,Risco Alto,1,0,150,150,21,24,D,0,5,94.00
+oro,16,nivel,Risco Alto,1,1,150,150,21,24,V,14,0,71.23
+oro,16,escudos,Risco Alto,1,0,100,150,16,24,D,0,69,46.63
+oro,16,escudos,Risco Alto,1,1,100,150,16,24,D,0,61,47.57
+oro,16,reclutar,Risco Alto,1,0,150,150,24,24,D,0,4,79.00
+oro,16,reclutar,Risco Alto,1,1,150,150,24,24,V,4,0,79.00
+oro,16,ahorro,Umbra,1,0,100,150,16,24,D,0,90,40.70
+oro,16,ahorro,Umbra,1,1,100,150,16,24,D,0,82,43.53
+oro,16,nivel,Umbra,1,0,150,150,21,24,D,0,3,78.80
+oro,16,nivel,Umbra,1,1,150,150,21,24,D,0,7,76.50
+oro,16,escudos,Umbra,1,0,100,150,16,24,D,0,82,43.30
+oro,16,escudos,Umbra,1,1,100,150,16,24,D,0,73,45.27
+oro,16,reclutar,Umbra,1,0,150,150,24,24,D,0,25,57.87
+oro,16,reclutar,Umbra,1,1,150,150,24,24,V,25,0,57.87
+oro,16,ahorro,Albor,2,0,100,150,16,24,D,0,92,30.47
+oro,16,ahorro,Albor,2,1,100,150,16,24,D,0,78,33.43
+oro,16,nivel,Albor,2,0,150,150,21,24,V,11,0,70.50
+oro,16,nivel,Albor,2,1,150,150,21,24,V,24,0,62.53
+oro,16,escudos,Albor,2,0,100,150,16,24,D,0,78,33.03
+oro,16,escudos,Albor,2,1,100,150,16,24,D,0,69,40.10
+oro,16,reclutar,Albor,2,0,150,150,24,24,V,22,0,52.77
+oro,16,reclutar,Albor,2,1,150,150,24,24,D,0,22,52.77
+oro,16,ahorro,Fresneda,2,0,100,150,16,24,D,0,80,38.20
+oro,16,ahorro,Fresneda,2,1,100,150,16,24,D,0,75,40.23
+oro,16,nivel,Fresneda,2,0,150,150,21,24,D,0,7,74.63
+oro,16,nivel,Fresneda,2,1,150,150,21,24,V,17,0,65.50
+oro,16,escudos,Fresneda,2,0,100,150,16,24,D,0,64,48.33
+oro,16,escudos,Fresneda,2,1,100,150,16,24,D,0,65,42.23
+oro,16,reclutar,Fresneda,2,0,150,150,24,24,V,20,0,60.77
+oro,16,reclutar,Fresneda,2,1,150,150,24,24,D,0,20,60.77
+oro,16,ahorro,Valdepuente,2,0,100,150,16,24,D,0,69,40.77
+oro,16,ahorro,Valdepuente,2,1,100,150,16,24,D,0,79,37.57
+oro,16,nivel,Valdepuente,2,0,150,150,21,24,V,30,0,53.20
+oro,16,nivel,Valdepuente,2,1,150,150,21,24,D,0,1,77.30
+oro,16,escudos,Valdepuente,2,0,100,150,16,24,D,0,55,43.77
+oro,16,escudos,Valdepuente,2,1,100,150,16,24,D,0,78,40.30
+oro,16,reclutar,Valdepuente,2,0,150,150,24,24,V,10,0,65.60
+oro,16,reclutar,Valdepuente,2,1,150,150,24,24,D,0,10,65.60
+oro,16,ahorro,Risco Alto,2,0,100,150,16,24,D,0,78,38.63
+oro,16,ahorro,Risco Alto,2,1,100,150,16,24,D,0,73,44.93
+oro,16,nivel,Risco Alto,2,0,150,150,21,24,D,0,9,67.17
+oro,16,nivel,Risco Alto,2,1,150,150,21,24,V,7,0,80.07
+oro,16,escudos,Risco Alto,2,0,100,150,16,24,D,0,67,48.13
+oro,16,escudos,Risco Alto,2,1,100,150,16,24,D,0,65,48.10
+oro,16,reclutar,Risco Alto,2,0,150,150,24,24,V,3,0,79.13
+oro,16,reclutar,Risco Alto,2,1,150,150,24,24,D,0,3,79.13
+oro,16,ahorro,Umbra,2,0,100,150,16,24,D,0,85,35.17
+oro,16,ahorro,Umbra,2,1,100,150,16,24,D,0,92,35.30
+oro,16,nivel,Umbra,2,0,150,150,21,24,V,17,0,55.67
+oro,16,nivel,Umbra,2,1,150,150,21,24,V,18,0,54.57
+oro,16,escudos,Umbra,2,0,100,150,16,24,D,0,72,41.10
+oro,16,escudos,Umbra,2,1,100,150,16,24,D,0,79,38.60
+oro,16,reclutar,Umbra,2,0,150,150,24,24,D,0,22,52.43
+oro,16,reclutar,Umbra,2,1,150,150,24,24,V,22,0,52.43
+oro,16,ahorro,Albor,3,0,100,150,16,24,D,0,84,34.33
+oro,16,ahorro,Albor,3,1,100,150,16,24,D,0,79,32.50
+oro,16,nivel,Albor,3,0,150,150,21,24,V,31,0,56.30
+oro,16,nivel,Albor,3,1,150,150,21,24,V,31,0,52.60
+oro,16,escudos,Albor,3,0,100,150,16,24,D,0,78,37.00
+oro,16,escudos,Albor,3,1,100,150,16,24,D,0,78,36.57
+oro,16,reclutar,Albor,3,0,150,150,24,24,V,4,0,60.43
+oro,16,reclutar,Albor,3,1,150,150,24,24,D,0,4,60.43
+oro,16,ahorro,Fresneda,3,0,100,150,16,24,D,0,78,46.07
+oro,16,ahorro,Fresneda,3,1,100,150,16,24,D,0,80,34.40
+oro,16,nivel,Fresneda,3,0,150,150,21,24,V,7,0,78.07
+oro,16,nivel,Fresneda,3,1,150,150,21,24,V,3,0,76.40
+oro,16,escudos,Fresneda,3,0,100,150,16,24,D,0,74,49.57
+oro,16,escudos,Fresneda,3,1,100,150,16,24,D,0,78,36.60
+oro,16,reclutar,Fresneda,3,0,150,150,24,24,V,18,0,51.73
+oro,16,reclutar,Fresneda,3,1,150,150,24,24,D,0,18,51.73
+oro,16,ahorro,Valdepuente,3,0,100,150,16,24,D,0,76,50.57
+oro,16,ahorro,Valdepuente,3,1,100,150,16,24,D,0,75,53.20
+oro,16,nivel,Valdepuente,3,0,150,150,21,24,V,2,0,92.70
+oro,16,nivel,Valdepuente,3,1,150,150,21,24,V,9,0,98.80
+oro,16,escudos,Valdepuente,3,0,100,150,16,24,D,0,72,53.73
+oro,16,escudos,Valdepuente,3,1,100,150,16,24,D,0,61,57.93
+oro,16,reclutar,Valdepuente,3,0,150,150,24,24,V,4,0,94.87
+oro,16,reclutar,Valdepuente,3,1,150,150,24,24,D,0,4,94.87
+oro,16,ahorro,Risco Alto,3,0,100,150,16,24,D,0,77,49.83
+oro,16,ahorro,Risco Alto,3,1,100,150,16,24,D,0,78,40.00
+oro,16,nivel,Risco Alto,3,0,150,150,21,24,V,12,0,64.73
+oro,16,nivel,Risco Alto,3,1,150,150,21,24,V,15,0,69.87
+oro,16,escudos,Risco Alto,3,0,100,150,16,24,D,0,72,53.30
+oro,16,escudos,Risco Alto,3,1,100,150,16,24,D,0,69,44.50
+oro,16,reclutar,Risco Alto,3,0,150,150,24,24,D,0,4,70.40
+oro,16,reclutar,Risco Alto,3,1,150,150,24,24,V,4,0,70.40
+oro,16,ahorro,Umbra,3,0,100,150,16,24,D,0,74,38.20
+oro,16,ahorro,Umbra,3,1,100,150,16,24,D,0,79,37.73
+oro,16,nivel,Umbra,3,0,150,150,21,24,V,16,0,71.67
+oro,16,nivel,Umbra,3,1,150,150,21,24,D,0,12,72.20
+oro,16,escudos,Umbra,3,0,100,150,16,24,D,0,65,41.50
+oro,16,escudos,Umbra,3,1,100,150,16,24,D,0,68,40.53
+oro,16,reclutar,Umbra,3,0,150,150,24,24,V,16,0,59.07
+oro,16,reclutar,Umbra,3,1,150,150,24,24,D,0,16,59.07
+oro,16,ahorro,Albor,4,0,100,150,16,24,D,0,83,32.77
+oro,16,ahorro,Albor,4,1,100,150,16,24,D,0,83,36.03
+oro,16,nivel,Albor,4,0,150,150,21,24,V,13,0,66.53
+oro,16,nivel,Albor,4,1,150,150,21,24,V,22,0,56.53
+oro,16,escudos,Albor,4,0,100,150,16,24,D,0,80,37.33
+oro,16,escudos,Albor,4,1,100,150,16,24,D,0,68,39.83
+oro,16,reclutar,Albor,4,0,150,150,24,24,V,14,0,51.03
+oro,16,reclutar,Albor,4,1,150,150,24,24,D,0,14,51.03
+oro,16,ahorro,Fresneda,4,0,100,150,16,24,D,0,81,39.53
+oro,16,ahorro,Fresneda,4,1,100,150,16,24,D,0,70,45.97
+oro,16,nivel,Fresneda,4,0,150,150,21,24,D,0,4,73.63
+oro,16,nivel,Fresneda,4,1,150,150,21,24,D,0,9,69.83
+oro,16,escudos,Fresneda,4,0,100,150,16,24,D,0,73,40.60
+oro,16,escudos,Fresneda,4,1,100,150,16,24,D,0,62,50.10
+oro,16,reclutar,Fresneda,4,0,150,150,24,24,D,0,16,66.67
+oro,16,reclutar,Fresneda,4,1,150,150,24,24,V,16,0,66.67
+oro,16,ahorro,Valdepuente,4,0,100,150,16,24,D,0,67,59.07
+oro,16,ahorro,Valdepuente,4,1,100,150,16,24,D,0,78,59.43
+oro,16,nivel,Valdepuente,4,0,150,150,21,24,V,20,0,80.57
+oro,16,nivel,Valdepuente,4,1,150,150,21,24,D,0,11,89.77
+oro,16,escudos,Valdepuente,4,0,100,150,16,24,D,0,59,65.07
+oro,16,escudos,Valdepuente,4,1,100,150,16,24,D,0,67,64.27
+oro,16,reclutar,Valdepuente,4,0,150,150,24,24,V,17,0,77.43
+oro,16,reclutar,Valdepuente,4,1,150,150,24,24,D,0,17,77.43
+oro,16,ahorro,Risco Alto,4,0,100,150,16,24,D,0,59,56.80
+oro,16,ahorro,Risco Alto,4,1,100,150,16,24,D,0,66,55.70
+oro,16,nivel,Risco Alto,4,0,150,150,21,24,V,10,0,90.93
+oro,16,nivel,Risco Alto,4,1,150,150,21,24,V,13,0,82.80
+oro,16,escudos,Risco Alto,4,0,100,150,16,24,D,0,53,63.30
+oro,16,escudos,Risco Alto,4,1,100,150,16,24,D,0,61,61.27
+oro,16,reclutar,Risco Alto,4,0,150,150,24,24,D,0,17,70.00
+oro,16,reclutar,Risco Alto,4,1,150,150,24,24,V,17,0,70.00
+oro,16,ahorro,Umbra,4,0,100,150,16,24,D,0,80,35.33
+oro,16,ahorro,Umbra,4,1,100,150,16,24,D,0,89,34.63
+oro,16,nivel,Umbra,4,0,150,150,21,24,V,13,0,68.87
+oro,16,nivel,Umbra,4,1,150,150,21,24,V,25,0,61.97
+oro,16,escudos,Umbra,4,0,100,150,16,24,D,0,77,39.73
+oro,16,escudos,Umbra,4,1,100,150,16,24,D,0,75,38.20
+oro,16,reclutar,Umbra,4,0,150,150,24,24,V,22,0,48.97
+oro,16,reclutar,Umbra,4,1,150,150,24,24,D,0,22,48.97
+oro,16,ahorro,Albor,5,0,100,150,16,24,D,0,84,36.27
+oro,16,ahorro,Albor,5,1,100,150,16,24,D,0,83,34.63
+oro,16,nivel,Albor,5,0,150,150,21,24,V,8,0,74.03
+oro,16,nivel,Albor,5,1,150,150,21,24,V,9,0,64.10
+oro,16,escudos,Albor,5,0,100,150,16,24,D,0,71,39.20
+oro,16,escudos,Albor,5,1,100,150,16,24,D,0,68,39.00
+oro,16,reclutar,Albor,5,0,150,150,24,24,V,29,0,44.20
+oro,16,reclutar,Albor,5,1,150,150,24,24,D,0,29,44.20
+oro,16,ahorro,Fresneda,5,0,100,150,16,24,D,0,80,41.50
+oro,16,ahorro,Fresneda,5,1,100,150,16,24,D,0,69,42.93
+oro,16,nivel,Fresneda,5,0,150,150,21,24,V,17,0,65.67
+oro,16,nivel,Fresneda,5,1,150,150,21,24,V,5,0,74.43
+oro,16,escudos,Fresneda,5,0,100,150,16,24,D,0,66,44.70
+oro,16,escudos,Fresneda,5,1,100,150,16,24,D,0,65,44.43
+oro,16,reclutar,Fresneda,5,0,150,150,24,24,V,5,0,70.03
+oro,16,reclutar,Fresneda,5,1,150,150,24,24,D,0,5,70.03
+oro,16,ahorro,Valdepuente,5,0,100,150,16,24,D,0,73,50.43
+oro,16,ahorro,Valdepuente,5,1,100,150,16,24,D,0,79,43.10
+oro,16,nivel,Valdepuente,5,0,150,150,21,24,D,0,3,80.13
+oro,16,nivel,Valdepuente,5,1,150,150,21,24,V,8,0,78.40
+oro,16,escudos,Valdepuente,5,0,100,150,16,24,D,0,69,53.70
+oro,16,escudos,Valdepuente,5,1,100,150,16,24,D,0,66,46.70
+oro,16,reclutar,Valdepuente,5,0,150,150,24,24,V,14,0,76.17
+oro,16,reclutar,Valdepuente,5,1,150,150,24,24,D,0,14,76.17
+oro,16,ahorro,Risco Alto,5,0,100,150,16,24,D,0,69,52.27
+oro,16,ahorro,Risco Alto,5,1,100,150,16,24,D,0,75,58.17
+oro,16,nivel,Risco Alto,5,0,150,150,21,24,V,16,0,85.07
+oro,16,nivel,Risco Alto,5,1,150,150,21,24,D,0,18,80.43
+oro,16,escudos,Risco Alto,5,0,100,150,16,24,D,0,60,54.10
+oro,16,escudos,Risco Alto,5,1,100,150,16,24,D,0,66,59.00
+oro,16,reclutar,Risco Alto,5,0,150,150,24,24,V,17,0,73.93
+oro,16,reclutar,Risco Alto,5,1,150,150,24,24,D,0,17,73.93
+oro,16,ahorro,Umbra,5,0,100,150,16,24,D,0,84,34.97
+oro,16,ahorro,Umbra,5,1,100,150,16,24,D,0,82,35.53
+oro,16,nivel,Umbra,5,0,150,150,21,24,V,6,0,81.50
+oro,16,nivel,Umbra,5,1,150,150,21,24,D,0,19,66.73
+oro,16,escudos,Umbra,5,0,100,150,16,24,D,0,72,37.97
+oro,16,escudos,Umbra,5,1,100,150,16,24,D,0,65,41.53
+oro,16,reclutar,Umbra,5,0,150,150,24,24,V,8,0,75.30
+oro,16,reclutar,Umbra,5,1,150,150,24,24,D,0,8,75.30
+oro,16,ahorro,Albor,6,0,100,150,16,24,D,0,77,39.17
+oro,16,ahorro,Albor,6,1,100,150,16,24,D,0,79,35.63
+oro,16,nivel,Albor,6,0,150,150,21,24,V,21,0,67.77
+oro,16,nivel,Albor,6,1,150,150,21,24,V,23,0,60.07
+oro,16,escudos,Albor,6,0,100,150,16,24,D,0,62,43.87
+oro,16,escudos,Albor,6,1,100,150,16,24,D,0,66,41.60
+oro,16,reclutar,Albor,6,0,150,150,24,24,V,18,0,49.40
+oro,16,reclutar,Albor,6,1,150,150,24,24,D,0,18,49.40
+oro,16,ahorro,Fresneda,6,0,100,150,16,24,D,0,73,40.80
+oro,16,ahorro,Fresneda,6,1,100,150,16,24,D,0,83,38.17
+oro,16,nivel,Fresneda,6,0,150,150,21,24,D,0,27,62.17
+oro,16,nivel,Fresneda,6,1,150,150,21,24,V,21,0,83.00
+oro,16,escudos,Fresneda,6,0,100,150,16,24,D,0,65,44.83
+oro,16,escudos,Fresneda,6,1,100,150,16,24,D,0,75,40.67
+oro,16,reclutar,Fresneda,6,0,150,150,24,24,V,9,0,76.03
+oro,16,reclutar,Fresneda,6,1,150,150,24,24,D,0,9,76.03
+oro,16,ahorro,Valdepuente,6,0,100,150,16,24,D,0,80,46.60
+oro,16,ahorro,Valdepuente,6,1,100,150,16,24,D,0,78,58.00
+oro,16,nivel,Valdepuente,6,0,150,150,21,24,D,0,5,83.77
+oro,16,nivel,Valdepuente,6,1,150,150,21,24,D,0,6,96.23
+oro,16,escudos,Valdepuente,6,0,100,150,16,24,D,0,70,52.20
+oro,16,escudos,Valdepuente,6,1,100,150,16,24,D,0,67,57.33
+oro,16,reclutar,Valdepuente,6,0,150,150,24,24,D,0,19,77.73
+oro,16,reclutar,Valdepuente,6,1,150,150,24,24,V,19,0,77.73
+oro,16,ahorro,Risco Alto,6,0,100,150,16,24,E,19,91,60.73
+oro,16,ahorro,Risco Alto,6,1,100,150,16,24,D,0,58,58.90
+oro,16,nivel,Risco Alto,6,0,150,150,21,24,E,11,40,80.70
+oro,16,nivel,Risco Alto,6,1,150,150,21,24,E,45,19,75.33
+oro,16,escudos,Risco Alto,6,0,100,150,16,24,E,19,87,60.70
+oro,16,escudos,Risco Alto,6,1,100,150,16,24,D,0,44,64.50
+oro,16,reclutar,Risco Alto,6,0,150,150,24,24,E,19,47,77.63
+oro,16,reclutar,Risco Alto,6,1,150,150,24,24,E,47,19,77.63
+oro,16,ahorro,Umbra,6,0,100,150,16,24,D,0,79,41.17
+oro,16,ahorro,Umbra,6,1,100,150,16,24,D,0,85,33.53
+oro,16,nivel,Umbra,6,0,150,150,21,24,V,10,0,79.20
+oro,16,nivel,Umbra,6,1,150,150,21,24,V,8,0,77.67
+oro,16,escudos,Umbra,6,0,100,150,16,24,D,0,69,46.33
+oro,16,escudos,Umbra,6,1,100,150,16,24,D,0,61,43.83
+oro,16,reclutar,Umbra,6,0,150,150,24,24,D,0,15,58.50
+oro,16,reclutar,Umbra,6,1,150,150,24,24,V,15,0,58.50
+oro,16,ahorro,Albor,7,0,100,150,16,24,D,0,84,35.00
+oro,16,ahorro,Albor,7,1,100,150,16,24,D,0,75,36.20
+oro,16,nivel,Albor,7,0,150,150,21,24,V,4,0,68.13
+oro,16,nivel,Albor,7,1,150,150,21,24,V,18,0,64.50
+oro,16,escudos,Albor,7,0,100,150,16,24,D,0,67,41.37
+oro,16,escudos,Albor,7,1,100,150,16,24,D,0,67,40.47
+oro,16,reclutar,Albor,7,0,150,150,24,24,D,0,14,45.47
+oro,16,reclutar,Albor,7,1,150,150,24,24,V,14,0,45.47
+oro,16,ahorro,Fresneda,7,0,100,150,16,24,D,0,80,41.33
+oro,16,ahorro,Fresneda,7,1,100,150,16,24,D,0,72,46.37
+oro,16,nivel,Fresneda,7,0,150,150,21,24,V,8,0,73.47
+oro,16,nivel,Fresneda,7,1,150,150,21,24,V,5,0,83.83
+oro,16,escudos,Fresneda,7,0,100,150,16,24,D,0,66,48.40
+oro,16,escudos,Fresneda,7,1,100,150,16,24,D,0,67,49.63
+oro,16,reclutar,Fresneda,7,0,150,150,24,24,V,12,0,66.40
+oro,16,reclutar,Fresneda,7,1,150,150,24,24,D,0,12,66.40
+oro,16,ahorro,Valdepuente,7,0,100,150,16,24,D,0,64,58.63
+oro,16,ahorro,Valdepuente,7,1,100,150,16,24,D,0,78,55.87
+oro,16,nivel,Valdepuente,7,0,150,150,21,24,D,0,5,90.80
+oro,16,nivel,Valdepuente,7,1,150,150,21,24,V,15,0,71.37
+oro,16,escudos,Valdepuente,7,0,100,150,16,24,D,0,53,63.83
+oro,16,escudos,Valdepuente,7,1,100,150,16,24,D,0,60,55.27
+oro,16,reclutar,Valdepuente,7,0,150,150,24,24,V,7,0,73.03
+oro,16,reclutar,Valdepuente,7,1,150,150,24,24,D,0,7,73.03
+oro,16,ahorro,Risco Alto,7,0,100,150,16,24,E,24,100,70.17
+oro,16,ahorro,Risco Alto,7,1,100,150,16,24,D,0,50,74.87
+oro,16,nivel,Risco Alto,7,0,150,150,21,24,E,15,39,85.57
+oro,16,nivel,Risco Alto,7,1,150,150,21,24,E,50,25,82.43
+oro,16,escudos,Risco Alto,7,0,100,150,16,24,E,24,97,67.60
+oro,16,escudos,Risco Alto,7,1,100,150,16,24,D,0,46,72.67
+oro,16,reclutar,Risco Alto,7,0,150,150,24,24,E,25,52,85.70
+oro,16,reclutar,Risco Alto,7,1,150,150,24,24,E,52,25,85.70
+oro,16,ahorro,Umbra,7,0,100,150,16,24,D,0,89,37.60
+oro,16,ahorro,Umbra,7,1,100,150,16,24,D,0,89,32.67
+oro,16,nivel,Umbra,7,0,150,150,21,24,D,0,8,75.13
+oro,16,nivel,Umbra,7,1,150,150,21,24,V,8,0,76.00
+oro,16,escudos,Umbra,7,0,100,150,16,24,D,0,81,39.50
+oro,16,escudos,Umbra,7,1,100,150,16,24,D,0,73,40.63
+oro,16,reclutar,Umbra,7,0,150,150,24,24,V,19,0,50.77
+oro,16,reclutar,Umbra,7,1,150,150,24,24,D,0,19,50.77
+oro,16,ahorro,Albor,8,0,100,150,16,24,D,0,96,29.83
+oro,16,ahorro,Albor,8,1,100,150,16,24,D,0,86,33.90
+oro,16,nivel,Albor,8,0,150,150,21,24,D,0,3,77.90
+oro,16,nivel,Albor,8,1,150,150,21,24,V,24,0,67.00
+oro,16,escudos,Albor,8,0,100,150,16,24,D,0,70,38.83
+oro,16,escudos,Albor,8,1,100,150,16,24,D,0,77,40.53
+oro,16,reclutar,Albor,8,0,150,150,24,24,V,16,0,46.50
+oro,16,reclutar,Albor,8,1,150,150,24,24,D,0,16,46.50
+oro,16,ahorro,Fresneda,8,0,100,150,16,24,D,0,76,36.57
+oro,16,ahorro,Fresneda,8,1,100,150,16,24,D,0,69,36.70
+oro,16,nivel,Fresneda,8,0,150,150,21,24,V,15,0,67.87
+oro,16,nivel,Fresneda,8,1,150,150,21,24,V,21,0,53.80
+oro,16,escudos,Fresneda,8,0,100,150,16,24,D,0,71,37.60
+oro,16,escudos,Fresneda,8,1,100,150,16,24,D,0,61,38.53
+oro,16,reclutar,Fresneda,8,0,150,150,24,24,D,0,21,59.83
+oro,16,reclutar,Fresneda,8,1,150,150,24,24,V,21,0,59.83
+oro,16,ahorro,Valdepuente,8,0,100,150,16,24,D,0,73,57.63
+oro,16,ahorro,Valdepuente,8,1,100,150,16,24,D,0,70,55.20
+oro,16,nivel,Valdepuente,8,0,150,150,21,24,D,0,7,102.10
+oro,16,nivel,Valdepuente,8,1,150,150,21,24,V,4,0,115.77
+oro,16,escudos,Valdepuente,8,0,100,150,16,24,D,0,65,59.30
+oro,16,escudos,Valdepuente,8,1,100,150,16,24,D,0,62,58.53
+oro,16,reclutar,Valdepuente,8,0,150,150,24,24,D,0,11,91.93
+oro,16,reclutar,Valdepuente,8,1,150,150,24,24,V,11,0,91.93
+oro,16,ahorro,Risco Alto,8,0,100,150,16,24,D,0,45,64.20
+oro,16,ahorro,Risco Alto,8,1,100,150,16,24,D,0,81,61.73
+oro,16,nivel,Risco Alto,8,0,150,150,21,24,V,24,0,78.43
+oro,16,nivel,Risco Alto,8,1,150,150,21,24,D,0,21,85.67
+oro,16,escudos,Risco Alto,8,0,100,150,16,24,D,0,36,71.23
+oro,16,escudos,Risco Alto,8,1,100,150,16,24,D,0,68,65.10
+oro,16,reclutar,Risco Alto,8,0,150,150,24,24,V,30,0,80.23
+oro,16,reclutar,Risco Alto,8,1,150,150,24,24,D,0,30,80.23
+oro,16,ahorro,Umbra,8,0,100,150,16,24,D,0,85,41.37
+oro,16,ahorro,Umbra,8,1,100,150,16,24,D,0,90,33.17
+oro,16,nivel,Umbra,8,0,150,150,21,24,V,14,0,77.00
+oro,16,nivel,Umbra,8,1,150,150,21,24,V,17,0,67.10
+oro,16,escudos,Umbra,8,0,100,150,16,24,D,0,83,43.93
+oro,16,escudos,Umbra,8,1,100,150,16,24,D,0,77,39.53
+oro,16,reclutar,Umbra,8,0,150,150,24,24,D,0,20,49.97
+oro,16,reclutar,Umbra,8,1,150,150,24,24,V,20,0,49.97
+oro,16,ahorro,Albor,9,0,100,150,16,24,D,0,88,32.87
+oro,16,ahorro,Albor,9,1,100,150,16,24,D,0,83,32.97
+oro,16,nivel,Albor,9,0,150,150,21,24,V,21,0,68.43
+oro,16,nivel,Albor,9,1,150,150,21,24,V,14,0,64.23
+oro,16,escudos,Albor,9,0,100,150,16,24,D,0,75,38.00
+oro,16,escudos,Albor,9,1,100,150,16,24,D,0,71,36.87
+oro,16,reclutar,Albor,9,0,150,150,24,24,D,0,19,40.70
+oro,16,reclutar,Albor,9,1,150,150,24,24,V,19,0,40.70
+oro,16,ahorro,Fresneda,9,0,100,150,16,24,D,0,70,45.17
+oro,16,ahorro,Fresneda,9,1,100,150,16,24,D,0,83,38.10
+oro,16,nivel,Fresneda,9,0,150,150,21,24,V,10,0,71.43
+oro,16,nivel,Fresneda,9,1,150,150,21,24,D,0,7,78.23
+oro,16,escudos,Fresneda,9,0,100,150,16,24,D,0,61,47.43
+oro,16,escudos,Fresneda,9,1,100,150,16,24,D,0,63,45.07
+oro,16,reclutar,Fresneda,9,0,150,150,24,24,V,3,0,70.60
+oro,16,reclutar,Fresneda,9,1,150,150,24,24,D,0,3,70.60
+oro,16,ahorro,Valdepuente,9,0,100,150,16,24,D,0,61,66.70
+oro,16,ahorro,Valdepuente,9,1,100,150,16,24,D,0,77,52.50
+oro,16,nivel,Valdepuente,9,0,150,150,21,24,V,12,0,101.47
+oro,16,nivel,Valdepuente,9,1,150,150,21,24,D,0,13,88.23
+oro,16,escudos,Valdepuente,9,0,100,150,16,24,D,0,53,71.10
+oro,16,escudos,Valdepuente,9,1,100,150,16,24,D,0,62,55.20
+oro,16,reclutar,Valdepuente,9,0,150,150,24,24,V,21,0,97.47
+oro,16,reclutar,Valdepuente,9,1,150,150,24,24,D,0,21,97.47
+oro,16,ahorro,Risco Alto,9,0,100,150,16,24,D,0,76,48.23
+oro,16,ahorro,Risco Alto,9,1,100,150,16,24,D,0,66,49.60
+oro,16,nivel,Risco Alto,9,0,150,150,21,24,V,2,0,89.13
+oro,16,nivel,Risco Alto,9,1,150,150,21,24,V,10,0,77.00
+oro,16,escudos,Risco Alto,9,0,100,150,16,24,D,0,60,54.13
+oro,16,escudos,Risco Alto,9,1,100,150,16,24,D,0,60,51.27
+oro,16,reclutar,Risco Alto,9,0,150,150,24,24,V,14,0,76.13
+oro,16,reclutar,Risco Alto,9,1,150,150,24,24,D,0,14,76.13
+oro,16,ahorro,Umbra,9,0,100,150,16,24,D,0,76,39.10
+oro,16,ahorro,Umbra,9,1,100,150,16,24,D,0,72,39.47
+oro,16,nivel,Umbra,9,0,150,150,21,24,V,8,0,82.47
+oro,16,nivel,Umbra,9,1,150,150,21,24,V,12,0,78.70
+oro,16,escudos,Umbra,9,0,100,150,16,24,D,0,61,43.30
+oro,16,escudos,Umbra,9,1,100,150,16,24,D,0,60,43.97
+oro,16,reclutar,Umbra,9,0,150,150,24,24,V,13,0,55.53
+oro,16,reclutar,Umbra,9,1,150,150,24,24,D,0,13,55.53

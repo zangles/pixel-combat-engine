@@ -87,7 +87,7 @@ button{min-height:44px;padding:0 16px;border:0;border-radius:4px;background:#3a3
 #campo.desplegando{touch-action:none;cursor:grab}#campo.arrastrando{cursor:grabbing}
 button:disabled{opacity:.45;cursor:default}
 button:focus-visible{outline:3px solid #ffc44d;outline-offset:2px}
-#principal{font-weight:650;min-width:124px}#pausa{min-width:84px}[hidden]{display:none!important}
+#principal{font-weight:650;min-width:124px}[hidden]{display:none!important}
 #estado{text-align:center;color:#d4c8bc;font-size:14px;margin:10px 0 0}
 #estado:empty{display:none}
 /* La unidad u limita la escala de la mesa en pantallas panorámicas. */
@@ -188,6 +188,10 @@ button:active:not(:disabled){transform:translateY(1px)}
 #generar{background:linear-gradient(#092437,#02101f) padding-box,linear-gradient(#ffef92,#eb9404) border-box}
 #debajo #principal{background:linear-gradient(#fff58b,#ffce18 40%,#ffb300 90%,#f28500) padding-box,linear-gradient(#fffacb,#ffcb22,#a24a04) border-box;box-shadow:inset 0 0 0 2px #a84f02,inset 0 0 0 4px #ffec78,0 0 0 2px #ef9e18,0 0 12px #ffb40070;color:#1e1000;text-shadow:0 1px #fff49a;font-size:calc(1.75*var(--u));min-height:calc(3.13*var(--u));min-width:calc(14.9*var(--u));margin:0 .34em;padding:0 1em}
 #principal::before{content:"⚔︎"}
+#inicio-batalla{display:grid;justify-items:center;gap:5px}
+#opcion-omitir{display:flex;align-items:center;gap:.42em;min-height:24px;cursor:pointer;user-select:none;font-size:clamp(14px,1.16 * var(--u),18px)}
+#opcion-omitir:hover{color:var(--oro)}
+#omitir{width:1.05em;height:1.05em;min-height:0;margin:0;padding:0;box-shadow:none;accent-color:var(--oro);cursor:pointer}
 #estado{font:14px/1.45 system-ui,sans-serif;margin:8px auto;color:#bacdd4}
 #menu,#fantasma{background:#081c2c;border:1px solid var(--oro);font-family:system-ui,sans-serif;font-size:14px}
 #menu button{box-shadow:none}#menu button:hover{background:#153144}#menu button[aria-pressed=true]{background:#ffe4a3;color:#23140b}
@@ -278,6 +282,94 @@ main[inert] #campo,main[inert] #paleta{opacity:.55}
 .goblins #fuerzas canvas{filter:hue-rotate(95deg)}
 .goblins:not(.derecha) #fuerzas canvas{filter:hue-rotate(-105deg)}
 #semilla-encuentro:empty{display:none}
+
+#desenlace{width:min(440px,94vw);padding:24px clamp(14px,4vw,32px);text-align:center;color:var(--marfil);background:var(--panel) padding-box,linear-gradient(#fff4aa,#ae721e 55%,#ffdc68) border-box;border:2px solid transparent;border-radius:12px;box-shadow:0 14px 65px #000b,inset 0 0 0 4px #03121f,inset 0 0 0 5px #c993344d;text-shadow:1px 2px 2px #000}
+#desenlace::backdrop{background:#000914b8}
+#desenlace.omitida::backdrop{background:radial-gradient(ellipse,#0b2a40,#000912)}
+#titulo-desenlace{font-size:clamp(32px,7vw,44px);line-height:1.15;color:var(--oro);margin:0 26px;text-wrap:balance}
+#desenlace.derrota h2{color:#ff9a82}
+#desenlace.cargando h2{margin:0;font-size:24px}
+#desenlace.cargando h2::before{content:"";display:block;width:32px;height:32px;margin:0 auto 14px;border:3px solid #ffcf4933;border-top-color:var(--oro);border-radius:50%;animation:simular .8s linear infinite}
+@keyframes simular{to{transform:rotate(1turn)}}
+@media(prefers-reduced-motion:reduce){#desenlace.cargando h2::before{animation:none}}
+#cerrar-desenlace{position:absolute;right:8px;top:8px;background:none;border:none;box-shadow:none;width:40px;padding:0;font-size:26px}
+#detalle-desenlace{color:#cbdce5;margin:6px 0 18px}
+#ejercitos-finales{display:grid;grid-template-columns:1fr 1fr;position:relative;background:var(--linea) top / 100% 1px no-repeat,var(--linea) bottom / 100% 1px no-repeat;padding:16px 0}
+#ejercitos-finales>div+div{border-left:1px solid #c9933466}
+#ejercitos-finales h3{margin:0 0 6px;font-size:clamp(16px,4.5vw,20px)}
+#ejercitos-finales canvas{display:block;width:54px;height:54px;object-fit:contain;margin:0 auto 6px;filter:drop-shadow(0 3px 4px #000b)}
+#ejercitos-finales b{display:block;font-variant-numeric:tabular-nums}
+#ejercitos-finales span{color:#bcccd5;font-size:15px}
+#ejercitos-finales small{color:#c5d6df;margin:6px 3px 0;text-wrap:balance}
+#acciones-desenlace{display:flex;gap:12px;justify-content:center;margin-top:20px}
+#acciones-desenlace button{width:42%;padding:0 4px;font-size:17px}
+#volver-batalla{background:var(--bronce);color:#281600;text-shadow:0 1px #fff4ba}
+
+/* Reproducción. El lienzo conserva la escala del mapa incluso al cambiar de orientación. */
+body:has(main.viendo){overflow:hidden}
+main.viendo{position:fixed;inset:0;width:100%;height:100dvh;max-width:none;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:6px;padding:clamp(5px,1vh,12px);background:radial-gradient(ellipse at top,#0c2535,#000a13 70%)}
+.viendo #debajo,.viendo #estado,.viendo #creativo,.viendo #ritmo button{display:none}
+.viendo header{margin:0 auto;width:min(100%,1600px)}
+.viendo #tiempo{font-variant-numeric:tabular-nums;font-size:clamp(13px,1.2vw,18px)}
+.viendo #arena{display:flex;justify-content:center;align-items:center;container-type:size}
+.viendo #marco{order:1;flex:none;width:min(74cqw,calc(178.57cqh - 6px))}
+.viendo #parte-rojo{order:2}
+.viendo #arena section{flex:1;max-width:240px;height:min(calc(41.44cqw + 3px),calc(100cqh - 2px));overflow:hidden auto;scrollbar-width:thin}
+.viendo #arena section::before{inset:0}
+@container (max-width:800px) or (max-height:325px){
+  .viendo #partes{display:none}
+  .viendo #marco{width:min(100cqw,calc(178.57cqh - 6px))}
+}
+#reproductor{width:min(100%,1580px);margin:auto;padding:5px clamp(8px,2vw,30px) 10px;border-block:1px solid #a17a31;background:var(--panel);font-variant-numeric:tabular-nums}
+#linea-tiempo{display:flex;align-items:center;gap:12px;color:var(--oro);font-size:clamp(14px,1.3vw,18px);margin-bottom:5px}
+#linea-tiempo span{flex:none}
+#duracion{color:#c6d3d9}
+#posicion{flex:1;appearance:none;cursor:pointer;padding:0;min-height:30px;margin:0;border:0;box-shadow:none;background:linear-gradient(to right,var(--oro) var(--avance),#415364 var(--avance)) center / 100% 5px no-repeat}
+#posicion::-webkit-slider-thumb{appearance:none;width:17px;height:17px;border:2px solid #ffe892;border-radius:50%;background:#ffb91c;box-shadow:0 0 5px #000}
+#posicion::-moz-range-thumb{border:2px solid #ffe892;background:#ffb91c;border-radius:50%}
+#mandos,#mandos>div{display:flex;align-items:center;justify-content:center;gap:5px;flex-wrap:wrap}
+#mandos{gap:8px clamp(14px,3vw,52px)}
+#mandos button{padding:0 .55em;min-height:38px;min-width:38px;font-size:clamp(14px,1.15vw,18px);white-space:nowrap}
+#debajo #pausa-vivo,#mandos #pausa{display:grid;place-items:center;min-width:44px;padding:0}
+#mandos #ver-resultado{min-width:7em}
+#mandos #pausa{background:var(--bronce);color:#281600;text-shadow:0 1px #fff4ba}
+#mandos #ver-resultado{color:var(--oro)}
+#mandos #repetir,#mandos #pantalla-completa{font-size:22px;padding:0 .3em}
+#mandos #velocidades{gap:0}
+#velocidades button{border-radius:0}
+#velocidades button:first-child{border-radius:7px 0 0 7px}
+#velocidades button:last-child{border-radius:0 7px 7px 0}
+@media(max-width:800px),(max-height:530px){
+  .viendo header nav{display:none}
+  .viendo header{grid-template-columns:auto 1fr 1fr auto;height:auto;column-gap:10px}
+  .viendo .casa canvas{width:32px}
+  .viendo .casa canvas:first-child{display:none}
+  .viendo header b,.viendo .r b{margin:0;font-size:19px}
+  .viendo header>.rojo,.viendo header>.azul{font-size:13px}
+  #mandos{gap:6px 12px}
+  #mandos button{font-size:14px;min-width:32px;min-height:34px;padding:0 6px}
+  #mandos #ver-resultado{min-width:6em}
+  #reproductor{padding:0 3px 5px}
+  #linea-tiempo{margin-bottom:0}
+  #linea-tiempo span{font-size:13px}
+}
+@media(max-width:800px) and (orientation:portrait){
+  .viendo #arena{display:grid;align-content:center;grid-template-columns:1fr 1fr;align-items:stretch}
+  .viendo #arena section{max-width:none}
+  .viendo #marco{justify-self:center}
+  @container (min-height:450px) and (max-aspect-ratio:1/1){
+    .viendo #partes{display:contents}
+    .viendo #arena section{height:auto;max-height:calc(100cqh - 56cqw - 15px)}
+  }
+}
+@container (min-width:740px) and (min-height:220px) and (max-height:325px){
+  .viendo #partes{display:contents}
+  .viendo #marco{width:min(64cqw,calc(178.57cqh - 6px))}
+  .viendo #arena section{padding:7px;gap:2px}
+  .viendo #arena section::after{display:none}
+  .viendo #arena h2{font-size:14px}
+  .viendo #arena .parte>div{font-size:12px;min-height:38px;grid-template-columns:30px 1fr;line-height:1}
+}
 
 /* Campaña. Las medidas de la vista completa siguen un tablero de 16:9. */
 main.en-mapa{--u:min(1vw,max(8.6px,1.775svh),22px);max-width:calc(100 * var(--u));padding:calc(.27 * var(--u))}
@@ -619,7 +711,7 @@ main.en-mapa>:not(#campania),#campania[hidden]{display:none}
 
 /* Arbol tecnologico */
 #campania .arbol{position:fixed;inset:0;z-index:20;background:#050d14;overflow:hidden;font-size:clamp(14px,1.05vw,17px);--lado:#7cd0ff}
-#campania .arbol.umbral{--lado:#ff8b93}
+#campania .arbol.umbral{--lado:#ff8b93;color:var(--marfil)}
 #campania .arbol canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab;outline:none}
 #campania .arbol button{font-size:1em;min-height:2.5em;padding:.4em .85em}
 #campania .arbol-barra{position:absolute;inset:0 0 auto;display:flex;align-items:center;gap:.8em;padding:.8em 1em;pointer-events:none;background:linear-gradient(#050d14ee,#050d1400)}
@@ -673,6 +765,34 @@ main.en-mapa>:not(#campania),#campania[hidden]{display:none}
   #campania .arbol-barra button{padding:.4em .55em;font-size:.82em}
   #campania .ficha{left:.6em;width:calc(100% - 5em)}
 }
+/* Investigación */
+#campania .resumen-pi{text-align:center;display:grid;gap:.15em}
+#campania .resumen-pi b{color:#ffdf89;font-size:1.4em}
+#campania .arbol .saldo-pi{border-color:var(--filete);color:#ffdf89}
+#campania .muestra .saldo-pi{background:#782741;color:white}
+#campania .arbol .datos-pi{display:grid;gap:.6em}
+#campania .arbol .datos-pi :is(h4,b){margin:0;color:#ffdf89}
+#campania .arbol .datos-pi h4{margin-top:.65em}
+#campania .arbol .datos-pi small{font-size:.95em;line-height:1.35}
+#campania .datos-pi .alerta{color:#ffb58b}
+#campania .datos-pi :is(.acciones,.fila-pi){display:flex;align-items:center;gap:.4em}
+#campania .datos-pi .fila-pi span{flex:1}
+#campania .datos-pi .fila-pi button{font-size:.86em;padding:.25em .45em}
+#campania .datos-pi input{width:6em;background:#06131e;color:white;border:1px solid var(--filete);font:inherit;padding:.45em;border-radius:.25em}
+#campania .arbol .ficha{max-height:calc(100% - 9em);overflow-y:auto;overscroll-behavior:contain}
+#campania .arbol .datos-pi .avance{height:.6em}
+@media(max-width:850px),(max-aspect-ratio:11/10){
+  #campania .resumen-pi{grid-area:3/1/auto/-1;display:flex;align-items:center;justify-content:center;gap:1em}
+}
+@media(max-width:960px){
+  #campania .arbol-barra h2{display:none}
+  #campania .arbol-barra{justify-content:space-between;flex-wrap:wrap}
+}
+@media(max-width:575px){
+  #campania .arbol-horizonte{top:6.5em}
+  #campania .arbol .ficha{max-height:calc(100% - 11em)}
+  #campania .arbol-barra{gap:.3em}
+}
 
 </style>
 </head>
@@ -712,6 +832,29 @@ main.en-mapa>:not(#campania),#campania[hidden]{display:none}
 <section id="parte-rojo" class="parte"><h2>Rojos</h2></section>
 </div>
 </div>
+<div id="reproductor" hidden role="region" aria-label="Reproductor de batalla">
+<div id="linea-tiempo">
+<span id="tiempo-actual"></span>
+<input type="range" id="posicion" min="0" step="1" value="0" aria-label="Instante de la batalla">
+<span id="duracion"></span>
+</div>
+<div id="mandos">
+<div id="transporte" role="group" aria-label="Navegación">
+<button id="repetir" title="Reproducir desde el principio" aria-label="Reproducir desde el principio">↺</button>
+<button id="atras-5" title="Retroceder 5 segundos" aria-label="Retroceder 5 segundos">−5 s</button>
+<button id="paso-atras" title="Paso anterior" aria-label="Paso anterior">❮</button>
+<button id="pausa"></button>
+<button id="paso-adelante" title="Paso siguiente" aria-label="Paso siguiente">❯</button>
+<button id="adelante-5" title="Avanzar 5 segundos" aria-label="Avanzar 5 segundos">+5 s</button>
+</div>
+<div id="velocidades" role="group" aria-label="Velocidad de reproducción"></div>
+<div id="opciones-video">
+<button id="copiar-repeticion" hidden>Copiar código</button>
+<button id="pantalla-completa" title="Pantalla completa" aria-label="Pantalla completa">⛶</button>
+<button id="ver-resultado">Resultado</button>
+</div>
+</div>
+</div>
 <div id="debajo">
 <div class="modos" id="vistas" role="group" aria-label="Paneles">
 <button id="jugador" aria-pressed="true">Modo jugador</button>
@@ -721,11 +864,15 @@ main.en-mapa>:not(#campania),#campania[hidden]{display:none}
 <div id="acciones">
 <button id="generar">Generar encuentro</button>
 <button id="desplegar-ia" hidden>Que la IA vuelva a desplegar</button>
+<div id="inicio-batalla">
 <button id="principal" disabled>Empezar</button>
+<label id="opcion-omitir"><input type="checkbox" id="omitir">Omitir batalla</label>
+</div>
+<button id="resolver-batalla" hidden disabled>Resolver batalla</button>
 <button id="espejo" hidden>Enfrentar espejo</button>
 <button id="retirada" hidden>Volver sin pelear</button>
-<button id="pausa" hidden>Pausar</button>
-<button id="repetir" hidden>Repetir</button>
+<button id="pausa-vivo" hidden></button>
+<button id="repetir-vivo" hidden>Repetir</button>
 </div>
 <div id="trazado" hidden>
 <p id="trazado-ayuda" role="status"></p>
@@ -775,6 +922,21 @@ main.en-mapa>:not(#campania),#campania[hidden]{display:none}
 </section>
 </div>
 </main>
+<dialog id="desenlace" aria-labelledby="titulo-desenlace">
+<h2 id="titulo-desenlace" aria-live="polite"></h2>
+<div id="balance-batalla" hidden>
+<button id="cerrar-desenlace" aria-label="Cerrar y ver el campo" title="Cerrar y ver el campo">×</button>
+<p id="detalle-desenlace"></p>
+<div id="ejercitos-finales">
+<div id="final-azul"><h3></h3><b></b><span></span><small></small></div>
+<div id="final-rojo"><h3></h3><b></b><span></span><small></small></div>
+</div>
+<div id="acciones-desenlace">
+<button id="ver-batalla">Ver batalla</button>
+<button id="volver-batalla" autofocus>Volver</button>
+</div>
+</div>
+</dialog>
 <div id="fantasma" hidden></div>
 <div id="menu" role="dialog" aria-label="Órdenes del batallón" hidden></div>
 <script type="module">
@@ -1331,7 +1493,7 @@ function crearAzar(semilla, rama = "") {
     return (h2 ^= h2 >>> 16) >>> 0;
   };
   let [a, b, c, d] = [parte(), parte(), parte(), parte()];
-  return () => {
+  const siguiente = () => {
     const t = (a + b | 0) + d | 0;
     d = d + 1 | 0;
     a = b ^ b >>> 9;
@@ -1340,6 +1502,11 @@ function crearAzar(semilla, rama = "") {
     c = c + t | 0;
     return (t >>> 0) / 4294967296;
   };
+  siguiente.snapshot = () => [a, b, c, d];
+  siguiente.restore = (estado) => {
+    [a, b, c, d] = estado;
+  };
+  return siguiente;
 }
 var semillaNueva = () => String(Math.floor(Math.random() * 1e6));
 var largo = (x, y) => Math.sqrt(x * x + y * y);
@@ -1830,10 +1997,10 @@ var iguales = (a, b) => {
   for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return false;
   return true;
 };
-function redDe(terreno2, tipo, dominio) {
+function redDe(terreno2, tipo, dominio, criterio) {
   let propias = redes.get(terreno2);
   if (!propias) redes.set(terreno2, propias = /* @__PURE__ */ new Map());
-  const clave = `${tipo}/${dominio}`;
+  const clave = `${tipo}/${criterio === "distancia" ? criterio : dominio}`;
   const previa = propias.get(clave);
   const { columnas, filas, casillas, alturas } = terreno2;
   if (previa && iguales(previa.casillas, casillas) && iguales(previa.alturas, alturas)) return previa;
@@ -1844,6 +2011,7 @@ function redDe(terreno2, tipo, dominio) {
   const lento = (i) => 1 / ritmoEn(casillas[i], tipo, dominio);
   const tramo = (desde, hasta, largo2) => {
     if (!terreno2.comunica(desde, hasta, tipo)) return Infinity;
+    if (criterio === "distancia") return largo2 * CASILLA;
     return largo2 * CASILLA * (lento(desde) + lento(hasta)) / 2 + CASILLA * (1 / ritmoCuesta(alturas[hasta] - alturas[desde]) - 1);
   };
   for (let i = 0; i < n; i++) {
@@ -1863,10 +2031,10 @@ function redDe(terreno2, tipo, dominio) {
   propias.set(clave, red);
   return red;
 }
-function calcularFlujo(terreno2, tipo, metas, dominio = 0) {
+function calcularFlujo(terreno2, tipo, metas, dominio = 0, criterio = "tiempo") {
   const { columnas, filas } = terreno2;
   const n = columnas * filas;
-  const { vecina, ida, vuelta, derecho } = redDe(terreno2, tipo, dominio);
+  const { vecina, ida, vuelta, derecho } = redDe(terreno2, tipo, dominio, criterio);
   const costo2 = new Float64Array(n).fill(Infinity);
   const costos2 = [];
   const quienes = [];
@@ -1976,7 +2144,8 @@ function regiones(terreno2, tipo) {
 }
 
 // src/motor.ts
-var VERSION_MOTOR = 7;
+var VERSION_MOTOR = 8;
+var versionReproducible = (v) => v === VERSION_MOTOR || v === 7;
 var CONFIG = {
   ancho: 200,
   alto: 112,
@@ -2082,16 +2251,20 @@ var Batalla = class {
   cfg;
   terreno;
   llano;
+  rutasDirectas;
   /** Altura bajo cada soldado en este paso. */
   nivel;
   regiones = [];
   flujos = /* @__PURE__ */ new Map();
+  azar;
   /**
    * Con `modificadores`, cada batallon obedece solo las ordenes que su bando tiene desbloqueadas.
    * `azar` solo interviene en el despliegue. Pasar un PRNG con semilla alcanza para repetir una batalla.
    */
-  constructor(despliegue2, cfg = CONFIG, azar = Math.random, terreno2 = new Terreno(cfg.ancho, cfg.alto), modificadores = [TODO_DESBLOQUEADO, TODO_DESBLOQUEADO]) {
+  constructor(despliegue2, cfg = CONFIG, azar = Math.random, terreno2 = new Terreno(cfg.ancho, cfg.alto), modificadores = [TODO_DESBLOQUEADO, TODO_DESBLOQUEADO], version = VERSION_MOTOR) {
     this.cfg = cfg;
+    this.rutasDirectas = version !== 7;
+    if ("snapshot" in azar && "restore" in azar) this.azar = azar;
     const aDistancia = (a) => a.alcance > A_DISTANCIA;
     this.atributos = [aplicarModificadores(cfg.atributos, modificadores[AZUL], aDistancia), aplicarModificadores(cfg.atributos, modificadores[ROJO], aDistancia)];
     this.calma = Math.max(1, ...this.atributos.flatMap((lado) => lado.map((a, t) => cfg.atributos[t].velocidad / a.velocidad)));
@@ -2131,6 +2304,76 @@ var Batalla = class {
   get tiempo() {
     return this.paso * DT;
   }
+  /** Estado entre dos pasos. El terreno, las rutas originales y los atributos son fijos para este combate. */
+  snapshot() {
+    return {
+      paso: this.paso,
+      resultado: this.resultado,
+      vivos: [...this.vivos],
+      azar: this.azar?.snapshot(),
+      sinGolpes: this.sinGolpes,
+      quietud: this.quietud,
+      sinGuardias: this.sinGuardias,
+      activos: Uint32Array.from(this.activos),
+      // El orden desempata objetivos a igual distancia.
+      disparos: this.disparos.map(([i, j]) => [i, j]),
+      robos: this.robos.map(([i, j, d]) => [i, j, d]),
+      datos: {
+        x: this.x.slice(),
+        y: this.y.slice(),
+        vida: this.vida.slice(),
+        golpes: this.golpes.slice(),
+        objetivo: this.objetivo.slice(),
+        espera: this.espera.slice(),
+        ultimaHerida: this.ultimaHerida.slice(),
+        provocado: this.provocado.slice(),
+        corrido: this.corrido.slice(),
+        firme: this.firme.slice(),
+        puestoX: this.puestoX.slice(),
+        puestoY: this.puestoY.slice(),
+        tramo: this.tramo.slice(),
+        masCerca: this.masCerca.slice(),
+        pasoMasCerca: this.pasoMasCerca.slice(),
+        dx: this.dx.slice(),
+        dy: this.dy.slice(),
+        herida: this.herida.slice(),
+        cura: this.cura.slice(),
+        nivel: this.nivel.slice(),
+        firmeLuego: this.firmeLuego.slice()
+      },
+      // Un flujo puede seguir vigente aunque ya se hayan movido sus blancos.
+      // Conservar sus destinos en orden permite regenerarlo sin guardar una grilla por tipo y segundo.
+      flujos: Array.from(this.flujos, ([clave, { paso, metas }]) => ({
+        clave,
+        paso,
+        casillas: Uint32Array.from(metas.keys()),
+        costos: Float64Array.from(metas.values())
+      }))
+    };
+  }
+  /** Restaura en una batalla con el mismo despliegue y configuración, sin tomar posesión de los datos. */
+  restore(s) {
+    if (s.datos.x.length !== this.total || s.datos.provocado.length !== this.provocado.length) {
+      throw new Error("La instantánea pertenece a otro despliegue");
+    }
+    if (s.azar) this.azar?.restore(s.azar);
+    this.paso = s.paso;
+    this.resultado = s.resultado;
+    [this.vivos[0], this.vivos[1]] = s.vivos;
+    this.sinGolpes = s.sinGolpes;
+    this.quietud = s.quietud;
+    this.sinGuardias = s.sinGuardias;
+    this.activos = Array.from(s.activos);
+    this.disparos = s.disparos.map(([i, j]) => [i, j]);
+    this.robos = s.robos.map(([i, j, d]) => [i, j, d]);
+    for (const k of Object.keys(s.datos)) this[k].set(s.datos[k]);
+    this.flujos.clear();
+    for (const { clave, paso, casillas, costos: costos2 } of s.flujos) {
+      const metas = /* @__PURE__ */ new Map();
+      casillas.forEach((c, i) => metas.set(c, costos2[i]));
+      this.flujos.set(clave, { paso, metas });
+    }
+  }
   /** Cada bloque es un rectangulo que mira al rival, con un leve desorden para que no choquen en filas perfectas. */
   desplegar(despliegue2, azar) {
     const { filasPorBloque, espaciado } = this.cfg;
@@ -2140,8 +2383,8 @@ var Batalla = class {
       const haciaAtras = bando === AZUL ? -1 : 1;
       for (const bloque of despliegue2[bando]) {
         const { tramos, marcha, conductas } = this.atributos[bando][bloque.tipo];
-        const ruta = (bloque.ruta ?? []).slice(0, tramos).map((t) => marcha ? t : { ...t, modo: "pelear" });
-        this.rutas.push(ruta);
+        const ruta2 = (bloque.ruta ?? []).slice(0, tramos).map((t) => marcha ? t : { ...t, modo: "pelear" });
+        this.rutas.push(ruta2);
         const filas = filasPorBloque[bloque.tipo];
         const columnas = Math.ceil(bloque.soldados / filas);
         for (let k = 0; k < bloque.soldados; k++, i++) {
@@ -2155,17 +2398,17 @@ var Batalla = class {
           this.y[i] = bloque.y + fila * espaciado + (azar() - 0.5) * 0.5;
           this.puestoX[i] = this.x[i];
           this.puestoY[i] = this.y[i];
-          ruta.forEach((t, k2) => {
+          ruta2.forEach((t, k2) => {
             [this.puntosX[i * TRAMOS_MAXIMOS + k2], this.puntosY[i * TRAMOS_MAXIMOS + k2]] = this.accesible(i, this.x[i] + t.x - bloque.x, this.y[i] + t.y - bloque.y);
           });
-          if (ruta.length) this.irAlPunto(i);
+          if (ruta2.length) this.irAlPunto(i);
           this.batallon[i] = batallon2;
           this.espera[i] = azar() * enPasos(this.atributos[bando][bloque.tipo].cadencia);
           this.activos.push(i);
         }
         let metros = 0;
-        ruta.forEach((t, k) => {
-          const desde = k ? ruta[k - 1] : bloque;
+        ruta2.forEach((t, k) => {
+          const desde = k ? ruta2[k - 1] : bloque;
           metros += largo(t.x - desde.x, t.y - desde.y);
         });
         this.demoraRutas = Math.max(this.demoraRutas, 2 * metros / this.atributos[bando][bloque.tipo].velocidad);
@@ -2214,13 +2457,13 @@ var Batalla = class {
   /** Si llego al punto del tramo pasa al siguiente. Cada soldado avanza por su cuenta, sin esperar al resto. */
   revisarRuta(i) {
     const { x, y, puestoX, puestoY, masCerca, pasoMasCerca } = this;
-    const ruta = this.rutas[this.batallon[i]];
+    const ruta2 = this.rutas[this.batallon[i]];
     const d = largo(puestoX[i] - x[i], puestoY[i] - y[i]);
     if (d < masCerca[i] - 0.3) {
       masCerca[i] = d;
       pasoMasCerca[i] = this.paso;
     }
-    const ultimo2 = this.tramo[i] === ruta.length - 1;
+    const ultimo2 = this.tramo[i] === ruta2.length - 1;
     const radio2 = ultimo2 && this.comportamiento[i].zona !== void 0 ? RADIO_PUESTO : RADIO_PASO;
     const llego = d < radio2 && (this.llano || this.terreno.pasable(x[i], y[i], puestoX[i], puestoY[i], this.tipo[i]));
     const conforme = d < CERCA_DEL_PUNTO && (this.paso - pasoMasCerca[i]) * DT >= CONFORME;
@@ -2356,7 +2599,7 @@ var Batalla = class {
         }
         let ux = ex / d;
         let uy = ey / d;
-        if (!this.llano && zona === void 0 && !this.recto(i, j, d)) {
+        if (!(enRuta && this.rutasDirectas) && !this.llano && zona === void 0 && !this.recto(i, j, d)) {
           const flujo = this.flujo(i);
           const c = this.terreno.indice(x[i], y[i]);
           if (flujo.dx[c] !== 0 || flujo.dy[c] !== 0) [ux, uy] = [flujo.dx[c], flujo.dy[c]];
@@ -2365,10 +2608,10 @@ var Batalla = class {
         hayAccion = true;
         const ritmo = suelo2 * this.cuesta(i, ux, uy);
         const frenado = this.tapado(a, ux, uy);
-        const avance = Math.min(velocidad2 * ritmo * (frenado ? estorbo : 1) * DT, d - (impedido ? 0 : llega) + 0.15);
-        corrido[i] = frenado || ritmo < 1 ? 0 : corrido[i] + avance;
-        dx[i] += ux * avance;
-        dy[i] += uy * avance;
+        const avance2 = Math.min(velocidad2 * ritmo * (frenado ? estorbo : 1) * DT, d - (impedido ? 0 : llega) + 0.15);
+        corrido[i] = frenado || ritmo < 1 ? 0 : corrido[i] + avance2;
+        dx[i] += ux * avance2;
+        dy[i] += uy * avance2;
         continue;
       }
       hayAccion = true;
@@ -2411,8 +2654,11 @@ var Batalla = class {
     const { activos, bando, tipo, x, y } = this;
     const conducta = this.comportamiento[i];
     const clave = `${bando[i]}-${tipo[i]}-${conducta.nombre}`;
+    const dominio = this.atributos[bando[i]][tipo[i]].dominio;
     const previo = this.flujos.get(clave);
-    if (previo && this.paso - previo.paso < PASOS_FLUJO) return previo;
+    if (previo && this.paso - previo.paso < PASOS_FLUJO) {
+      return previo.campo ??= calcularFlujo(this.terreno, tipo[i], previo.metas, dominio);
+    }
     const metas = /* @__PURE__ */ new Map();
     for (const j of activos) {
       if (bando[j] === bando[i]) continue;
@@ -2420,8 +2666,8 @@ var Batalla = class {
       const costo2 = (conducta.recargo(tipo[j]) - 1) * DESVIO_POR_RECARGO;
       metas.set(c, Math.min(costo2, metas.get(c) ?? Infinity));
     }
-    const nuevo = { ...calcularFlujo(this.terreno, tipo[i], metas, this.atributos[bando[i]][tipo[i]].dominio), paso: this.paso };
-    this.flujos.set(clave, nuevo);
+    const nuevo = calcularFlujo(this.terreno, tipo[i], metas, dominio);
+    this.flujos.set(clave, { paso: this.paso, metas, campo: nuevo });
     return nuevo;
   }
   /** Lleva al soldado `activos[a]` a su puesto, rodeando si hace falta. Devuelve si todavia esta en camino. */
@@ -2440,9 +2686,10 @@ var Batalla = class {
     let ux = ex / d;
     let uy = ey / d;
     const tipo = this.tipo[i];
-    const recto = this.llano || (d > DERECHO ? terreno2.caminoLibre(x[i], y[i], puestoX[i], puestoY[i], tipo, this.atributos[this.bando[i]][tipo].dominio) : terreno2.pasable(x[i], y[i], puestoX[i], puestoY[i], tipo));
+    const seguirLinea = enRuta && this.rutasDirectas;
+    const recto = this.llano || (!seguirLinea && d > DERECHO ? terreno2.caminoLibre(x[i], y[i], puestoX[i], puestoY[i], tipo, this.atributos[this.bando[i]][tipo].dominio) : terreno2.pasable(x[i], y[i], puestoX[i], puestoY[i], tipo));
     if (!recto) {
-      const flujo = this.caminoAlPuesto(i);
+      const flujo = this.caminoAlPuesto(i, seguirLinea);
       const c = terreno2.indice(x[i], y[i]);
       if (flujo.dx[c] !== 0 || flujo.dy[c] !== 0) [ux, uy] = [flujo.dx[c], flujo.dy[c]];
       else if (flujo.costo[c] === Infinity) return false;
@@ -2450,18 +2697,18 @@ var Batalla = class {
     const cuesta = this.cuesta(i, ux, uy);
     paso *= cuesta;
     const frenado = d > DERECHO && this.tapado(a, ux, uy);
-    const avance = Math.min(frenado ? paso * this.cfg.estorbo : paso, d);
-    if (enRuta) this.corrido[i] = frenado || suelo2 * cuesta < 1 ? 0 : this.corrido[i] + avance;
-    this.dx[i] += ux * avance;
-    this.dy[i] += uy * avance;
+    const avance2 = Math.min(frenado ? paso * this.cfg.estorbo : paso, d);
+    if (enRuta) this.corrido[i] = frenado || suelo2 * cuesta < 1 ? 0 : this.corrido[i] + avance2;
+    this.dx[i] += ux * avance2;
+    this.dy[i] += uy * avance2;
     return d >= RADIO_PUESTO;
   }
   /** Camino del batallon del soldado `i` a su puesto o al punto de su tramo. No cambia durante la batalla. */
-  caminoAlPuesto(i) {
+  caminoAlPuesto(i, seguirLinea) {
     const id2 = this.batallon[i];
     const cuantos = this.rutas[id2].length;
     const k = Math.min(this.tramo[i], cuantos - 1);
-    const clave = id2 * TRAMOS_MAXIMOS + Math.max(0, k);
+    const clave = (id2 * TRAMOS_MAXIMOS + Math.max(0, k)) * 2 + Number(seguirLinea);
     let flujo = this.marchas.get(clave);
     if (!flujo) {
       const metas = /* @__PURE__ */ new Map();
@@ -2470,7 +2717,7 @@ var Batalla = class {
         const [px, py] = cuantos ? [this.puntosX[j * TRAMOS_MAXIMOS + k], this.puntosY[j * TRAMOS_MAXIMOS + k]] : [this.puestoX[j], this.puestoY[j]];
         metas.set(this.terreno.indice(px, py), 0);
       }
-      flujo = calcularFlujo(this.terreno, this.tipo[i], metas, this.atributos[this.bando[i]][this.tipo[i]].dominio);
+      flujo = calcularFlujo(this.terreno, this.tipo[i], metas, this.atributos[this.bando[i]][this.tipo[i]].dominio, seguirLinea ? "distancia" : "tiempo");
       this.marchas.set(clave, flujo);
     }
     return flujo;
@@ -2668,6 +2915,9 @@ function aislados(d, terreno2) {
     const metas = new Map(d[bando === AZUL ? ROJO : AZUL].map((b) => [terreno2.indice(b.x, b.y), 0]));
     return metas.size ? d[bando].filter((b) => calcularFlujo(terreno2, b.tipo, metas).costo[terreno2.indice(b.x, b.y)] === Infinity) : [];
   });
+}
+function tramoTransitable(terreno2, tipo, desde, hasta) {
+  return terreno2.pasable(desde.x, desde.y, hasta.x, hasta.y, tipo);
 }
 function sinLlegada(d, terreno2) {
   if (terreno2.llano) return [];
@@ -3198,7 +3448,7 @@ var Tropas = class {
     this.ataque = new Int32Array(b.total).fill(-100);
     this.impactos = b.golpes.slice();
     this.bajas = [];
-    this.orden = Array.from({ length: b.total }, (_, i) => i).filter((i) => !ocultos?.has(i)).sort((i, j) => b.y[i] - b.y[j]);
+    this.orden = Array.from({ length: b.total }, (_, i) => i).filter((i) => b.vida[i] > 0 && !ocultos?.has(i)).sort((i, j) => b.y[i] - b.y[j]);
   }
   avanzar(b) {
     this.bajas = this.bajas.filter((m) => b.paso - m.paso < 12);
@@ -3654,16 +3904,17 @@ var Dibujo = class {
     this.letra("?", x * e, y * e, Math.max(7 * e, 24 * this.densidad), bando, "#fff3ca");
   }
   /** Punteado: marcha sin pelear. Continuo: pelea en el camino. El ultimo punto muestra que hace al llegar, o "?" si `sigue` y no se sabe. */
-  pintarRuta(b, ruta, bando, elegida, sigue = false) {
+  pintarRuta(b, ruta2, bando, elegida, sigue = false) {
     const { ctx, densidad } = this;
     const e = this.lienzo.width / CONFIG.ancho;
     const color2 = COLORES[bando][b.tipo];
     const alfa = elegida ? 1 : 0.7;
     ctx.lineCap = "round";
     let [ax, ay] = proyectar(this.relieve, b.x, b.y);
-    for (const t of ruta) {
+    for (const [k, t] of ruta2.entries()) {
       const [px, py] = proyectar(this.relieve, t.x, t.y);
-      for (const [tinta2, grosor] of [["#0b0f14", 6], [color2, 3]]) {
+      const cortado = this.relieve && !tramoTransitable(this.relieve, b.tipo, ruta2[k - 1] ?? b, t);
+      for (const [tinta2, grosor] of [["#0b0f14", 6], [cortado ? "#ff534a" : color2, 3]]) {
         ctx.globalAlpha = alfa;
         ctx.strokeStyle = tinta2;
         ctx.lineWidth = grosor * densidad;
@@ -3673,9 +3924,10 @@ var Dibujo = class {
         ctx.lineTo(px * e, py * e);
         ctx.stroke();
       }
+      if (cortado) this.letra("!", (ax + px) * e / 2, (ay + py) * e / 2, 20 * densidad, bando, "#ff534a");
       [ax, ay] = [px, py];
     }
-    if (sigue && !ruta.length) {
+    if (sigue && !ruta2.length) {
       const lado = Math.min(32 * densidad, medidas(b, CONFIG).mx * 1.7 * e) * 0.55;
       this.letra("?", ax * e + lado, ay * e - lado, 18 * densidad, bando, "#fff3ca");
     } else if (sigue) {
@@ -3694,9 +3946,9 @@ var Dibujo = class {
     }
     ctx.setLineDash([]);
     ctx.lineCap = "butt";
-    ruta.forEach((t, k) => {
+    ruta2.forEach((t, k) => {
       const [px, py] = proyectar(this.relieve, t.x, t.y);
-      if (k === ruta.length - 1 && !sigue) {
+      if (k === ruta2.length - 1 && !sigue) {
         this.icono(ICONOS[b.comportamiento], px * e, py * e, 30 * densidad, bando, b.comportamiento === "asalto", color2);
         return;
       }
@@ -4178,9 +4430,9 @@ function proponerJugadas(t, { pasos, alturas, flancos }, mejoras2) {
       if (por.length > puntos) return;
       const b = { tipo, soldados: CONFIG.soldadosPorBloque[tipo], x, y, comportamiento: hace };
       if (!ubicar(azules, AZUL, b, x, y, CONFIG, COSTOS)) return;
-      const ruta = por.map((p2) => ({ ...p2, modo: marcha ? modo2 : "pelear" }));
-      if (![...ruta, { x: CONFIG.ancho * 0.875, y: CONFIG.alto / 2 }].every((p2) => conectados(tipo, b, p2))) return;
-      if (ruta.length) b.ruta = ruta;
+      const ruta2 = por.map((p2) => ({ ...p2, modo: marcha ? modo2 : "pelear" }));
+      if (![...ruta2, { x: CONFIG.ancho * 0.875, y: CONFIG.alto / 2 }].every((p2) => conectados(tipo, b, p2))) return;
+      if (ruta2.length) b.ruta = ruta2;
     }
     if (disponible(azules, COSTOS) < Math.min(...COSTOS)) planes.push({ nombre: nombre2, azules });
   }
@@ -4473,7 +4725,7 @@ var hayObreros = () => obreros === null || obreros.length > 0;
 function contratar() {
   if (obreros) return obreros;
   try {
-    const url = URL.createObjectURL(new Blob(['"use strict";(()=>{function J(x,o=""){let t=`${x}|${o}`,r=1779033703^t.length;for(let s=0;s<t.length;s++)r=Math.imul(r^t.charCodeAt(s),3432918353),r=r<<13|r>>>19;let e=()=>(r=Math.imul(r^r>>>16,2246822507),r=Math.imul(r^r>>>13,3266489909),(r^=r>>>16)>>>0),[a,c,i,n]=[e(),e(),e(),e()];return()=>{let s=(a+c|0)+n|0;return n=n+1|0,a=c^c>>>9,c=i+(i<<3)|0,i=i<<21|i>>>11,i=i+s|0,(s>>>0)/4294967296}}var P=(x,o)=>Math.sqrt(x*x+o*o);var Po=[0,1,2,3],U=3;var ro={asalto:{nombre:"Asalto",descripcion:"Va al enemigo más cercano y lo persigue.",recargo:()=>1},caceria:{nombre:"Cacería",descripcion:"Busca arqueros y magos, salvo que otro esté mucho más cerca.",recargo:x=>x===1||x===3?1:3},guardia:{nombre:"Guardia",descripcion:"Defiende su lugar. Si le disparan de lejos, sale a responder.",recargo:()=>1,zona:25}},Co=["asalto","asalto","caceria","asalto"];var Lo={vida:{nombre:"Vida",descripcion:"Vida máxima",unidad:"%",min:-75,max:300,paso:10},defensa:{nombre:"Defensa",descripcion:"Con +100 % recibe la mitad de daño",unidad:"%",min:-75,max:300,paso:10},ataque:{nombre:"Ataque",descripcion:"Daño de cada golpe, flecha o hechizo",unidad:"%",min:-75,max:300,paso:10},cadencia:{nombre:"Cadencia",descripcion:"Ataques por segundo",unidad:"%",min:-75,max:300,paso:10},velocidad:{nombre:"Velocidad",descripcion:"Al moverse",unidad:"%",min:-75,max:200,paso:10},alcance:{nombre:"Alcance",descripcion:"Solo arqueros y magos",unidad:"%",min:-60,max:200,paso:10},area:{nombre:"Área",descripcion:"Radio de los hechizos",unidad:"%",min:-75,max:200,paso:10},embestida:{nombre:"Embestida",descripcion:"Primer golpe de la caballería a la carrera",unidad:"%",min:-75,max:300,paso:10},terreno:{nombre:"Dominio del terreno",descripcion:"Con +100 % río y bosque no lo frenan",unidad:"%",min:-75,max:100,paso:25},regeneracion:{nombre:"Regeneración",descripcion:"Vida que recupera sin recibir daño; en negativo, veneno constante",unidad:"% por s",min:-10,max:10,paso:.5},vampirismo:{nombre:"Robo de vida",descripcion:"Recupera parte de la vida que quita",unidad:"%",min:0,max:100,paso:10},espinas:{nombre:"Espinas",descripcion:"Devuelve parte del daño cuerpo a cuerpo",unidad:"%",min:0,max:100,paso:10},ruta:{nombre:"Puntos de ruta",descripcion:"Cuántos puntos se le pueden marcar antes de actuar. Con 0 no hay rutas",unidad:"puntos",min:0,max:U,paso:1},marcha:{nombre:"Marcha",descripcion:"Permite recorrer un tramo ignorando enemigos. Sin esto, todos avanzan peleando",unidad:"permiso",min:0,max:1,paso:1},caceria:{nombre:"Cacería",descripcion:"Permite ordenar que busquen arqueros y magos",unidad:"permiso",min:0,max:1,paso:1},guardia:{nombre:"Guardia",descripcion:"Permite ordenar que defiendan su lugar",unidad:"permiso",min:0,max:1,paso:1},espionaje:{nombre:"Espionaje",descripcion:"Revela el plan del rival antes de empezar; cada dos niveles del rival tapan uno",unidad:"puntos",min:0,max:4,paso:1}},ve=Object.keys(Lo),Q=[{atributo:"ruta",valor:U},{atributo:"marcha",valor:1},{atributo:"caceria",valor:1},{atributo:"guardia",valor:1}],Vo=["ruta","marcha","caceria","guardia","espionaje"],Xo=x=>Vo.includes(x);function Fo(x,o,t){let r=x.reduce((c,i)=>i.atributo===o&&(i.tipo===void 0||i.tipo===t||Xo(o))?c+i.valor:c,0),{min:e,max:a}=Lo[o];return Math.min(a,Math.max(e,r))}var X=(x,o)=>Math.floor(Fo(x,o,0));function Ao(x,o,t){return Po.map(r=>{let e=x[r],a=n=>Fo(o,n,r)/100,c=e.vida*(1+a("vida")),i=1+a("ataque");return{vida:c,danio:e.danio*i,velocidad:e.velocidad*(1+a("velocidad")),alcance:t(e)?e.alcance*(1+a("alcance")):e.alcance,cadencia:e.cadencia/(1+a("cadencia")),embestida:e.embestida===void 0?void 0:e.embestida*i*(1+a("embestida")),radio:e.radio===void 0?void 0:e.radio*(1+a("area")),defensa:1+a("defensa"),dominio:a("terreno"),regeneracion:c*a("regeneracion"),vampirismo:a("vampirismo"),espinas:a("espinas"),tramos:X(o,"ruta"),marcha:X(o,"marcha")>0,conductas:{asalto:!0,caceria:X(o,"caceria")>0,guardia:X(o,"guardia")>0}}})}var ao=0,Z=1,io=2,q=3;var E=4,So=[[1,1,1,1],[.35,.35,.4,1],[.7,.8,.25,.7],[1,1,1,1]],$o=8,H=5,Uo=[2,2,1,2],go=2,Yo=.1,Jo=.6,so=(x,o,t)=>x*(1+Yo*(o-t)),co=x=>1/(1+Jo*Math.max(0,x)),no=(x,o,t=0)=>t===0?So[x][o]:Math.max(.05,1-(1-So[x][o])*(1-t)),_=class x{columnas;filas;casillas;alturas;marcas=[];version=0;constructor(o,t,r,e){if(this.columnas=Math.ceil(o/E),this.filas=Math.ceil(t/E),this.casillas=r??new Uint8Array(this.columnas*this.filas),this.alturas=e??new Uint8Array(this.columnas*this.filas),this.casillas.length!==this.columnas*this.filas||this.alturas.length!==this.casillas.length)throw new Error("La grilla no coincide con el mapa")}espejado(){let o=t=>t.map((r,e)=>t[e-e%this.columnas+this.columnas-1-e%this.columnas]);return new x(this.columnas*E,this.filas*E,o(this.casillas),o(this.alturas))}get llano(){return this.casillas.every(o=>o===ao||o===q)&&this.alturas.every(o=>o===this.alturas[0])}indice(o,t){let r=Math.min(this.columnas-1,Math.max(0,Math.floor(o/E)));return Math.min(this.filas-1,Math.max(0,Math.floor(t/E)))*this.columnas+r}velocidad(o,t,r,e=0){return no(this.casillas[this.indice(o,t)],r,e)}altura(o,t){return this.alturas[this.indice(o,t)]}comunica(o,t,r){return this.sinPared(o,t,Uo[r])}sinPared(o,t,r){if(o===t)return!0;let{alturas:e,columnas:a}=this,c=e[o],i=e[t];if(Math.abs(c-i)>r)return!1;let n=t%a-o%a,s=t-o-n;if(Math.abs(n)>1||Math.abs(s)>a)return!1;if(n===0||s===0)return!0;let u=e[o+n],l=e[o+s];return Math.abs(c-u)<=r&&Math.abs(i-u)<=r&&Math.abs(c-l)<=r&&Math.abs(i-l)<=r}recorrer(o,t,r,e,a){let c=P(r-o,e-t),i=Math.max(1,Math.ceil(c/2)),n=this.indice(o,t);for(let s=1;s<=i;s++){let u=this.indice(o+(r-o)*s/i,t+(e-t)*s/i);if(!a(u,n,c/i))return!1;n=u}return!0}pasable(o,t,r,e,a){return this.recorrer(o,t,r,e,(c,i)=>this.comunica(i,c,a))}caminoLibre(o,t,r,e,a,c=0){return this.recorrer(o,t,r,e,(i,n)=>no(this.casillas[i],a,c)>=1&&this.alturas[i]<=this.alturas[n]&&this.comunica(n,i,a))}tiroLibre(o,t,r,e){let a=0;return this.recorrer(o,t,r,e,(c,i,n)=>(this.casillas[c]===io&&(a+=n),a<=$o))}pintarAltura(o,t,r,e,a){let c=o>=0&&t>=0&&o<this.columnas*E&&t<this.filas*E?this.indice(o,t):-1;for(let i=0;i<this.filas;i++)for(let n=0;n<this.columnas;n++){let s=i*this.columnas+n,u=s===c?0:Math.max(0,P((n+.5)*E-o,(i+.5)*E-t)-r);if(u===0)this.alturas[s]=e;else if(a){let l=Math.ceil(u/E);this.alturas[s]=Math.min(H,e+l,Math.max(0,e-l,this.alturas[s]))}}this.version++}grupos(o,t=0,r=this.filas){let e=new Uint8Array(this.casillas.length),a=[],c=this.columnas;for(let i=t*c;i<r*c;i++){if(this.casillas[i]!==o||e[i])continue;let n=i%c,s=n,u=Math.floor(i/c),l=u,m=[i];e[i]=1;for(let f of m){let b=f%c,y=Math.floor(f/c);n=Math.min(n,b),s=Math.max(s,b),l=Math.max(l,y);for(let g of[f-c,f+c,b>0?f-1:-1,b<c-1?f+1:-1])g<t*c||g>=r*c||this.casillas[g]!==o||e[g]||(e[g]=1,m.push(g))}a.push({planta:{x:n,y:u,largo:s-n+1,ancho:l-u+1},indices:m})}return a}cauces(o,t){return this.grupos(Z,o,o+t).map(({planta:r})=>r)}puentes(){return this.grupos(q).filter(({planta:o,indices:t})=>o.largo*o.ancho===t.length).map(({planta:o})=>o)}rectificarPuentes(o){if(!this.casillas.includes(q))return;let t=this.columnas,r=!1;for(let{planta:e,indices:a}of this.grupos(q)){if(a.length===e.largo*e.ancho)continue;let c=new Set(a),i=e.x+e.largo,n=e.y+e.ancho,s=!0;for(let l=e.y;l<n;l++)for(let m=e.x;m<i;m++){let f=this.casillas[l*t+m];!c.has(l*t+m)&&f!==ao&&(s=!1)}if(this.version++,o&&s){r=!0;for(let l=e.y;l<n;l++)this.casillas.fill(q,l*t+e.x,l*t+i);continue}let u={x:0,y:0,largo:0,ancho:0};for(let l=e.y;l<n;l++){let m=new Uint8Array(e.largo).fill(1);for(let f=l;f<n;f++){let b=e.x;for(let y=e.x;y<i;y++){c.has(f*t+y)||(m[y-e.x]=0),m[y-e.x]||(b=y+1);let g=y-b+1,p=f-l+1;g*p>u.largo*u.ancho&&(u={x:b,y:l,largo:g,ancho:p})}}}for(let l=e.y;l<n;l++)for(let m=e.x;m<i;m++)m>=u.x&&m<u.x+u.largo&&l>=u.y&&l<u.y+u.ancho||c.has(l*t+m)&&(this.casillas[l*t+m]=ao)}r&&this.rectificarPuentes(!1)}pintarPuente(o,t,r,e){let a=this.columnas,c=this.indice(Math.min(o,r),Math.min(t,e)),i=this.indice(Math.max(o,r),Math.max(t,e));for(let n=Math.floor(c/a);n<=Math.floor(i/a);n++)this.casillas.fill(q,n*a+c%a,n*a+i%a+1);this.rectificarPuentes(!1),this.version++}pintar(o,t,r,e){if(e===q)return this.pintarPuente(o,t,o,t);for(let a=0;a<this.filas;a++)for(let c=0;c<this.columnas;c++)P((c+.5)*E-o,(a+.5)*E-t)<=r&&(this.casillas[a*this.columnas+c]=e);o>=0&&t>=0&&o<this.columnas*E&&t<this.filas*E&&(this.casillas[this.indice(o,t)]=e),this.rectificarPuentes(!1),this.version++}};var lo=Math.SQRT2,jo=[[1,0,1],[-1,0,1],[0,1,1],[0,-1,1],[1,1,lo],[-1,1,lo],[1,-1,lo],[-1,-1,lo]],Bo=new WeakMap,No=(x,o)=>{for(let t=0;t<x.length;t++)if(x[t]!==o[t])return!1;return!0};function Zo(x,o,t){let r=Bo.get(x);r||Bo.set(x,r=new Map);let e=`${o}/${t}`,a=r.get(e),{columnas:c,filas:i,casillas:n,alturas:s}=x;if(a&&No(a.casillas,n)&&No(a.alturas,s))return a;let u=c*i,l=new Int32Array(u*8).fill(-1),m=new Float64Array(u*8).fill(1/0),f=new Float64Array(u*8).fill(1/0),b=p=>1/no(n[p],o,t),y=(p,M,h)=>x.comunica(p,M,o)?h*E*(b(p)+b(M))/2+E*(1/co(s[M]-s[p])-1):1/0;for(let p=0;p<u;p++){let M=p%c,h=(p-M)/c;jo.forEach(([d,A,v],R)=>{let T=M+d,I=h+A;if(T<0||I<0||T>=c||I>=i)return;let N=I*c+T;l[p*8+R]=N,m[p*8+R]=y(p,N,v),f[p*8+R]=y(N,p,v)})}let g={casillas:n.slice(),alturas:s.slice(),vecina:l,ida:m,vuelta:f,derecho:new Uint8Array(u*25)};return r.set(e,g),g}function k(x,o,t,r=0){let{columnas:e,filas:a}=x,c=e*a,{vecina:i,ida:n,vuelta:s,derecho:u}=Zo(x,o,r),l=new Float64Array(c).fill(1/0),m=[],f=[],b=(h,d)=>{let A=m.length;for(;A>0;){let v=A-1>>1;if(m[v]<=h)break;m[A]=m[v],f[A]=f[v],A=v}m[A]=h,f[A]=d};for(let[h,d]of t)l[h]=d,b(d,h);for(;m.length;){let h=m[0],d=f[0],A=m.pop(),v=f.pop(),R=m.length;if(R){let T=0;for(;;){let I=2*T+1;if(I>=R||(I+1<R&&m[I+1]<m[I]&&I++,m[I]>=A))break;m[T]=m[I],f[T]=f[I],T=I}m[T]=A,f[T]=v}if(!(h>l[d]))for(let T=d*8;T<d*8+8;T++){let I=i[T];if(I<0)continue;let N=h+s[T];N<l[I]&&(l[I]=N,b(N,I))}}let y=new Int32Array(c);for(let h=0;h<c;h++){let d=h,A=l[h];for(let v=h*8;v<h*8+8;v++){let R=i[v];if(R<0)continue;let T=l[R]+n[v];l[R]<l[h]&&T<A+1e-6&&(A=T,d=R)}y[h]=d}let g=new Float64Array(c),p=new Float64Array(c),M=h=>[(h%e+.5)*E,(Math.floor(h/e)+.5)*E];for(let h=0;h<c;h++){let d=y[y[h]],A=d%e-h%e,v=Math.floor(d/e)-Math.floor(h/e),R=h*25+(v+2)*5+A+2;u[R]||(u[R]=x.pasable(...M(h),...M(d),o)?1:2),u[R]===2&&(A=y[h]%e-h%e,v=Math.floor(y[h]/e)-Math.floor(h/e));let T=P(A,v)||1;g[h]=A/T,p[h]=v/T}return{dx:g,dy:p,costo:l,siguiente:y}}function W(x,o){let{columnas:t,filas:r}=x,e=new Int32Array(t*r).fill(-1),a=0;for(let c=0;c<e.length;c++){if(e[c]>=0)continue;e[c]=a;let i=[c];for(let n of i){let s=n%t,u=(n-s)/t;for(let[l,m]of jo){if(s+l<0||u+m<0||s+l>=t||u+m>=r)continue;let f=n+m*t+l;e[f]>=0||!x.comunica(n,f,o)||(e[f]=a,i.push(f))}}a++}return e}var B={ancho:200,alto:112,soldadosPorBloque:[125,65,60,40],filasPorBloque:[17,17,9,8],espaciado:1.6,separacion:1.1,estorbo:.2,atributos:[{vida:100,danio:10,velocidad:6,alcance:1.5,cadencia:1},{vida:60,danio:10,velocidad:7,alcance:30,cadencia:2},{vida:200,danio:9,velocidad:14,alcance:1.8,cadencia:1,embestida:65},{vida:40,danio:20,velocidad:4.5,alcance:24,cadencia:4,radio:2.5}]},F=0,j=1,C=1/30,Ho=1e-6,Wo=6,K=5,Ko=10,oe=5,ee=12,te=90,re=600,ae=3,wo=10,vo=1,ne=4,ie=8,se=3,ce=15,le=15,ue=20,oo=6,me=40,qo=x=>Math.round(x/C*1e6)/1e6,uo=class{total;x;y;vida;bando;tipo;disparos=[];golpes;vivos;atributos;cura;robos=[];ultimaHerida;calma;paso=0;resultado=null;objetivo;espera;dx;dy;herida;comportamiento=[];batallon;provocado;marchas=new Map;puestoX;puestoY;rutas=[];puntosX;puntosY;tramo;masCerca;pasoMasCerca;demoraRutas=0;firme;firmeLuego;sinGolpes=0;quietud=0;sinGuardias=!1;corrido;activos=[];cfg;terreno;llano;nivel;regiones=[];flujos=new Map;constructor(o,t=B,r=Math.random,e=new _(t.ancho,t.alto),a=[Q,Q]){this.cfg=t;let c=s=>s.alcance>K;this.atributos=[Ao(t.atributos,a[F],c),Ao(t.atributos,a[j],c)],this.calma=Math.max(1,...this.atributos.flatMap(s=>s.map((u,l)=>t.atributos[l].velocidad/u.velocidad))),this.terreno=e,this.llano=e.llano;let i=s=>s.reduce((u,l)=>u+l.soldados,0);this.vivos=[i(o[F]),i(o[j])];let n=this.total=this.vivos[F]+this.vivos[j];this.x=new Float64Array(n),this.y=new Float64Array(n),this.vida=new Float64Array(n),this.bando=new Uint8Array(n),this.tipo=new Uint8Array(n),this.golpes=new Uint32Array(n),this.objetivo=new Int32Array(n).fill(-1),this.espera=new Float64Array(n),this.dx=new Float64Array(n),this.dy=new Float64Array(n),this.herida=new Float64Array(n),this.corrido=new Float64Array(n),this.firme=new Uint8Array(n),this.firmeLuego=new Uint8Array(n),this.cura=new Float64Array(n),this.ultimaHerida=new Float64Array(n).fill(-1/0),this.nivel=new Uint8Array(n),this.batallon=new Uint16Array(n),this.provocado=new Float64Array(o[F].length+o[j].length),this.puestoX=new Float64Array(n),this.puestoY=new Float64Array(n),this.puntosX=new Float64Array(n*U),this.puntosY=new Float64Array(n*U),this.tramo=new Uint8Array(n),this.masCerca=new Float64Array(n).fill(1/0),this.pasoMasCerca=new Uint32Array(n),this.desplegar(o,r)}get tiempo(){return this.paso*C}desplegar(o,t){let{filasPorBloque:r,espaciado:e}=this.cfg,a=0,c=0;for(let i of[F,j]){let n=i===F?-1:1;for(let s of o[i]){let{tramos:u,marcha:l,conductas:m}=this.atributos[i][s.tipo],f=(s.ruta??[]).slice(0,u).map(p=>l?p:{...p,modo:"pelear"});this.rutas.push(f);let b=r[s.tipo],y=Math.ceil(s.soldados/b);for(let p=0;p<s.soldados;p++,a++){let M=Math.floor(p/b)-(y-1)/2,h=p%b-(b-1)/2;this.bando[a]=i,this.tipo[a]=s.tipo,this.comportamiento.push(ro[m[s.comportamiento]?s.comportamiento:"asalto"]),this.vida[a]=this.atributos[i][s.tipo].vida,this.x[a]=s.x+n*M*e+(t()-.5)*.5,this.y[a]=s.y+h*e+(t()-.5)*.5,this.puestoX[a]=this.x[a],this.puestoY[a]=this.y[a],f.forEach((d,A)=>{[this.puntosX[a*U+A],this.puntosY[a*U+A]]=this.accesible(a,this.x[a]+d.x-s.x,this.y[a]+d.y-s.y)}),f.length&&this.irAlPunto(a),this.batallon[a]=c,this.espera[a]=t()*qo(this.atributos[i][s.tipo].cadencia),this.activos.push(a)}let g=0;f.forEach((p,M)=>{let h=M?f[M-1]:s;g+=P(p.x-h.x,p.y-h.y)}),this.demoraRutas=Math.max(this.demoraRutas,2*g/this.atributos[i][s.tipo].velocidad),c++}}}accesible(o,t,r){let{terreno:e,cfg:a}=this,c=Math.min(a.ancho-1,Math.max(1,t)),i=Math.min(a.alto-1,Math.max(1,r));if(this.llano)return[c,i];let n=this.tipo[o],s=this.regiones[n]??=W(e,n),u=s[e.indice(this.x[o],this.y[o])];if(s[e.indice(c,i)]===u)return[c,i];let l=1/0,m=[this.x[o],this.y[o]];return s.forEach((f,b)=>{if(f!==u)return;let y=(b%e.columnas+.5)*E,g=(Math.floor(b/e.columnas)+.5)*E,p=P(y-c,g-i);p<l&&(l=p,m=[y,g])}),m}enRuta(o){return this.tramo[o]<this.rutas[this.batallon[o]].length}marcha(o){return this.enRuta(o)&&this.rutas[this.batallon[o]][this.tramo[o]].modo==="marchar"}irAlPunto(o){let t=o*U+this.tramo[o];this.puestoX[o]=this.puntosX[t],this.puestoY[o]=this.puntosY[t],this.masCerca[o]=1/0,this.pasoMasCerca[o]=this.paso}revisarRuta(o){let{x:t,y:r,puestoX:e,puestoY:a,masCerca:c,pasoMasCerca:i}=this,n=this.rutas[this.batallon[o]],s=P(e[o]-t[o],a[o]-r[o]);s<c[o]-.3&&(c[o]=s,i[o]=this.paso);let u=this.tramo[o]===n.length-1,l=u&&this.comportamiento[o].zona!==void 0?vo:ne,m=s<l&&(this.llano||this.terreno.pasable(t[o],r[o],e[o],a[o],this.tipo[o])),f=s<ie&&(this.paso-i[o])*C>=se;!m&&!f||(this.tramo[o]++,this.objetivo[o]=-1,u||this.irAlPunto(o))}avanzar(){this.resultado===null&&(this.dx.fill(0),this.dy.fill(0),this.herida.fill(0),this.cura.fill(0),this.robos=[],this.disparos=[],this.ordenar(),this.buscarObjetivos(),this.moverYAtacar(),this.separar(),this.aplicar(),this.paso++)}ordenar(){let{activos:o,y:t}=this;if(!this.llano)for(let r of o)this.nivel[r]=this.terreno.altura(this.x[r],t[r]);for(let r=1;r<o.length;r++){let e=o[r],a=r-1;for(;a>=0&&t[o[a]]>t[e];)o[a+1]=o[a--];o[a+1]=e}}buscarObjetivos(){let{activos:o,objetivo:t,vida:r,bando:e,tipo:a,x:c,y:i,nivel:n}=this,s=o.length;for(let u=0;u<s;u++){let l=o[u];if(this.enRuta(l)&&this.revisarRuta(l),this.marcha(l))continue;let m=t[l];if(m>=0&&r[m]>0&&(this.paso+l)%Wo!==0)continue;let b=this.enRuta(l)?ro.asalto:this.comportamiento[l],y=this.atributos[e[l]][a[l]].alcance<=K,g=-1,p=1/0;for(let M of[-1,1])for(let h=u+M;h>=0&&h<s;h+=M){let d=o[h],A=i[d]-i[l];if(A*A>=p)break;if(e[d]===e[l])continue;let v=c[d]-c[l],R=b.recargo(a[d]),T=(v*v+A*A)*R*R;y&&Math.abs(n[l]-n[d])>go&&(T*=16),T<p&&(p=T,g=d)}t[l]=g,g>=0&&!this.llano&&!y&&!this.aTiro(l,g)&&(t[l]=this.otroATiro(u,g))}}aTiro(o,t){let{x:r,y:e,nivel:a,tipo:c}=this,i=P(r[t]-r[o],e[t]-e[o]);return i>so(this.atributos[this.bando[o]][c[o]].alcance,a[o],a[t])?!1:c[o]!==1||i<=oo||this.terreno.tiroLibre(r[o],e[o],r[t],e[t])}otroATiro(o,t){let{activos:r,bando:e,tipo:a,x:c,y:i}=this,n=r[o],{recargo:s}=this.enRuta(n)?ro.asalto:this.comportamiento[n],u=s(a[t]),l=so(this.atributos[e[n]][a[n]].alcance,H,0),m=[];for(let f of[-1,1])for(let b=o+f;b>=0&&b<r.length;b+=f){let y=r[b];if(Math.abs(i[y]-i[n])>l)break;if(e[y]===e[n]||y===t||s(a[y])>u)continue;let g=P(c[y]-c[n],i[y]-i[n]);g<=l&&m.push([g*s(a[y]),y])}return m.sort((f,b)=>f[0]-b[0]||f[1]-b[1]),m.find(([,f])=>this.aTiro(n,f))?.[1]??t}moverYAtacar(){let{activos:o,objetivo:t,x:r,y:e,espera:a,dx:c,dy:i,golpes:n,tipo:s,bando:u,corrido:l,puestoX:m,puestoY:f,nivel:b,atributos:y}=this,{estorbo:g}=this.cfg,p=!1,M=!1;this.firmeLuego.fill(0);for(let h=0;h<o.length;h++){let d=o[h],{velocidad:A,alcance:v,danio:R,cadencia:T,embestida:I,dominio:N}=y[u[d]][s[d]];a[d]>0&&(a[d]-=1);let G=this.llano?1:this.terreno.velocidad(r[d],e[d],s[d],N),Eo=this.enRuta(d);if(this.marcha(d)){this.volver(h,A*G*C,G)&&(p=!0);continue}let O=t[d];if(O<0)continue;let fo=r[O]-r[d],ho=e[O]-e[d],D=Math.sqrt(fo*fo+ho*ho),bo=v>K,yo=bo?so(v,b[d],b[O]):v,Ro=!this.llano&&D<=yo&&(bo?s[d]===1&&D>oo&&!this.terreno.tiroLibre(r[d],e[d],r[O],e[O]):!this.terreno.sinPared(this.terreno.indice(r[d],e[d]),this.terreno.indice(r[O],e[O]),go));if(D>yo||Ro){if(Eo&&(D>ce||!this.llano&&!this.terreno.pasable(r[d],e[d],r[O],e[O],s[d]))){this.volver(h,A*G*C,G)&&(p=!0);continue}let V=Eo||this.sinGuardias||this.provocado[this.batallon[d]]>this.paso?void 0:this.comportamiento[d].zona;if(V!==void 0&&P(r[O]-m[d],e[O]-f[d])>V){this.volver(h,A*G*C,G)&&(p=!0);continue}let eo=fo/D,to=ho/D;if(!this.llano&&V===void 0&&!this.recto(d,O,D)){let $=this.flujo(d),Y=this.terreno.indice(r[d],e[d]);if($.dx[Y]!==0||$.dy[Y]!==0)[eo,to]=[$.dx[Y],$.dy[Y]];else if(!bo&&$.costo[Y]===1/0)continue}p=!0;let Io=G*this.cuesta(d,eo,to),Oo=this.tapado(h,eo,to),xo=Math.min(A*Io*(Oo?g:1)*C,D-(Ro?0:yo)+.15);l[d]=Oo||Io<1?0:l[d]+xo,c[d]+=eo*xo,i[d]+=to*xo;continue}if(p=!0,a[d]<=0){if(this.herir(d,O,I!==void 0&&l[d]>=Ko?I:R),n[d]++,M=!0,this.provocado[this.batallon[d]]>this.paso&&(this.provocado[this.batallon[d]]=this.paso+wo/C),v>K){this.disparos.push([d,O]);let V=this.comportamiento[O].zona;!this.enRuta(O)&&V!==void 0&&P(r[d]-m[O],e[d]-f[O])>V&&(this.provocado[this.batallon[O]]=this.paso+wo/C)}a[d]+=qo(T),l[d]=0}}this.quietud=p?0:this.quietud+1,this.sinGolpes=M?0:this.sinGolpes+1,(this.quietud*C>=oe||this.sinGolpes*C>=me*this.calma+this.demoraRutas)&&(this.sinGuardias=!0),(this.quietud*C>=ee||this.sinGolpes*C>=te*this.calma+this.demoraRutas||this.tiempo>=re)&&(this.resultado="empate"),[this.firme,this.firmeLuego]=[this.firmeLuego,this.firme]}recto(o,t,r){let{x:e,y:a,terreno:c}=this,i=this.tipo[o];return r>oo?c.caminoLibre(e[o],a[o],e[t],a[t],i,this.atributos[this.bando[o]][i].dominio):c.pasable(e[o],a[o],e[t],a[t],i)}cuesta(o,t,r){if(this.llano)return 1;let e=this.terreno.altura(this.x[o]+t*E,this.y[o]+r*E);return co(e-this.nivel[o])}flujo(o){let{activos:t,bando:r,tipo:e,x:a,y:c}=this,i=this.comportamiento[o],n=`${r[o]}-${e[o]}-${i.nombre}`,s=this.flujos.get(n);if(s&&this.paso-s.paso<le)return s;let u=new Map;for(let m of t){if(r[m]===r[o])continue;let f=this.terreno.indice(a[m],c[m]),b=(i.recargo(e[m])-1)*ue;u.set(f,Math.min(b,u.get(f)??1/0))}let l={...k(this.terreno,e[o],u,this.atributos[r[o]][e[o]].dominio),paso:this.paso};return this.flujos.set(n,l),l}volver(o,t,r){let{puestoX:e,puestoY:a,x:c,y:i,terreno:n}=this,s=this.activos[o],u=e[s]-c[s],l=a[s]-i[s],m=P(u,l),f=this.enRuta(s);if(f||(this.corrido[s]=0,m<vo&&(this.firmeLuego[s]=1)),m<.1)return!1;let b=u/m,y=l/m,g=this.tipo[s];if(!(this.llano||(m>oo?n.caminoLibre(c[s],i[s],e[s],a[s],g,this.atributos[this.bando[s]][g].dominio):n.pasable(c[s],i[s],e[s],a[s],g)))){let A=this.caminoAlPuesto(s),v=n.indice(c[s],i[s]);if(A.dx[v]!==0||A.dy[v]!==0)[b,y]=[A.dx[v],A.dy[v]];else if(A.costo[v]===1/0)return!1}let M=this.cuesta(s,b,y);t*=M;let h=m>oo&&this.tapado(o,b,y),d=Math.min(h?t*this.cfg.estorbo:t,m);return f&&(this.corrido[s]=h||r*M<1?0:this.corrido[s]+d),this.dx[s]+=b*d,this.dy[s]+=y*d,m>=vo}caminoAlPuesto(o){let t=this.batallon[o],r=this.rutas[t].length,e=Math.min(this.tramo[o],r-1),a=t*U+Math.max(0,e),c=this.marchas.get(a);if(!c){let i=new Map;for(let n=0;n<this.total;n++){if(this.batallon[n]!==t)continue;let[s,u]=r?[this.puntosX[n*U+e],this.puntosY[n*U+e]]:[this.puestoX[n],this.puestoY[n]];i.set(this.terreno.indice(s,u),0)}c=k(this.terreno,this.tipo[o],i,this.atributos[this.bando[o]][this.tipo[o]].dominio),this.marchas.set(a,c)}return c}herir(o,t,r){let{activos:e,bando:a,x:c,y:i}=this,{radio:n}=this.atributos[a[o]][this.tipo[o]];if(!n)return this.golpear(o,t,r);for(let s of e)a[s]===a[t]&&P(c[s]-c[t],i[s]-i[t])<=n&&this.golpear(o,s,r)}golpear(o,t,r){let{bando:e,tipo:a,herida:c,atributos:i}=this,n=i[e[o]][a[o]],s=i[e[t]][a[t]],u=r/s.defensa;c[t]+=u,n.vampirismo>0&&this.robos.push([o,t,u]),n.alcance<=K&&(c[o]+=u*s.espinas)}tapado(o,t,r){let{activos:e,x:a,y:c,bando:i}=this,n=e[o],s=this.cfg.separacion*1.25;for(let u of[-1,1])for(let l=o+u;l>=0&&l<e.length;l+=u){let m=e[l],f=c[m]-c[n];if(Math.abs(f)>=s)break;if(i[m]!==i[n]||this.firme[m])continue;let b=a[m]-a[n],y=b*b+f*f;if(y>0&&y<s*s&&b*t+f*r>.7*Math.sqrt(y))return!0}return!1}separar(){let{activos:o,x:t,y:r,dx:e,dy:a,bando:c,firme:i}=this,n=this.cfg.separacion,s=n*n;for(let u=0;u<o.length;u++){let l=o[u];for(let m=u+1;m<o.length;m++){let f=o[m],b=r[f]-r[l];if(b>=n)break;if(i[l]!==i[f]&&c[l]===c[f])continue;let y=t[f]-t[l],g=y*y+b*b;if(g>=s||g===0)continue;let p=Math.sqrt(g),M=(n-p)/p*.25;e[l]-=y*M,a[l]-=b*M,e[f]+=y*M,a[f]+=b*M}}}repartirRobos(){let{vida:o,herida:t,cura:r,bando:e,tipo:a,atributos:c}=this;for(let[i,n,s]of this.robos){let u=s*Math.min(1,o[n]/t[n]);r[i]+=u*c[e[i]][a[i]].vampirismo}}aplicar(){this.repartirRobos();let{activos:o,x:t,y:r,dx:e,dy:a,vida:c,herida:i,cura:n,ultimaHerida:s,bando:u,vivos:l}=this,{ancho:m,alto:f}=this.cfg,b=!1;for(let p of o){let M=Math.min(m,Math.max(0,t[p]+e[p])),h=Math.min(f,Math.max(0,r[p]+a[p]));if(!this.llano){let v=this.terreno,R=v.indice(t[p],r[p]),T=(I,N)=>v.comunica(R,v.indice(I,N),this.tipo[p]);T(M,h)||(T(M,r[p])?h=r[p]:T(t[p],h)?M=t[p]:[M,h]=[t[p],r[p]])}t[p]=M,r[p]=h;let{vida:d,regeneracion:A}=this.atributos[u[p]][this.tipo[p]];i[p]>0&&(s[p]=this.paso),A<0?i[p]-=A*C:A>0&&(this.paso-s[p])*C>=ae&&(n[p]+=A*C),c[p]-=i[p],c[p]<Ho&&(c[p]=0),c[p]>0&&n[p]>0&&(c[p]=Math.min(d,c[p]+n[p])),c[p]<=0&&(l[u[p]]--,b=!0)}if(!b)return;this.activos=o.filter(p=>c[p]>0);let[y,g]=l;y===0&&g===0?this.resultado="empate":g===0?this.resultado=F:y===0&&(this.resultado=j)}};var mo=[16,22,15,42];function Mo(x,o,t){return o.map(([r,e,a])=>({tipo:r,soldados:t.soldadosPorBloque[r],comportamiento:Co[r],x:x===F?e:t.ancho-e,y:a}))}var[Do,de,_o,ko]=B.atributos,fe={...B,soldadosPorBloque:[32,17,15,10],filasPorBloque:[9,9,5,4],espaciado:B.espaciado*2,separacion:B.separacion*2,atributos:[{...Do,alcance:Do.alcance*2},de,{..._o,alcance:_o.alcance*2},{...ko,radio:ko.radio*2}]},he=75,po=(x,o={})=>Mo(j,x,B).map(t=>({...t,...o[t.tipo]})),Go=[po([[0,43.6,42.4],[0,43.6,69.6],[1,26.8,42.4],[3,30,69.6]]),po([[0,43.6,56],[3,30,56],[2,44,14],[2,44,98]]),po([[0,43.6,28.8],[0,43.6,83.2],[1,26.8,28.8],[1,26.8,56],[1,26.8,83.2]]),po([[0,43.6,28.8],[0,43.6,56],[0,43.6,83.2],[1,26.8,56],[2,44,98]],{2:{ruta:[{x:90,y:104,modo:"marchar"},{x:30,y:90,modo:"marchar"}]}})];function zo(x,o,t,r,e=fe,a=he){let c=u=>u.map(l=>({...l,soldados:e.soldadosPorBloque[l.tipo]})),i=new uo([c(x),c(o)],e,J("simulacro","combate"),t,[r,Q]);for(;i.resultado===null&&i.tiempo<a;)i.avanzar();let n=[0,0],s=[0,0];for(let u=0;u<i.total;u++){let l=i.tipo[u],m=mo[l]/e.soldadosPorBloque[l],f=i.bando[u];n[f]+=m,s[f]+=m*Math.max(0,i.vida[u])/i.atributos[f][l].vida}return s[F]/n[F]-s[j]/n[j]}var Ct=[...Q,{atributo:"espionaje",valor:4}];var Qo=({terreno:x,mejoras:o},{azules:t,rival:r})=>zo(t,Go[r],x,o);var To;self.onmessage=({data:x})=>{let{tanda:o,casillas:t,alturas:r,mejoras:e,prueba:a}=x;To?.tanda!==o&&(To={tanda:o,terreno:new _(B.ancho,B.alto,t,r)}),self.postMessage(Qo({terreno:To.terreno,mejoras:e},a))};})();\n'], { type: "text/javascript" }));
+    const url = URL.createObjectURL(new Blob(['"use strict";(()=>{function J(y,o=""){let t=`${y}|${o}`,r=1779033703^t.length;for(let u=0;u<t.length;u++)r=Math.imul(r^t.charCodeAt(u),3432918353),r=r<<13|r>>>19;let e=()=>(r=Math.imul(r^r>>>16,2246822507),r=Math.imul(r^r>>>13,3266489909),(r^=r>>>16)>>>0),[a,s,i,c]=[e(),e(),e(),e()],n=()=>{let u=(a+s|0)+c|0;return c=c+1|0,a=s^s>>>9,s=i+(i<<3)|0,i=i<<21|i>>>11,i=i+u|0,(u>>>0)/4294967296};return n.snapshot=()=>[a,s,i,c],n.restore=u=>{[a,s,i,c]=u},n}var C=(y,o)=>Math.sqrt(y*y+o*o);var Po=[0,1,2,3],B=3;var ro={asalto:{nombre:"Asalto",descripcion:"Va al enemigo más cercano y lo persigue.",recargo:()=>1},caceria:{nombre:"Cacería",descripcion:"Busca arqueros y magos, salvo que otro esté mucho más cerca.",recargo:y=>y===1||y===3?1:3},guardia:{nombre:"Guardia",descripcion:"Defiende su lugar. Si le disparan de lejos, sale a responder.",recargo:()=>1,zona:25}},Co=["asalto","asalto","caceria","asalto"];var Lo={vida:{nombre:"Vida",descripcion:"Vida máxima",unidad:"%",min:-75,max:300,paso:10},defensa:{nombre:"Defensa",descripcion:"Con +100 % recibe la mitad de daño",unidad:"%",min:-75,max:300,paso:10},ataque:{nombre:"Ataque",descripcion:"Daño de cada golpe, flecha o hechizo",unidad:"%",min:-75,max:300,paso:10},cadencia:{nombre:"Cadencia",descripcion:"Ataques por segundo",unidad:"%",min:-75,max:300,paso:10},velocidad:{nombre:"Velocidad",descripcion:"Al moverse",unidad:"%",min:-75,max:200,paso:10},alcance:{nombre:"Alcance",descripcion:"Solo arqueros y magos",unidad:"%",min:-60,max:200,paso:10},area:{nombre:"Área",descripcion:"Radio de los hechizos",unidad:"%",min:-75,max:200,paso:10},embestida:{nombre:"Embestida",descripcion:"Primer golpe de la caballería a la carrera",unidad:"%",min:-75,max:300,paso:10},terreno:{nombre:"Dominio del terreno",descripcion:"Con +100 % río y bosque no lo frenan",unidad:"%",min:-75,max:100,paso:25},regeneracion:{nombre:"Regeneración",descripcion:"Vida que recupera sin recibir daño; en negativo, veneno constante",unidad:"% por s",min:-10,max:10,paso:.5},vampirismo:{nombre:"Robo de vida",descripcion:"Recupera parte de la vida que quita",unidad:"%",min:0,max:100,paso:10},espinas:{nombre:"Espinas",descripcion:"Devuelve parte del daño cuerpo a cuerpo",unidad:"%",min:0,max:100,paso:10},ruta:{nombre:"Puntos de ruta",descripcion:"Cuántos puntos se le pueden marcar antes de actuar. Con 0 no hay rutas",unidad:"puntos",min:0,max:B,paso:1},marcha:{nombre:"Marcha",descripcion:"Permite recorrer un tramo ignorando enemigos. Sin esto, todos avanzan peleando",unidad:"permiso",min:0,max:1,paso:1},caceria:{nombre:"Cacería",descripcion:"Permite ordenar que busquen arqueros y magos",unidad:"permiso",min:0,max:1,paso:1},guardia:{nombre:"Guardia",descripcion:"Permite ordenar que defiendan su lugar",unidad:"permiso",min:0,max:1,paso:1},espionaje:{nombre:"Espionaje",descripcion:"Revela el plan del rival antes de empezar; cada dos niveles del rival tapan uno",unidad:"puntos",min:0,max:4,paso:1}},Mt=Object.keys(Lo),Q=[{atributo:"ruta",valor:B},{atributo:"marcha",valor:1},{atributo:"caceria",valor:1},{atributo:"guardia",valor:1}],Xo=["ruta","marcha","caceria","guardia","espionaje"],Vo=y=>Xo.includes(y);function Fo(y,o,t){let r=y.reduce((s,i)=>i.atributo===o&&(i.tipo===void 0||i.tipo===t||Vo(o))?s+i.valor:s,0),{min:e,max:a}=Lo[o];return Math.min(a,Math.max(e,r))}var V=(y,o)=>Math.floor(Fo(y,o,0));function vo(y,o,t){return Po.map(r=>{let e=y[r],a=c=>Fo(o,c,r)/100,s=e.vida*(1+a("vida")),i=1+a("ataque");return{vida:s,danio:e.danio*i,velocidad:e.velocidad*(1+a("velocidad")),alcance:t(e)?e.alcance*(1+a("alcance")):e.alcance,cadencia:e.cadencia/(1+a("cadencia")),embestida:e.embestida===void 0?void 0:e.embestida*i*(1+a("embestida")),radio:e.radio===void 0?void 0:e.radio*(1+a("area")),defensa:1+a("defensa"),dominio:a("terreno"),regeneracion:s*a("regeneracion"),vampirismo:a("vampirismo"),espinas:a("espinas"),tramos:V(o,"ruta"),marcha:V(o,"marcha")>0,conductas:{asalto:!0,caceria:V(o,"caceria")>0,guardia:V(o,"guardia")>0}}})}var ao=0,Z=1,io=2,D=3;var E=4,So=[[1,1,1,1],[.35,.35,.4,1],[.7,.8,.25,.7],[1,1,1,1]],$o=8,H=5,Uo=[2,2,1,2],go=2,Yo=.1,Jo=.6,so=(y,o,t)=>y*(1+Yo*(o-t)),co=y=>1/(1+Jo*Math.max(0,y)),no=(y,o,t=0)=>t===0?So[y][o]:Math.max(.05,1-(1-So[y][o])*(1-t)),G=class y{columnas;filas;casillas;alturas;marcas=[];version=0;constructor(o,t,r,e){if(this.columnas=Math.ceil(o/E),this.filas=Math.ceil(t/E),this.casillas=r??new Uint8Array(this.columnas*this.filas),this.alturas=e??new Uint8Array(this.columnas*this.filas),this.casillas.length!==this.columnas*this.filas||this.alturas.length!==this.casillas.length)throw new Error("La grilla no coincide con el mapa")}espejado(){let o=t=>t.map((r,e)=>t[e-e%this.columnas+this.columnas-1-e%this.columnas]);return new y(this.columnas*E,this.filas*E,o(this.casillas),o(this.alturas))}get llano(){return this.casillas.every(o=>o===ao||o===D)&&this.alturas.every(o=>o===this.alturas[0])}indice(o,t){let r=Math.min(this.columnas-1,Math.max(0,Math.floor(o/E)));return Math.min(this.filas-1,Math.max(0,Math.floor(t/E)))*this.columnas+r}velocidad(o,t,r,e=0){return no(this.casillas[this.indice(o,t)],r,e)}altura(o,t){return this.alturas[this.indice(o,t)]}comunica(o,t,r){return this.sinPared(o,t,Uo[r])}sinPared(o,t,r){if(o===t)return!0;let{alturas:e,columnas:a}=this,s=e[o],i=e[t];if(Math.abs(s-i)>r)return!1;let c=t%a-o%a,n=t-o-c;if(Math.abs(c)>1||Math.abs(n)>a)return!1;if(c===0||n===0)return!0;let u=e[o+c],l=e[o+n];return Math.abs(s-u)<=r&&Math.abs(i-u)<=r&&Math.abs(s-l)<=r&&Math.abs(i-l)<=r}recorrer(o,t,r,e,a){let s=C(r-o,e-t),i=Math.max(1,Math.ceil(s/2)),c=this.indice(o,t);for(let n=1;n<=i;n++){let u=this.indice(o+(r-o)*n/i,t+(e-t)*n/i);if(!a(u,c,s/i))return!1;c=u}return!0}pasable(o,t,r,e,a){return this.recorrer(o,t,r,e,(s,i)=>this.comunica(i,s,a))}caminoLibre(o,t,r,e,a,s=0){return this.recorrer(o,t,r,e,(i,c)=>no(this.casillas[i],a,s)>=1&&this.alturas[i]<=this.alturas[c]&&this.comunica(c,i,a))}tiroLibre(o,t,r,e){let a=0;return this.recorrer(o,t,r,e,(s,i,c)=>(this.casillas[s]===io&&(a+=c),a<=$o))}pintarAltura(o,t,r,e,a){let s=o>=0&&t>=0&&o<this.columnas*E&&t<this.filas*E?this.indice(o,t):-1;for(let i=0;i<this.filas;i++)for(let c=0;c<this.columnas;c++){let n=i*this.columnas+c,u=n===s?0:Math.max(0,C((c+.5)*E-o,(i+.5)*E-t)-r);if(u===0)this.alturas[n]=e;else if(a){let l=Math.ceil(u/E);this.alturas[n]=Math.min(H,e+l,Math.max(0,e-l,this.alturas[n]))}}this.version++}grupos(o,t=0,r=this.filas){let e=new Uint8Array(this.casillas.length),a=[],s=this.columnas;for(let i=t*s;i<r*s;i++){if(this.casillas[i]!==o||e[i])continue;let c=i%s,n=c,u=Math.floor(i/s),l=u,d=[i];e[i]=1;for(let p of d){let h=p%s,b=Math.floor(p/s);c=Math.min(c,h),n=Math.max(n,h),l=Math.max(l,b);for(let x of[p-s,p+s,h>0?p-1:-1,h<s-1?p+1:-1])x<t*s||x>=r*s||this.casillas[x]!==o||e[x]||(e[x]=1,d.push(x))}a.push({planta:{x:c,y:u,largo:n-c+1,ancho:l-u+1},indices:d})}return a}cauces(o,t){return this.grupos(Z,o,o+t).map(({planta:r})=>r)}puentes(){return this.grupos(D).filter(({planta:o,indices:t})=>o.largo*o.ancho===t.length).map(({planta:o})=>o)}rectificarPuentes(o){if(!this.casillas.includes(D))return;let t=this.columnas,r=!1;for(let{planta:e,indices:a}of this.grupos(D)){if(a.length===e.largo*e.ancho)continue;let s=new Set(a),i=e.x+e.largo,c=e.y+e.ancho,n=!0;for(let l=e.y;l<c;l++)for(let d=e.x;d<i;d++){let p=this.casillas[l*t+d];!s.has(l*t+d)&&p!==ao&&(n=!1)}if(this.version++,o&&n){r=!0;for(let l=e.y;l<c;l++)this.casillas.fill(D,l*t+e.x,l*t+i);continue}let u={x:0,y:0,largo:0,ancho:0};for(let l=e.y;l<c;l++){let d=new Uint8Array(e.largo).fill(1);for(let p=l;p<c;p++){let h=e.x;for(let b=e.x;b<i;b++){s.has(p*t+b)||(d[b-e.x]=0),d[b-e.x]||(h=b+1);let x=b-h+1,f=p-l+1;x*f>u.largo*u.ancho&&(u={x:h,y:l,largo:x,ancho:f})}}}for(let l=e.y;l<c;l++)for(let d=e.x;d<i;d++)d>=u.x&&d<u.x+u.largo&&l>=u.y&&l<u.y+u.ancho||s.has(l*t+d)&&(this.casillas[l*t+d]=ao)}r&&this.rectificarPuentes(!1)}pintarPuente(o,t,r,e){let a=this.columnas,s=this.indice(Math.min(o,r),Math.min(t,e)),i=this.indice(Math.max(o,r),Math.max(t,e));for(let c=Math.floor(s/a);c<=Math.floor(i/a);c++)this.casillas.fill(D,c*a+s%a,c*a+i%a+1);this.rectificarPuentes(!1),this.version++}pintar(o,t,r,e){if(e===D)return this.pintarPuente(o,t,o,t);for(let a=0;a<this.filas;a++)for(let s=0;s<this.columnas;s++)C((s+.5)*E-o,(a+.5)*E-t)<=r&&(this.casillas[a*this.columnas+s]=e);o>=0&&t>=0&&o<this.columnas*E&&t<this.filas*E&&(this.casillas[this.indice(o,t)]=e),this.rectificarPuentes(!1),this.version++}};var lo=Math.SQRT2,qo=[[1,0,1],[-1,0,1],[0,1,1],[0,-1,1],[1,1,lo],[-1,1,lo],[1,-1,lo],[-1,-1,lo]],jo=new WeakMap,Bo=(y,o)=>{for(let t=0;t<y.length;t++)if(y[t]!==o[t])return!1;return!0};function Zo(y,o,t,r){let e=jo.get(y);e||jo.set(y,e=new Map);let a=`${o}/${r==="distancia"?r:t}`,s=e.get(a),{columnas:i,filas:c,casillas:n,alturas:u}=y;if(s&&Bo(s.casillas,n)&&Bo(s.alturas,u))return s;let l=i*c,d=new Int32Array(l*8).fill(-1),p=new Float64Array(l*8).fill(1/0),h=new Float64Array(l*8).fill(1/0),b=A=>1/no(n[A],o,t),x=(A,M,m)=>y.comunica(A,M,o)?r==="distancia"?m*E:m*E*(b(A)+b(M))/2+E*(1/co(u[M]-u[A])-1):1/0;for(let A=0;A<l;A++){let M=A%i,m=(A-M)/i;qo.forEach(([v,g,T],R)=>{let I=M+v,O=m+g;if(I<0||O<0||I>=i||O>=c)return;let F=O*i+I;d[A*8+R]=F,p[A*8+R]=x(A,F,T),h[A*8+R]=x(F,A,T)})}let f={casillas:n.slice(),alturas:u.slice(),vecina:d,ida:p,vuelta:h,derecho:new Uint8Array(l*25)};return e.set(a,f),f}function _(y,o,t,r=0,e="tiempo"){let{columnas:a,filas:s}=y,i=a*s,{vecina:c,ida:n,vuelta:u,derecho:l}=Zo(y,o,r,e),d=new Float64Array(i).fill(1/0),p=[],h=[],b=(m,v)=>{let g=p.length;for(;g>0;){let T=g-1>>1;if(p[T]<=m)break;p[g]=p[T],h[g]=h[T],g=T}p[g]=m,h[g]=v};for(let[m,v]of t)d[m]=v,b(v,m);for(;p.length;){let m=p[0],v=h[0],g=p.pop(),T=h.pop(),R=p.length;if(R){let I=0;for(;;){let O=2*I+1;if(O>=R||(O+1<R&&p[O+1]<p[O]&&O++,p[O]>=g))break;p[I]=p[O],h[I]=h[O],I=O}p[I]=g,h[I]=T}if(!(m>d[v]))for(let I=v*8;I<v*8+8;I++){let O=c[I];if(O<0)continue;let F=m+u[I];F<d[O]&&(d[O]=F,b(F,O))}}let x=new Int32Array(i);for(let m=0;m<i;m++){let v=m,g=d[m];for(let T=m*8;T<m*8+8;T++){let R=c[T];if(R<0)continue;let I=d[R]+n[T];d[R]<d[m]&&I<g+1e-6&&(g=I,v=R)}x[m]=v}let f=new Float64Array(i),A=new Float64Array(i),M=m=>[(m%a+.5)*E,(Math.floor(m/a)+.5)*E];for(let m=0;m<i;m++){let v=x[x[m]],g=v%a-m%a,T=Math.floor(v/a)-Math.floor(m/a),R=m*25+(T+2)*5+g+2;l[R]||(l[R]=y.pasable(...M(m),...M(v),o)?1:2),l[R]===2&&(g=x[m]%a-m%a,T=Math.floor(x[m]/a)-Math.floor(m/a));let I=C(g,T)||1;f[m]=g/I,A[m]=T/I}return{dx:f,dy:A,costo:d,siguiente:x}}function W(y,o){let{columnas:t,filas:r}=y,e=new Int32Array(t*r).fill(-1),a=0;for(let s=0;s<e.length;s++){if(e[s]>=0)continue;e[s]=a;let i=[s];for(let c of i){let n=c%t,u=(c-n)/t;for(let[l,d]of qo){if(n+l<0||u+d<0||n+l>=t||u+d>=r)continue;let p=c+d*t+l;e[p]>=0||!y.comunica(c,p,o)||(e[p]=a,i.push(p))}}a++}return e}var Ho=8;var q={ancho:200,alto:112,soldadosPorBloque:[125,65,60,40],filasPorBloque:[17,17,9,8],espaciado:1.6,separacion:1.1,estorbo:.2,atributos:[{vida:100,danio:10,velocidad:6,alcance:1.5,cadencia:1},{vida:60,danio:10,velocidad:7,alcance:30,cadencia:2},{vida:200,danio:9,velocidad:14,alcance:1.8,cadencia:1,embestida:65},{vida:40,danio:20,velocidad:4.5,alcance:24,cadencia:4,radio:2.5}]},U=0,w=1,L=1/30,Wo=1e-6,Ko=6,K=5,ot=10,tt=5,et=12,rt=90,at=600,nt=3,wo=10,Mo=1,it=4,st=8,ct=3,lt=15,ut=15,mt=20,oo=6,pt=40,No=y=>Math.round(y/L*1e6)/1e6,uo=class{total;x;y;vida;bando;tipo;disparos=[];golpes;vivos;atributos;cura;robos=[];ultimaHerida;calma;paso=0;resultado=null;objetivo;espera;dx;dy;herida;comportamiento=[];batallon;provocado;marchas=new Map;puestoX;puestoY;rutas=[];puntosX;puntosY;tramo;masCerca;pasoMasCerca;demoraRutas=0;firme;firmeLuego;sinGolpes=0;quietud=0;sinGuardias=!1;corrido;activos=[];cfg;terreno;llano;rutasDirectas;nivel;regiones=[];flujos=new Map;azar;constructor(o,t=q,r=Math.random,e=new G(t.ancho,t.alto),a=[Q,Q],s=Ho){this.cfg=t,this.rutasDirectas=s!==7,"snapshot"in r&&"restore"in r&&(this.azar=r);let i=u=>u.alcance>K;this.atributos=[vo(t.atributos,a[U],i),vo(t.atributos,a[w],i)],this.calma=Math.max(1,...this.atributos.flatMap(u=>u.map((l,d)=>t.atributos[d].velocidad/l.velocidad))),this.terreno=e,this.llano=e.llano;let c=u=>u.reduce((l,d)=>l+d.soldados,0);this.vivos=[c(o[U]),c(o[w])];let n=this.total=this.vivos[U]+this.vivos[w];this.x=new Float64Array(n),this.y=new Float64Array(n),this.vida=new Float64Array(n),this.bando=new Uint8Array(n),this.tipo=new Uint8Array(n),this.golpes=new Uint32Array(n),this.objetivo=new Int32Array(n).fill(-1),this.espera=new Float64Array(n),this.dx=new Float64Array(n),this.dy=new Float64Array(n),this.herida=new Float64Array(n),this.corrido=new Float64Array(n),this.firme=new Uint8Array(n),this.firmeLuego=new Uint8Array(n),this.cura=new Float64Array(n),this.ultimaHerida=new Float64Array(n).fill(-1/0),this.nivel=new Uint8Array(n),this.batallon=new Uint16Array(n),this.provocado=new Float64Array(o[U].length+o[w].length),this.puestoX=new Float64Array(n),this.puestoY=new Float64Array(n),this.puntosX=new Float64Array(n*B),this.puntosY=new Float64Array(n*B),this.tramo=new Uint8Array(n),this.masCerca=new Float64Array(n).fill(1/0),this.pasoMasCerca=new Uint32Array(n),this.desplegar(o,r)}get tiempo(){return this.paso*L}snapshot(){return{paso:this.paso,resultado:this.resultado,vivos:[...this.vivos],azar:this.azar?.snapshot(),sinGolpes:this.sinGolpes,quietud:this.quietud,sinGuardias:this.sinGuardias,activos:Uint32Array.from(this.activos),disparos:this.disparos.map(([o,t])=>[o,t]),robos:this.robos.map(([o,t,r])=>[o,t,r]),datos:{x:this.x.slice(),y:this.y.slice(),vida:this.vida.slice(),golpes:this.golpes.slice(),objetivo:this.objetivo.slice(),espera:this.espera.slice(),ultimaHerida:this.ultimaHerida.slice(),provocado:this.provocado.slice(),corrido:this.corrido.slice(),firme:this.firme.slice(),puestoX:this.puestoX.slice(),puestoY:this.puestoY.slice(),tramo:this.tramo.slice(),masCerca:this.masCerca.slice(),pasoMasCerca:this.pasoMasCerca.slice(),dx:this.dx.slice(),dy:this.dy.slice(),herida:this.herida.slice(),cura:this.cura.slice(),nivel:this.nivel.slice(),firmeLuego:this.firmeLuego.slice()},flujos:Array.from(this.flujos,([o,{paso:t,metas:r}])=>({clave:o,paso:t,casillas:Uint32Array.from(r.keys()),costos:Float64Array.from(r.values())}))}}restore(o){if(o.datos.x.length!==this.total||o.datos.provocado.length!==this.provocado.length)throw new Error("La instantánea pertenece a otro despliegue");o.azar&&this.azar?.restore(o.azar),this.paso=o.paso,this.resultado=o.resultado,[this.vivos[0],this.vivos[1]]=o.vivos,this.sinGolpes=o.sinGolpes,this.quietud=o.quietud,this.sinGuardias=o.sinGuardias,this.activos=Array.from(o.activos),this.disparos=o.disparos.map(([t,r])=>[t,r]),this.robos=o.robos.map(([t,r,e])=>[t,r,e]);for(let t of Object.keys(o.datos))this[t].set(o.datos[t]);this.flujos.clear();for(let{clave:t,paso:r,casillas:e,costos:a}of o.flujos){let s=new Map;e.forEach((i,c)=>s.set(i,a[c])),this.flujos.set(t,{paso:r,metas:s})}}desplegar(o,t){let{filasPorBloque:r,espaciado:e}=this.cfg,a=0,s=0;for(let i of[U,w]){let c=i===U?-1:1;for(let n of o[i]){let{tramos:u,marcha:l,conductas:d}=this.atributos[i][n.tipo],p=(n.ruta??[]).slice(0,u).map(f=>l?f:{...f,modo:"pelear"});this.rutas.push(p);let h=r[n.tipo],b=Math.ceil(n.soldados/h);for(let f=0;f<n.soldados;f++,a++){let A=Math.floor(f/h)-(b-1)/2,M=f%h-(h-1)/2;this.bando[a]=i,this.tipo[a]=n.tipo,this.comportamiento.push(ro[d[n.comportamiento]?n.comportamiento:"asalto"]),this.vida[a]=this.atributos[i][n.tipo].vida,this.x[a]=n.x+c*A*e+(t()-.5)*.5,this.y[a]=n.y+M*e+(t()-.5)*.5,this.puestoX[a]=this.x[a],this.puestoY[a]=this.y[a],p.forEach((m,v)=>{[this.puntosX[a*B+v],this.puntosY[a*B+v]]=this.accesible(a,this.x[a]+m.x-n.x,this.y[a]+m.y-n.y)}),p.length&&this.irAlPunto(a),this.batallon[a]=s,this.espera[a]=t()*No(this.atributos[i][n.tipo].cadencia),this.activos.push(a)}let x=0;p.forEach((f,A)=>{let M=A?p[A-1]:n;x+=C(f.x-M.x,f.y-M.y)}),this.demoraRutas=Math.max(this.demoraRutas,2*x/this.atributos[i][n.tipo].velocidad),s++}}}accesible(o,t,r){let{terreno:e,cfg:a}=this,s=Math.min(a.ancho-1,Math.max(1,t)),i=Math.min(a.alto-1,Math.max(1,r));if(this.llano)return[s,i];let c=this.tipo[o],n=this.regiones[c]??=W(e,c),u=n[e.indice(this.x[o],this.y[o])];if(n[e.indice(s,i)]===u)return[s,i];let l=1/0,d=[this.x[o],this.y[o]];return n.forEach((p,h)=>{if(p!==u)return;let b=(h%e.columnas+.5)*E,x=(Math.floor(h/e.columnas)+.5)*E,f=C(b-s,x-i);f<l&&(l=f,d=[b,x])}),d}enRuta(o){return this.tramo[o]<this.rutas[this.batallon[o]].length}marcha(o){return this.enRuta(o)&&this.rutas[this.batallon[o]][this.tramo[o]].modo==="marchar"}irAlPunto(o){let t=o*B+this.tramo[o];this.puestoX[o]=this.puntosX[t],this.puestoY[o]=this.puntosY[t],this.masCerca[o]=1/0,this.pasoMasCerca[o]=this.paso}revisarRuta(o){let{x:t,y:r,puestoX:e,puestoY:a,masCerca:s,pasoMasCerca:i}=this,c=this.rutas[this.batallon[o]],n=C(e[o]-t[o],a[o]-r[o]);n<s[o]-.3&&(s[o]=n,i[o]=this.paso);let u=this.tramo[o]===c.length-1,l=u&&this.comportamiento[o].zona!==void 0?Mo:it,d=n<l&&(this.llano||this.terreno.pasable(t[o],r[o],e[o],a[o],this.tipo[o])),p=n<st&&(this.paso-i[o])*L>=ct;!d&&!p||(this.tramo[o]++,this.objetivo[o]=-1,u||this.irAlPunto(o))}avanzar(){this.resultado===null&&(this.dx.fill(0),this.dy.fill(0),this.herida.fill(0),this.cura.fill(0),this.robos=[],this.disparos=[],this.ordenar(),this.buscarObjetivos(),this.moverYAtacar(),this.separar(),this.aplicar(),this.paso++)}ordenar(){let{activos:o,y:t}=this;if(!this.llano)for(let r of o)this.nivel[r]=this.terreno.altura(this.x[r],t[r]);for(let r=1;r<o.length;r++){let e=o[r],a=r-1;for(;a>=0&&t[o[a]]>t[e];)o[a+1]=o[a--];o[a+1]=e}}buscarObjetivos(){let{activos:o,objetivo:t,vida:r,bando:e,tipo:a,x:s,y:i,nivel:c}=this,n=o.length;for(let u=0;u<n;u++){let l=o[u];if(this.enRuta(l)&&this.revisarRuta(l),this.marcha(l))continue;let d=t[l];if(d>=0&&r[d]>0&&(this.paso+l)%Ko!==0)continue;let h=this.enRuta(l)?ro.asalto:this.comportamiento[l],b=this.atributos[e[l]][a[l]].alcance<=K,x=-1,f=1/0;for(let A of[-1,1])for(let M=u+A;M>=0&&M<n;M+=A){let m=o[M],v=i[m]-i[l];if(v*v>=f)break;if(e[m]===e[l])continue;let g=s[m]-s[l],T=h.recargo(a[m]),R=(g*g+v*v)*T*T;b&&Math.abs(c[l]-c[m])>go&&(R*=16),R<f&&(f=R,x=m)}t[l]=x,x>=0&&!this.llano&&!b&&!this.aTiro(l,x)&&(t[l]=this.otroATiro(u,x))}}aTiro(o,t){let{x:r,y:e,nivel:a,tipo:s}=this,i=C(r[t]-r[o],e[t]-e[o]);return i>so(this.atributos[this.bando[o]][s[o]].alcance,a[o],a[t])?!1:s[o]!==1||i<=oo||this.terreno.tiroLibre(r[o],e[o],r[t],e[t])}otroATiro(o,t){let{activos:r,bando:e,tipo:a,x:s,y:i}=this,c=r[o],{recargo:n}=this.enRuta(c)?ro.asalto:this.comportamiento[c],u=n(a[t]),l=so(this.atributos[e[c]][a[c]].alcance,H,0),d=[];for(let p of[-1,1])for(let h=o+p;h>=0&&h<r.length;h+=p){let b=r[h];if(Math.abs(i[b]-i[c])>l)break;if(e[b]===e[c]||b===t||n(a[b])>u)continue;let x=C(s[b]-s[c],i[b]-i[c]);x<=l&&d.push([x*n(a[b]),b])}return d.sort((p,h)=>p[0]-h[0]||p[1]-h[1]),d.find(([,p])=>this.aTiro(c,p))?.[1]??t}moverYAtacar(){let{activos:o,objetivo:t,x:r,y:e,espera:a,dx:s,dy:i,golpes:c,tipo:n,bando:u,corrido:l,puestoX:d,puestoY:p,nivel:h,atributos:b}=this,{estorbo:x}=this.cfg,f=!1,A=!1;this.firmeLuego.fill(0);for(let M=0;M<o.length;M++){let m=o[M],{velocidad:v,alcance:g,danio:T,cadencia:R,embestida:I,dominio:O}=b[u[m]][n[m]];a[m]>0&&(a[m]-=1);let F=this.llano?1:this.terreno.velocidad(r[m],e[m],n[m],O),fo=this.enRuta(m);if(this.marcha(m)){this.volver(M,v*F*L,F)&&(f=!0);continue}let P=t[m];if(P<0)continue;let ho=r[P]-r[m],bo=e[P]-e[m],z=Math.sqrt(ho*ho+bo*bo),yo=g>K,xo=yo?so(g,h[m],h[P]):g,Ro=!this.llano&&z<=xo&&(yo?n[m]===1&&z>oo&&!this.terreno.tiroLibre(r[m],e[m],r[P],e[P]):!this.terreno.sinPared(this.terreno.indice(r[m],e[m]),this.terreno.indice(r[P],e[P]),go));if(z>xo||Ro){if(fo&&(z>lt||!this.llano&&!this.terreno.pasable(r[m],e[m],r[P],e[P],n[m]))){this.volver(M,v*F*L,F)&&(f=!0);continue}let X=fo||this.sinGuardias||this.provocado[this.batallon[m]]>this.paso?void 0:this.comportamiento[m].zona;if(X!==void 0&&C(r[P]-d[m],e[P]-p[m])>X){this.volver(M,v*F*L,F)&&(f=!0);continue}let to=ho/z,eo=bo/z;if(!(fo&&this.rutasDirectas)&&!this.llano&&X===void 0&&!this.recto(m,P,z)){let $=this.flujo(m),Y=this.terreno.indice(r[m],e[m]);if($.dx[Y]!==0||$.dy[Y]!==0)[to,eo]=[$.dx[Y],$.dy[Y]];else if(!yo&&$.costo[Y]===1/0)continue}f=!0;let Io=F*this.cuesta(m,to,eo),Oo=this.tapado(M,to,eo),Ao=Math.min(v*Io*(Oo?x:1)*L,z-(Ro?0:xo)+.15);l[m]=Oo||Io<1?0:l[m]+Ao,s[m]+=to*Ao,i[m]+=eo*Ao;continue}if(f=!0,a[m]<=0){if(this.herir(m,P,I!==void 0&&l[m]>=ot?I:T),c[m]++,A=!0,this.provocado[this.batallon[m]]>this.paso&&(this.provocado[this.batallon[m]]=this.paso+wo/L),g>K){this.disparos.push([m,P]);let X=this.comportamiento[P].zona;!this.enRuta(P)&&X!==void 0&&C(r[m]-d[P],e[m]-p[P])>X&&(this.provocado[this.batallon[P]]=this.paso+wo/L)}a[m]+=No(R),l[m]=0}}this.quietud=f?0:this.quietud+1,this.sinGolpes=A?0:this.sinGolpes+1,(this.quietud*L>=tt||this.sinGolpes*L>=pt*this.calma+this.demoraRutas)&&(this.sinGuardias=!0),(this.quietud*L>=et||this.sinGolpes*L>=rt*this.calma+this.demoraRutas||this.tiempo>=at)&&(this.resultado="empate"),[this.firme,this.firmeLuego]=[this.firmeLuego,this.firme]}recto(o,t,r){let{x:e,y:a,terreno:s}=this,i=this.tipo[o];return r>oo?s.caminoLibre(e[o],a[o],e[t],a[t],i,this.atributos[this.bando[o]][i].dominio):s.pasable(e[o],a[o],e[t],a[t],i)}cuesta(o,t,r){if(this.llano)return 1;let e=this.terreno.altura(this.x[o]+t*E,this.y[o]+r*E);return co(e-this.nivel[o])}flujo(o){let{activos:t,bando:r,tipo:e,x:a,y:s}=this,i=this.comportamiento[o],c=`${r[o]}-${e[o]}-${i.nombre}`,n=this.atributos[r[o]][e[o]].dominio,u=this.flujos.get(c);if(u&&this.paso-u.paso<ut)return u.campo??=_(this.terreno,e[o],u.metas,n);let l=new Map;for(let p of t){if(r[p]===r[o])continue;let h=this.terreno.indice(a[p],s[p]),b=(i.recargo(e[p])-1)*mt;l.set(h,Math.min(b,l.get(h)??1/0))}let d=_(this.terreno,e[o],l,n);return this.flujos.set(c,{paso:this.paso,metas:l,campo:d}),d}volver(o,t,r){let{puestoX:e,puestoY:a,x:s,y:i,terreno:c}=this,n=this.activos[o],u=e[n]-s[n],l=a[n]-i[n],d=C(u,l),p=this.enRuta(n);if(p||(this.corrido[n]=0,d<Mo&&(this.firmeLuego[n]=1)),d<.1)return!1;let h=u/d,b=l/d,x=this.tipo[n],f=p&&this.rutasDirectas;if(!(this.llano||(!f&&d>oo?c.caminoLibre(s[n],i[n],e[n],a[n],x,this.atributos[this.bando[n]][x].dominio):c.pasable(s[n],i[n],e[n],a[n],x)))){let g=this.caminoAlPuesto(n,f),T=c.indice(s[n],i[n]);if(g.dx[T]!==0||g.dy[T]!==0)[h,b]=[g.dx[T],g.dy[T]];else if(g.costo[T]===1/0)return!1}let M=this.cuesta(n,h,b);t*=M;let m=d>oo&&this.tapado(o,h,b),v=Math.min(m?t*this.cfg.estorbo:t,d);return p&&(this.corrido[n]=m||r*M<1?0:this.corrido[n]+v),this.dx[n]+=h*v,this.dy[n]+=b*v,d>=Mo}caminoAlPuesto(o,t){let r=this.batallon[o],e=this.rutas[r].length,a=Math.min(this.tramo[o],e-1),s=(r*B+Math.max(0,a))*2+Number(t),i=this.marchas.get(s);if(!i){let c=new Map;for(let n=0;n<this.total;n++){if(this.batallon[n]!==r)continue;let[u,l]=e?[this.puntosX[n*B+a],this.puntosY[n*B+a]]:[this.puestoX[n],this.puestoY[n]];c.set(this.terreno.indice(u,l),0)}i=_(this.terreno,this.tipo[o],c,this.atributos[this.bando[o]][this.tipo[o]].dominio,t?"distancia":"tiempo"),this.marchas.set(s,i)}return i}herir(o,t,r){let{activos:e,bando:a,x:s,y:i}=this,{radio:c}=this.atributos[a[o]][this.tipo[o]];if(!c)return this.golpear(o,t,r);for(let n of e)a[n]===a[t]&&C(s[n]-s[t],i[n]-i[t])<=c&&this.golpear(o,n,r)}golpear(o,t,r){let{bando:e,tipo:a,herida:s,atributos:i}=this,c=i[e[o]][a[o]],n=i[e[t]][a[t]],u=r/n.defensa;s[t]+=u,c.vampirismo>0&&this.robos.push([o,t,u]),c.alcance<=K&&(s[o]+=u*n.espinas)}tapado(o,t,r){let{activos:e,x:a,y:s,bando:i}=this,c=e[o],n=this.cfg.separacion*1.25;for(let u of[-1,1])for(let l=o+u;l>=0&&l<e.length;l+=u){let d=e[l],p=s[d]-s[c];if(Math.abs(p)>=n)break;if(i[d]!==i[c]||this.firme[d])continue;let h=a[d]-a[c],b=h*h+p*p;if(b>0&&b<n*n&&h*t+p*r>.7*Math.sqrt(b))return!0}return!1}separar(){let{activos:o,x:t,y:r,dx:e,dy:a,bando:s,firme:i}=this,c=this.cfg.separacion,n=c*c;for(let u=0;u<o.length;u++){let l=o[u];for(let d=u+1;d<o.length;d++){let p=o[d],h=r[p]-r[l];if(h>=c)break;if(i[l]!==i[p]&&s[l]===s[p])continue;let b=t[p]-t[l],x=b*b+h*h;if(x>=n||x===0)continue;let f=Math.sqrt(x),A=(c-f)/f*.25;e[l]-=b*A,a[l]-=h*A,e[p]+=b*A,a[p]+=h*A}}}repartirRobos(){let{vida:o,herida:t,cura:r,bando:e,tipo:a,atributos:s}=this;for(let[i,c,n]of this.robos){let u=n*Math.min(1,o[c]/t[c]);r[i]+=u*s[e[i]][a[i]].vampirismo}}aplicar(){this.repartirRobos();let{activos:o,x:t,y:r,dx:e,dy:a,vida:s,herida:i,cura:c,ultimaHerida:n,bando:u,vivos:l}=this,{ancho:d,alto:p}=this.cfg,h=!1;for(let f of o){let A=Math.min(d,Math.max(0,t[f]+e[f])),M=Math.min(p,Math.max(0,r[f]+a[f]));if(!this.llano){let g=this.terreno,T=g.indice(t[f],r[f]),R=(I,O)=>g.comunica(T,g.indice(I,O),this.tipo[f]);R(A,M)||(R(A,r[f])?M=r[f]:R(t[f],M)?A=t[f]:[A,M]=[t[f],r[f]])}t[f]=A,r[f]=M;let{vida:m,regeneracion:v}=this.atributos[u[f]][this.tipo[f]];i[f]>0&&(n[f]=this.paso),v<0?i[f]-=v*L:v>0&&(this.paso-n[f])*L>=nt&&(c[f]+=v*L),s[f]-=i[f],s[f]<Wo&&(s[f]=0),s[f]>0&&c[f]>0&&(s[f]=Math.min(m,s[f]+c[f])),s[f]<=0&&(l[u[f]]--,h=!0)}if(!h)return;this.activos=o.filter(f=>s[f]>0);let[b,x]=l;b===0&&x===0?this.resultado="empate":x===0?this.resultado=U:b===0&&(this.resultado=w)}};var mo=[16,22,15,42];function To(y,o,t){return o.map(([r,e,a])=>({tipo:r,soldados:t.soldadosPorBloque[r],comportamiento:Co[r],x:y===U?e:t.ancho-e,y:a}))}var[Do,ft,_o,zo]=q.atributos,ht={...q,soldadosPorBloque:[32,17,15,10],filasPorBloque:[9,9,5,4],espaciado:q.espaciado*2,separacion:q.separacion*2,atributos:[{...Do,alcance:Do.alcance*2},ft,{..._o,alcance:_o.alcance*2},{...zo,radio:zo.radio*2}]},bt=75,po=(y,o={})=>To(w,y,q).map(t=>({...t,...o[t.tipo]})),Go=[po([[0,43.6,42.4],[0,43.6,69.6],[1,26.8,42.4],[3,30,69.6]]),po([[0,43.6,56],[3,30,56],[2,44,14],[2,44,98]]),po([[0,43.6,28.8],[0,43.6,83.2],[1,26.8,28.8],[1,26.8,56],[1,26.8,83.2]]),po([[0,43.6,28.8],[0,43.6,56],[0,43.6,83.2],[1,26.8,56],[2,44,98]],{2:{ruta:[{x:90,y:104,modo:"marchar"},{x:30,y:90,modo:"marchar"}]}})];function ko(y,o,t,r,e=ht,a=bt){let s=u=>u.map(l=>({...l,soldados:e.soldadosPorBloque[l.tipo]})),i=new uo([s(y),s(o)],e,J("simulacro","combate"),t,[r,Q]);for(;i.resultado===null&&i.tiempo<a;)i.avanzar();let c=[0,0],n=[0,0];for(let u=0;u<i.total;u++){let l=i.tipo[u],d=mo[l]/e.soldadosPorBloque[l],p=i.bando[u];c[p]+=d,n[p]+=d*Math.max(0,i.vida[u])/i.atributos[p][l].vida}return n[U]/c[U]-n[w]/c[w]}var Le=[...Q,{atributo:"espionaje",valor:4}];var Qo=({terreno:y,mejoras:o},{azules:t,rival:r})=>ko(t,Go[r],y,o);var Eo;self.onmessage=({data:y})=>{let{tanda:o,casillas:t,alturas:r,mejoras:e,prueba:a}=y;Eo?.tanda!==o&&(Eo={tanda:o,terreno:new G(q.ancho,q.alto,t,r)}),self.postMessage(Qo({terreno:Eo.terreno,mejoras:e},a))};})();\n'], { type: "text/javascript" }));
     obreros = Array.from({ length: Math.min(8, Math.max(1, (navigator.hardwareConcurrency || 2) - 1)) }, () => {
       const w = new Worker(url);
       w.onmessage = ({ data }) => {
@@ -4583,7 +4835,7 @@ var oro = (n) => ({ oro: n });
 var pr = (n) => ({ pr: n });
 var pelea = (atributo, valor, tipo) => ({ combate: { atributo, valor, ...tipo === void 0 ? {} : { tipo } } });
 var ajuste = (id2, valor) => ({ ajuste: { id: id2, valor } });
-var ficha = (nombre2, grupo, precio, turnos, base, astral, umbral) => ({ nombre: nombre2, grupo, oro: precio, turnos, base, astral, umbral });
+var ficha = (nombre2, grupo, precio, turnos2, base, astral, umbral) => ({ nombre: nombre2, grupo, oro: precio, turnos: turnos2, base, astral, umbral });
 var EDIFICIOS2 = {
   mercado: ficha("Mercado", "comun", 20, 2, oro(5), pelea("defensa", 3), pelea("velocidad", 3)),
   granero: ficha("Granero", "comun", 15, 1, pr(1), pelea("vida", 3), pelea("ataque", 3)),
@@ -4816,6 +5068,7 @@ var DA = {
   "inteligencia/informantes": [da("combate/espionaje", 1)],
   "inteligencia/ojo-que-todo-lo-ve": [da("combate/espionaje", 2)],
   "inteligencia/agentes-dobles": [da("combate/espionaje", 1)],
+  "quimica/estudios": [da("pi", 1)],
   "quimica/medicina": [da("combate/regeneracion", 0.5)],
   "quimica/unguentos": [da("regla/bajas", 10)],
   "mistica/canalizacion": [da("combate/area", 5)],
@@ -4834,6 +5087,17 @@ var NODOS = ISLAS.flatMap((isla) => armar(isla, CONTENIDO[isla])).map((n) => ({
   ...PIDE[n.id] ? { pide: PIDE[n.id] } : {},
   ...REVELA[n.id] ? { revela: REVELA[n.id] } : {}
 }));
+var EXCEPCIONES = {};
+var claseCosto = (n) => EXCEPCIONES[n.id] ?? (n.rama === "convergencia" ? "convergencia" : n.rama === "tronco" ? "inicial" : n.tamanio === "chico" ? "menor" : "mayor");
+var ruta = /* @__PURE__ */ new Set();
+var pendientes = NODOS.filter((n) => n.da?.length);
+while (pendientes.length) {
+  const n = pendientes.pop();
+  if (ruta.has(n.id)) continue;
+  ruta.add(n.id);
+  pendientes.push(...NODOS.filter((p2) => n.desde.includes(p2.id)));
+}
+var contenido = (n) => n.da?.length ? "real" : ruta.has(n.id) ? "paso" : "pendiente";
 
 // src/arbol/arbol.ts
 var plantar = (vistos2 = []) => ({ sabe: [[], []], vistos: [...vistos2] });
@@ -4882,21 +5146,23 @@ function descubrir(arbol, bando, valores, cuales = () => true) {
   const nuevos = NODOS.filter((n) => cuales(n) && (n.revela || n.visibilidad === "oculto") && !arbol.vistos.includes(n.id) && !["oculto", "niebla"].includes(estadoDe(arbol, bando, n, valores))).map((n) => n.id);
   return nuevos.length ? { ...arbol, vistos: [...arbol.vistos, ...nuevos] } : arbol;
 }
+function aprender(arbol, bando, id2) {
+  const sabe = [...arbol.sabe];
+  sabe[bando] = [...sabe[bando], id2];
+  return { ...arbol, sabe };
+}
 function marcar(arbol, bando, id2, si, valores) {
   const n = POR_ID.get(id2);
   if (!n || estadoDe(arbol, bando, n, valores) !== (si ? "disponible" : "investigado")) return null;
-  let suyos;
-  if (si) suyos = [...arbol.sabe[bando], id2];
-  else {
-    const quedan = NODOS.filter((x) => x.id !== id2 && arbol.sabe[bando].includes(x.id));
-    const llego = /* @__PURE__ */ new Set();
-    for (let antes = -1; antes !== llego.size; ) {
-      antes = llego.size;
-      for (const x of quedan) if (alcanzable(x, llego)) llego.add(x.id);
-    }
-    suyos = arbol.sabe[bando].filter((x) => llego.has(x));
+  if (si) return descubrir(aprender(arbol, bando, id2), bando, valores, (x) => !x.revela);
+  const quedan = NODOS.filter((x) => x.id !== id2 && arbol.sabe[bando].includes(x.id));
+  const llego = /* @__PURE__ */ new Set();
+  for (let antes = -1; antes !== llego.size; ) {
+    antes = llego.size;
+    for (const x of quedan) if (alcanzable(x, llego)) llego.add(x.id);
   }
-  const sabe = arbol.sabe.map((s, b) => b === bando ? suyos : s);
+  const sabe = [...arbol.sabe];
+  sabe[bando] = arbol.sabe[bando].filter((x) => llego.has(x));
   return descubrir({ ...arbol, sabe }, bando, valores, (x) => !x.revela);
 }
 var ALCANCE = Math.max(...NODOS.map(({ en: [a, u] }) => a + Math.abs(u) / 2));
@@ -4997,6 +5263,27 @@ var CONFIG_GESTION = {
   inicio: { oro: 60, pr: 20 },
   renta: { oro: 10, pr: 4 },
   precioPR: 4,
+  investigacion: {
+    inicio: 0,
+    cuartel: 1,
+    precio: 5,
+    esperas: 3,
+    progreso: 100,
+    velocidad: 0,
+    // porcentaje adicional
+    ruina: 1,
+    influencia: 1,
+    porNivel: 1,
+    produccion: { laboratorio: 2, biblioteca: 1, "laboratorio-alquimico": 1 },
+    tarifas: {
+      inicial: { pi: 2, turnos: 0, afinidad: 0 },
+      menor: { pi: 3, turnos: 1, afinidad: 1 },
+      mayor: { pi: 6, turnos: 2, afinidad: 2 },
+      especializacion: { pi: 10, turnos: 3, afinidad: 3 },
+      convergencia: { pi: 12, turnos: 3, afinidad: 0 },
+      legendaria: { pi: 20, turnos: 4, afinidad: 3 }
+    }
+  },
   nivelMaximoEdificio: 5,
   tope: { goblins: [15, 20, 20, 25, 30], final: 100 },
   goblins: [6, 8, 8, 10, 12],
@@ -5007,6 +5294,41 @@ var CONFIG_GESTION = {
   botin: 5,
   experiencia: [0, 15, 40, 80, 140],
   descuentoMaximo: 75
+};
+var ISLA_EDIFICIO = {
+  mercado: "economia",
+  granero: "economia",
+  almacen: "economia",
+  molino: "economia",
+  aserradero: "economia",
+  mina: "economia",
+  cuartel: "guerra",
+  herreria: "guerra",
+  "campo-de-tiro": "guerra",
+  "fundicion-infernal": "guerra",
+  "forja-volcanica": "guerra",
+  "orden-de-paladines": "guerra",
+  "foso-de-entrenamiento": "guerra",
+  torre: "tactica",
+  establo: "tactica",
+  "academia-militar": "tactica",
+  bastion: "tactica",
+  puente: "tactica",
+  taller: "tactica",
+  biblioteca: "inteligencia",
+  "gremio-de-espias": "inteligencia",
+  "gremio-de-asesinos": "inteligencia",
+  campanario: "inteligencia",
+  "nido-de-sombras": "inteligencia",
+  laboratorio: "quimica",
+  "laboratorio-alquimico": "quimica",
+  hospital: "quimica",
+  catedral: "mistica",
+  "santuario-solar": "mistica",
+  "prisma-astral": "mistica",
+  necropolis: "mistica",
+  "santuario-lunar": "mistica",
+  "altar-de-sangre": "mistica"
 };
 var PRECIO_COMPLETO = [16, 22, 15, 42];
 
@@ -5056,7 +5378,7 @@ function condicionesDe(estado, bando, cfg) {
 // src/gestion/bonus.ts
 function traducir({ id: id2, valor, tropa }) {
   const [clase, cual] = id2.split("/");
-  if (id2 === "oro" || id2 === "pr") return { destino: "campania", efecto: { [id2]: valor } };
+  if (id2 === "oro" || id2 === "pr" || id2 === "pi") return { destino: "campania", efecto: { [id2]: valor } };
   if (clase === "regla" && Object.hasOwn(AJUSTES, cual)) return { destino: "campania", efecto: { ajuste: { id: cual, valor } } };
   if (clase === "combate" && Object.hasOwn(ATRIBUTOS, cual)) return { destino: "combate", efecto: { combate: { atributo: cual, valor, ...tropa === void 0 ? {} : { tipo: tropa } } } };
   return null;
@@ -5065,6 +5387,183 @@ var efectosDelArbol = (estado, bando, cfg) => bonusDe(estado.arbol, bando, () =>
   const t = traducir(b);
   return t ? [{ efecto: t.efecto, veces: 1 }] : [];
 });
+
+// src/gestion/investigacion.ts
+var nuevaInvestigacion = (pi = 0) => ({ pi, activo: null, cola: [], excedente: 0, conocimiento: {}, aportes: [] });
+function tarifa(n, b, cfg) {
+  const clase = claseCosto(n);
+  const t = cfg.investigacion.tarifas[clase];
+  const real = contenido(n) === "real";
+  const requisito = ajena(n, b) ? t.afinidad : 0;
+  return {
+    clase,
+    pi: real ? t.pi : 0,
+    necesario: real ? t.turnos * cfg.investigacion.progreso : 0,
+    requisito,
+    conocimiento: real ? requisito : 0
+  };
+}
+var avance = ({ investigacion: c }) => Math.round(c.progreso * (100 + c.velocidad) / 100);
+function restantes(i, cfg) {
+  return i.activo ? Math.ceil((i.activo.necesario - i.activo.progreso) / avance(cfg)) : 0;
+}
+function duracionCola(i, b, cfg) {
+  const falta = i.activo ? i.activo.necesario - i.activo.progreso : -i.excedente;
+  const total = i.cola.reduce((s, id2) => s + tarifa(nodoDe(id2), b, cfg).necesario, falta);
+  return Math.max(0, Math.ceil(total / avance(cfg)));
+}
+var cierresDisponibles = (e, cfg) => cfg.turnosPorCara - (e.turno - 1) % cfg.turnosPorCara;
+function cotizar(e, b, n, cfg, deCola = false) {
+  const i = e.investigacion[b];
+  const costo2 = tarifa(n, b, cfg);
+  const faltaPI = Math.max(0, costo2.pi - i.pi);
+  const faltaAfinidad = Math.max(0, costo2.requisito - (i.conocimiento[n.isla] ?? 0));
+  const turnos2 = Math.max(0, Math.ceil((costo2.necesario - i.excedente) / avance(cfg)));
+  const disponibles = cierresDisponibles(e, cfg);
+  const valores = valoresDe(condicionesDe(e, b, cfg));
+  const estado = estadoDe(e.arbol, b, n, valores);
+  const veto = e.fase !== "turno" || b !== e.activo ? "Solo en tu turno" : estado === "oculto" || estado === "niebla" ? "Fuera de la vista" : estado === "investigado" ? "Ya aprendida" : contenido(n) === "pendiente" ? "Sin efecto implementado" : i.activo?.nodo === n.id ? "En curso" : !deCola && i.cola.includes(n.id) ? "Ya está en la cola" : void 0;
+  const bloqueo = veto ?? (estado === "trabado" ? "Faltan condiciones del mundo" : estado !== "disponible" ? "Falta conectar la ruta" : costo2.necesario && i.activo ? "Hay otra investigación en curso" : costo2.necesario && !deCola && i.cola.length ? "Hay proyectos en espera" : faltaAfinidad ? `Falta conocimiento ${n.rama} de ${NOMBRE_ISLA[n.isla]} (×${faltaAfinidad})` : void 0);
+  const error = bloqueo ?? (faltaPI ? faltaPI === 1 ? "Falta 1 PI" : `Faltan ${faltaPI} PI` : void 0);
+  const espera2 = veto ?? (i.cola.length >= cfg.investigacion.esperas ? "Cola completa" : validarRuta(e, [...i.cola, n.id], valores));
+  return { ...costo2, faltaPI, faltaAfinidad, turnos: turnos2, disponibles, error, espera: espera2, bloqueo };
+}
+function validarRuta(e, cola2, valores) {
+  const b = e.activo;
+  const i = e.investigacion[b];
+  const plan = { ...e.arbol, sabe: [...e.arbol.sabe] };
+  plan.sabe[b] = [...plan.sabe[b]];
+  if (i.activo) plan.sabe[b].push(i.activo.nodo);
+  for (const id2 of cola2) {
+    const n = nodoDe(id2);
+    if (["oculto", "niebla"].includes(estadoDe(e.arbol, b, n, valores))) return "Fuera de la vista";
+    if (!["disponible", "trabado"].includes(estadoDe(plan, b, n, valores))) return "Orden sin conexión";
+    plan.sabe[b].push(id2);
+  }
+}
+var quien = (e) => ({ bando: e.activo, turno: e.turno });
+function terminar(e, p2, eventos) {
+  e.arbol = aprender(e.arbol, e.activo, p2.nodo);
+  eventos.push({ tipo: "aprendizaje", ...quien(e), nodo: p2.nodo, pi: p2.pi, conocimiento: p2.conocimiento, progreso: p2.necesario });
+}
+function iniciar(e, n, cfg, eventos, deCola = false) {
+  const { error, pi, conocimiento, necesario } = cotizar(e, e.activo, n, cfg, deCola);
+  if (error) return error;
+  const i = e.investigacion[e.activo];
+  i.pi -= pi;
+  if (conocimiento) i.conocimiento[n.isla] = i.conocimiento[n.isla] - conocimiento;
+  const progreso = necesario ? i.excedente : 0;
+  const p2 = { nodo: n.id, progreso, necesario, pi, conocimiento };
+  eventos.push({ tipo: "inicio", ...quien(e), nodo: n.id, progreso, pi, conocimiento });
+  if (necesario) i.excedente = Math.max(0, progreso - necesario);
+  if (progreso >= necesario) terminar(e, p2, eventos);
+  else i.activo = p2;
+}
+function procesarCola(e, cfg) {
+  const eventos = [];
+  const i = e.investigacion[e.activo];
+  while (!i.activo && i.cola.length) {
+    if (iniciar(e, nodoDe(i.cola[0]), cfg, eventos, true)) break;
+    i.cola.shift();
+  }
+  return eventos;
+}
+function cerrarInvestigacion(e, cfg) {
+  const i = e.investigacion[e.activo];
+  const p2 = i.activo;
+  if (!p2) return [];
+  p2.progreso += avance(cfg);
+  if (p2.progreso < p2.necesario) return [];
+  const eventos = [];
+  terminar(e, p2, eventos);
+  i.excedente = p2.progreso - p2.necesario;
+  i.activo = null;
+  if (e.turno % cfg.turnosPorCara) eventos.push(...procesarCola(e, cfg));
+  return eventos;
+}
+function compra(e, b, cantidad, cfg) {
+  const invalida = "Ingresá una cantidad entera positiva válida";
+  if (!Number.isSafeInteger(cantidad) || cantidad <= 0) {
+    return { oro: 0, saldo: e.investigacion[b].pi, resto: e.reinos[b].oro, error: invalida };
+  }
+  const oro2 = cantidad * cfg.investigacion.precio;
+  const saldo2 = e.investigacion[b].pi + cantidad;
+  const resto = e.reinos[b].oro - oro2;
+  const error = !Number.isSafeInteger(oro2) || !Number.isSafeInteger(saldo2) ? invalida : resto < 0 ? "No alcanza el oro" : void 0;
+  return { oro: oro2, saldo: saldo2, resto, error };
+}
+function preverCompra(e, b, cantidad, cfg) {
+  const t = compra(e, b, cantidad, cfg);
+  let disponible3 = t.saldo;
+  if (!t.error && e.activo === b && e.fase === "turno" && e.investigacion[b].cola.length) {
+    const copia2 = structuredClone(e);
+    ordenar(copia2, { tipo: "comprarPI", bando: b, cantidad }, cfg);
+    disponible3 = copia2.investigacion[b].pi;
+  }
+  return { ...t, disponible: disponible3 };
+}
+function ordenar(e, a, cfg) {
+  if (a.bando !== e.activo || e.fase !== "turno") return "Solo puede investigar el personaje activo";
+  const i = e.investigacion[a.bando];
+  const eventos = [];
+  if (a.tipo === "comprarPI") {
+    const { error, oro: oro2, saldo: saldo2, resto } = compra(e, a.bando, a.cantidad, cfg);
+    if (error) return error;
+    e.reinos[a.bando].oro = resto;
+    i.pi = saldo2;
+    eventos.push({ tipo: "compraPI", ...quien(e), pi: a.cantidad, oro: oro2 });
+  } else {
+    const n = nodoDe(a.nodo);
+    if (!n) return "Esa tecnología no existe";
+    if (a.tipo === "investigar") {
+      const error = iniciar(e, n, cfg, eventos);
+      if (error) return error;
+    } else if (a.tipo === "encolar") {
+      const { espera: espera2 } = cotizar(e, a.bando, n, cfg);
+      if (espera2) return espera2;
+      i.cola.push(n.id);
+    } else {
+      const indice = i.cola.indexOf(n.id);
+      if (indice < 0) return "No está en la cola";
+      if (a.tipo === "mover") {
+        if (!Number.isInteger(a.posicion) || a.posicion < 0 || a.posicion >= i.cola.length) return "Posición inválida";
+        const orden = [...i.cola];
+        orden.splice(indice, 1);
+        orden.splice(a.posicion, 0, n.id);
+        const error = validarRuta(e, orden, valoresDe(condicionesDe(e, a.bando, cfg)));
+        if (error) return error;
+        i.cola = orden;
+      } else i.cola.splice(indice, 1);
+    }
+  }
+  return [...eventos, ...procesarCola(e, cfg)];
+}
+function capturar(e, cfg, zona, lugar2, edificio, ruina) {
+  const i = e.investigacion[e.activo];
+  const rival2 = e.activo === 0 ? 1 : 0;
+  const isla = ISLA_EDIFICIO[edificio.tipo];
+  const c = cfg.investigacion;
+  let pi = 0, conocimiento = 0;
+  if (ruina) {
+    const clave = `${zona}/${lugar2}`;
+    if (e.ruinasCobradas.includes(clave)) return [];
+    e.ruinasCobradas.push(clave);
+    pi = c.ruina;
+    if (edificio.niveles.some((n) => n.por === rival2)) conocimiento = c.influencia;
+  } else {
+    edificio.identidad ??= `${zona}/${lugar2}/${e.restos.length}`;
+    edificio.niveles.forEach((nivel, k) => {
+      const clave = `${edificio.identidad}/${k}`;
+      if (nivel.por !== rival2 || i.aportes.includes(clave)) return;
+      i.aportes.push(clave);
+      conocimiento += c.porNivel;
+    });
+  }
+  if (!pi && !conocimiento) return [];
+  i.pi += pi;
+  if (conocimiento) i.conocimiento[isla] = (i.conocimiento[isla] ?? 0) + conocimiento;
+  return [{ tipo: "recompensa", ...quien(e), zona, lugar: lugar2, ruina, isla, rama: RAMA_DE[rival2], pi, conocimiento }];
+}
 
 // src/gestion/pelea.ts
 var COMPLETO = 5;
@@ -5119,7 +5618,7 @@ function guarnecer(pr2, nivel, semilla) {
   const parejas = opciones.filter((o) => o.gasto >= mejor * 0.9);
   return parejas[Math.floor(crearAzar(semilla, "guarnicion")() * parejas.length)].tropas;
 }
-function ordenar(bando, ejercito, nivel) {
+function ordenar2(bando, ejercito, nivel) {
   const crear = (b, x, y) => ({ tipo: b.tipo, soldados: soldados(b.tipo, nivel), x, y, comportamiento: b.comportamiento ?? "asalto", ...b.ruta ? { ruta: b.ruta } : {} });
   if (ejercito.every((b) => b.x !== void 0 && b.y !== void 0)) {
     const bloques = ejercito.map((b) => crear(b, b.x, b.y));
@@ -5150,14 +5649,14 @@ function ordenar(bando, ejercito, nivel) {
 }
 function escenario({ zona, mapa: mapa3, atacante, defensor }) {
   const otro = atacante.bando === AZUL ? ROJO : AZUL;
-  const rivales = ordenar(otro, defensor.ejercito ?? guarnecer(defensor.pr, defensor.nivelTropa, mapa3).map((tipo) => ({ tipo })), defensor.nivelTropa);
+  const rivales = ordenar2(otro, defensor.ejercito ?? guarnecer(defensor.pr, defensor.nivelTropa, mapa3).map((tipo) => ({ tipo })), defensor.nivelTropa);
   if (!rivales) return null;
   const mejoras2 = atacante.bando === AZUL ? [atacante.mejoras, defensor.mejoras] : [defensor.mejoras, atacante.mejoras];
   return { terreno: generar(CONFIG.ancho, CONFIG.alto, { zona, semilla: mapa3 }), rivales, mejoras: mejoras2 };
 }
 function armar2(encargo2) {
   const { semilla, atacante } = encargo2;
-  const propios = ordenar(atacante.bando, atacante.ejercito, atacante.nivelTropa);
+  const propios = ordenar2(atacante.bando, atacante.ejercito, atacante.nivelTropa);
   if (!propios) return null;
   const campo2 = escenario(encargo2);
   if (!campo2) return null;
@@ -5168,14 +5667,21 @@ function armar2(encargo2) {
 var pelear = (encargo2) => {
   const batalla2 = armar2(encargo2);
   if (!batalla2) return { error: "Ese ejército no entra en el sector" };
-  const { bando } = encargo2.atacante;
-  const enPie = (b) => batalla2.tipo.reduce((s, t, i) => batalla2.bando[i] === b && batalla2.vida[i] > 0 ? s + PRECIO_COMPLETO[t] / CONFIG.soldadosPorBloque[t] : s, 0);
-  const yo = bando;
-  const otro = bando === AZUL ? ROJO : AZUL;
-  const antes = [enPie(yo), enPie(otro)];
   while (batalla2.resultado === null) batalla2.avanzar();
-  return { gana: batalla2.resultado === bando, segundos: batalla2.tiempo, bajas: { propias: antes[0] - enPie(yo), rivales: antes[1] - enPie(otro) } };
+  return resultadoDeBatalla(batalla2, encargo2.atacante.bando);
 };
+function resultadoDeBatalla(batalla2, atacante) {
+  if (batalla2.resultado === null) throw new Error("La batalla todavía no terminó");
+  const inicial = [0, 0], enPie = [0, 0];
+  batalla2.tipo.forEach((tipo, i) => {
+    const b = batalla2.bando[i];
+    const valor = PRECIO_COMPLETO[tipo] / CONFIG.soldadosPorBloque[tipo];
+    inicial[b] += valor;
+    if (batalla2.vida[i] > 0) enPie[b] += valor;
+  });
+  const bajas = (b) => inicial[b] - enPie[b];
+  return { gana: batalla2.resultado === atacante, segundos: batalla2.tiempo, bajas: { propias: bajas(atacante), rivales: bajas(atacante === AZUL ? ROJO : AZUL) } };
+}
 
 // src/gestion/final.ts
 function presupuestoFinal(estado, cfg, bando) {
@@ -5204,7 +5710,7 @@ function partir(plan, bando, nivel, pr2) {
       sigue = true;
     }
   }
-  return puestos.map(({ tipo, x, y, comportamiento, ruta }) => ({ tipo, x, y, comportamiento, ...ruta?.length ? { ruta } : {} }));
+  return puestos.map(({ tipo, x, y, comportamiento, ruta: ruta2 }) => ({ tipo, x, y, comportamiento, ...ruta2?.length ? { ruta: ruta2 } : {} }));
 }
 function* prepararFinal(estado, cfg, bando) {
   const { zona, mapa: mapa3 } = campoFinal(estado);
@@ -5216,7 +5722,7 @@ function* prepararFinal(estado, cfg, bando) {
   const ejercito = plan ? partir(plan.tropas, bando, nivelTropa2, pr2).map((b) => sabe(b.comportamiento) ? b : { ...b, comportamiento: "asalto" }) : [];
   if (ejercito.length) return ejercito;
   const tropas = EJERCITOS.map((ts) => ts.map((tipo) => ({ tipo }))).filter((e) => costoEjercito(e, nivelTropa2) <= pr2).sort((a, b) => costoEjercito(b, nivelTropa2) - costoEjercito(a, nivelTropa2))[0] ?? [{ tipo: 0 }];
-  return ordenar(bando, tropas, nivelTropa2).map(({ tipo, x, y, comportamiento }) => ({ tipo, x, y, comportamiento }));
+  return ordenar2(bando, tropas, nivelTropa2).map(({ tipo, x, y, comportamiento }) => ({ tipo, x, y, comportamiento }));
 }
 function encargoFinal(estado, cfg, jugador, ejercitos) {
   const rival2 = jugador === AZUL ? ROJO : AZUL;
@@ -5292,7 +5798,27 @@ function crearPartida(cfg, semilla, primero, { sinergias, eras, mundo, arbol } =
   const zonas2 = Object.fromEntries(
     ZONAS2.map((z) => [z, cfg.goblins.map((guarnicion2) => ({ duenio: VERDE, edificio: null, obra: null, guarnicion: guarnicion2 }))])
   );
-  const estado = { version: cfg.version, semilla, primero, activo: primero, turno: 1, fase: "turno", reinos: [reino(), reino()], zonas: zonas2, batallas: 0, sinergias: { ...sinergias }, hechos: [], restos: [], eras: [...eras], arbol: plantar(arbol?.vistos), grandeza: [0, 0], mundo, nombres: sortearNombres(semilla, eras.map((e) => e.nombres)) };
+  const estado = {
+    version: cfg.version,
+    semilla,
+    primero,
+    activo: primero,
+    turno: 1,
+    fase: "turno",
+    reinos: [reino(), reino()],
+    investigacion: [nuevaInvestigacion(cfg.investigacion.inicio), nuevaInvestigacion(cfg.investigacion.inicio)],
+    ruinasCobradas: [],
+    zonas: zonas2,
+    batallas: 0,
+    sinergias: { ...sinergias },
+    hechos: [],
+    restos: [],
+    eras: [...eras],
+    arbol: plantar(arbol?.vistos),
+    grandeza: [0, 0],
+    mundo,
+    nombres: sortearNombres(semilla, eras.map((e) => e.nombres))
+  };
   return { estado, eventos: [abrirTurno(estado, cfg)] };
 }
 function dejarRuinas(estado, anterior) {
@@ -5324,8 +5850,8 @@ function beneficios({ tipo, niveles: niveles2 }) {
   const ficha2 = EDIFICIOS2[tipo];
   return CLASES.map((clase) => ({ clase, veces: niveles2.filter((n) => claseDe(n) === clase).length, efecto: ficha2[clase] })).filter((b) => b.veces);
 }
-function produccion(e) {
-  const total = { oro: 0, pr: 0 };
+function produccion(e, cfg) {
+  const total = { oro: 0, pr: 0, pi: cfg.investigacion.produccion[e.tipo] ?? 0 };
   for (const { veces: veces2, efecto } of beneficios(e)) {
     total.oro += (efecto.oro ?? 0) * veces2;
     total.pr += (efecto.pr ?? 0) * veces2;
@@ -5345,15 +5871,17 @@ var efectosDe = (estado, bando, cfg) => [...efectosDeSinergias(estado, bando, cf
 var sumaAjuste = (estado, bando, cfg, id2) => efectosDe(estado, bando, cfg).reduce((s, { efecto, veces: veces2 }) => efecto.ajuste?.id === id2 ? s + efecto.ajuste.valor * veces2 : s, 0);
 var rebajar = (estado, cfg, ids, precio) => Math.ceil(precio * (100 - Math.min(cfg.descuentoMaximo, ids.reduce((s, id2) => s + sumaAjuste(estado, estado.activo, cfg, id2), 0))) / 100);
 function ingresos(estado, bando, cfg) {
-  const total = { ...cfg.renta };
+  const total = { ...cfg.renta, pi: cfg.investigacion.cuartel };
   for (const e of edificiosDe(estado, bando)) {
-    const { oro: oro2, pr: pr2 } = produccion(e);
+    const { oro: oro2, pr: pr2, pi } = produccion(e, cfg);
+    total.pi += pi;
     total.oro += oro2;
     total.pr += pr2;
   }
   for (const { efecto, veces: veces2 } of efectosDe(estado, bando, cfg)) {
     total.oro += (efecto.oro ?? 0) * veces2;
     total.pr += (efecto.pr ?? 0) * veces2;
+    total.pi += (efecto.pi ?? 0) * veces2;
   }
   return total;
 }
@@ -5406,17 +5934,18 @@ function encargo(estado, cfg, lugar2, ejercito) {
 }
 function abrirTurno(estado, cfg) {
   const reino = estado.reinos[estado.activo];
-  const { oro: oro2, pr: pr2 } = ingresos(estado, estado.activo, cfg);
+  const { oro: oro2, pr: pr2, pi } = ingresos(estado, estado.activo, cfg);
+  estado.investigacion[estado.activo].pi += pi;
   reino.oro += oro2;
   reino.pr += pr2;
-  return { tipo: "turno", turno: estado.turno, bando: estado.activo, oro: oro2, pr: pr2 };
+  return { tipo: "turno", turno: estado.turno, bando: estado.activo, oro: oro2, pr: pr2, pi };
 }
 function empezarTurno(estado, cfg) {
   const eventos = [];
   for (const zona of ZONAS2) estado.zonas[zona].forEach((l, lugar2) => {
     if (l.duenio !== estado.activo || !l.obra || --l.obra.faltan > 0) return;
     const { tipo, nivel, reconstruye } = l.obra;
-    l.edificio = { tipo, niveles: reconstruye ?? [...l.edificio?.niveles ?? [], nivel] };
+    l.edificio = { ...l.edificio, tipo, niveles: reconstruye ?? [...l.edificio?.niveles ?? [], nivel] };
     l.obra = null;
     eventos.push({ tipo: "obra", bando: estado.activo, zona, lugar: lugar2, edificio: tipo, nivel: l.edificio.niveles.length, ...reconstruye ? { reconstruido: true } : {} });
   });
@@ -5438,8 +5967,16 @@ function practicar(estado, cfg) {
     return nivel > nivelSinergia(antes, cfg) ? [{ tipo: "sinergia", bando: estado.activo, zona, id: id2, nivel }] : [];
   }));
 }
+function revelar(estado, cfg, valores = valoresDe(condicionesDe(estado, estado.activo, cfg))) {
+  const bando = estado.activo;
+  const vistos2 = estado.arbol.vistos.length;
+  estado.arbol = descubrir(estado.arbol, bando, valores);
+  return estado.arbol.vistos.slice(vistos2).map((nodo) => ({ tipo: "revelacion", bando, nodo }));
+}
 function cerrarTurno(estado, cfg) {
-  return [...practicar(estado, cfg), ...avanzar(estado, cfg)];
+  const eventos = cerrarInvestigacion(estado, cfg);
+  if (eventos.length) eventos.push(...revelar(estado, cfg), ...descubrir2(estado));
+  return [...eventos, ...practicar(estado, cfg), ...avanzar(estado, cfg)];
 }
 function avanzar(estado, cfg) {
   const fin = estado.turno % cfg.turnosPorCara === 0;
@@ -5472,7 +6009,7 @@ function balance(estado, bando, cfg) {
     niveles: edificios2.reduce((s, e) => s + e.niveles.length, 0)
   };
 }
-function aplicar2(previo, accion, cfg, resolver = pelear) {
+function aplicar2(previo, accion, cfg, resolver2 = pelear) {
   const mal = (error) => ({ estado: previo, eventos: [], error });
   if (previo.fase !== (FASE[accion.tipo] ?? "turno")) return mal(`No se puede ${accion.tipo} en esta fase`);
   const estado = structuredClone(previo);
@@ -5501,7 +6038,7 @@ function aplicar2(previo, accion, cfg, resolver = pelear) {
   const listo = (eventos = []) => {
     if (estado.fase === "turno") eventos = [...eventos, ...descubrir2(estado)];
     for (const e of eventos) if (e.tipo === "obra" || e.tipo === "batalla" || e.tipo === "sinergia" || e.tipo === "demolicion") estado.hechos.push({ turno: e.tipo === "obra" ? estado.turno : previo.turno, ...e });
-    if (accion.tipo !== "marcar" && accion.tipo !== "era" && ["turno", "giro", "decision"].includes(estado.fase)) {
+    if (["turno", "giro", "decision"].includes(estado.fase)) {
       const yo = estado.activo;
       const total = ([a, b]) => a + b;
       const antes = valoresDe(condicionesDe(previo, yo, cfg));
@@ -5509,9 +6046,10 @@ function aplicar2(previo, accion, cfg, resolver = pelear) {
       const ahora = valoresDe(condicionesDe(estado, yo, cfg));
       if (seAmplio(estado.arbol, yo, antes, ahora)) eventos = [...eventos, { tipo: "horizonte", antes: total(previo.grandeza), ahora: total(estado.grandeza) }];
       if (estado.fase !== "turno") return { estado, eventos };
-      const vistos2 = estado.arbol.vistos;
-      estado.arbol = descubrir(estado.arbol, yo, ahora);
-      eventos = [...eventos, ...estado.arbol.vistos.slice(vistos2.length).map((nodo) => ({ tipo: "revelacion", bando: yo, nodo }))];
+      eventos.push(...revelar(estado, cfg, ahora));
+      if (eventos.some((e) => e.tipo === "turno" || e.tipo === "recompensa" || e.tipo === "batalla") && estado.investigacion[yo].cola.length) {
+        eventos.push(...procesarCola(estado, cfg), ...revelar(estado, cfg));
+      }
     }
     return { estado, eventos };
   };
@@ -5551,9 +6089,10 @@ function aplicar2(previo, accion, cfg, resolver = pelear) {
       const pr2 = guarnicion(cfg, tipo, niveles2.length);
       const error = impideObra(accion.zona, tipo) ?? costear(precioRuina(estado, cfg, l.ruina), pr2);
       if (error) return mal(error);
+      const premios = capturar(estado, cfg, accion.zona, accion.lugar, l.ruina, true);
       delete l.ruina;
       Object.assign(l, { duenio: estado.activo, guarnicion: pr2, obra: { tipo, nivel: niveles2.at(-1), faltan: turnosObra(estado, cfg, tipo), reconstruye: niveles2 } });
-      return listo();
+      return listo(premios);
     }
     case "ampliar": {
       const l = propio(accion.zona, accion.lugar);
@@ -5589,7 +6128,7 @@ function aplicar2(previo, accion, cfg, resolver = pelear) {
       if (gasto > reino.pr) return mal("No alcanzan los PR");
       if (tomar && gasto + l.guarnicion > reino.pr) return mal("No alcanzan los PR para dejar una guarnición");
       if (tomar && estado.zonas[reino.zona].some((o) => o.duenio === estado.activo && (o.edificio ?? o.obra)?.tipo === (l.edificio ?? l.obra)?.tipo)) return mal("Ya tenés uno igual en esa zona");
-      const resultado = resolver(encargo(estado, cfg, accion.lugar, accion.ejercito));
+      const resultado = resolver2(encargo(estado, cfg, accion.lugar, accion.ejercito));
       if ("error" in resultado) return mal(resultado.error);
       const evento = { tipo: "batalla", bando: estado.activo, zona: reino.zona, lugar: accion.lugar, contra: l.duenio, defensa: l.guarnicion, gasto, gana: resultado.gana, segundos: resultado.segundos, destruye: l.duenio !== VERDE && !tomar, recupera: 0, botin: 0 };
       const enJuego = l.edificio ?? l.obra;
@@ -5601,22 +6140,26 @@ function aplicar2(previo, accion, cfg, resolver = pelear) {
       reino.pr += evento.recupera - gasto;
       reino.oro += evento.botin;
       estado.batallas++;
+      const premios = [];
       if (resultado.gana && tomar) {
+        if (l.edificio) premios.push(...capturar(estado, cfg, reino.zona, accion.lugar, l.edificio, false));
         reino.pr -= l.guarnicion;
         if (l.obra && l.edificio && ocupada(reino.zona)) l.obra = null;
         l.duenio = estado.activo;
       } else if (resultado.gana) {
+        if (l.duenio === VERDE && l.ruina) premios.push(...capturar(estado, cfg, reino.zona, accion.lugar, l.ruina, true));
         if (l.duenio !== VERDE) reino.oro += cfg.botin * Math.max(1, l.edificio?.niveles.length ?? 1);
         limpiar(l, reino.zona, accion.lugar);
       }
-      return listo([evento]);
+      return listo([evento, ...premios]);
     }
-    case "marcar": {
-      if (!nodoDe(accion.nodo)) return mal("Esa tecnología no existe");
-      const arbol = marcar(estado.arbol, accion.bando, accion.nodo, accion.si, accion.valores ?? valoresDe(condicionesDe(estado, accion.bando, cfg)));
-      if (!arbol) return mal("Todavía no se puede investigar");
-      estado.arbol = arbol;
-      return listo();
+    case "comprarPI":
+    case "investigar":
+    case "encolar":
+    case "quitar":
+    case "mover": {
+      const resultado = ordenar(estado, accion, cfg);
+      return typeof resultado === "string" ? mal(resultado) : listo(resultado);
     }
     case "viajar":
       if (!ZONAS2.includes(accion.zona)) return mal("Esa zona no existe");
@@ -5635,7 +6178,7 @@ function aplicar2(previo, accion, cfg, resolver = pelear) {
         if (costoEjercito(ejercitos[b], nivelFinal(estado, cfg, b)) > presupuestoFinal(estado, cfg, b)) return mal(`En la batalla final entran hasta ${presupuestoFinal(estado, cfg, b)} PR`);
       }
       const encargo2 = encargoFinal(estado, cfg, jugador, ejercitos);
-      const resultado = resolver(encargo2);
+      const resultado = resolver2(encargo2);
       if ("error" in resultado) return mal(resultado.error);
       const { gana, segundos, bajas } = resultado;
       const vencedor = gana ? jugador : jugador === AZUL ? ROJO : AZUL;
@@ -5650,6 +6193,11 @@ function aplicar2(previo, accion, cfg, resolver = pelear) {
         final: { encargo: encargo2, motor: VERSION_MOTOR, segundos, ...bajas ? { bajas } : {} }
       });
       estado.hechos = [];
+      for (const i of estado.investigacion) {
+        i.activo = null;
+        i.cola = [];
+        i.excedente = 0;
+      }
       estado.fase = "fin";
       return listo([{ tipo: "final", vencedor, segundos }]);
     }
@@ -5661,17 +6209,42 @@ function aplicar2(previo, accion, cfg, resolver = pelear) {
     case "terminar":
       estado.fase = "mundo";
       return listo();
+    default:
+      return mal("Acción no permitida en campaña");
   }
 }
 var serializar = (estado) => JSON.stringify(estado);
-function restaurar(texto, cfg) {
+function restaurar(texto, cfg, avisar = console.warn) {
   const estado = JSON.parse(texto);
   if (estado.version !== cfg.version) throw new Error("La partida es de otra versión del balance");
   estado.hechos ??= [];
   estado.eras ??= [];
   estado.restos ??= [];
   estado.arbol ??= plantar();
-  estado.arbol.sabe = estado.arbol.sabe.map((s) => s.filter(nodoDe));
+  estado.ruinasCobradas ??= [];
+  estado.investigacion ??= [nuevaInvestigacion(), nuevaInvestigacion()];
+  const vigente = (id2) => {
+    if (nodoDe(id2)) return true;
+    avisar(`Se descartó ${id2} porque ya no está en el catálogo.`);
+    return false;
+  };
+  estado.arbol.vistos = estado.arbol.vistos.filter(vigente);
+  for (const b of [AZUL, ROJO]) {
+    estado.arbol.sabe[b] = [...new Set(estado.arbol.sabe[b].filter(vigente))];
+    const usados = new Set(estado.arbol.sabe[b]);
+    const i = estado.investigacion[b] = { ...nuevaInvestigacion(), ...estado.investigacion[b] };
+    const valido = (id2) => {
+      if (!vigente(id2)) return false;
+      if (usados.has(id2) || contenido(nodoDe(id2)) === "pendiente") {
+        avisar(`Se descartó el proyecto ${id2} por estar repetido o sin efecto.`);
+        return false;
+      }
+      usados.add(id2);
+      return true;
+    };
+    if (i.activo && !valido(i.activo.nodo)) i.activo = null;
+    i.cola = i.cola.filter(valido);
+  }
   estado.mundo ??= sortearMundo(estado.eras[0]?.semilla ?? estado.semilla);
   estado.eras.forEach((e, i) => e.nombres ??= sortearNombres(e.semilla, estado.eras.slice(0, i).map((a) => a.nombres)));
   estado.nombres ??= estado.fase === "fin" || estado.fase === "mundo" ? estado.eras.at(-1).nombres : sortearNombres(estado.semilla, estado.eras.map((e) => e.nombres));
@@ -5955,8 +6528,8 @@ function elegir(hechos, yo) {
   if (disputa) sumar(disputa.at(-1).turno, 8 + disputa.length, { tipo: "disputado", edificio: disputa[0].edificio, zona: disputa[0].zona, veces: disputa.length });
   const contado = (b) => disputa?.[0].zona === b.zona && disputa[0].lugar === b.lugar;
   const contraRival = batallas.filter((b) => b.contra !== VERDE && b.edificio && b.gana && !contado(b));
-  for (const [quien, destruye, tipo] of [[yo, false, "conquista"], [otro, false, "perdida"], [yo, true, "destruccion"], [otro, true, "arrasado"]]) {
-    const b = mayor(contraRival.filter((x) => x.bando === quien && x.destruye === destruye && x.nivel), (x) => x.nivel);
+  for (const [quien2, destruye, tipo] of [[yo, false, "conquista"], [otro, false, "perdida"], [yo, true, "destruccion"], [otro, true, "arrasado"]]) {
+    const b = mayor(contraRival.filter((x) => x.bando === quien2 && x.destruye === destruye && x.nivel), (x) => x.nivel);
     if (b) sumar(b.turno, 4 + b.nivel, { tipo, edificio: b.edificio, zona: b.zona, nivel: b.nivel });
   }
   const mias = batallas.filter((b) => b.bando === yo);
@@ -5992,9 +6565,9 @@ var momentosDe = (era) => {
 };
 function relatar(eras, cual, historiador2 = false) {
   const era = eras[cual];
-  const quien = (e) => historiador2 ? "historiador" : personalidadDe(e.vencedor);
-  const narrador = quien(era);
-  const antes = eras.slice(0, cual).filter((e) => quien(e) === narrador).flatMap((e) => momentosDe(e).map((m) => m.tipo));
+  const quien2 = (e) => historiador2 ? "historiador" : personalidadDe(e.vencedor);
+  const narrador = quien2(era);
+  const antes = eras.slice(0, cual).filter((e) => quien2(e) === narrador).flatMap((e) => momentosDe(e).map((m) => m.tipo));
   const partes2 = momentosDe(era).map((momento) => ({
     momento,
     variante: Math.floor(crearAzar(eras[0].semilla, `cronica/${narrador}/${momento.tipo}`)() * 60) + antes.filter((t) => t === momento.tipo).length
@@ -6436,6 +7009,146 @@ function narrar({ narrador, partes: partes2 }, nombres, idioma) {
   });
 }
 
+// src/gestion/elementos.ts
+function h(etiqueta, clase, ...hijos) {
+  const e = document.createElement(etiqueta);
+  if (clase) e.className = clase;
+  e.append(...hijos.filter((x) => !!x));
+  return e;
+}
+function boton(clase, alTocar, motivo, ...hijos) {
+  const b = h("button", clase, ...hijos);
+  b.disabled = motivo !== void 0;
+  if (motivo) b.title = motivo;
+  b.addEventListener("click", alTocar);
+  return b;
+}
+function barra(actual, max, clase = "") {
+  const relleno = h("i", "");
+  relleno.style.width = Math.min(100, actual / max * 100) + "%";
+  const b = h("div", "avance " + clase, relleno);
+  b.setAttribute("aria-label", actual + " de " + max);
+  return b;
+}
+
+// src/gestion/vista-investigacion.ts
+var turnos = (cantidad) => cantidad === 1 ? "1 turno" : cantidad + " turnos";
+function vistaInvestigacion(e, bando, n, cfg, mensajePI, ejecutar) {
+  const i = e.investigacion[bando];
+  const p2 = i.activo;
+  const lectura = bando !== e.activo || e.fase !== "turno";
+  const saldo2 = `${i.pi} PI · +${ingresos(e, bando, cfg).pi}/t`;
+  const panel = h("div", "datos-pi", h("h3", "", "Investigación"), h("b", "", saldo2 + " · " + e.reinos[bando].oro + " oro"));
+  const ficha2 = h("div", "datos-pi");
+  const comprar = (cantidad) => ejecutar({ tipo: "comprarPI", bando, cantidad });
+  if (lectura) panel.append(h("small", "", "Solo lectura"));
+  else {
+    const campo2 = document.createElement("input");
+    campo2.type = "number";
+    campo2.min = campo2.step = campo2.value = "1";
+    campo2.setAttribute("aria-label", "Cantidad de PI");
+    const total = h("small", "");
+    const pagar = boton("oro", () => comprar(campo2.valueAsNumber), void 0, "Comprar PI");
+    const calcular = () => {
+      const t = preverCompra(e, bando, campo2.valueAsNumber, cfg);
+      total.textContent = t.error ?? `Total ${t.oro} oro · ${saldoPosterior(t)}`;
+      pagar.disabled = !!t.error;
+    };
+    campo2.oninput = calcular;
+    calcular();
+    panel.append(h("div", "acciones", campo2, pagar), total);
+  }
+  panel.append(h("h4", "", p2 ? nodoDe(p2.nodo).nombre : "Sin proyecto activo"));
+  if (p2) panel.append(
+    barra(p2.progreso, p2.necesario, "amarilla"),
+    h("small", "", `${p2.progreso}/${p2.necesario} · ${turnos(restantes(i, cfg))} para terminar`)
+  );
+  if (i.excedente) panel.append(h("small", "", "Progreso guardado · " + i.excedente));
+  panel.append(h("h4", "", `En espera · ${i.cola.length}/${cfg.investigacion.esperas}`));
+  for (const [k, nodo] of i.cola.entries()) {
+    const x = nodoDe(nodo);
+    const fila = h("div", "fila-pi", h("span", "", x.nombre));
+    panel.append(fila);
+    if (lectura) continue;
+    for (const d of [-1, 1]) {
+      const posicion2 = k + d;
+      const mover = boton(
+        "",
+        () => ejecutar({ tipo: "mover", bando, nodo, posicion: posicion2 }),
+        posicion2 < 0 || posicion2 >= i.cola.length ? "" : void 0,
+        d < 0 ? "↑" : "↓"
+      );
+      mover.setAttribute("aria-label", (d < 0 ? "Subir " : "Bajar ") + x.nombre);
+      fila.append(mover);
+    }
+    fila.append(boton("", () => ejecutar({ tipo: "quitar", bando, nodo }), void 0, "Quitar"));
+    if (!p2 && k === 0) {
+      const t = cotizar(e, bando, x, cfg, true);
+      if (t.error) panel.append(h("small", "alerta", "En pausa · " + t.error));
+      if (t.faltaPI) panel.append(faltante(t.faltaPI));
+    }
+  }
+  const disponibles = cierresDisponibles(e, cfg);
+  if (!lectura && duracionCola(i, bando, cfg) > disponibles) {
+    panel.append(h("small", "alerta", "Quedará trabajo pendiente si hay duelo al terminar esta vuelta."));
+  }
+  panel.append(
+    h("h4", "", "Conocimiento " + (bando === AZUL ? "umbral" : "astral")),
+    h("small", "", ISLAS.map((id2) => NOMBRE_ISLA[id2] + " " + (i.conocimiento[id2] ?? 0)).join(" · "))
+  );
+  if (!lectura && mensajePI) panel.append(h("small", "estado", mensajePI));
+  if (n) mostrarFicha(n);
+  return { saldo: saldo2, panel, ficha: ficha2 };
+  function mostrarFicha(n2) {
+    if (e.arbol.sabe[bando].includes(n2.id)) {
+      if (contenido(n2) === "paso") ficha2.append(h("small", "", "Paso de prueba · Sin beneficio"));
+      return;
+    }
+    const t = cotizar(e, bando, n2, cfg);
+    const paso = contenido(n2) === "paso";
+    if (contenido(n2) === "pendiente") {
+      ficha2.append(h("small", "alerta", "Pendiente · Investigación desactivada."));
+      return;
+    }
+    ficha2.append(h("b", "", paso ? "Paso de prueba · Gratis" : `${t.pi} PI · ${t.necesario ? turnos(t.turnos) : "Instantánea"}`));
+    if (t.requisito) ficha2.append(h("small", "", `Requiere ${t.requisito} de conocimiento ${n2.rama} de ${NOMBRE_ISLA[n2.isla]} · Tenés ${i.conocimiento[n2.isla] ?? 0}${paso ? " (se conserva)" : ""}.`));
+    if (lectura) {
+      ficha2.append(h("small", "", "Solo lectura"));
+      return;
+    }
+    if (t.error) ficha2.append(h("small", "estado", t.error));
+    if (i.cola.includes(n2.id)) {
+      ficha2.append(h("small", "", "Abrí el saldo de PI para gestionar la cola."));
+      return;
+    }
+    if (p2?.nodo === n2.id) {
+      ficha2.append(h("small", "", `${p2.progreso}/${p2.necesario} · ${turnos(restantes(i, cfg))} para terminar`));
+      return;
+    }
+    if (t.turnos > t.disponibles) ficha2.append(h("small", "alerta", "No terminará antes del posible duelo."));
+    if (t.faltaPI) ficha2.append(faltante(t.faltaPI));
+    ficha2.append(h(
+      "div",
+      "acciones",
+      boton("oro", () => ejecutar({ tipo: "investigar", bando, nodo: n2.id }), t.error, paso ? "Dar paso" : "Investigar"),
+      boton("", () => ejecutar({ tipo: "encolar", bando, nodo: n2.id }), t.espera, "Encolar")
+    ));
+  }
+  function saldoPosterior(t) {
+    const cola2 = t.saldo !== t.disponible ? " tras iniciar la cola" : "";
+    return `Quedan ${t.resto} oro y ${t.disponible} PI${cola2}.`;
+  }
+  function faltante(cantidad) {
+    const t = preverCompra(e, bando, cantidad, cfg);
+    return h(
+      "div",
+      "datos-pi",
+      boton("", () => comprar(cantidad), t.error, `Comprar ${cantidad} PI por ${t.oro} oro`),
+      h("small", "", t.error ?? saldoPosterior(t))
+    );
+  }
+}
+
 // src/arbol/vista.ts
 var PASO = 64;
 var LADO2 = PASO / Math.sqrt(3);
@@ -6488,11 +7201,13 @@ function mostrarArbol(enlace) {
   let bando = enlace.bando;
   let elegido2 = null;
   let sobre = null;
+  let muestra = null;
+  const arbolActual = () => muestra ?? enlace.arbol();
   const reales = [enlace.condiciones(0), enlace.condiciones(1)];
   const probados = [{}, {}];
   let valores = {};
   const leer = () => {
-    valores = { ...valoresDe(reales[bando]), ...probados[bando] };
+    valores = { ...valoresDe(reales[bando]), ...muestra && probados[bando] };
   };
   leer();
   const TOPE2 = Math.max(...NODOS.map(lejos)) + 1.4;
@@ -6508,35 +7223,38 @@ function mostrarArbol(enlace) {
   const ficha2 = h2("aside", "ficha");
   ficha2.setAttribute("aria-live", "polite");
   const panel = h2("aside", "condiciones");
-  panel.hidden = true;
-  panel.setAttribute("aria-label", "Condiciones");
-  const abrirPanel = boton2("", "Condiciones", "", () => {
-    panel.hidden = !panel.hidden;
-    abrirPanel.setAttribute("aria-expanded", String(!panel.hidden));
-    if (!panel.hidden) listar();
-    if (!panel.hidden && !salida.hidden) abrirSalida.click();
-  });
-  abrirPanel.setAttribute("aria-expanded", "false");
   const salida = h2("aside", "condiciones salida");
-  salida.hidden = true;
-  salida.setAttribute("aria-label", "Bonus");
-  const abrirSalida = boton2("", "Bonus", "", () => {
-    salida.hidden = !salida.hidden;
-    abrirSalida.setAttribute("aria-expanded", String(!salida.hidden));
-    if (!salida.hidden && !panel.hidden) abrirPanel.click();
+  const gestion = h2("aside", "condiciones ciencia");
+  const abrirPanel = boton2("", "Condiciones", "", () => {
+    desplegar2(panel);
+    if (!panel.hidden) listar();
   });
-  abrirSalida.setAttribute("aria-expanded", "false");
+  const abrirSalida = boton2("", "Bonus", "", () => desplegar2(salida));
+  const abrirPI = boton2("saldo-pi", "PI", "Investigación y compra de PI", () => muestra ? alternar() : desplegar2(gestion));
+  const paneles = [[panel, abrirPanel, "Condiciones"], [salida, abrirSalida, "Bonus"], [gestion, abrirPI, "Investigación"]];
+  function desplegar2(cual) {
+    for (const [caja, control, nombre2] of paneles) {
+      caja.hidden = caja !== cual || !caja.hidden;
+      caja.setAttribute("aria-label", nombre2);
+      control.setAttribute("aria-expanded", String(!caja.hidden));
+    }
+  }
+  desplegar2();
   const cambiar = boton2("personaje", "", "", () => girar2());
   const raiz = h2(
     "div",
     "arbol",
     lienzo2,
-    h2("div", "arbol-barra", h2("h2", "", "Árbol tecnológico"), cambiar, abrirPanel, abrirSalida, boton2("cerrar", "Volver al mapa", "", () => cerrar())),
-    h2("div", "arbol-islas", ...ISLAS.map((i) => boton2("", NOMBRE_ISLA[i], "", () => irA(i)))),
+    h2("div", "arbol-barra", h2("h2", "", "Árbol tecnológico"), cambiar, abrirPI, abrirPanel, abrirSalida, boton2("cerrar", "Volver al mapa", "", () => cerrar())),
+    h2("div", "arbol-islas", ...ISLAS.map((i) => boton2("", NOMBRE_ISLA[i], "", () => {
+      irA(i);
+      elegir2(NODOS.find((n) => n.isla === i && !n.desde.length));
+    }))),
     h2("div", "arbol-zoom", boton2("", "+", "Acercar", () => acercar(1.35)), boton2("", "−", "Alejar", () => acercar(1 / 1.35)), boton2("", "⌂", "Ver todo", () => encuadrar())),
     cuenta,
     panel,
     salida,
+    gestion,
     ficha2
   );
   raiz.setAttribute("role", "dialog");
@@ -6611,7 +7329,7 @@ function mostrarArbol(enlace) {
     g.fillText(texto, x, y);
   }
   function pintar2(ahora) {
-    const arbol = enlace.arbol();
+    const arbol = arbolActual();
     const dpr = lienzo2.width / ancho;
     const { x, y, z } = camara;
     g.setTransform(1, 0, 0, 1, 0, 0);
@@ -6852,7 +7570,7 @@ function mostrarArbol(enlace) {
   let recorrido = 0;
   const tocado = (px, py) => {
     const [x, y] = enArbol(px, py);
-    const arbol = enlace.arbol();
+    const arbol = arbolActual();
     const cerca = NODOS.map((n) => ({ n, d: Math.hypot(LUGAR.get(n)[0] - x, LUGAR.get(n)[1] - y) })).filter(({ n, d }) => d <= Math.max(RADIO[n.tamanio], 14 / camara.z) && seVe(estadoDe(arbol, bando, n, valores)));
     return cerca.sort((a, b) => a.d - b.d)[0]?.n ?? null;
   };
@@ -6911,8 +7629,8 @@ function mostrarArbol(enlace) {
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     const paso = 70 / camara.z;
     const flecha = { ArrowLeft: [-paso, 0], ArrowRight: [paso, 0], ArrowUp: [0, -paso], ArrowDown: [0, paso] };
-    if (panel.contains(e.target) && e.key !== "Escape") return;
-    if (e.key === "Escape") !panel.hidden ? abrirPanel.click() : !salida.hidden ? abrirSalida.click() : elegido2 ? elegir2(null) : cerrar();
+    if ((panel.contains(e.target) || gestion.contains(e.target)) && e.key !== "Escape") return;
+    if (e.key === "Escape") !gestion.hidden ? abrirPI.click() : !panel.hidden ? abrirPanel.click() : !salida.hidden ? abrirSalida.click() : elegido2 ? elegir2(null) : cerrar();
     else if (flecha[e.key]) {
       const base = meta ?? camara;
       viajar({ x: base.x + flecha[e.key][0], y: base.y + flecha[e.key][1], z: base.z });
@@ -6925,7 +7643,7 @@ function mostrarArbol(enlace) {
   };
   document.addEventListener("keydown", teclas, true);
   function recordar(estrenar2, con2 = valores) {
-    const arbol = enlace.arbol();
+    const arbol = arbolActual();
     for (const n of NODOS) {
       const clave = `${bando}/${n.id}`;
       if (!seVe(estadoDe(arbol, bando, n, con2))) conocidos.delete(clave);
@@ -6941,15 +7659,22 @@ function mostrarArbol(enlace) {
     elegido2 = n;
     entregar();
     ficha2.hidden = !n;
+    const economia = muestra ? null : enlace.economia(bando, n, refrescar);
+    abrirPI.textContent = economia?.saldo ?? "Salir de prueba";
+    if (economia) abrirPI.title = "Compra y cola de investigación";
+    if (!economia) gestion.replaceChildren();
+    else gestion.replaceChildren(boton2("cerrar-ficha", "×", "Cerrar", () => abrirPI.click()), economia.panel);
     if (n) {
-      const arbol = enlace.arbol();
+      const arbol = arbolActual();
       const estado = estadoDe(arbol, bando, n, valores);
-      const deOtro = ajena(n, bando);
       const listo = estado === "investigado";
       const secreta = estado === "silueta";
       const falta = estado !== "visible" && !secreta ? "" : n.rama === "convergencia" ? `Pide ${n.desde.map((d) => NODOS.find((x) => x.id === d)).map((x) => !seVe(estadoDe(arbol, bando, x, valores)) || estadoDe(arbol, bando, x, valores) === "silueta" ? "algo sin descubrir" : x.nombre).join(" y ")}.` : `Antes hay que llegar por ${n.desde.map((d) => NODOS.find((x) => x.id === d).nombre).join(" o ")}.`;
       const probar2 = boton2("oro", listo ? "Quitar" : "Investigar", "", () => {
-        if (!enlace.marcar(bando, n.id, !listo, valores)) return;
+        if (!muestra) return;
+        const copia2 = marcar(muestra, bando, n.id, !listo, valores);
+        if (!copia2) return;
+        muestra = copia2;
         recordar(true);
         elegir2(n);
       });
@@ -6958,14 +7683,12 @@ function mostrarArbol(enlace) {
         boton2("cerrar-ficha", "×", "Cerrar", () => elegir2(null)),
         h2("small", n.rama, `${NOMBRE_ISLA[n.isla]} · ${NOMBRE_RAMA[n.rama]}`),
         h2("h3", "", secreta ? "Sin recordar" : n.nombre),
-        h2("p", "", secreta ? "Sabés que acá hay algo. Hay que volver a unir las dos ramas." : n.da ? n.da.map(leerBonus).join(". ") + "." : n.efecto),
-        ...!n.da && !secreta ? [h2("small", "prueba", "Es una idea: todavía no hace nada.")] : [],
-        h2("p", "estado", ESTADO[estado]),
+        h2("p", "", secreta ? "Sabés que acá hay algo. Hay que volver a unir las dos ramas." : n.da ? n.da.map(leerBonus).join(". ") + "." : muestra ? n.efecto : "Sin beneficio en esta versión."),
+        ...muestra && !n.da && !secreta ? [h2("small", "prueba", "Es una idea: todavía no hace nada.")] : [],
+        ...muestra || listo || secreta ? [h2("p", "estado", ESTADO[estado])] : [],
         ...n.pide && !secreta && !listo ? [h2("ul", "pide", ...n.pide.map(renglon))] : [],
         ...falta ? [h2("small", "", falta)] : [],
-        ...deOtro && !listo ? [h2("small", "", `Es del ${bando === 0 ? "villano" : "héroe"}: se va a aprender conquistando sus edificios.`)] : [],
-        probar2,
-        h2("small", "prueba", "Modo de prueba: investigar no cuesta nada.")
+        ...economia ? secreta ? [] : [economia.ficha] : [probar2, h2("small", "prueba", "Modo de prueba · Cambios temporales y gratuitos.")]
       );
     }
     pedir();
@@ -6975,7 +7698,7 @@ function mostrarArbol(enlace) {
     return enlace.leer(b).texto + (por ? ` por cada ${por}` : "");
   };
   function entregar() {
-    const lista2 = bonusDe(enlace.arbol(), bando, () => valores).map(enlace.leer);
+    const lista2 = bonusDe(arbolActual(), bando, () => valores).map(enlace.leer);
     abrirSalida.textContent = lista2.length ? `Bonus (${lista2.length})` : "Bonus";
     salida.replaceChildren(
       boton2("cerrar-ficha", "×", "Cerrar", () => abrirSalida.click()),
@@ -6994,11 +7717,12 @@ function mostrarArbol(enlace) {
   }
   let todas = false;
   const abiertos = /* @__PURE__ */ new Set();
-  const refrescar = () => {
+  function refrescar() {
+    reales[bando] = enlace.condiciones(bando);
     leer();
     recordar(true);
-    elegir2(elegido2 && seVe(estadoDe(enlace.arbol(), bando, elegido2, valores)) ? elegido2 : null);
-  };
+    elegir2(elegido2 && seVe(estadoDe(arbolActual(), bando, elegido2, valores)) ? elegido2 : null);
+  }
   function listar() {
     const arriba = panel.scrollTop;
     const lista2 = reales[bando].filter((c) => todas || USADAS.has(c.id));
@@ -7036,15 +7760,15 @@ function mostrarArbol(enlace) {
       };
       const menos = boton2("", "−", `Bajar ${c.nombre}`, () => mover(-1));
       const mas = boton2("", "+", `Subir ${c.nombre}`, () => mover(1));
-      const e = h2("div", "condicion", h2("span", "", c.nombre), menos, numero2, mas);
+      const e = h2("div", "condicion", h2("span", "", c.nombre), ...muestra ? [menos, numero2, mas] : [numero2]);
       poner2();
       return e;
     };
     panel.replaceChildren(
       boton2("cerrar-ficha", "×", "Cerrar", () => abrirPanel.click()),
       h2("h3", "", "Condiciones"),
-      h2("p", "", `Lo que el árbol sabe de la partida de ${enlace.nombres[bando]}. Con − y + se prueban otros números, sin tocar la campaña.`),
-      h2("div", "acciones", soltar2, ver),
+      h2("p", "", muestra ? "Estás en una copia descartable. Podés cambiar condiciones y marcar tecnologías." : "Condiciones reales de " + enlace.nombres[bando] + "."),
+      h2("div", "acciones", boton2("chico", muestra ? "Salir de prueba" : "Modo de prueba", "", alternar), ...muestra ? [soltar2] : [], ver),
       ...grupos.map((grupo) => {
         const suyas = lista2.filter((c) => c.grupo === grupo);
         const d = h2("details", "", h2("summary", "", grupo), ...suyas.map(fila));
@@ -7056,6 +7780,16 @@ function mostrarArbol(enlace) {
       })
     );
     panel.scrollTop = arriba;
+  }
+  function alternar() {
+    muestra = muestra ? null : structuredClone(enlace.arbol());
+    probados[0] = {};
+    probados[1] = {};
+    abrirPI.title = muestra ? "Salir de prueba" : "Investigación y compra de PI";
+    abrirPI.setAttribute("aria-label", abrirPI.title);
+    raiz.classList.toggle("muestra", !!muestra);
+    refrescar();
+    if (!panel.hidden) listar();
   }
   function rotular() {
     const nombre2 = enlace.nombres[bando];
@@ -7071,7 +7805,7 @@ function mostrarArbol(enlace) {
     if (!panel.hidden) listar();
     recordar(false);
     rotular();
-    elegir2(elegido2 && seVe(estadoDe(enlace.arbol(), bando, elegido2, valores)) ? elegido2 : null);
+    elegir2(elegido2 && seVe(estadoDe(arbolActual(), bando, elegido2, valores)) ? elegido2 : null);
   }
   function cerrar() {
     tamanio.disconnect();
@@ -7257,31 +7991,12 @@ var estrellas = (nivel) => {
 };
 var parrafos = (id2, nivel) => SINERGIAS[id2].efectos.map((e) => h("b", "", textoEfecto(e, nivel)));
 var seleccionInicial = (zona) => zona === "Valdepuente" ? 2 : 0;
-function h(etiqueta, clase, ...hijos) {
-  const e = document.createElement(etiqueta);
-  if (clase) e.className = clase;
-  e.append(...hijos.filter((x) => !!x));
-  return e;
-}
-function boton(clase, alTocar, motivo, ...hijos) {
-  const b = h("button", clase, ...hijos);
-  b.disabled = motivo !== void 0;
-  if (motivo) b.title = motivo;
-  b.addEventListener("click", alTocar);
-  return b;
-}
-function barra(actual, max, clase = "") {
-  const relleno = h("i", "");
-  relleno.style.width = Math.min(100, actual / max * 100) + "%";
-  const b = h("div", "avance " + clase, relleno);
-  b.setAttribute("aria-label", actual + " de " + max);
-  return b;
-}
 var edificios = (n) => n === 1 ? "1 edificio" : `${n} edificios`;
 var signo = (v) => `${v > 0 ? "+" : ""}${v.toLocaleString("es")}`;
-function textoEfecto({ oro: oro2, pr: pr2, combate, ajuste: ajuste2 }, veces2 = 1) {
+function textoEfecto({ oro: oro2, pr: pr2, pi, combate, ajuste: ajuste2 }, veces2 = 1) {
   if (ajuste2) return AJUSTES[ajuste2.id].replace("{}", (ajuste2.valor * veces2).toLocaleString("es"));
   if (oro2) return `${signo(oro2 * veces2)} oro por turno`;
+  if (pi) return signo(pi * veces2) + " PI por turno";
   if (pr2) return `${signo(pr2 * veces2)} PR por turno`;
   if (!combate) return "";
   const { nombre: nombre2, unidad } = ATRIBUTOS[combate.atributo];
@@ -7289,10 +8004,11 @@ function textoEfecto({ oro: oro2, pr: pr2, combate, ajuste: ajuste2 }, veces2 = 
   return `${signo(combate.valor * veces2)}${unidad === "puntos" ? "" : ` ${unidad}`}${unidad === "% por s" ? " de" : ""} ${(unidad === "puntos" && Math.abs(combate.valor * veces2) === 1 ? nombre2.replace("Puntos", "Punto") : nombre2).toLowerCase()}${combate.tipo === void 0 ? "" : ` de ${NOMBRES[combate.tipo].toLowerCase()}`}`;
 }
 function crearCampania({ contenedor, pelear: pelear2, repetir, pensar: pensar2, salir }) {
+  const migracion = [];
   let estado = cargar();
   let vista = estado?.reinos[estado.activo].zona ?? "Valdepuente";
   let elegido2 = seleccionInicial(vista);
-  let aviso = "";
+  let aviso = migracion.join(" ");
   let panel = null;
   let proyecto = null;
   let consulta = null;
@@ -7304,7 +8020,7 @@ function crearCampania({ contenedor, pelear: pelear2, repetir, pensar: pensar2, 
   let mensaje;
   function cargar() {
     try {
-      return restaurar(localStorage.getItem(GUARDADO), CONFIG_GESTION);
+      return restaurar(localStorage.getItem(GUARDADO), CONFIG_GESTION, (nota) => migracion.push(nota));
     } catch {
       return null;
     }
@@ -7333,8 +8049,8 @@ function crearCampania({ contenedor, pelear: pelear2, repetir, pensar: pensar2, 
     }
   }
   const impide = (a) => aplicar2(estado, a, CONFIG_GESTION).error;
-  function hacer(a) {
-    const paso = aplicar2(estado, a, CONFIG_GESTION);
+  function hacer(a, resolver2) {
+    const paso = aplicar2(estado, a, CONFIG_GESTION, resolver2);
     if (paso.error) aviso = paso.error;
     else {
       estado = paso.estado;
@@ -7348,21 +8064,25 @@ function crearCampania({ contenedor, pelear: pelear2, repetir, pensar: pensar2, 
   }
   const contar = (eventos) => eventos.map((e) => {
     if (e.tipo === "obra") return `${EDIFICIOS2[e.edificio].nombre} de ${e.zona} ${e.reconstruido ? "volvió a estar en pie con" : "llegó al"} nivel ${e.nivel}.`;
-    if (e.tipo === "turno") return `Cobraste ${e.oro} de oro y ${e.pr} PR.`;
+    if (e.tipo === "turno") return `Cobraste ${e.oro} de oro, ${e.pr} PR y ${e.pi} PI.`;
+    if (e.tipo === "aprendizaje") return "Aprendiste " + nodoDe(e.nodo).nombre + ".";
+    if (e.tipo === "inicio" && nodoDe(e.nodo)?.rama !== "tronco" && nodoDe(e.nodo)?.da) return "Proyecto iniciado · " + nodoDe(e.nodo).nombre + ".";
+    if (e.tipo === "compraPI") return "Compraste " + e.pi + " PI.";
+    if (e.tipo === "recompensa") return [e.pi && signo(e.pi) + " PI", e.conocimiento && signo(e.conocimiento) + " de conocimiento " + e.rama + " de " + NOMBRE_ISLA[e.isla]].filter(Boolean).join(" · ");
     if (e.tipo === "sinergia") return e.nivel > 1 ? `${SINERGIAS[e.id].nombre} subió al nivel ${e.nivel}.` : "";
     if (e.tipo === "revelacion") return `Apareció una tecnología nueva: ${nodoDe(e.nodo).nombre}.`;
     if (e.tipo !== "batalla") return "";
-    const quien = e.contra === VERDE ? "los goblins" : `el ${PERSONAJE[e.contra].toLowerCase()}`;
+    const quien2 = e.contra === VERDE ? "los goblins" : `el ${PERSONAJE[e.contra].toLowerCase()}`;
     const fin = !e.gana ? `El lugar resistió y su guarnición está completa` : e.contra === VERDE || e.destruye ? "El lugar quedó limpio: es de quien construya primero" : "El edificio ahora es tuyo";
-    return `${e.gana ? "Victoria" : "Derrota"} contra ${quien}. Gastaste ${e.gasto} PR${e.recupera ? ` y recuperaste ${e.recupera}` : ""}. ${e.botin ? `Botín de ${e.botin} de oro. ` : ""}${fin}.`;
+    return `${e.gana ? "Victoria" : "Derrota"} contra ${quien2}. Gastaste ${e.gasto} PR${e.recupera ? ` y recuperaste ${e.recupera}` : ""}. ${e.botin ? `Botín de ${e.botin} de oro. ` : ""}${fin}.`;
   }).filter(Boolean).join(" ");
   async function atacar(lugar2, destruir) {
     const e = estado;
     const l = e.zonas[vista][lugar2];
     const tomar = l.duenio !== VERDE && !destruir;
     const pr2 = Math.min(topeDe(CONFIG_GESTION, l, lugar2), e.reinos[e.activo].pr - (tomar ? l.guarnicion : 0));
-    const ejercito = await pelear2(encargo(e, CONFIG_GESTION, lugar2, []), pr2, l.duenio);
-    if (ejercito) hacer({ tipo: "atacar", lugar: lugar2, ejercito, destruir });
+    const jugada = await pelear2(encargo(e, CONFIG_GESTION, lugar2, []), pr2, l.duenio);
+    if (jugada) hacer({ tipo: "atacar", lugar: lugar2, ejercito: jugada.ejercito, destruir }, () => jugada.resultado);
     else mostrar();
   }
   async function pelearFinal(jugador) {
@@ -7373,8 +8093,8 @@ function crearCampania({ contenedor, pelear: pelear2, repetir, pensar: pensar2, 
     const suyos = await pensar2(prepararFinal(e, CONFIG_GESTION, rival2));
     preparando = null;
     const con2 = (propios) => jugador === AZUL ? [propios, suyos] : [suyos, propios];
-    const ejercito = await pelear2(encargoFinal(e, CONFIG_GESTION, jugador, con2([])), presupuestoFinal(e, CONFIG_GESTION, jugador), rival2, true);
-    if (ejercito) hacer({ tipo: "final", jugador, ejercitos: con2(ejercito) });
+    const jugada = await pelear2(encargoFinal(e, CONFIG_GESTION, jugador, con2([])), presupuestoFinal(e, CONFIG_GESTION, jugador), rival2, true);
+    if (jugada) hacer({ tipo: "final", jugador, ejercitos: con2(jugada.ejercito) }, () => jugada.resultado);
     else mostrar();
   }
   function abrir(p2) {
@@ -7410,6 +8130,7 @@ function crearCampania({ contenedor, pelear: pelear2, repetir, pensar: pensar2, 
       return s;
     };
     const largo2 = CONFIG_GESTION.turnosPorCara;
+    const i = e.investigacion[yo];
     const partes2 = [
       h("div", "quien", pendon(yo), avatar(yo), h("div", "", h("b", "", e.nombres[yo]), h("small", "", PERSONAJE[yo] + " · " + (r.zona ? "En " + r.zona : "En su cuartel")))),
       h(
@@ -7419,7 +8140,12 @@ function crearCampania({ contenedor, pelear: pelear2, repetir, pensar: pensar2, 
         saldo2("libro", "Nv. " + nivelTropa(e, yo, CONFIG_GESTION), "Nivel de tropa"),
         saldo2("casco", r.pr + " PR", signo(renta.pr) + " PR por turno")
       ),
-      h("h1", "", "ANVERSO"),
+      h(
+        "div",
+        "resumen-pi",
+        h("b", "", i.pi + " PI · +" + renta.pi + "/turno"),
+        h("small", "", i.activo ? nodoDe(i.activo.nodo).nombre + " · " + restantes(i, CONFIG_GESTION) + " t" : i.cola.length ? "Cola en pausa" : "Sin investigación")
+      ),
       h(
         "div",
         "turnos",
@@ -7452,9 +8178,10 @@ function crearCampania({ contenedor, pelear: pelear2, repetir, pensar: pensar2, 
     const lugares = e.zonas[vista];
     const r = e.reinos[e.activo];
     const duenio = duenioDeZona(lugares);
-    let oro2 = 0, pr2 = 0;
+    let oro2 = 0, pr2 = 0, pi = 0;
     for (const l of lugares) if (l.duenio === e.activo && l.edificio) {
-      const p2 = produccion(l.edificio);
+      const p2 = produccion(l.edificio, CONFIG_GESTION);
+      pi += p2.pi;
       oro2 += p2.oro;
       pr2 += p2.pr;
     }
@@ -7480,6 +8207,7 @@ function crearCampania({ contenedor, pelear: pelear2, repetir, pensar: pensar2, 
       h("h3", "", "Por turno"),
       fila("oro", "Oro", oro2),
       fila("casco", "Reclutamiento", pr2),
+      pi > 0 && fila("libro", "Investigación", pi),
       h("hr", ""),
       h("h3", "", "Control de la zona"),
       h("div", "dominios", ...lugares.map((l, i) => {
@@ -7589,14 +8317,14 @@ function crearCampania({ contenedor, pelear: pelear2, repetir, pensar: pensar2, 
       const { tipo: tipo2, niveles: niveles3 } = l.ruina;
       const a = { tipo: "reconstruir", zona: vista, lugar: elegido2 };
       const motivo = impide(a);
-      const turnos = turnosObra(e, CONFIG_GESTION, tipo2);
+      const turnos2 = turnosObra(e, CONFIG_GESTION, tipo2);
       lado.append(
         h("h2", "", "Ruina de " + EDIFICIOS2[tipo2].nombre),
         h("p", "centrado", "Nivel " + niveles3.length + " / " + CONFIG_GESTION.nivelMaximoEdificio),
         h("hr", ""),
         h("h3", "", "Conserva"),
         ...beneficios(l.ruina).map(({ veces: veces2, efecto }) => h("p", "beneficio", icono(iconoDe(efecto)), textoEfecto(efecto, veces2))),
-        h("small", "defensa", `Reconstruirla pide ${guarnicion(CONFIG_GESTION, tipo2, niveles3.length)} PR de guarnición y ${turnos === 1 ? "1 turno" : turnos + " turnos"}`),
+        h("small", "defensa", `Reconstruirla pide ${guarnicion(CONFIG_GESTION, tipo2, niveles3.length)} PR de guarnición y ${turnos2 === 1 ? "1 turno" : turnos2 + " turnos"}`),
         h(
           "div",
           "abajo",
@@ -7628,6 +8356,7 @@ function crearCampania({ contenedor, pelear: pelear2, repetir, pensar: pensar2, 
         h("p", "partes", h("span", "astral", parte + " % " + INFLUENCIA[0]), h("span", "umbral", 100 - parte + " % " + INFLUENCIA[1])),
         h("hr", ""),
         h("h3", "", "Beneficios"),
+        ...CONFIG_GESTION.investigacion.produccion[tipo] ? [h("p", "beneficio", icono("libro"), textoEfecto({ pi: CONFIG_GESTION.investigacion.produccion[tipo] }))] : [],
         ...beneficios(l.edificio).map(({ veces: veces2, efecto }) => h("p", "beneficio", icono(iconoDe(efecto)), textoEfecto(efecto, veces2)))
       );
     }
@@ -7658,6 +8387,7 @@ function crearCampania({ contenedor, pelear: pelear2, repetir, pensar: pensar2, 
   }
   function verArbol(antes) {
     contenedor.querySelectorAll(":scope > *").forEach((e) => e.inert = true);
+    let mensajePI = "";
     contenedor.append(mostrarArbol({
       arbol: () => estado.arbol,
       nombres: estado.nombres,
@@ -7668,12 +8398,17 @@ function crearCampania({ contenedor, pelear: pelear2, repetir, pensar: pensar2, 
         return { destino: t?.destino === "combate" ? "Van al combate" : "Van a la campaña", texto: t ? textoEfecto(t.efecto) : bonus.id };
       },
       condiciones: (b) => condicionesDe(estado, b, CONFIG_GESTION),
-      marcar(bando, nodo, si, valores) {
-        const paso = aplicar2(estado, { tipo: "marcar", bando, nodo, si, valores }, CONFIG_GESTION);
-        if (paso.error) return false;
-        estado = paso.estado;
-        guardar2();
-        return true;
+      economia(bando, n, refrescar) {
+        return vistaInvestigacion(estado, bando, n, CONFIG_GESTION, mensajePI, (orden) => {
+          const paso = aplicar2(estado, orden, CONFIG_GESTION);
+          if (!paso.error) {
+            aviso = contar(paso.eventos.filter((evento) => evento.tipo === "revelacion"));
+            estado = paso.estado;
+            guardar2();
+          }
+          mensajePI = paso.error ?? contar(paso.eventos);
+          refrescar();
+        });
       },
       icono,
       retrato: (b) => avatar(b),
@@ -7761,7 +8496,7 @@ function crearCampania({ contenedor, pelear: pelear2, repetir, pensar: pensar2, 
     if (fase === "giro") {
       return cartel(
         `Gira la moneda: ahora sos ${estado.nombres[activo]}, el ${PERSONAJE[activo].toLowerCase()}`,
-        "Tenés veinte turnos sobre el mundo que dejó tu rival.",
+        "Tenés veinte turnos sobre el mundo que dejó tu rival. " + aviso,
         avatar(activo),
         boton("oro", () => hacer({ tipo: "entrar" }), void 0, "Empezar")
       );
@@ -7779,7 +8514,7 @@ function crearCampania({ contenedor, pelear: pelear2, repetir, pensar: pensar2, 
     if (fase === "decision") {
       return cartel(
         "Se completó la vuelta",
-        `El héroe guarda ${reinos[AZUL].pr} PR y el villano, ${reinos[ROJO].pr}.`,
+        `El héroe guarda ${reinos[AZUL].pr} PR y el villano, ${reinos[ROJO].pr} PR. ${aviso}`,
         boton("oro", () => abrir("final"), void 0, "Batalla final", h("small", "", "Cierra la era")),
         boton("oro", () => hacer({ tipo: "seguir" }), void 0, "Girar la moneda", h("small", "", "Otra vuelta para los dos"))
       );
@@ -7938,9 +8673,10 @@ function crearCampania({ contenedor, pelear: pelear2, repetir, pensar: pensar2, 
       }
       if (proyecto) {
         const tipo = proyecto;
+        const pi = CONFIG_GESTION.investigacion.produccion[tipo];
         return cartel(
           EDIFICIOS2[tipo].nombre,
-          "Elegí con qué beneficio empieza.",
+          "Elegí con qué beneficio empieza." + (pi ? " También aporta " + pi + " PI por turno, una vez por edificio." : ""),
           miniatura2(tipo, activo),
           ...elegir2(tipo, (mejora) => ({ tipo: "construir", zona: vista, lugar: elegido2, edificio: tipo, mejora })),
           boton("chico", () => abrir("obras"), void 0, "Elegir otro")
@@ -8010,9 +8746,9 @@ function crearCampania({ contenedor, pelear: pelear2, repetir, pensar: pensar2, 
       h("div", "caido retrato", avatar(b), h("small", "", t.llego(reinos[b].lugares, reinos[b].pr))),
       h("blockquote", vencedor === AZUL ? "astral" : "umbral", ...frases.map((f) => h("p", "", f)), h("footer", "", avatar(vencedor), "— " + t.firma(nombres[vencedor], nombreDeEra(eras2, tumba)))),
       boton("oro", async () => {
-        await repetir(final.encargo);
+        await repetir(final.encargo, final.motor);
         mostrar();
-      }, final.motor === VERSION_MOTOR ? void 0 : t.otraVersion, icono("armas"), t.verBatalla),
+      }, versionReproducible(final.motor) ? void 0 : t.otraVersion, icono("armas"), t.verBatalla),
       // Desde el final de la era se vuelve ahi; desde el mapa, a la lista de la zona.
       boton("chico", () => abrir(fase === "turno" ? "caidos" : null), void 0, t.volver)
     );
@@ -8032,13 +8768,13 @@ function crearCampania({ contenedor, pelear: pelear2, repetir, pensar: pensar2, 
   const eras = () => h("div", "eras", ...estado.eras.map(({ vencedor, nombres, final }, i) => h("p", "dato", pendon(vencedor), `${nombreDeEra(estado.eras, i)}: ${nombres[vencedor]} venció a ${nombres[vencedor === AZUL ? ROJO : AZUL]} en ${final.encargo.zona}`)));
   function mostrar() {
     const p2 = pregunta();
-    const contenido = estado ? [cabecera(), tira(), h("div", "mapa-cuerpo", izquierda(), centro2(), derecha()), pie()] : [h("div", "portada", mapa("Valdepuente"))];
+    const contenido2 = estado ? [cabecera(), tira(), h("div", "mapa-cuerpo", izquierda(), centro2(), derecha()), pie()] : [h("div", "portada", mapa("Valdepuente"))];
     if (p2) {
-      contenido.forEach((el2) => el2.inert = true);
+      contenido2.forEach((el2) => el2.inert = true);
       p2.firstElementChild.setAttribute("role", "dialog");
       p2.firstElementChild.setAttribute("aria-modal", "true");
     }
-    contenedor.replaceChildren(...contenido, ...p2 ? [p2] : []);
+    contenedor.replaceChildren(...contenido2, ...p2 ? [p2] : []);
     if (estado && !p2) {
       requestAnimationFrame(() => {
         const zonas2 = contenedor.querySelector(".zonas");
@@ -8079,16 +8815,16 @@ var NIVELES = {
   4: "planificación completa"
 };
 var espionajeEfectivo = (propios, rivales) => nivelOrden(propios, "espionaje") - nivelOrden(rivales, "espionaje") / 2;
-function mirar({ ruta = [] }, nivel, efectos2) {
+function mirar({ ruta: ruta2 = [] }, nivel, efectos2) {
   const conoceEfectos = nivel >= 0;
   const soloAsalto = nivelOrden(efectos2, "caceria") === 0 && nivelOrden(efectos2, "guardia") === 0;
   const alcanza = nivel === 4 ? Infinity : Math.max(0, nivel - 1);
-  const conocida2 = ruta.slice(0, alcanza);
+  const conocida2 = ruta2.slice(0, alcanza);
   return {
     tipo: nivel >= -1,
     comportamiento: nivel >= 1 || conoceEfectos && soloAsalto,
     ruta: conocida2,
-    rutaCompleta: ruta.length < alcanza || conoceEfectos && conocida2.length >= nivelOrden(efectos2, "ruta")
+    rutaCompleta: ruta2.length < alcanza || conoceEfectos && conocida2.length >= nivelOrden(efectos2, "ruta")
   };
 }
 function mitad(cuantos, semilla) {
@@ -8114,16 +8850,140 @@ function describir(efectivo2) {
   return bajo === alto ? bajo : `${bajo}; de la mitad, ${alto}`;
 }
 
+// src/reproductor.ts
+var PASOS_POR_SEGUNDO = Math.round(1 / DT);
+var VELOCIDADES = [0.25, 0.5, 1, 2, 4, 8];
+var Reproductor = class {
+  batalla;
+  registro;
+  definitivo;
+  fraccion = 0;
+  ritmo = 1;
+  enMarcha = false;
+  vista;
+  constructor(batalla2) {
+    if (batalla2.paso !== 0) throw new Error("El registro debe empezar en el paso cero");
+    this.batalla = batalla2;
+    this.registro = [batalla2.snapshot()];
+  }
+  get instantaneas() {
+    return this.registro;
+  }
+  get resuelta() {
+    return this.definitivo !== void 0;
+  }
+  get final() {
+    if (!this.definitivo) throw new Error("Falta resolver la batalla");
+    return this.definitivo;
+  }
+  get reproduciendo() {
+    return this.enMarcha;
+  }
+  get velocidad() {
+    return this.ritmo;
+  }
+  set velocidad(v) {
+    if (!VELOCIDADES.some((permitida) => permitida === v)) throw new RangeError("Velocidad inválida");
+    this.ritmo = v;
+  }
+  get interpolacion() {
+    return this.enMarcha ? this.fraccion : 1;
+  }
+  /** El presupuesto de tiempo permite repartir la resolución entre varios turnos de la interfaz. */
+  resolver(milisegundos = Infinity) {
+    if (this.resuelta) return true;
+    this.pausar();
+    const hasta = performance.now() + milisegundos;
+    do {
+      this.registrarPaso();
+      if (this.resuelta) return true;
+    } while (performance.now() < hasta);
+    return false;
+  }
+  registrarPaso() {
+    const b = this.batalla;
+    b.avanzar();
+    if (b.paso % PASOS_POR_SEGUNDO === 0 || b.resultado !== null) this.registro.push(b.snapshot());
+    if (b.resultado !== null) this.definitivo = this.registro[this.registro.length - 1];
+  }
+  avanzar() {
+    if (this.batalla.resultado !== null) throw new Error("La reproducción terminó antes que el registro");
+    this.vista?.antes(this.batalla);
+    if (this.resuelta) this.batalla.avanzar();
+    else this.registrarPaso();
+    this.vista?.despues(this.batalla);
+  }
+  /** Una búsqueda siempre queda pausada sobre el paso solicitado, con un máximo de 29 pasos por calcular. */
+  irAPaso(paso) {
+    if (!Number.isFinite(paso)) throw new RangeError("Paso inválido");
+    const destino2 = Math.max(0, Math.min(this.final.paso, Math.round(paso)));
+    this.pausar();
+    const base = destino2 === this.final.paso ? this.final : this.registro[Math.floor(destino2 / PASOS_POR_SEGUNDO)];
+    const b = this.batalla;
+    if (destino2 === b.paso + 1) {
+      this.avanzar();
+      return;
+    }
+    if (b.paso > destino2 || b.paso < base.paso) {
+      b.restore(base);
+      this.vista?.restaurar(b);
+    }
+    while (b.paso < destino2) this.avanzar();
+  }
+  irA(segundos) {
+    this.irAPaso(segundos * PASOS_POR_SEGUNDO);
+  }
+  saltar(segundos) {
+    this.irAPaso(this.batalla.paso + segundos * PASOS_POR_SEGUNDO);
+  }
+  paso(direccion) {
+    this.irAPaso(this.batalla.paso + direccion);
+  }
+  reproducir() {
+    if (this.resuelta && this.batalla.paso === this.final.paso) this.irAPaso(0);
+    this.enMarcha = true;
+  }
+  pausar() {
+    this.enMarcha = false;
+    this.fraccion = 0;
+  }
+  /** El reloj modifica la cantidad de pasos, nunca el intervalo fijo del motor. */
+  actualizar(segundos) {
+    if (!this.enMarcha || segundos <= 0 || !Number.isFinite(segundos)) return;
+    this.fraccion += segundos * this.ritmo * PASOS_POR_SEGUNDO;
+    while (this.fraccion >= 1) {
+      this.avanzar();
+      this.fraccion--;
+      if (this.batalla.resultado !== null) {
+        this.pausar();
+        break;
+      }
+    }
+  }
+};
+
 // src/main.ts
 var $ = (id2) => document.getElementById(id2);
 var campo = $("campo");
 var dibujo = new Dibujo(campo);
 var principal = $("principal");
+var omitir = $("omitir");
+var resolver = $("resolver-batalla");
+var posicion = $("posicion");
+var desenlace2 = $("desenlace");
 var pausa = $("pausa");
+var pausaVivo = $("pausa-vivo");
 var espejo = $("espejo");
 var vistas2 = [$("jugador"), $("creador")];
 var modos = [...document.querySelectorAll("[data-modo]")];
 var parejo = $("parejo");
+for (const v of VELOCIDADES) {
+  const boton2 = document.createElement("button");
+  boton2.dataset.vel = String(v);
+  boton2.textContent = v.toLocaleString("es-AR") + "×";
+  boton2.setAttribute("aria-pressed", String(v === 1));
+  $("velocidades").append(boton2);
+}
 var velocidades = [...document.querySelectorAll("[data-vel]")];
 var botonesIA = [...document.querySelectorAll("[data-ia]")];
 var vaciar = $("vaciar");
@@ -8148,7 +9008,7 @@ var creativo = partida?.creativo ?? false;
 var modo = "tropas";
 var antesDelEspejo = null;
 var efectos = recuperarEfectos();
-var pendientes = /* @__PURE__ */ new WeakMap();
+var pendientes2 = /* @__PURE__ */ new WeakMap();
 var puntosDeRuta = (bando) => nivelOrden(efectos[bando], "ruta");
 var puedeMarchar = (bando) => nivelOrden(efectos[bando], "marcha") > 0;
 var puede = (bando, id2) => id2 === "asalto" || nivelOrden(efectos[bando], id2) > 0;
@@ -8164,19 +9024,19 @@ function habilitarOrdenes() {
 }
 function ajustarOrdenes() {
   for (const bando of [AZUL, ROJO]) for (const b of despliegue[bando]) {
-    const orden = pendientes.get(b) ?? { comportamiento: b.comportamiento, ruta: b.ruta?.map((t) => ({ ...t })) };
+    const orden = pendientes2.get(b) ?? { comportamiento: b.comportamiento, ruta: b.ruta?.map((t) => ({ ...t })) };
     const marcha = puedeMarchar(bando);
-    const ruta = orden.ruta?.slice(0, puntosDeRuta(bando)).map((t) => marcha ? { ...t } : { ...t, modo: "pelear" });
+    const ruta2 = orden.ruta?.slice(0, puntosDeRuta(bando)).map((t) => marcha ? { ...t } : { ...t, modo: "pelear" });
     b.comportamiento = puede(bando, orden.comportamiento) ? orden.comportamiento : "asalto";
-    if (ruta?.length) b.ruta = ruta;
+    if (ruta2?.length) b.ruta = ruta2;
     else delete b.ruta;
-    const entera = b.comportamiento === orden.comportamiento && (orden.ruta ?? []).every((t, k) => ruta[k]?.modo === t.modo);
-    if (entera) pendientes.delete(b);
-    else pendientes.set(b, orden);
+    const entera = b.comportamiento === orden.comportamiento && (orden.ruta ?? []).every((t, k) => ruta2[k]?.modo === t.modo);
+    if (entera) pendientes2.delete(b);
+    else pendientes2.set(b, orden);
   }
 }
-function ordenar2(b) {
-  pendientes.delete(b);
+function ordenar3(b) {
+  pendientes2.delete(b);
   guardar();
 }
 if (guardado) habilitarOrdenes();
@@ -8215,15 +9075,14 @@ var trazo2 = null;
 var pincel = null;
 var batalla;
 var desplegando = true;
-var corriendo = true;
+var reproductor = null;
 var velocidad = 1;
-var acumulado = 0;
 var ultimo = 0;
 var agarre = null;
 var elegido = null;
 var trazando = null;
 var punto = null;
-var informado = false;
+var simulando = false;
 function batallon(tipo) {
   return { tipo, soldados: porBatallon(tipo), x: 0, y: 0, comportamiento: HABITUAL[tipo] };
 }
@@ -8238,13 +9097,13 @@ function leerDespliegue(leido2) {
   try {
     const d = [[], []];
     for (const bando of [AZUL, ROJO]) {
-      for (const { tipo, x, y, comportamiento, ruta, puesto } of leido2[bando]) {
+      for (const { tipo, x, y, comportamiento, ruta: ruta2, puesto } of leido2[bando]) {
         if (!TIPOS.includes(tipo) || !Number.isFinite(x) || !Number.isFinite(y)) return null;
         const b = batallon(tipo);
         if (Object.hasOwn(COMPORTAMIENTOS, comportamiento ?? "")) b.comportamiento = comportamiento;
         const valido = (p2) => Number.isFinite(p2?.x) && Number.isFinite(p2?.y);
-        if (Array.isArray(ruta)) {
-          const tramos = ruta.filter(valido).slice(0, TRAMOS_MAXIMOS).map(({ x: x2, y: y2, modo: modo2 }) => ({ x: x2, y: y2, modo: modo2 === "pelear" ? "pelear" : "marchar" }));
+        if (Array.isArray(ruta2)) {
+          const tramos = ruta2.filter(valido).slice(0, TRAMOS_MAXIMOS).map(({ x: x2, y: y2, modo: modo2 }) => ({ x: x2, y: y2, modo: modo2 === "pelear" ? "pelear" : "marchar" }));
           if (tramos.length) b.ruta = tramos;
         } else {
           const marchaba = comportamiento === "tomarPosicion";
@@ -8463,12 +9322,11 @@ async function estrenar() {
   efectos = [[...MEJORAS_IA], [...MEJORAS_JUGADOR]];
   abrirEncuentro(await repartirPruebas(prepararEncuentro(semilla, efectos[AZUL])), rojos);
 }
-function preparar(azar) {
+function preparar(azar, version = VERSION_MOTOR) {
   repintar = true;
-  batalla = new Batalla(despliegue, CONFIG, azar, terreno, efectos);
+  batalla = new Batalla(despliegue, CONFIG, azar, terreno, efectos, version);
   dibujo.recordar(batalla);
   dibujo.reiniciar(batalla, sinIdentificar());
-  acumulado = 0;
 }
 function sinIdentificar() {
   const conocido = vistos();
@@ -8485,9 +9343,16 @@ function ayudar() {
   const sinCamino = aislados(despliegue, terreno).filter(avisable);
   const nombres = [...new Set(sinCamino.map((b) => NOMBRES[b.tipo].toLowerCase()))].join(", ");
   const cortadas = sinLlegada(despliegue, terreno).filter(avisable).length;
-  $("estado").textContent = cortadas ? `Atención: ${cortadas === 1 ? "una ruta tiene" : `${cortadas} rutas tienen`} un punto inaccesible. El batallón va a ir hasta el lugar más cercano al que pueda llegar.` : sinCamino.length ? `Atención: ${sinCamino.length === 1 ? "un batallón no tiene" : `${sinCamino.length} batallones no tienen`} camino hasta el rival (${nombres}).` : planViejo() ? "Cambió el mapa o lo que puede hacer la IA. Su despliegue es el de antes: tocá «Que la IA vuelva a desplegar»." : contraIA() && !despliegue[mio()].length ? `${campania ? campania.final ? "Este es el ejército rival." : "Así defienden." : "La IA ya desplegó."} Tenés ${presupuesto()} PR para armar el ejército ${BANDO[mio()]} a la ${mio() === AZUL ? "izquierda" : "derecha"}.` : modo === "tropas" ? AYUDA : "Pintá sobre la grilla. Los bordes gruesos son barrancos. Elegí «Mover tropas» para ver el relieve.";
+  const rodeo = despliegue.flat().find((b) => avisable(b) && b.ruta?.some((t, k, ruta2) => !tramoTransitable(terreno, b.tipo, ruta2[k - 1] ?? b, t)));
+  $("estado").textContent = cortadas ? `Atención: ${cortadas === 1 ? "una ruta tiene" : `${cortadas} rutas tienen`} un punto inaccesible. El batallón va a ir hasta el lugar más cercano al que pueda llegar.` : rodeo ? `Hay un risco en la ruta de ${NOMBRES[rodeo.tipo].toLowerCase()}. Mové el punto del tramo rojo para evitar un rodeo.` : sinCamino.length ? `Atención: ${sinCamino.length === 1 ? "un batallón no tiene" : `${sinCamino.length} batallones no tienen`} camino hasta el rival (${nombres}).` : planViejo() ? "Cambió el mapa o lo que puede hacer la IA. Su despliegue es el de antes: tocá «Que la IA vuelva a desplegar»." : contraIA() && !despliegue[mio()].length ? `${campania ? campania.final ? "Este es el ejército rival." : "Así defienden." : "La IA ya desplegó."} Tenés ${presupuesto()} PR para armar el ejército ${BANDO[mio()]} a la ${mio() === AZUL ? "izquierda" : "derecha"}.` : modo === "tropas" ? AYUDA : "Pintá sobre la grilla. Los bordes gruesos son barrancos. Elegí «Mover tropas» para ver el relieve.";
 }
 function desplegar() {
+  if (reproductor) {
+    reproductor = null;
+    $("reproductor").hidden = true;
+    document.querySelector("main").classList.remove("viendo");
+    if (document.fullscreenElement === document.documentElement) void document.exitFullscreen();
+  }
   if (antesDelEspejo) {
     ({ despliegue, efectos } = antesDelEspejo);
     antesDelEspejo = null;
@@ -8502,27 +9367,123 @@ function desplegar() {
   ayudar();
   actualizar();
 }
-function empezar(semilla = semillaNueva()) {
+function empezar(semilla = semillaNueva(), presentacion = "en vivo", version = VERSION_MOTOR) {
   semillaCombate = semilla;
   if (contraIA() && !conocida) {
     conocida = true;
     guardar();
   }
   desplegando = false;
-  corriendo = true;
   trazando = punto = null;
   mostrarTrazado();
-  informado = false;
   cerrarMenu();
   agarre = null;
-  preparar(crearAzar(semilla, "combate"));
+  preparar(crearAzar(semilla, "combate"), version);
   $("estado").textContent = "";
+  const r = reproductor = new Reproductor(batalla);
+  r.velocidad = velocidad;
+  r.vista = {
+    restaurar(b) {
+      dibujo.recordar(b);
+      dibujo.reiniciar(b);
+    },
+    antes(b) {
+      dibujo.recordar(b);
+    },
+    despues(b) {
+      dibujo.anotarFlechas(b);
+    }
+  };
+  if (presentacion === "en vivo") {
+    ultimo = performance.now();
+    r.reproducir();
+  } else resolverCombate(presentacion);
   actualizar();
-  const foto = { v: VERSION_MOTOR, semilla, despliegue, efectos, tipos: terreno.casillas.join(""), alturas: terreno.alturas.join(""), marcas: terreno.marcas, pedido };
+  const foto = { v: version, semilla, despliegue, efectos, tipos: terreno.casillas.join(""), alturas: terreno.alturas.join(""), marcas: terreno.marcas, pedido };
   const texto = JSON.stringify(foto);
   codificar(JSON.parse(texto)).then((codigo) => {
     if (semillaCombate === semilla) $("codigo").value = codigo;
   });
+}
+function resolverCombate(destino2) {
+  const r = reproductor;
+  r.pausar();
+  simulando = true;
+  desenlace2.className = "omitida cargando";
+  $("balance-batalla").hidden = true;
+  $("titulo-desenlace").textContent = "Simulando batalla…";
+  desenlace2.showModal();
+  function avanzarTanda() {
+    if (!r.resolver(16)) {
+      setTimeout(avanzarTanda, 0);
+      return;
+    }
+    campania?.registrar();
+    simulando = false;
+    if (destino2 === "resultado") mostrarDesenlace(true);
+    else verBatalla();
+  }
+  requestAnimationFrame(() => setTimeout(avanzarTanda, 0));
+}
+function verBatalla() {
+  const r = reproductor;
+  desenlace2.close();
+  document.querySelector("main").classList.add("viendo");
+  $("reproductor").hidden = false;
+  posicion.max = String(r.final.paso);
+  $("duracion").textContent = reloj(r.final.paso);
+  for (const b of velocidades) {
+    if ($("velocidades").contains(b)) b.setAttribute("aria-pressed", String(Number(b.dataset.vel) === r.velocidad));
+  }
+  $("copiar-repeticion").hidden = !creativo;
+  r.irAPaso(0);
+  r.reproducir();
+  ultimo = performance.now();
+  actualizar();
+  pausa.focus({ preventScroll: true });
+}
+function mostrarDesenlace(omitida = false) {
+  const r = reproductor;
+  r.pausar();
+  const fin = r.final;
+  const ganador = fin.resultado;
+  if (ganador === null) return;
+  const empate = ganador === "empate";
+  const empateDefensor = empate && campania !== null;
+  const derrota = contraIA() && (empate ? empateDefensor : ganador !== mio());
+  let titulo = "Empate";
+  if (derrota) titulo = "Derrota";
+  else if (ganador !== "empate") titulo = contraIA() ? "Victoria" : ganador === AZUL ? "Victoria azul" : "Victoria roja";
+  desenlace2.classList.remove("cargando");
+  desenlace2.classList.toggle("omitida", omitida);
+  desenlace2.classList.toggle("derrota", derrota);
+  $("titulo-desenlace").textContent = titulo;
+  $("detalle-desenlace").textContent = (empateDefensor ? "Empate a favor del defensor · " : "") + reloj(fin.paso) + " de combate";
+  const ataques = [0, 0], sinAtacar = [0, 0];
+  fin.datos.golpes.forEach((n, i) => {
+    const b = batalla.bando[i];
+    ataques[b] += n;
+    if (!n) sinAtacar[b]++;
+  });
+  for (const b of [AZUL, ROJO]) {
+    const panel = $("final-" + BANDO[b]);
+    const cantidad = despliegue[b].reduce((s, bloque) => s + bloque.soldados, 0);
+    const bajas = cantidad - fin.vivos[b];
+    const nombre2 = $("nombre-" + BANDO[b]).textContent;
+    panel.querySelector("h3").replaceChildren(pendon(campania?.contra === VERDE && b === iaManeja ? VERDE : b), nombre2);
+    panel.querySelector("b").textContent = `${fin.vivos[b]} de ${cantidad} en pie`;
+    panel.querySelector("span").textContent = bajas === 1 ? "1 baja" : bajas + " bajas";
+    panel.querySelector("small").textContent = (ataques[b] === 1 ? "1 ataque" : ataques[b].toLocaleString("es-AR") + " ataques") + " · " + sinAtacar[b] + " sin atacar";
+  }
+  $("balance-batalla").hidden = false;
+  $("ver-batalla").textContent = omitida ? "Ver batalla" : "Ver de nuevo";
+  $("cerrar-desenlace").hidden = omitida;
+  $("volver-batalla").textContent = campania ? "Volver al mapa" : "Volver";
+  const sinPelear = sinAtacar[0] + sinAtacar[1];
+  $("estado").textContent = `${titulo} en ${reloj(fin.paso)}. ${sinPelear} de ${batalla.total} soldados no llegaron a atacar. Combate ${semillaCombate}.`;
+  actualizarControles();
+  if (!desenlace2.open) desenlace2.showModal();
+  $("volver-batalla").focus({ preventScroll: true });
 }
 var alcanzanPR = (bando, tipo) => costos()[tipo] <= saldo(bando);
 function mostrarBandos(goblins) {
@@ -8578,10 +9539,17 @@ function actualizar() {
     $(bando === AZUL ? "barra-azul" : "barra-roja").style.width = `${faltan ? 100 : vivos / n * 100}%`;
   }
   $("tiempo").textContent = `${batalla.tiempo.toFixed(0)} s`;
-  const terminada = batalla.resultado !== null;
-  principal.textContent = campania ? desplegando ? "Atacar" : terminada ? "Volver al mapa" : "Saltar al final" : desplegando ? "Empezar" : "Volver a desplegar";
+  const enVivo = !desplegando && $("reproductor").hidden;
+  principal.textContent = desplegando ? campania ? "Ver batalla" : "Empezar" : !campania ? "Volver a desplegar" : batalla.resultado === null ? "Saltar al final" : "Volver al mapa";
+  pausaVivo.hidden = $("repetir-vivo").hidden = !enVivo;
+  pausaVivo.disabled = batalla.resultado !== null;
+  if (enVivo) mostrarPausa(pausaVivo, !!reproductor?.reproduciendo || pausaVivo.disabled);
+  if (enVivo && batalla.sinGuardias && batalla.resultado === null) $("estado").textContent = "Nadie avanzaba: las guardias dejaron su puesto.";
+  $("opcion-omitir").hidden = !desplegando || !!campania;
+  resolver.hidden = !desplegando || !campania;
   $("retirada").hidden = !campania || !desplegando;
   principal.disabled = desplegando && despliegue.some((bs) => bs.length === 0);
+  resolver.disabled = !desplegando || principal.disabled;
   for (const bando of [AZUL, ROJO]) {
     $(bando === AZUL ? "pr-azul" : "pr-rojo").textContent = `${saldo(bando)} / ${presupuesto()} PR`;
   }
@@ -8602,8 +9570,8 @@ function actualizar() {
   $("tropas-rojo").hidden = iaManeja === ROJO;
   $("informe").hidden = !contraIA();
   $("informe").classList.toggle("derecha", iaManeja === ROJO);
-  const quien = (bando) => !contraIA() ? "" : bando === iaManeja ? " · IA" : " · Vos";
-  const nombre2 = (bando) => campania?.contra === VERDE && bando === iaManeja ? "Goblins" : `${bando === AZUL ? "Azules" : "Rojos"}${quien(bando)}`;
+  const quien2 = (bando) => !contraIA() ? "" : bando === iaManeja ? " · IA" : " · Vos";
+  const nombre2 = (bando) => campania?.contra === VERDE && bando === iaManeja ? "Goblins" : `${bando === AZUL ? "Azules" : "Rojos"}${quien2(bando)}`;
   $("nombre-azul").textContent = nombre2(AZUL);
   $("nombre-rojo").textContent = nombre2(ROJO);
   for (const bando of [AZUL, ROJO]) $(bando === AZUL ? "parte-azul" : "parte-rojo").querySelector("h2").textContent = campania?.contra === VERDE && bando === iaManeja ? "Goblins" : bando === AZUL ? "Azules" : "Rojos";
@@ -8618,21 +9586,37 @@ function actualizar() {
   $("modos").hidden = $("quien").hidden = $("lectura").hidden = !desplegando;
   $("revelar").hidden = !desplegando || !contraIA();
   $("editor").hidden = $("panel-efectos").hidden = !desplegando;
-  pausa.hidden = $("repetir").hidden = desplegando;
-  pausa.disabled = terminada;
-  pausa.textContent = corriendo ? "Pausar" : "Seguir";
+  actualizarControles();
   campo.classList.toggle("desplegando", desplegando && modo !== "terreno");
   campo.classList.toggle("pintando", desplegando && modo === "terreno");
   campo.classList.toggle("arrastrando", agarre !== null);
-  if (!desplegando && !terminada && batalla.sinGuardias) {
-    $("estado").textContent = "Nadie avanzaba: las guardias dejaron su puesto.";
-  }
-  if (terminada && !informado) {
-    informado = true;
-    const sinPelear = batalla.golpes.filter((g) => g === 0).length;
-    const quien2 = batalla.resultado === "empate" ? Math.min(...batalla.vivos) > 0 ? "Empate, nadie logra alcanzar al rival:" : "Empate" : batalla.resultado === AZUL ? "Ganan los azules" : "Ganan los rojos";
-    $("estado").textContent = `${quien2} en ${batalla.tiempo.toFixed(0)} s con ${Math.max(...batalla.vivos)} sobrevivientes. ${sinPelear} de ${batalla.total} soldados no llegaron a atacar. Combate ${semillaCombate}.`;
-  }
+}
+function reloj(paso) {
+  const centesimas = Math.round(paso * DT * 100);
+  const dos = (n) => String(n).padStart(2, "0");
+  return dos(Math.floor(centesimas / 6e3)) + ":" + dos(Math.floor(centesimas / 100) % 60) + "," + dos(centesimas % 100);
+}
+function mostrarPausa(boton2, enMarcha) {
+  const accion = enMarcha ? "Pausar" : "Reproducir";
+  if (boton2.title === accion) return;
+  boton2.title = accion;
+  boton2.setAttribute("aria-label", accion);
+  const figura2 = enMarcha ? "M5 4h5v16H5zM14 4h5v16h-5z" : "M6 3v18l15-9z";
+  boton2.innerHTML = `<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="${figura2}"/></svg>`;
+}
+function actualizarControles() {
+  const r = reproductor;
+  if (!r?.resuelta || $("reproductor").hidden) return;
+  const paso = r.batalla.paso;
+  const tiempo = reloj(paso);
+  posicion.value = String(paso);
+  posicion.setAttribute("aria-valuetext", tiempo + ", paso " + paso);
+  posicion.style.setProperty("--avance", 100 * paso / r.final.paso + "%");
+  $("tiempo-actual").textContent = tiempo;
+  $("tiempo").textContent = "Paso " + paso;
+  mostrarPausa(pausa, r.reproduciendo);
+  for (const id2 of ["paso-atras", "atras-5"]) $(id2).disabled = paso === 0;
+  for (const id2 of ["paso-adelante", "adelante-5"]) $(id2).disabled = paso === r.final.paso;
 }
 var repintar = true;
 var ultimoPanel = 0;
@@ -8648,21 +9632,20 @@ function cuadro(ahora) {
   const pasado = Math.min(0.1, Math.max(0, (ahora - ultimo) / 1e3));
   ultimo = ahora;
   requestAnimationFrame(cuadro);
-  if (!desplegando && corriendo && batalla.resultado === null) {
-    acumulado += pasado * velocidad;
-    while (acumulado >= DT) {
-      dibujo.recordar(batalla);
-      batalla.avanzar();
-      dibujo.anotarFlechas(batalla);
-      acumulado -= DT;
-    }
-    if (batalla.resultado !== null || ahora - ultimoPanel >= 80) {
+  if (simulando) return;
+  if (reproductor?.reproduciendo) {
+    const primeraVez = !reproductor.resuelta;
+    reproductor.actualizar(pasado);
+    if (primeraVez && reproductor.resuelta) campania?.registrar();
+    if (!reproductor.reproduciendo || ahora - ultimoPanel >= 80) {
       actualizar();
       ultimoPanel = ahora;
     }
+    if (!reproductor.reproduciendo) mostrarDesenlace();
   } else if (!repintar) return;
   repintar = false;
-  dibujo.pintar(batalla, batalla.resultado === null ? acumulado / DT : 1, desplegando && modo === "terreno");
+  if (desenlace2.open && desenlace2.classList.contains("omitida")) return;
+  dibujo.pintar(batalla, reproductor?.interpolacion ?? 1, desplegando && modo === "terreno");
   if (desplegando && modo === "terreno") dibujo.pintarGrilla(terreno, CONFIG, pincel);
   if (desplegando) dibujo.pintarMarcas(terreno, CONFIG);
   if (desplegando && creativo && conLectura) {
@@ -8715,12 +9698,12 @@ var MODOS_TRAMO = {
 };
 function cambiarModo(bloque, t) {
   t.modo = t.modo === "marchar" ? "pelear" : "marchar";
-  ordenar2(bloque);
+  ordenar3(bloque);
 }
 function abrirMenu(bando, bloque) {
   elegido = { bando, bloque };
   const menu = $("menu");
-  const { ruta } = bloque;
+  const { ruta: ruta2 } = bloque;
   const parrafo = (texto) => {
     const p2 = document.createElement("p");
     p2.textContent = texto;
@@ -8734,7 +9717,7 @@ function abrirMenu(bando, bloque) {
     b.addEventListener("click", alTocar);
     return b;
   };
-  const tramos = (ruta ?? []).map((t, k) => {
+  const tramos = (ruta2 ?? []).map((t, k) => {
     const { nombre: nombre2, detalle } = MODOS_TRAMO[t.modo];
     const fila = document.createElement("div");
     fila.className = "tramo";
@@ -8750,9 +9733,14 @@ function abrirMenu(bando, bloque) {
     borrar.textContent = "×";
     borrar.setAttribute("aria-label", `Borrar el punto ${k + 1}`);
     borrar.addEventListener("click", () => {
-      ruta.splice(k, 1);
-      if (!ruta.length) delete bloque.ruta;
-      ordenar2(bloque);
+      const siguiente = ruta2[k + 1];
+      if (siguiente && !tramoTransitable(terreno, bloque.tipo, ruta2[k - 1] ?? bloque, siguiente)) {
+        $("estado").textContent = "Al borrar ese punto la ruta cruzaría un risco. Mové primero el punto siguiente.";
+        return;
+      }
+      ruta2.splice(k, 1);
+      if (!ruta2.length) delete bloque.ruta;
+      ordenar3(bloque);
       ayudar();
       abrirMenu(bando, bloque);
     });
@@ -8760,13 +9748,13 @@ function abrirMenu(bando, bloque) {
     return fila;
   });
   const puntos = puntosDeRuta(bando);
-  const trazar = boton2(RUTA, ruta ? "Trazar otra ruta" : "Trazar ruta", puntos === 1 ? "Un punto antes de actuar" : `Hasta ${puntos} puntos antes de actuar`, () => trazarRuta(bando, bloque));
+  const trazar = boton2(RUTA, ruta2 ? "Trazar otra ruta" : "Trazar ruta", puntos === 1 ? "Un punto antes de actuar" : `Hasta ${puntos} puntos antes de actuar`, () => trazarRuta(bando, bloque));
   const opciones = Object.keys(COMPORTAMIENTOS).filter((id2) => puede(bando, id2)).map((id2) => {
     const { nombre: nombre2, descripcion } = COMPORTAMIENTOS[id2];
     const b = boton2(ICONOS[id2], nombre2, descripcion, () => {
       bloque.comportamiento = id2;
       cerrarMenu();
-      ordenar2(bloque);
+      ordenar3(bloque);
     });
     b.setAttribute("aria-pressed", String(bloque.comportamiento === id2));
     return b;
@@ -8779,7 +9767,7 @@ function abrirMenu(bando, bloque) {
     guardar();
     desplegar();
   });
-  menu.replaceChildren(titulo, ...tramos, ...puntos ? [trazar] : [], parrafo(ruta ? "Al llegar" : "Desde el principio"), ...opciones, quitar);
+  menu.replaceChildren(titulo, ...tramos, ...puntos ? [trazar] : [], parrafo(ruta2 ? "Al llegar" : "Desde el principio"), ...opciones, quitar);
   menu.hidden = false;
   const r = campo.getBoundingClientRect();
   const e = r.width / CONFIG.ancho;
@@ -8826,7 +9814,7 @@ function terminarRuta(guardarla) {
     else delete bloque.ruta;
     return ayudar();
   }
-  ordenar2(bloque);
+  ordenar3(bloque);
   ayudar();
   abrirMenu(bando, bloque);
 }
@@ -8892,7 +9880,12 @@ campo.addEventListener("pointerdown", (e) => {
   if (trazando) {
     const { bando, bloque } = trazando;
     if ((bloque.ruta?.length ?? 0) >= puntosDeRuta(bando)) return;
-    (bloque.ruta ??= []).push({ ...dentroDelMapa(x, y), modo: puedeMarchar(bando) ? "marchar" : "pelear" });
+    const destino2 = dentroDelMapa(x, y);
+    if (!tramoTransitable(terreno, bloque.tipo, bloque.ruta?.at(-1) ?? bloque, destino2)) {
+      $("trazado-ayuda").textContent = `Risco infranqueable para ${NOMBRES[bloque.tipo].toLowerCase()}. Marcá otro punto para rodearlo.`;
+      return;
+    }
+    (bloque.ruta ??= []).push({ ...destino2, modo: puedeMarchar(bando) ? "marchar" : "pelear" });
     mostrarTrazado();
     return;
   }
@@ -8905,7 +9898,7 @@ campo.addEventListener("pointerdown", (e) => {
     const d = Math.hypot(px - u, py - v);
     if (d > cercano) return;
     cercano = d;
-    punto = { bando, bloque, k, puntero: e.pointerId, desde: [e.clientX, e.clientY] };
+    punto = { bando, bloque, k, original: { ...t }, puntero: e.pointerId, desde: [e.clientX, e.clientY] };
   });
   if (punto) {
     campo.setPointerCapture(e.pointerId);
@@ -9285,14 +10278,18 @@ for (const fin of ["pointerup", "pointercancel"]) {
   addEventListener(fin, (e) => {
     if (trazando && e.target === campo && (trazando.bloque.ruta?.length ?? 0) >= puntosDeRuta(trazando.bando)) terminarRuta(true);
     if (e.pointerId === punto?.puntero) {
-      const { desde, bando, bloque } = punto;
+      const { desde, bando, bloque, k, original } = punto;
       punto = null;
       if (desde) {
         if (elegido?.bloque === bloque) cerrarMenu();
         else abrirMenu(bando, bloque);
-      } else {
-        ordenar2(bloque);
-        ayudar();
+      } else if (bloque.ruta) {
+        const ruta2 = bloque.ruta;
+        const valido = tramoTransitable(terreno, bloque.tipo, ruta2[k - 1] ?? bloque, ruta2[k]) && (!ruta2[k + 1] || tramoTransitable(terreno, bloque.tipo, ruta2[k], ruta2[k + 1]));
+        if (!valido || fin === "pointercancel") ruta2[k] = original;
+        else ordenar3(bloque);
+        if (!valido) $("estado").textContent = "La ruta cruzaría un risco. El punto volvió a su posición anterior.";
+        else ayudar();
       }
     }
     if (e.pointerId === trazo2?.puntero) {
@@ -9308,28 +10305,47 @@ for (const fin of ["pointerup", "pointercancel"]) {
     if (e.pointerId === agarre?.puntero) soltar();
   });
 }
-principal.addEventListener("click", () => {
-  if (!campania) return desplegando ? empezar() : desplegar();
-  if (desplegando) return empezar(campania.encargo.semilla);
-  if (batalla.resultado !== null) return campania.cerrar(despliegue[mio()]);
-  while (batalla.resultado === null) batalla.avanzar();
-  dibujo.recordar(batalla);
-  dibujo.reiniciar(batalla);
-  actualizar();
+function volverDeBatalla() {
+  desenlace2.close();
+  if (campania) campania.cerrar();
+  else desplegar();
+}
+$("volver-batalla").addEventListener("click", volverDeBatalla);
+$("ver-batalla").addEventListener("click", verBatalla);
+$("ver-resultado").addEventListener("click", () => mostrarDesenlace());
+$("cerrar-desenlace").addEventListener("click", () => desenlace2.close());
+desenlace2.addEventListener("cancel", (e) => {
+  if (simulando) e.preventDefault();
+  else if (desenlace2.classList.contains("omitida")) {
+    e.preventDefault();
+    volverDeBatalla();
+  }
 });
-$("retirada").addEventListener("click", () => campania?.cerrar(null));
-function pelearCampania(encargo2, cuanto, contra, final = false, repeticion = false) {
+principal.addEventListener("click", () => {
+  if (desplegando) return empezar(campania?.encargo.semilla, !campania && omitir.checked ? "resultado" : "en vivo");
+  if (campania && !reproductor.resuelta) return resolverCombate("resultado");
+  volverDeBatalla();
+});
+resolver.addEventListener("click", () => empezar(campania.encargo.semilla, "resultado"));
+$("retirada").addEventListener("click", () => campania?.cerrar());
+function pelearCampania(encargo2, cuanto, contra, final = false, versionRepeticion) {
   const previo = { despliegue, terreno, pedido, efectos, iaManeja, creativo, conocida, planIA, modo };
   const { terreno: campo2, rivales, mejoras: mejoras2 } = escenario(encargo2);
   return new Promise((listo) => {
+    let jugada = null;
     campania = {
       encargo: encargo2,
       presupuesto: cuanto,
       contra,
       final,
-      repeticion,
-      cerrar(ejercito) {
-        const peleo = ejercito?.map(({ tipo, x, y, comportamiento, ruta }) => ({ tipo, x, y, comportamiento, ...ruta ? { ruta } : {} })) ?? null;
+      registrar() {
+        if (versionRepeticion !== void 0 || jugada) return;
+        jugada = {
+          ejercito: despliegue[bando].map(({ tipo, x, y, comportamiento, ruta: ruta2 }) => ({ tipo, x, y, comportamiento, ...ruta2 ? { ruta: ruta2 } : {} })),
+          resultado: resultadoDeBatalla(batalla, bando)
+        };
+      },
+      cerrar() {
         campania = null;
         ({ despliegue, terreno, pedido, efectos, iaManeja, creativo, conocida, planIA, modo } = previo);
         mostrarBandos(null);
@@ -9337,7 +10353,7 @@ function pelearCampania(encargo2, cuanto, contra, final = false, repeticion = fa
         mostrarEfectos();
         desplegar();
         verCampania(true);
-        listo(peleo);
+        listo(jugada);
       }
     };
     const bando = encargo2.atacante.bando;
@@ -9348,20 +10364,20 @@ function pelearCampania(encargo2, cuanto, contra, final = false, repeticion = fa
     mostrarBandos(contra === VERDE ? iaManeja : null);
     verCampania(false);
     mostrarPrecios();
-    if (repeticion) {
+    if (versionRepeticion !== void 0) {
       iaManeja = null;
-      const propios = ordenar(bando, encargo2.atacante.ejercito, encargo2.atacante.nivelTropa);
+      const propios = ordenar2(bando, encargo2.atacante.ejercito, encargo2.atacante.nivelTropa);
       despliegue = bando === AZUL ? [propios, rivales] : [rivales, propios];
     }
     desplegar();
-    if (repeticion) empezar(encargo2.semilla);
+    if (versionRepeticion !== void 0) empezar(encargo2.semilla, "repetición", versionRepeticion);
   });
 }
 function verCampania(si) {
   $("campania").hidden = !si;
   document.querySelector("main").classList.toggle("en-mapa", si);
 }
-var mapa2 = crearCampania({ contenedor: $("campania"), pelear: pelearCampania, repetir: async (encargo2) => void await pelearCampania(encargo2, 0, encargo2.atacante.bando, true, true), pensar: repartirPruebas, salir: () => verCampania(false) });
+var mapa2 = crearCampania({ contenedor: $("campania"), pelear: pelearCampania, repetir: async (encargo2, version) => void await pelearCampania(encargo2, 0, encargo2.atacante.bando, true, version), pensar: repartirPruebas, salir: () => verCampania(false) });
 $("ver-campania").addEventListener("click", () => {
   if (agarre || punto || trazando) return;
   cerrarMenu();
@@ -9427,11 +10443,11 @@ espejo.addEventListener("click", () => {
   despliegue = lado === AZUL ? [original, reflejo] : [reflejo, original];
   efectos = [efectos[lado], efectos[lado]];
   mostrarEfectos();
-  empezar();
+  empezar(void 0, omitir.checked ? "resultado" : "en vivo");
 });
 async function repetirCodigo() {
   const texto = $("codigo").value.trim();
-  if (/^\d{1,12}$/.test(texto)) return empezar(texto);
+  if (/^\d{1,12}$/.test(texto)) return empezar(texto, "repetición");
   try {
     const foto = await decodificar(texto);
     const d = leerDespliegue(foto.despliegue);
@@ -9450,8 +10466,9 @@ async function repetirCodigo() {
     mostrarPrecios();
     guardar();
     guardarTerreno();
-    empezar(String(foto.semilla));
-    if (foto.v !== VERSION_MOTOR) $("estado").textContent = "Este combate es de otra versión del motor: puede no salir igual.";
+    const compatible = versionReproducible(foto.v);
+    empezar(String(foto.semilla), "repetición", compatible ? foto.v : VERSION_MOTOR);
+    if (!compatible) $("estado").textContent = "Este combate es de otra versión del motor: puede no salir igual.";
   } catch {
     $("estado").textContent = texto ? "Ese código no es válido o está incompleto. Fijate de haberlo copiado entero." : "Pegá primero un código o un número de combate.";
   }
@@ -9460,18 +10477,22 @@ $("cargar").addEventListener("click", repetirCodigo);
 $("codigo").addEventListener("keydown", (e) => {
   if (e.key === "Enter") repetirCodigo();
 });
-$("copiar").addEventListener("click", async () => {
+for (const id2 of ["copiar", "copiar-repeticion"]) $(id2).addEventListener("click", async () => {
   const campo2 = $("codigo");
   if (!campo2.value) return void ($("estado").textContent = "Todavía no hay un combate para copiar.");
   try {
     await navigator.clipboard.writeText(campo2.value);
-    $("copiar").textContent = "Copiado";
-    setTimeout(() => $("copiar").textContent = "Copiar", 1500);
+    $(id2).textContent = "Copiado";
+    setTimeout(() => $(id2).textContent = id2 === "copiar" ? "Copiar" : "Copiar código", 1500);
   } catch {
     campo2.select();
   }
 });
-$("repetir").addEventListener("click", () => empezar(semillaCombate));
+$("repetir").addEventListener("click", verBatalla);
+$("repetir-vivo").addEventListener("click", () => {
+  if (reproductor.resuelta) verBatalla();
+  else resolverCombate("repetición");
+});
 parejo.addEventListener("click", () => {
   despliegue = despliegueInicial(CONFIG);
   ajustarOrdenes();
@@ -9483,14 +10504,53 @@ vaciar.addEventListener("click", () => {
   guardar();
   desplegar();
 });
-pausa.addEventListener("click", () => {
-  corriendo = !corriendo;
+function alternarPausa() {
+  const r = reproductor;
+  if (r.reproduciendo) r.pausar();
+  else r.reproducir();
+  ultimo = performance.now();
   actualizar();
+}
+pausa.addEventListener("click", alternarPausa);
+pausaVivo.addEventListener("click", alternarPausa);
+posicion.addEventListener("input", () => {
+  reproductor.irAPaso(posicion.valueAsNumber);
+  actualizar();
+});
+for (const direccion of [-1, 1]) {
+  const lado = direccion === -1 ? "atras" : "adelante";
+  $("paso-" + lado).addEventListener("click", () => {
+    reproductor.paso(direccion);
+    actualizar();
+  });
+  $(lado + "-5").addEventListener("click", () => {
+    reproductor.saltar(direccion * 5);
+    actualizar();
+  });
+}
+var pantallaCompleta = $("pantalla-completa");
+pantallaCompleta.hidden = !document.fullscreenEnabled;
+pantallaCompleta.addEventListener("click", async () => {
+  try {
+    if (document.fullscreenElement) await document.exitFullscreen();
+    else await document.documentElement.requestFullscreen();
+  } catch {
+    pantallaCompleta.hidden = true;
+  }
+});
+document.addEventListener("fullscreenchange", () => {
+  const texto = document.fullscreenElement ? "Salir de pantalla completa" : "Pantalla completa";
+  pantallaCompleta.title = texto;
+  pantallaCompleta.setAttribute("aria-label", texto);
 });
 for (const b of velocidades) {
   b.addEventListener("click", () => {
-    velocidad = Number(b.dataset.vel);
-    for (const otro of velocidades) otro.setAttribute("aria-pressed", String(otro === b));
+    const valor = Number(b.dataset.vel);
+    if ($("ritmo").contains(b)) velocidad = valor;
+    if (reproductor) reproductor.velocidad = valor;
+    for (const otro of velocidades) {
+      if (otro.parentElement === b.parentElement) otro.setAttribute("aria-pressed", String(otro === b));
+    }
   });
 }
 elegirUno(vistas2, vistas2[Number(creativo)]);

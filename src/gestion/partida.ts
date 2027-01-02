@@ -2,14 +2,16 @@
  * Reglas de la campania. Puro: un estado, una accion y el estado que resulta. No conoce pantallas, reloj ni guardado,
  * y no modifica lo que recibe. La misma semilla y las mismas acciones dan siempre la misma partida.
  */
-import { descubrir as descubrirNodos, seAmplio, marcar, nodoDe, plantar, type Arbol } from "../arbol/arbol.ts";
-import { valoresDe, type Valores } from "../arbol/condiciones.ts";
+import { descubrir as descubrirNodos, seAmplio, nodoDe, plantar, type Arbol } from "../arbol/arbol.ts";
+import { valoresDe } from "../arbol/condiciones.ts";
 import { crearAzar } from "../azar.ts";
 import { agrupar, type Modificador } from "../modificadores.ts";
 import { AZUL, ROJO, VERSION_MOTOR, type Bando } from "../motor.ts";
 import { EDIFICIOS, esPaso, IDS_SINERGIAS, porteDe, SINERGIAS, ZONAS, type Config, type Efecto, type FichaEdificio, type FichaSinergia, type IdAjuste, type IdEdificio, type IdSinergia, type IdZona } from "./config.ts";
 import { efectosDelArbol } from "./bonus.ts";
 import { condicionesDe } from "./condiciones.ts";
+import { capturar, cerrarInvestigacion, nuevaInvestigacion, ordenar, procesarCola, type EventoPI, type Investigacion, type Orden } from "./investigacion.ts";
+import { contenido } from "../arbol/nodos.ts";
 import { encargoFinal, nivelFinal, presupuestoFinal } from "./final.ts";
 import { sortearMundo, sortearNombres } from "./personajes.ts";
 import { costoEjercito, nivelPara, pelear, type Batallon, type Encargo, type Resolver } from "./pelea.ts";
@@ -20,7 +22,7 @@ export type Faccion = Bando | typeof VERDE;
 
 /** Un nivel de un edificio: quien lo pago y que eligio. Las mejoras quedan aunque el edificio cambie de manos. */
 export interface Nivel { por: Bando; mejora: "base" | "propia" }
-export interface Edificio { tipo: IdEdificio; niveles: Nivel[] }
+export interface Edificio { identidad?: string; tipo: IdEdificio; niveles: Nivel[] }
 
 export interface Lugar {
   /** null: esta limpio. Es de quien construya primero, sin pelear. */
@@ -59,6 +61,8 @@ export interface Estado {
   batallas: number;
   sinergias: Saber;
   arbol: Arbol;
+  investigacion: [Investigacion, Investigacion];
+  ruinasCobradas: string[];
   /** La mayor Grandeza que alcanzo cada bando en esta era. */
   grandeza: [number, number];
   /** El nombre del mundo. Lo elige el jugador al empezar y sigue en todas sus eras. */
@@ -101,8 +105,7 @@ export type Accion =
   | { tipo: "demoler"; zona: IdZona; lugar: number }
   /** Ataca en la zona donde esta. Al rival se le puede tomar el edificio, pagando su guarnicion, o destruirlo. */
   | { tipo: "atacar"; lugar: number; ejercito: Batallon[]; destruir?: boolean }
-  /** Provisorio, para probar el arbol: agrega o saca una tecnologia sin costo ni turnos. `valores` reemplaza las condiciones reales. */
-  | { tipo: "marcar"; bando: Bando; nodo: string; si: boolean; valores?: Valores }
+  | Orden
   /** Viajar y esperar cierran el turno. */
   | { tipo: "viajar"; zona: IdZona }
   | { tipo: "esperar" }
@@ -114,7 +117,8 @@ export type Accion =
   | { tipo: "terminar" };
 
 export type Evento =
-  | { tipo: "turno"; turno: number; bando: Bando; oro: number; pr: number }
+  | EventoPI
+  | { tipo: "turno"; turno: number; bando: Bando; oro: number; pr: number; pi: number }
   | { tipo: "obra"; bando: Bando; zona: IdZona; lugar: number; edificio: IdEdificio; nivel: number; reconstruido?: true }
   | { tipo: "demolicion"; bando: Bando; zona: IdZona; lugar: number; edificio: IdEdificio; nivel: number }
   | { tipo: "final"; vencedor: Bando; segundos: number }
@@ -136,7 +140,9 @@ export function crearPartida(cfg: Config, semilla: string, primero: Bando, { sin
   const zonas = Object.fromEntries(
     ZONAS.map((z) => [z, cfg.goblins.map((guarnicion): Lugar => ({ duenio: VERDE, edificio: null, obra: null, guarnicion }))]),
   ) as Estado["zonas"];
-  const estado: Estado = { version: cfg.version, semilla, primero, activo: primero, turno: 1, fase: "turno", reinos: [reino(), reino()], zonas, batallas: 0, sinergias: { ...sinergias }, hechos: [], restos: [], eras: [...eras], arbol: plantar(arbol?.vistos), grandeza: [0, 0], mundo, nombres: sortearNombres(semilla, eras.map((e) => e.nombres)) };
+  const estado: Estado = { version: cfg.version, semilla, primero, activo: primero, turno: 1, fase: "turno", reinos: [reino(), reino()],
+    investigacion: [nuevaInvestigacion(cfg.investigacion.inicio), nuevaInvestigacion(cfg.investigacion.inicio)], ruinasCobradas: [],
+    zonas, batallas: 0, sinergias: { ...sinergias }, hechos: [], restos: [], eras: [...eras], arbol: plantar(arbol?.vistos), grandeza: [0, 0], mundo, nombres: sortearNombres(semilla, eras.map((e) => e.nombres)) };
   return { estado, eventos: [abrirTurno(estado, cfg)] };
 }
 
@@ -187,8 +193,8 @@ export function beneficios({ tipo, niveles }: Edificio): { clase: Clase; veces: 
 }
 
 /** Lo que rinde un edificio por turno. */
-export function produccion(e: Edificio): { oro: number; pr: number } {
-  const total = { oro: 0, pr: 0 };
+export function produccion(e: Edificio, cfg: Config) {
+  const total = { oro: 0, pr: 0, pi: cfg.investigacion.produccion[e.tipo] ?? 0 };
   for (const { veces, efecto } of beneficios(e)) {
     total.oro += (efecto.oro ?? 0) * veces;
     total.pr += (efecto.pr ?? 0) * veces;
@@ -221,16 +227,18 @@ const rebajar = (estado: Estado, cfg: Config, ids: IdAjuste[], precio: number): 
   Math.ceil((precio * (100 - Math.min(cfg.descuentoMaximo, ids.reduce((s, id) => s + sumaAjuste(estado, estado.activo, cfg, id), 0)))) / 100);
 
 /** Todas las copias de un edificio producen, y todas las de una sinergia. */
-export function ingresos(estado: Estado, bando: Bando, cfg: Config): { oro: number; pr: number } {
-  const total = { ...cfg.renta };
+export function ingresos(estado: Estado, bando: Bando, cfg: Config) {
+  const total = { ...cfg.renta, pi: cfg.investigacion.cuartel };
   for (const e of edificiosDe(estado, bando)) {
-    const { oro, pr } = produccion(e);
+    const { oro, pr, pi } = produccion(e, cfg);
+    total.pi += pi;
     total.oro += oro;
     total.pr += pr;
   }
   for (const { efecto, veces } of efectosDe(estado, bando, cfg)) {
     total.oro += (efecto.oro ?? 0) * veces;
     total.pr += (efecto.pr ?? 0) * veces;
+    total.pi += (efecto.pi ?? 0) * veces;
   }
   return total;
 }
@@ -241,8 +249,7 @@ export function mejoras(estado: Estado, bando: Bando, cfg: Config): Modificador[
   return agrupar(efectos.flatMap(({ efecto: { combate }, veces }) => (combate ? [{ ...combate, valor: combate.valor * veces }] : [])));
 }
 /**
- * Cuanto se desarrollo un reino. Los topes y pesos son los del documento de disenio, sin el equipo ni la investigacion,
- * que todavia no cuesta nada.
+ * Cuanto se desarrollo un reino. Los topes y pesos son los del documento de disenio, sin el equipo ni la investigacion.
  */
 export function grandeza(estado: Estado, bando: Bando, cfg: Config): number {
   // Lo que da el arbol no cuenta: si no, investigar agrandaria solo el horizonte.
@@ -307,10 +314,11 @@ export function encargo(estado: Estado, cfg: Config, lugar: number, ejercito: Ba
 
 function abrirTurno(estado: Estado, cfg: Config): Evento {
   const reino = estado.reinos[estado.activo];
-  const { oro, pr } = ingresos(estado, estado.activo, cfg);
+  const { oro, pr, pi } = ingresos(estado, estado.activo, cfg);
+  estado.investigacion[estado.activo].pi += pi;
   reino.oro += oro;
   reino.pr += pr;
-  return { tipo: "turno", turno: estado.turno, bando: estado.activo, oro, pr };
+  return { tipo: "turno", turno: estado.turno, bando: estado.activo, oro, pr, pi };
 }
 
 /** Primero termina las obras y despues cobra: lo que se inaugura ya rinde ese turno. */
@@ -319,7 +327,7 @@ function empezarTurno(estado: Estado, cfg: Config): Evento[] {
   for (const zona of ZONAS) estado.zonas[zona].forEach((l, lugar) => {
     if (l.duenio !== estado.activo || !l.obra || --l.obra.faltan > 0) return;
     const { tipo, nivel, reconstruye } = l.obra;
-    l.edificio = { tipo, niveles: reconstruye ?? [...(l.edificio?.niveles ?? []), nivel] };
+    l.edificio = { ...l.edificio, tipo, niveles: reconstruye ?? [...(l.edificio?.niveles ?? []), nivel] };
     l.obra = null;
     eventos.push({ tipo: "obra", bando: estado.activo, zona, lugar, edificio: tipo, nivel: l.edificio.niveles.length, ...(reconstruye ? { reconstruido: true } : {}) });
   });
@@ -346,8 +354,17 @@ function practicar(estado: Estado, cfg: Config): Evento[] {
   }));
 }
 
+function revelar(estado: Estado, cfg: Config, valores = valoresDe(condicionesDe(estado, estado.activo, cfg))): Evento[] {
+  const bando = estado.activo;
+  const vistos = estado.arbol.vistos.length;
+  estado.arbol = descubrirNodos(estado.arbol, bando, valores);
+  return estado.arbol.vistos.slice(vistos).map((nodo) => ({ tipo: "revelacion", bando, nodo }));
+}
+
 function cerrarTurno(estado: Estado, cfg: Config): Evento[] {
-  return [...practicar(estado, cfg), ...avanzar(estado, cfg)];
+  const eventos: Evento[] = cerrarInvestigacion(estado, cfg);
+  if (eventos.length) eventos.push(...revelar(estado, cfg), ...descubrir(estado));
+  return [...eventos, ...practicar(estado, cfg), ...avanzar(estado, cfg)];
 }
 function avanzar(estado: Estado, cfg: Config): Evento[] {
   const fin = estado.turno % cfg.turnosPorCara === 0;
@@ -418,7 +435,7 @@ export function aplicar(previo: Estado, accion: Accion, cfg: Config, resolver: R
     // Lo que se inaugura es del turno que se abre; lo demas, del que se estaba jugando.
     for (const e of eventos) if (e.tipo === "obra" || e.tipo === "batalla" || e.tipo === "sinergia" || e.tipo === "demolicion") estado.hechos.push({ turno: e.tipo === "obra" ? estado.turno : previo.turno, ...e });
     // Con la memoria al dia, se mira hasta donde llego el reino y si algo nuevo aparecio en el arbol.
-    if (accion.tipo !== "marcar" && accion.tipo !== "era" && ["turno", "giro", "decision"].includes(estado.fase)) {
+    if (["turno", "giro", "decision"].includes(estado.fase)) {
       const yo = estado.activo;
       const total = ([a, b]: [number, number]) => a + b;
       const antes = valoresDe(condicionesDe(previo, yo, cfg));
@@ -426,9 +443,11 @@ export function aplicar(previo: Estado, accion: Accion, cfg: Config, resolver: R
       const ahora = valoresDe(condicionesDe(estado, yo, cfg));
       if (seAmplio(estado.arbol, yo, antes, ahora)) eventos = [...eventos, { tipo: "horizonte", antes: total(previo.grandeza), ahora: total(estado.grandeza) }];
       if (estado.fase !== "turno") return { estado, eventos };
-      const vistos = estado.arbol.vistos;
-      estado.arbol = descubrirNodos(estado.arbol, yo, ahora);
-      eventos = [...eventos, ...estado.arbol.vistos.slice(vistos.length).map((nodo): Evento => ({ tipo: "revelacion", bando: yo, nodo }))];
+      eventos.push(...revelar(estado, cfg, ahora));
+      // La cola ve también los hechos de las obras recién inauguradas.
+      if (eventos.some((e) => e.tipo === "turno" || e.tipo === "recompensa" || e.tipo === "batalla") && estado.investigacion[yo].cola.length) {
+        eventos.push(...procesarCola(estado, cfg), ...revelar(estado, cfg));
+      }
     }
     return { estado, eventos };
   };
@@ -470,9 +489,10 @@ export function aplicar(previo: Estado, accion: Accion, cfg: Config, resolver: R
       const pr = guarnicion(cfg, tipo, niveles.length);
       const error = impideObra(accion.zona, tipo) ?? costear(precioRuina(estado, cfg, l.ruina), pr);
       if (error) return mal(error);
+      const premios = capturar(estado, cfg, accion.zona, accion.lugar, l.ruina, true);
       delete l.ruina;
       Object.assign(l, { duenio: estado.activo, guarnicion: pr, obra: { tipo, nivel: niveles.at(-1)!, faltan: turnosObra(estado, cfg, tipo), reconstruye: niveles } });
-      return listo();
+      return listo(premios);
     }
     case "ampliar": {
       const l = propio(accion.zona, accion.lugar);
@@ -521,23 +541,27 @@ export function aplicar(previo: Estado, accion: Accion, cfg: Config, resolver: R
       reino.pr += evento.recupera - gasto;
       reino.oro += evento.botin;
       estado.batallas++;
+      const premios: EventoPI[] = [];
       if (resultado.gana && tomar) {
+        if (l.edificio) premios.push(...capturar(estado, cfg, reino.zona, accion.lugar, l.edificio, false));
         reino.pr -= l.guarnicion;
         // Una sola obra por zona: si ya habia una propia, la capturada se abandona.
         if (l.obra && l.edificio && ocupada(reino.zona)) l.obra = null;
         l.duenio = estado.activo;
       } else if (resultado.gana) {
+        if (l.duenio === VERDE && l.ruina) premios.push(...capturar(estado, cfg, reino.zona, accion.lugar, l.ruina, true));
         if (l.duenio !== VERDE) reino.oro += cfg.botin * Math.max(1, l.edificio?.niveles.length ?? 1);
         limpiar(l, reino.zona, accion.lugar);
       }
-      return listo([evento]);
+      return listo([evento, ...premios]);
     }
-    case "marcar": {
-      if (!nodoDe(accion.nodo)) return mal("Esa tecnología no existe");
-      const arbol = marcar(estado.arbol, accion.bando, accion.nodo, accion.si, accion.valores ?? valoresDe(condicionesDe(estado, accion.bando, cfg)));
-      if (!arbol) return mal("Todavía no se puede investigar");
-      estado.arbol = arbol;
-      return listo();
+    case "comprarPI":
+    case "investigar":
+    case "encolar":
+    case "quitar":
+    case "mover": {
+      const resultado = ordenar(estado, accion, cfg);
+      return typeof resultado === "string" ? mal(resultado) : listo(resultado);
     }
     case "viajar":
       if (!ZONAS.includes(accion.zona)) return mal("Esa zona no existe");
@@ -566,6 +590,11 @@ export function aplicar(previo: Estado, accion: Accion, cfg: Config, resolver: R
         final: { encargo, motor: VERSION_MOTOR, segundos, ...(bajas ? { bajas } : {}) },
       });
       estado.hechos = [];
+      for (const i of estado.investigacion) {
+        i.activo = null;
+        i.cola = [];
+        i.excedente = 0;
+      }
       estado.fase = "fin";
       return listo([{ tipo: "final", vencedor, segundos }]);
     }
@@ -577,19 +606,42 @@ export function aplicar(previo: Estado, accion: Accion, cfg: Config, resolver: R
     case "terminar":
       estado.fase = "mundo";
       return listo();
+    default: return mal("Acción no permitida en campaña");
   }
 }
 
 export const serializar = (estado: Estado): string => JSON.stringify(estado);
-export function restaurar(texto: string, cfg: Config): Estado {
+export function restaurar(texto: string, cfg: Config, avisar: (mensaje: string) => void = console.warn): Estado {
   const estado = JSON.parse(texto) as Estado;
   if (estado.version !== cfg.version) throw new Error("La partida es de otra versión del balance");
   estado.hechos ??= [];
   estado.eras ??= [];
   estado.restos ??= [];
   estado.arbol ??= plantar();
-  // El catalogo del arbol todavia cambia: lo que ya no esta se olvida.
-  estado.arbol.sabe = estado.arbol.sabe.map((s) => s.filter(nodoDe)) as Arbol["sabe"];
+  estado.ruinasCobradas ??= [];
+  estado.investigacion ??= [nuevaInvestigacion(), nuevaInvestigacion()];
+  const vigente = (id: string) => {
+    if (nodoDe(id)) return true;
+    avisar(`Se descartó ${id} porque ya no está en el catálogo.`);
+    return false;
+  };
+  estado.arbol.vistos = estado.arbol.vistos.filter(vigente);
+  for (const b of [AZUL, ROJO] as const) {
+    estado.arbol.sabe[b] = [...new Set(estado.arbol.sabe[b].filter(vigente))];
+    const usados = new Set(estado.arbol.sabe[b]);
+    const i = estado.investigacion[b] = { ...nuevaInvestigacion(), ...estado.investigacion[b] };
+    const valido = (id: string) => {
+      if (!vigente(id)) return false;
+      if (usados.has(id) || contenido(nodoDe(id)!) === "pendiente") {
+        avisar(`Se descartó el proyecto ${id} por estar repetido o sin efecto.`);
+        return false;
+      }
+      usados.add(id);
+      return true;
+    };
+    if (i.activo && !valido(i.activo.nodo)) i.activo = null;
+    i.cola = i.cola.filter(valido);
+  }
   estado.mundo ??= sortearMundo(estado.eras[0]?.semilla ?? estado.semilla);
   // Las eras de antes de los nombres los reciben ahora, siempre los mismos.
   estado.eras.forEach((e, i) => (e.nombres ??= sortearNombres(e.semilla, estado.eras.slice(0, i).map((a) => a.nombres))));

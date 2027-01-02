@@ -3,7 +3,7 @@ import { panorama, retrato } from "./arte.ts";
 import { crearAzar, semillaNueva } from "./azar.ts";
 import { codificar, decodificar } from "./codigo.ts";
 import { COMPORTAMIENTOS, HABITUAL, type IdComportamiento } from "./comportamientos.ts";
-import { aislados, COSTOS, COSTOS_CREATIVO, despliegueInicial, disponible, formar, lugarSugerido, medidas, PRESUPUESTO, sinLlegada, ubicar } from "./despliegue.ts";
+import { aislados, COSTOS, COSTOS_CREATIVO, despliegueInicial, disponible, formar, lugarSugerido, medidas, PRESUPUESTO, sinLlegada, tramoTransitable, ubicar } from "./despliegue.ts";
 import { Dibujo } from "./dibujo.ts";
 import { EDIFICIOS, NIVEL_MAXIMO, type Edificio, type IdEdificio } from "./edificios.ts";
 import { hayObreros, repartirPruebas } from "./cuadrilla.ts";
@@ -11,11 +11,12 @@ import { MEJORAS_IA, MEJORAS_JUGADOR, planear, prepararEncuentro, VERSION_IA, ty
 import { avatar, pendon } from "./gestion/arte.ts";
 import { crearCampania } from "./gestion/pantalla.ts";
 import { VERDE, type Faccion } from "./gestion/partida.ts";
-import { costo, escenario, ordenar as ubicarEjercito, soldados, type Batallon, type Encargo } from "./gestion/pelea.ts";
+import { costo, escenario, ordenar as ubicarEjercito, resultadoDeBatalla, soldados, type BatallaJugada, type Encargo } from "./gestion/pelea.ts";
 import { leerMapa, type Lectura } from "./lectura.ts";
 import { describir, espiar, espiarEfectos, espionajeEfectivo, type Visto } from "./espionaje.ts";
 import { generarConEdificios, RASGOS, recetaDe, ZONAS, type Pedido, type Rasgo } from "./generador.ts";
-import { AZUL, Batalla, CONFIG, DT, ROJO, type Bando, TIPOS, TRAMOS_MAXIMOS, VERSION_MOTOR, type Bloque, type Despliegue, type Tipo, type Tramo } from "./motor.ts";
+import { AZUL, Batalla, CONFIG, DT, ROJO, type Bando, TIPOS, TRAMOS_MAXIMOS, VERSION_MOTOR, versionReproducible, type Bloque, type Despliegue, type Tipo, type Tramo } from "./motor.ts";
+import { Reproductor, VELOCIDADES } from "./reproductor.ts";
 import { agrupar, ATRIBUTOS, esOrden, IDS_ATRIBUTOS, leerModificadores, nivelOrden, type FichaAtributo, type IdAtributo, type IdOrden, type Modificador } from "./modificadores.ts";
 import { ALTURA_MAXIMA, PUENTE, SUELO, Terreno, TERRENOS, type TipoTerreno } from "./terreno.ts";
 import { COLORES, ICONOS, NOMBRES, RUTA, tonoAltura, VISTA_TERRENO } from "./unidades.ts";
@@ -24,11 +25,23 @@ const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as 
 const campo = $<HTMLCanvasElement>("campo");
 const dibujo = new Dibujo(campo);
 const principal = $<HTMLButtonElement>("principal");
+const omitir = $<HTMLInputElement>("omitir");
+const resolver = $<HTMLButtonElement>("resolver-batalla");
+const posicion = $<HTMLInputElement>("posicion");
+const desenlace = $<HTMLDialogElement>("desenlace");
 const pausa = $<HTMLButtonElement>("pausa");
+const pausaVivo = $<HTMLButtonElement>("pausa-vivo");
 const espejo = $<HTMLButtonElement>("espejo");
 const vistas = [$("jugador"), $("creador")];
 const modos = [...document.querySelectorAll<HTMLButtonElement>("[data-modo]")];
 const parejo = $<HTMLButtonElement>("parejo");
+for (const v of VELOCIDADES) {
+  const boton = document.createElement("button");
+  boton.dataset.vel = String(v);
+  boton.textContent = v.toLocaleString("es-AR") + "×";
+  boton.setAttribute("aria-pressed", String(v === 1));
+  $("velocidades").append(boton);
+}
 const velocidades = [...document.querySelectorAll<HTMLButtonElement>("[data-vel]")];
 const botonesIA = [...document.querySelectorAll<HTMLButtonElement>("[data-ia]")];
 const vaciar = $<HTMLButtonElement>("vaciar");
@@ -127,7 +140,7 @@ const seEspia = () => desplegando && contraIA() && !conocida && !(creativo && re
 /** Lo que se conoce de cada batallon de la IA; null si se ve todo. */
 const vistos = (): Visto[] | null => seEspia() ? espiar(despliegue[suyo()], efectos[suyo()], efectivo(), pedido.semilla) : null;
 /** Una batalla de la campania: el laboratorio queda guardado y vuelve al terminar. */
-let campania: { encargo: Encargo; presupuesto: number; contra: Faccion; final: boolean; /** Ya se peleo: solo se mira. */ repeticion: boolean; cerrar(ejercito: Batallon[] | null): void } | null = null;
+let campania: { encargo: Encargo; presupuesto: number; contra: Faccion; final: boolean; registrar(): void; cerrar(): void } | null = null;
 const costos = () => campania ? TIPOS.map((t) => costo(t, campania!.encargo.atacante.nivelTropa)) as unknown as typeof COSTOS : contraIA() ? COSTOS : COSTOS_CREATIVO;
 const presupuesto = () => campania?.presupuesto ?? PRESUPUESTO;
 const saldo = (bando: Bando) => disponible(despliegue[bando], costos(), presupuesto());
@@ -148,9 +161,8 @@ let trazo: { puntero: number; x: number; y: number; base?: Uint8Array } | null =
 let pincel: { x: number; y: number; radio: number } | null = null;
 let batalla: Batalla;
 let desplegando = true;
-let corriendo = true;
+let reproductor: Reproductor | null = null;
 let velocidad = 1;
-let acumulado = 0;
 let ultimo = 0;
 /** Bloque en la mano. ox, oy: distancia del puntero a su centro. desde: donde se lo toco, hasta que empieza a moverse. */
 let agarre: { bando: Bando; bloque: Bloque; ox: number; oy: number; puntero: number; desde?: [number, number] } | null = null;
@@ -159,8 +171,8 @@ let elegido: { bando: Bando; bloque: Bloque } | null = null;
 /** Ruta que se esta trazando: cada toque en el mapa suma un punto. */
 let trazando: { bando: Bando; bloque: Bloque; previa: Tramo[] | undefined; previo: IdComportamiento } | null = null;
 /** Punto de una ruta que se esta tocando o arrastrando. */
-let punto: { bando: Bando; bloque: Bloque; k: number; puntero: number; desde?: [number, number] } | null = null;
-let informado = false;
+let punto: { bando: Bando; bloque: Bloque; k: number; original: Tramo; puntero: number; desde?: [number, number] } | null = null;
+let simulando = false;
 
 function batallon(tipo: Tipo): Bloque {
   return { tipo, soldados: porBatallon(tipo), x: 0, y: 0, comportamiento: HABITUAL[tipo] };
@@ -442,12 +454,11 @@ async function estrenar(): Promise<void> {
 }
 
 /** Rehace la batalla con los bloques actuales. Sin azar es solo una vista previa estable. */
-function preparar(azar?: () => number): void {
+function preparar(azar?: () => number, version = VERSION_MOTOR): void {
   repintar = true;
-  batalla = new Batalla(despliegue, CONFIG, azar, terreno, efectos);
+  batalla = new Batalla(despliegue, CONFIG, azar, terreno, efectos, version);
   dibujo.recordar(batalla);
   dibujo.reiniciar(batalla, sinIdentificar());
-  acumulado = 0;
 }
 
 /** Soldados de los batallones que no se sabe que son. El motor los numera por batallon, primero los azules y despues los rojos. */
@@ -469,8 +480,11 @@ function ayudar(): void {
   const sinCamino = aislados(despliegue, terreno).filter(avisable);
   const nombres = [...new Set(sinCamino.map((b) => NOMBRES[b.tipo].toLowerCase()))].join(", ");
   const cortadas = sinLlegada(despliegue, terreno).filter(avisable).length;
+  // Una ruta guardada puede quedar cortada si se cambia el mapa o se mueve el batallón.
+  const rodeo = despliegue.flat().find(b => avisable(b) && b.ruta?.some((t, k, ruta) => !tramoTransitable(terreno, b.tipo, ruta[k - 1] ?? b, t)));
   $("estado").textContent = cortadas
     ? `Atención: ${cortadas === 1 ? "una ruta tiene" : `${cortadas} rutas tienen`} un punto inaccesible. El batallón va a ir hasta el lugar más cercano al que pueda llegar.`
+    : rodeo ? `Hay un risco en la ruta de ${NOMBRES[rodeo.tipo].toLowerCase()}. Mové el punto del tramo rojo para evitar un rodeo.`
     : sinCamino.length
     ? `Atención: ${sinCamino.length === 1 ? "un batallón no tiene" : `${sinCamino.length} batallones no tienen`} camino hasta el rival (${nombres}).`
     : planViejo() ? "Cambió el mapa o lo que puede hacer la IA. Su despliegue es el de antes: tocá «Que la IA vuelva a desplegar»."
@@ -479,6 +493,12 @@ function ayudar(): void {
 }
 
 function desplegar(): void {
+  if (reproductor) {
+    reproductor = null;
+    $("reproductor").hidden = true;
+    document.querySelector("main")!.classList.remove("viendo");
+    if (document.fullscreenElement === document.documentElement) void document.exitFullscreen();
+  }
   if (antesDelEspejo) {
     ({ despliegue, efectos } = antesDelEspejo);
     antesDelEspejo = null;
@@ -494,28 +514,124 @@ function desplegar(): void {
   actualizar();
 }
 
-function empezar(semilla = semillaNueva()): void {
+type Presentacion = "en vivo" | "resultado" | "repetición";
+
+function empezar(semilla = semillaNueva(), presentacion: Presentacion = "en vivo", version = VERSION_MOTOR): void {
   semillaCombate = semilla;
   if (contraIA() && !conocida) {
     conocida = true;
     guardar();
   }
   desplegando = false;
-  corriendo = true;
   trazando = punto = null;
   mostrarTrazado();
-  informado = false;
   cerrarMenu();
   agarre = null;
-  preparar(crearAzar(semilla, "combate"));
+  preparar(crearAzar(semilla, "combate"), version);
   $("estado").textContent = "";
+  const r = reproductor = new Reproductor(batalla);
+  r.velocidad = velocidad;
+  r.vista = {
+    restaurar(b) { dibujo.recordar(b); dibujo.reiniciar(b); },
+    antes(b) { dibujo.recordar(b); },
+    despues(b) { dibujo.anotarFlechas(b); },
+  };
+  if (presentacion === "en vivo") {
+    ultimo = performance.now();
+    r.reproducir();
+  } else resolverCombate(presentacion);
   actualizar();
   // El campo queda con el codigo de lo que se esta viendo, listo para copiar.
-  const foto = { v: VERSION_MOTOR, semilla, despliegue, efectos, tipos: terreno.casillas.join(""), alturas: terreno.alturas.join(""), marcas: terreno.marcas, pedido };
+  const foto = { v: version, semilla, despliegue, efectos, tipos: terreno.casillas.join(""), alturas: terreno.alturas.join(""), marcas: terreno.marcas, pedido };
   const texto = JSON.stringify(foto);
   codificar(JSON.parse(texto)).then((codigo) => {
     if (semillaCombate === semilla) $<HTMLInputElement>("codigo").value = codigo;
   });
+}
+
+/** Al omitir o saltar al final se completa el registro desde el paso actual, sin volver a empezar. */
+function resolverCombate(destino: Exclude<Presentacion, "en vivo">): void {
+  const r = reproductor!;
+  r.pausar();
+  simulando = true;
+  desenlace.className = "omitida cargando";
+  $("balance-batalla").hidden = true;
+  $("titulo-desenlace").textContent = "Simulando batalla…";
+  desenlace.showModal();
+  function avanzarTanda(): void {
+    if (!r.resolver(16)) {
+      setTimeout(avanzarTanda, 0);
+      return;
+    }
+    campania?.registrar();
+    simulando = false;
+    if (destino === "resultado") mostrarDesenlace(true);
+    else verBatalla();
+  }
+  // Que llegue a pintarse el aviso aun en una batalla corta.
+  requestAnimationFrame(() => setTimeout(avanzarTanda, 0));
+}
+
+function verBatalla(): void {
+  const r = reproductor!;
+  desenlace.close();
+  document.querySelector("main")!.classList.add("viendo");
+  $("reproductor").hidden = false;
+  posicion.max = String(r.final.paso);
+  $("duracion").textContent = reloj(r.final.paso);
+  for (const b of velocidades) {
+    if ($("velocidades").contains(b)) b.setAttribute("aria-pressed", String(Number(b.dataset.vel) === r.velocidad));
+  }
+  $("copiar-repeticion").hidden = !creativo;
+  r.irAPaso(0);
+  r.reproducir();
+  ultimo = performance.now();
+  actualizar();
+  pausa.focus({ preventScroll: true });
+}
+
+function mostrarDesenlace(omitida = false): void {
+  const r = reproductor!;
+  r.pausar();
+  const fin = r.final;
+  const ganador = fin.resultado;
+  if (ganador === null) return;
+  const empate = ganador === "empate";
+  const empateDefensor = empate && campania !== null;
+  const derrota = contraIA() && (empate ? empateDefensor : ganador !== mio());
+  let titulo = "Empate";
+  if (derrota) titulo = "Derrota";
+  else if (ganador !== "empate") titulo = contraIA() ? "Victoria" : ganador === AZUL ? "Victoria azul" : "Victoria roja";
+  desenlace.classList.remove("cargando");
+  desenlace.classList.toggle("omitida", omitida);
+  desenlace.classList.toggle("derrota", derrota);
+  $("titulo-desenlace").textContent = titulo;
+  $("detalle-desenlace").textContent = (empateDefensor ? "Empate a favor del defensor · " : "") + reloj(fin.paso) + " de combate";
+  const ataques = [0, 0], sinAtacar = [0, 0];
+  fin.datos.golpes.forEach((n, i) => {
+    const b = batalla.bando[i];
+    ataques[b] += n;
+    if (!n) sinAtacar[b]++;
+  });
+  for (const b of [AZUL, ROJO] as const) {
+    const panel = $("final-" + BANDO[b]);
+    const cantidad = despliegue[b].reduce((s, bloque) => s + bloque.soldados, 0);
+    const bajas = cantidad - fin.vivos[b];
+    const nombre = $("nombre-" + BANDO[b]).textContent!;
+    panel.querySelector("h3")!.replaceChildren(pendon(campania?.contra === VERDE && b === iaManeja ? VERDE : b), nombre);
+    panel.querySelector("b")!.textContent = `${fin.vivos[b]} de ${cantidad} en pie`;
+    panel.querySelector("span")!.textContent = bajas === 1 ? "1 baja" : bajas + " bajas";
+    panel.querySelector("small")!.textContent = (ataques[b] === 1 ? "1 ataque" : ataques[b].toLocaleString("es-AR") + " ataques") + " · " + sinAtacar[b] + " sin atacar";
+  }
+  $("balance-batalla").hidden = false;
+  $("ver-batalla").textContent = omitida ? "Ver batalla" : "Ver de nuevo";
+  $("cerrar-desenlace").hidden = omitida;
+  $("volver-batalla").textContent = campania ? "Volver al mapa" : "Volver";
+  const sinPelear = sinAtacar[0] + sinAtacar[1];
+  $("estado").textContent = `${titulo} en ${reloj(fin.paso)}. ${sinPelear} de ${batalla.total} soldados no llegaron a atacar. Combate ${semillaCombate}.`;
+  actualizarControles();
+  if (!desenlace.open) desenlace.showModal();
+  $("volver-batalla").focus({ preventScroll: true });
 }
 
 const alcanzanPR = (bando: Bando, tipo: Tipo) => costos()[tipo] <= saldo(bando);
@@ -576,10 +692,18 @@ function actualizar(): void {
     $(bando === AZUL ? "barra-azul" : "barra-roja").style.width = `${faltan ? 100 : (vivos / n) * 100}%`;
   }
   $("tiempo").textContent = `${batalla.tiempo.toFixed(0)} s`;
-  const terminada = batalla.resultado !== null;
-  principal.textContent = campania ? (desplegando ? "Atacar" : terminada ? "Volver al mapa" : "Saltar al final") : desplegando ? "Empezar" : "Volver a desplegar";
+  const enVivo = !desplegando && $("reproductor").hidden;
+  principal.textContent = desplegando ? (campania ? "Ver batalla" : "Empezar")
+    : !campania ? "Volver a desplegar" : batalla.resultado === null ? "Saltar al final" : "Volver al mapa";
+  pausaVivo.hidden = $("repetir-vivo").hidden = !enVivo;
+  pausaVivo.disabled = batalla.resultado !== null;
+  if (enVivo) mostrarPausa(pausaVivo, !!reproductor?.reproduciendo || pausaVivo.disabled);
+  if (enVivo && batalla.sinGuardias && batalla.resultado === null) $("estado").textContent = "Nadie avanzaba: las guardias dejaron su puesto.";
+  $("opcion-omitir").hidden = !desplegando || !!campania;
+  resolver.hidden = !desplegando || !campania;
   $("retirada").hidden = !campania || !desplegando;
   principal.disabled = desplegando && despliegue.some((bs) => bs.length === 0);
+  resolver.disabled = !desplegando || principal.disabled;
   for (const bando of [AZUL, ROJO] as const) {
     $(bando === AZUL ? "pr-azul" : "pr-rojo").textContent = `${saldo(bando)} / ${presupuesto()} PR`;
   }
@@ -617,22 +741,40 @@ function actualizar(): void {
   $("modos").hidden = $("quien").hidden = $("lectura").hidden = !desplegando;
   $("revelar").hidden = !desplegando || !contraIA();
   $("editor").hidden = $("panel-efectos").hidden = !desplegando;
-  pausa.hidden = $("repetir").hidden = desplegando;
-  pausa.disabled = terminada;
-  pausa.textContent = corriendo ? "Pausar" : "Seguir";
+  actualizarControles();
   campo.classList.toggle("desplegando", desplegando && modo !== "terreno");
   campo.classList.toggle("pintando", desplegando && modo === "terreno");
   campo.classList.toggle("arrastrando", agarre !== null);
-  if (!desplegando && !terminada && batalla.sinGuardias) {
-    $("estado").textContent = "Nadie avanzaba: las guardias dejaron su puesto.";
-  }
-  if (terminada && !informado) {
-    informado = true;
-    const sinPelear = batalla.golpes.filter((g) => g === 0).length;
-    const quien =
-      batalla.resultado === "empate" ? (Math.min(...batalla.vivos) > 0 ? "Empate, nadie logra alcanzar al rival:" : "Empate") : batalla.resultado === AZUL ? "Ganan los azules" : "Ganan los rojos";
-    $("estado").textContent = `${quien} en ${batalla.tiempo.toFixed(0)} s con ${Math.max(...batalla.vivos)} sobrevivientes. ${sinPelear} de ${batalla.total} soldados no llegaron a atacar. Combate ${semillaCombate}.`;
-  }
+}
+
+function reloj(paso: number): string {
+  const centesimas = Math.round(paso * DT * 100);
+  const dos = (n: number) => String(n).padStart(2, "0");
+  return dos(Math.floor(centesimas / 6000)) + ":" + dos(Math.floor(centesimas / 100) % 60) + "," + dos(centesimas % 100);
+}
+
+function mostrarPausa(boton: HTMLButtonElement, enMarcha: boolean): void {
+  const accion = enMarcha ? "Pausar" : "Reproducir";
+  if (boton.title === accion) return;
+  boton.title = accion;
+  boton.setAttribute("aria-label", accion);
+  const figura = enMarcha ? "M5 4h5v16H5zM14 4h5v16h-5z" : "M6 3v18l15-9z";
+  boton.innerHTML = `<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="${figura}"/></svg>`;
+}
+
+function actualizarControles(): void {
+  const r = reproductor;
+  if (!r?.resuelta || $("reproductor").hidden) return;
+  const paso = r.batalla.paso;
+  const tiempo = reloj(paso);
+  posicion.value = String(paso);
+  posicion.setAttribute("aria-valuetext", tiempo + ", paso " + paso);
+  posicion.style.setProperty("--avance", (100 * paso / r.final.paso) + "%");
+  $("tiempo-actual").textContent = tiempo;
+  $("tiempo").textContent = "Paso " + paso;
+  mostrarPausa(pausa, r.reproduciendo);
+  for (const id of ["paso-atras", "atras-5"]) $<HTMLButtonElement>(id).disabled = paso === 0;
+  for (const id of ["paso-adelante", "adelante-5"]) $<HTMLButtonElement>(id).disabled = paso === r.final.paso;
 }
 
 // En pausa o durante el despliegue no hace falta redibujar cientos de soldados
@@ -648,21 +790,20 @@ function cuadro(ahora: number): void {
   const pasado = Math.min(0.1, Math.max(0, (ahora - ultimo) / 1000)); // al volver de otra pestaña no recupera todo de golpe
   ultimo = ahora;
   requestAnimationFrame(cuadro);
-  if (!desplegando && corriendo && batalla.resultado === null) {
-    acumulado += pasado * velocidad;
-    while (acumulado >= DT) {
-      dibujo.recordar(batalla);
-      batalla.avanzar();
-      dibujo.anotarFlechas(batalla);
-      acumulado -= DT;
-    }
-    if (batalla.resultado!==null || ahora-ultimoPanel>=80) {
+  if (simulando) return;
+  if (reproductor?.reproduciendo) {
+    const primeraVez = !reproductor.resuelta;
+    reproductor.actualizar(pasado);
+    if (primeraVez && reproductor.resuelta) campania?.registrar();
+    if (!reproductor.reproduciendo || ahora-ultimoPanel>=80) {
       actualizar();
       ultimoPanel=ahora;
     }
+    if (!reproductor.reproduciendo) mostrarDesenlace();
   } else if (!repintar) return;
   repintar = false;
-  dibujo.pintar(batalla, batalla.resultado === null ? acumulado / DT : 1, desplegando && modo==="terreno");
+  if (desenlace.open && desenlace.classList.contains("omitida")) return;
+  dibujo.pintar(batalla, reproductor?.interpolacion ?? 1, desplegando && modo==="terreno");
   if (desplegando && modo === "terreno") dibujo.pintarGrilla(terreno, CONFIG, pincel);
   if (desplegando) dibujo.pintarMarcas(terreno, CONFIG);
   if (desplegando && creativo && conLectura) {
@@ -758,6 +899,11 @@ function abrirMenu(bando: Bando, bloque: Bloque): void {
     borrar.textContent = "×";
     borrar.setAttribute("aria-label", `Borrar el punto ${k + 1}`);
     borrar.addEventListener("click", () => {
+      const siguiente = ruta![k + 1];
+      if (siguiente && !tramoTransitable(terreno, bloque.tipo, ruta![k - 1] ?? bloque, siguiente)) {
+        $("estado").textContent = "Al borrar ese punto la ruta cruzaría un risco. Mové primero el punto siguiente.";
+        return;
+      }
       ruta!.splice(k, 1);
       if (!ruta!.length) delete bloque.ruta;
       ordenar(bloque);
@@ -917,7 +1063,12 @@ campo.addEventListener("pointerdown", (e) => {
   if (trazando) {
     const { bando, bloque } = trazando;
     if ((bloque.ruta?.length ?? 0) >= puntosDeRuta(bando)) return; // otro dedo, con el ultimo punto ya puesto
-    (bloque.ruta ??= []).push({ ...dentroDelMapa(x, y), modo: puedeMarchar(bando) ? "marchar" : "pelear" });
+    const destino = dentroDelMapa(x, y);
+    if (!tramoTransitable(terreno, bloque.tipo, bloque.ruta?.at(-1) ?? bloque, destino)) {
+      $("trazado-ayuda").textContent = `Risco infranqueable para ${NOMBRES[bloque.tipo].toLowerCase()}. Marcá otro punto para rodearlo.`;
+      return;
+    }
+    (bloque.ruta ??= []).push({ ...destino, modo: puedeMarchar(bando) ? "marchar" : "pelear" });
     mostrarTrazado();
     return;
   }
@@ -931,7 +1082,7 @@ campo.addEventListener("pointerdown", (e) => {
     const d=Math.hypot(px-u,py-v);
     if (d>cercano) return;
     cercano=d;
-    punto = { bando, bloque, k, puntero: e.pointerId, desde: [e.clientX, e.clientY] };
+    punto = { bando, bloque, k, original: { ...t }, puntero: e.pointerId, desde: [e.clientX, e.clientY] };
   });
   if (punto) {
     campo.setPointerCapture(e.pointerId);
@@ -1346,14 +1497,19 @@ for (const fin of ["pointerup", "pointercancel"] as const) {
     // El ultimo punto disponible cierra la ruta solo. Se espera a soltar para que el menu no se abra bajo el dedo.
     if (trazando && e.target === campo && (trazando.bloque.ruta?.length ?? 0) >= puntosDeRuta(trazando.bando)) terminarRuta(true);
     if (e.pointerId === punto?.puntero) {
-      const { desde, bando, bloque } = punto;
+      const { desde, bando, bloque, k, original } = punto;
       punto = null;
       if (desde) {
         if (elegido?.bloque === bloque) cerrarMenu();
         else abrirMenu(bando, bloque);
-      } else {
-        ordenar(bloque);
-        ayudar();
+      } else if (bloque.ruta) {
+        const ruta = bloque.ruta;
+        const valido = tramoTransitable(terreno, bloque.tipo, ruta[k - 1] ?? bloque, ruta[k])
+          && (!ruta[k + 1] || tramoTransitable(terreno, bloque.tipo, ruta[k], ruta[k + 1]));
+        if (!valido || fin === "pointercancel") ruta[k] = original;
+        else ordenar(bloque);
+        if (!valido) $("estado").textContent = "La ruta cruzaría un risco. El punto volvió a su posición anterior.";
+        else ayudar();
       }
     }
     if (e.pointerId === trazo?.puntero) {
@@ -1370,26 +1526,46 @@ for (const fin of ["pointerup", "pointercancel"] as const) {
   });
 }
 
-principal.addEventListener("click", () => {
-  if (!campania) return desplegando ? empezar() : desplegar();
-  if (desplegando) return empezar(campania.encargo.semilla);
-  if (batalla.resultado !== null) return campania.cerrar(despliegue[mio()]);
-  while (batalla.resultado === null) batalla.avanzar();
-  dibujo.recordar(batalla);
-  dibujo.reiniciar(batalla);
-  actualizar();
+function volverDeBatalla(): void {
+  desenlace.close();
+  if (campania) campania.cerrar();
+  else desplegar();
+}
+$("volver-batalla").addEventListener("click", volverDeBatalla);
+$("ver-batalla").addEventListener("click", verBatalla);
+$("ver-resultado").addEventListener("click", () => mostrarDesenlace());
+$("cerrar-desenlace").addEventListener("click", () => desenlace.close());
+desenlace.addEventListener("cancel", (e) => {
+  if (simulando) e.preventDefault();
+  else if (desenlace.classList.contains("omitida")) {
+    e.preventDefault();
+    volverDeBatalla();
+  }
 });
-$("retirada").addEventListener("click", () => campania?.cerrar(null));
+principal.addEventListener("click", () => {
+  if (desplegando) return empezar(campania?.encargo.semilla, !campania && omitir.checked ? "resultado" : "en vivo");
+  if (campania && !reproductor!.resuelta) return resolverCombate("resultado");
+  volverDeBatalla();
+});
+resolver.addEventListener("click", () => empezar(campania!.encargo.semilla, "resultado"));
+$("retirada").addEventListener("click", () => campania?.cerrar());
 
-/** Lleva al simulador una batalla de la campania y devuelve con que se peleo. */
-function pelearCampania(encargo: Encargo, cuanto: number, contra: Faccion, final = false, repeticion = false): Promise<Batallon[] | null> {
+/** Devuelve el ejército y su resultado una sola vez. Retirarse o mirar una repetición no altera la campaña. */
+function pelearCampania(encargo: Encargo, cuanto: number, contra: Faccion, final = false, versionRepeticion?: number): Promise<BatallaJugada | null> {
   const previo = { despliegue, terreno, pedido, efectos, iaManeja, creativo, conocida, planIA, modo };
   const { terreno: campo, rivales, mejoras } = escenario(encargo)!;
   return new Promise((listo) => {
+    let jugada: BatallaJugada | null = null;
     campania = {
-      encargo, presupuesto: cuanto, contra, final, repeticion,
-      cerrar(ejercito) {
-        const peleo = ejercito?.map(({ tipo, x, y, comportamiento, ruta }) => ({ tipo, x, y, comportamiento, ...(ruta ? { ruta } : {}) })) ?? null;
+      encargo, presupuesto: cuanto, contra, final,
+      registrar() {
+        if (versionRepeticion !== undefined || jugada) return;
+        jugada = {
+          ejercito: despliegue[bando].map(({ tipo, x, y, comportamiento, ruta }) => ({ tipo, x, y, comportamiento, ...(ruta ? { ruta } : {}) })),
+          resultado: resultadoDeBatalla(batalla, bando),
+        };
+      },
+      cerrar() {
         campania = null;
         ({ despliegue, terreno, pedido, efectos, iaManeja, creativo, conocida, planIA, modo } = previo);
         mostrarBandos(null);
@@ -1397,7 +1573,7 @@ function pelearCampania(encargo: Encargo, cuanto: number, contra: Faccion, final
         mostrarEfectos();
         desplegar();
         verCampania(true);
-        listo(peleo);
+        listo(jugada);
       },
     };
     const bando = encargo.atacante.bando;
@@ -1408,21 +1584,21 @@ function pelearCampania(encargo: Encargo, cuanto: number, contra: Faccion, final
     mostrarBandos(contra === VERDE ? iaManeja : null);
     verCampania(false);
     mostrarPrecios();
-    if (repeticion) {
+    if (versionRepeticion !== undefined) {
       // Nadie esta jugando: los dos ejercitos entran como pelearon y la batalla arranca sola.
       iaManeja = null;
       const propios = ubicarEjercito(bando, encargo.atacante.ejercito, encargo.atacante.nivelTropa)!;
       despliegue = bando === AZUL ? [propios, rivales] : [rivales, propios];
     }
     desplegar();
-    if (repeticion) empezar(encargo.semilla);
+    if (versionRepeticion !== undefined) empezar(encargo.semilla, "repetición", versionRepeticion);
   });
 }
 function verCampania(si: boolean): void {
   $("campania").hidden = !si;
   document.querySelector("main")!.classList.toggle("en-mapa", si);
 }
-const mapa = crearCampania({ contenedor: $("campania"), pelear: pelearCampania, repetir: async (encargo) => void (await pelearCampania(encargo, 0, encargo.atacante.bando, true, true)), pensar: repartirPruebas, salir: () => verCampania(false) });
+const mapa = crearCampania({ contenedor: $("campania"), pelear: pelearCampania, repetir: async (encargo, version) => void (await pelearCampania(encargo, 0, encargo.atacante.bando, true, version)), pensar: repartirPruebas, salir: () => verCampania(false) });
 $("ver-campania").addEventListener("click", () => {
   if (agarre || punto || trazando) return;
   cerrarMenu();
@@ -1489,12 +1665,12 @@ espejo.addEventListener("click", () => {
   despliegue = lado === AZUL ? [original, reflejo] : [reflejo, original];
   efectos = [efectos[lado], efectos[lado]];
   mostrarEfectos();
-  empezar();
+  empezar(undefined, omitir.checked ? "resultado" : "en vivo");
 });
 /** Un numero repite con el mapa y las tropas que estan puestos; un codigo trae todo. */
 async function repetirCodigo(): Promise<void> {
   const texto = $<HTMLInputElement>("codigo").value.trim();
-  if (/^\d{1,12}$/.test(texto)) return empezar(texto);
+  if (/^\d{1,12}$/.test(texto)) return empezar(texto, "repetición");
   try {
     const foto = (await decodificar(texto)) as any;
     const d = leerDespliegue(foto.despliegue);
@@ -1514,8 +1690,9 @@ async function repetirCodigo(): Promise<void> {
     mostrarPrecios();
     guardar();
     guardarTerreno();
-    empezar(String(foto.semilla));
-    if (foto.v !== VERSION_MOTOR) $("estado").textContent = "Este combate es de otra versión del motor: puede no salir igual.";
+    const compatible = versionReproducible(foto.v);
+    empezar(String(foto.semilla), "repetición", compatible ? foto.v : VERSION_MOTOR);
+    if (!compatible) $("estado").textContent = "Este combate es de otra versión del motor: puede no salir igual.";
   } catch {
     $("estado").textContent = texto ? "Ese código no es válido o está incompleto. Fijate de haberlo copiado entero." : "Pegá primero un código o un número de combate.";
   }
@@ -1524,18 +1701,22 @@ $("cargar").addEventListener("click", repetirCodigo);
 $("codigo").addEventListener("keydown", (e) => {
   if (e.key === "Enter") repetirCodigo();
 });
-$("copiar").addEventListener("click", async () => {
+for (const id of ["copiar", "copiar-repeticion"]) $(id).addEventListener("click", async () => {
   const campo = $<HTMLInputElement>("codigo");
   if (!campo.value) return void ($("estado").textContent = "Todavía no hay un combate para copiar.");
   try {
     await navigator.clipboard.writeText(campo.value);
-    $("copiar").textContent = "Copiado";
-    setTimeout(() => ($("copiar").textContent = "Copiar"), 1500);
+    $(id).textContent = "Copiado";
+    setTimeout(() => ($(id).textContent = id === "copiar" ? "Copiar" : "Copiar código"), 1500);
   } catch {
     campo.select(); // sin permiso para copiar, queda seleccionado para hacerlo a mano
   }
 });
-$("repetir").addEventListener("click", () => empezar(semillaCombate));
+$("repetir").addEventListener("click", verBatalla);
+$("repetir-vivo").addEventListener("click", () => {
+  if (reproductor!.resuelta) verBatalla();
+  else resolverCombate("repetición");
+});
 parejo.addEventListener("click", () => {
   despliegue = despliegueInicial(CONFIG);
   ajustarOrdenes();
@@ -1547,14 +1728,54 @@ vaciar.addEventListener("click", () => {
   guardar();
   desplegar();
 });
-pausa.addEventListener("click", () => {
-  corriendo = !corriendo;
+function alternarPausa(): void {
+  const r = reproductor!;
+  if (r.reproduciendo) r.pausar();
+  else r.reproducir();
+  ultimo = performance.now();
   actualizar();
+}
+pausa.addEventListener("click", alternarPausa);
+pausaVivo.addEventListener("click", alternarPausa);
+posicion.addEventListener("input", () => {
+  reproductor!.irAPaso(posicion.valueAsNumber);
+  actualizar();
+});
+for (const direccion of [-1, 1] as const) {
+  const lado = direccion === -1 ? "atras" : "adelante";
+  $("paso-" + lado).addEventListener("click", () => {
+    reproductor!.paso(direccion);
+    actualizar();
+  });
+  $(lado + "-5").addEventListener("click", () => {
+    reproductor!.saltar(direccion * 5);
+    actualizar();
+  });
+}
+const pantallaCompleta = $("pantalla-completa");
+pantallaCompleta.hidden = !document.fullscreenEnabled;
+pantallaCompleta.addEventListener("click", async () => {
+  try {
+    if (document.fullscreenElement) await document.exitFullscreen();
+    else await document.documentElement.requestFullscreen();
+  } catch {
+    // En un navegador embebido el reproductor sigue ocupando toda la ventana.
+    pantallaCompleta.hidden = true;
+  }
+});
+document.addEventListener("fullscreenchange", () => {
+  const texto = document.fullscreenElement ? "Salir de pantalla completa" : "Pantalla completa";
+  pantallaCompleta.title = texto;
+  pantallaCompleta.setAttribute("aria-label", texto);
 });
 for (const b of velocidades) {
   b.addEventListener("click", () => {
-    velocidad = Number(b.dataset.vel);
-    for (const otro of velocidades) otro.setAttribute("aria-pressed", String(otro === b));
+    const valor = Number(b.dataset.vel);
+    if ($("ritmo").contains(b)) velocidad = valor;
+    if (reproductor) reproductor.velocidad = valor;
+    for (const otro of velocidades) {
+      if (otro.parentElement === b.parentElement) otro.setAttribute("aria-pressed", String(otro === b));
+    }
   });
 }
 

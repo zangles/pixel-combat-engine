@@ -70,11 +70,12 @@ assert.deepEqual([cortada.sabe[AZUL], ver(cortada, Q("dosis-justa"))], [["estudi
 
 // En la partida: se guarda, se reinicia en la era siguiente y el jugador recuerda la convergencia.
 let estado = { ...crearPartida(cfg, "1", AZUL).estado, arbol: unida };
-const paso = aplicar(estado, { tipo: "marcar", bando: AZUL, nodo: Q("dosis-justa"), si: true, valores: TODO }, cfg);
-assert.equal(paso.error, undefined);
-assert.match(aplicar(estado, { tipo: "marcar", bando: AZUL, nodo: "nada", si: true }, cfg).error!, /no existe/);
-estado = restaurar(serializar(paso.estado), cfg);
-assert.deepEqual(estado.arbol, paso.estado.arbol);
+// Marcar solo opera sobre la copia de prueba, nunca como acción de campaña.
+const muestra = marcar(unida, AZUL, Q("dosis-justa"), true, TODO)!;
+assert.ok(muestra);
+assert.equal(marcar(unida, AZUL, "nada", true, TODO), null);
+estado = restaurar(serializar({ ...estado, arbol: muestra }), cfg);
+assert.deepEqual(estado.arbol, muestra);
 const otra = aplicar({ ...estado, fase: "fin" }, { tipo: "era", semilla: "2", primero: ROJO }, cfg).estado;
 assert.deepEqual([otra.arbol.sabe, ver(otra.arbol, Q("dosis-justa")), ver(otra.arbol, Q("archivo-prohibido"))], [[[], []], "silueta", "silueta"]);
 const { arbol: _, ...vieja } = estado;

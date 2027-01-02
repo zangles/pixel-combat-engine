@@ -242,6 +242,7 @@ const DA: Record<string, Bonus[]> = {
   "inteligencia/informantes": [da("combate/espionaje", 1)],
   "inteligencia/ojo-que-todo-lo-ve": [da("combate/espionaje", 2)],
   "inteligencia/agentes-dobles": [da("combate/espionaje", 1)],
+  "quimica/estudios": [da("pi", 1)],
   "quimica/medicina": [da("combate/regeneracion", 0.5)],
   "quimica/unguentos": [da("regla/bajas", 10)],
   "mistica/canalizacion": [da("combate/area", 5)],
@@ -262,3 +263,19 @@ export const NODOS: Nodo[] = ISLAS.flatMap((isla) => armar(isla, CONTENIDO[isla]
   ...(PIDE[n.id] ? { pide: PIDE[n.id] } : {}),
   ...(REVELA[n.id] ? { revela: REVELA[n.id] } : {}),
 }));
+
+export type ClaseCosto = "inicial" | "menor" | "mayor" | "especializacion" | "convergencia" | "legendaria";
+const EXCEPCIONES: Record<string, ClaseCosto> = {};
+export const claseCosto = (n: Nodo): ClaseCosto => EXCEPCIONES[n.id] ??
+  (n.rama === "convergencia" ? "convergencia" : n.rama === "tronco" ? "inicial" : n.tamanio === "chico" ? "menor" : "mayor");
+
+// Solo habilitamos pasos sin efecto si conducen a contenido jugable.
+const ruta = new Set<string>();
+const pendientes = NODOS.filter((n) => n.da?.length);
+while (pendientes.length) {
+  const n = pendientes.pop()!;
+  if (ruta.has(n.id)) continue;
+  ruta.add(n.id);
+  pendientes.push(...NODOS.filter((p) => n.desde.includes(p.id)));
+}
+export const contenido = (n: Nodo) => n.da?.length ? "real" : ruta.has(n.id) ? "paso" : "pendiente";

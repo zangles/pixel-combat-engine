@@ -99,7 +99,7 @@ export class Tropas {
     this.ataque = new Int32Array(b.total).fill(-100);
     this.impactos = b.golpes.slice();
     this.bajas = [];
-    this.orden = Array.from({length:b.total},(_,i)=>i).filter(i=>!ocultos?.has(i)).sort((i,j)=>b.y[i]-b.y[j]);
+    this.orden = Array.from({length:b.total},(_,i)=>i).filter(i=>b.vida[i]>0 && !ocultos?.has(i)).sort((i,j)=>b.y[i]-b.y[j]);
   }
 
   avanzar(b:Batalla) {

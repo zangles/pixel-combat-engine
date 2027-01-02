@@ -15,6 +15,8 @@ export interface Politica {
   ahorro: number;
   /** Deja de invertir en obras y pasa el oro a PR cuando faltan estos turnos. */
   cierre: number;
+  /** Política opcional de investigación, antes de gastar en el mapa. */
+  investigar?: (leer: () => Estado, hacer: (a: Accion) => boolean) => void;
 }
 
 const ensayos = new Map<string, boolean>();
@@ -55,6 +57,7 @@ export function jugarCara(inicio: Estado, cfg: Config, politica: Politica): { es
   };
   if (estado.fase === "giro") hacer({ tipo: "entrar" });
   while (estado.fase === "turno" && estado.activo === yo) {
+    politica.investigar?.(() => estado, hacer);
     const faltan = cfg.turnosPorCara - 1 - ((estado.turno - 1) % cfg.turnosPorCara);
     const reino = () => estado.reinos[yo];
     // Conquistar lo que se pueda en la zona, de lo mas facil a lo mas dificil.

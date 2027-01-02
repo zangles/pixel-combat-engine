@@ -11,6 +11,7 @@ export const esPaso = (zona: IdZona, lugar: number): boolean => zona === "Valdep
 export interface Efecto {
   oro?: number;
   pr?: number;
+  pi?: number;
   /** Mejora para todas las batallas del bando. */
   combate?: { atributo: IdAtributo; valor: number; tipo?: Tipo };
   /** Cambia una regla de la campania. Los dan las sinergias y la tecnologia. */

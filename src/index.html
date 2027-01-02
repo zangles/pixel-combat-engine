@@ -87,7 +87,7 @@ button{min-height:44px;padding:0 16px;border:0;border-radius:4px;background:#3a3
 #campo.desplegando{touch-action:none;cursor:grab}#campo.arrastrando{cursor:grabbing}
 button:disabled{opacity:.45;cursor:default}
 button:focus-visible{outline:3px solid #ffc44d;outline-offset:2px}
-#principal{font-weight:650;min-width:124px}#pausa{min-width:84px}[hidden]{display:none!important}
+#principal{font-weight:650;min-width:124px}[hidden]{display:none!important}
 #estado{text-align:center;color:#d4c8bc;font-size:14px;margin:10px 0 0}
 #estado:empty{display:none}
 /*ESTILO*/
@@ -129,6 +129,29 @@ button:focus-visible{outline:3px solid #ffc44d;outline-offset:2px}
 <section id="parte-rojo" class="parte"><h2>Rojos</h2></section>
 </div>
 </div>
+<div id="reproductor" hidden role="region" aria-label="Reproductor de batalla">
+<div id="linea-tiempo">
+<span id="tiempo-actual"></span>
+<input type="range" id="posicion" min="0" step="1" value="0" aria-label="Instante de la batalla">
+<span id="duracion"></span>
+</div>
+<div id="mandos">
+<div id="transporte" role="group" aria-label="Navegación">
+<button id="repetir" title="Reproducir desde el principio" aria-label="Reproducir desde el principio">↺</button>
+<button id="atras-5" title="Retroceder 5 segundos" aria-label="Retroceder 5 segundos">−5 s</button>
+<button id="paso-atras" title="Paso anterior" aria-label="Paso anterior">❮</button>
+<button id="pausa"></button>
+<button id="paso-adelante" title="Paso siguiente" aria-label="Paso siguiente">❯</button>
+<button id="adelante-5" title="Avanzar 5 segundos" aria-label="Avanzar 5 segundos">+5 s</button>
+</div>
+<div id="velocidades" role="group" aria-label="Velocidad de reproducción"></div>
+<div id="opciones-video">
+<button id="copiar-repeticion" hidden>Copiar código</button>
+<button id="pantalla-completa" title="Pantalla completa" aria-label="Pantalla completa">⛶</button>
+<button id="ver-resultado">Resultado</button>
+</div>
+</div>
+</div>
 <div id="debajo">
 <div class="modos" id="vistas" role="group" aria-label="Paneles">
 <button id="jugador" aria-pressed="true">Modo jugador</button>
@@ -138,11 +161,15 @@ button:focus-visible{outline:3px solid #ffc44d;outline-offset:2px}
 <div id="acciones">
 <button id="generar">Generar encuentro</button>
 <button id="desplegar-ia" hidden>Que la IA vuelva a desplegar</button>
+<div id="inicio-batalla">
 <button id="principal" disabled>Empezar</button>
+<label id="opcion-omitir"><input type="checkbox" id="omitir">Omitir batalla</label>
+</div>
+<button id="resolver-batalla" hidden disabled>Resolver batalla</button>
 <button id="espejo" hidden>Enfrentar espejo</button>
 <button id="retirada" hidden>Volver sin pelear</button>
-<button id="pausa" hidden>Pausar</button>
-<button id="repetir" hidden>Repetir</button>
+<button id="pausa-vivo" hidden></button>
+<button id="repetir-vivo" hidden>Repetir</button>
 </div>
 <div id="trazado" hidden>
 <p id="trazado-ayuda" role="status"></p>
@@ -192,6 +219,21 @@ button:focus-visible{outline:3px solid #ffc44d;outline-offset:2px}
 </section>
 </div>
 </main>
+<dialog id="desenlace" aria-labelledby="titulo-desenlace">
+<h2 id="titulo-desenlace" aria-live="polite"></h2>
+<div id="balance-batalla" hidden>
+<button id="cerrar-desenlace" aria-label="Cerrar y ver el campo" title="Cerrar y ver el campo">×</button>
+<p id="detalle-desenlace"></p>
+<div id="ejercitos-finales">
+<div id="final-azul"><h3></h3><b></b><span></span><small></small></div>
+<div id="final-rojo"><h3></h3><b></b><span></span><small></small></div>
+</div>
+<div id="acciones-desenlace">
+<button id="ver-batalla">Ver batalla</button>
+<button id="volver-batalla" autofocus>Volver</button>
+</div>
+</div>
+</dialog>
 <div id="fantasma" hidden></div>
 <div id="menu" role="dialog" aria-label="Órdenes del batallón" hidden></div>
 <script type="module">

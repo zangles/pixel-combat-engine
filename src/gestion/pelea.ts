@@ -21,6 +21,10 @@ export interface Encargo {
 /** Las bajas estan en PR: lo que costaron los soldados caidos. */
 export type Resultado = { gana: boolean; segundos: number; bajas?: { propias: number; rivales: number } } | { error: string };
 export type Resolver = (e: Encargo) => Resultado;
+export interface BatallaJugada {
+  ejercito: Batallon[];
+  resultado: ReturnType<typeof resultadoDeBatalla>;
+}
 
 const COMPLETO = 5;
 export const soldados = (tipo: Tipo, nivel: number): number => Math.round((CONFIG.soldadosPorBloque[tipo] * nivel) / COMPLETO);
@@ -107,12 +111,21 @@ export function armar(encargo: Encargo): Batalla | null {
 export const pelear: Resolver = (encargo) => {
   const batalla = armar(encargo);
   if (!batalla) return { error: "Ese ejército no entra en el sector" };
-  const { bando } = encargo.atacante;
-  const enPie = (b: Bando): number => batalla.tipo.reduce((s, t, i) => (batalla.bando[i] === b && batalla.vida[i] > 0 ? s + PRECIO_COMPLETO[t] / CONFIG.soldadosPorBloque[t] : s), 0);
-  const yo = bando;
-  const otro: Bando = bando === AZUL ? ROJO : AZUL;
-  const antes = [enPie(yo), enPie(otro)];
   while (batalla.resultado === null) batalla.avanzar();
-  // El empate es de quien defiende.
-  return { gana: batalla.resultado === bando, segundos: batalla.tiempo, bajas: { propias: antes[0] - enPie(yo), rivales: antes[1] - enPie(otro) } };
+  return resultadoDeBatalla(batalla, encargo.atacante.bando);
 };
+
+/** El motor conserva a los caídos en su lugar. Así también se puede liquidar una batalla que ya se vio. */
+export function resultadoDeBatalla(batalla: Batalla, atacante: Bando) {
+  if (batalla.resultado === null) throw new Error("La batalla todavía no terminó");
+  const inicial = [0, 0], enPie = [0, 0];
+  batalla.tipo.forEach((tipo, i) => {
+    const b = batalla.bando[i];
+    const valor = PRECIO_COMPLETO[tipo] / CONFIG.soldadosPorBloque[tipo];
+    inicial[b] += valor;
+    if (batalla.vida[i] > 0) enPie[b] += valor;
+  });
+  const bajas = (b: Bando) => inicial[b] - enPie[b];
+  // El empate es de quien defiende.
+  return { gana: batalla.resultado === atacante, segundos: batalla.tiempo, bajas: { propias: bajas(atacante), rivales: bajas(atacante === AZUL ? ROJO : AZUL) } };
+}

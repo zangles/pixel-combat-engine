@@ -2,7 +2,7 @@
  * Motor de combate. TypeScript puro: no conoce Canvas, DOM ni las reglas de Anverso.
  * Unidades: distancia en "metros" de mapa, tiempo en segundos.
  */
-import { largo } from "./azar.ts";
+import { largo, type AzarConEstado } from "./azar.ts";
 import { COMPORTAMIENTOS, type Comportamiento, type IdComportamiento } from "./comportamientos.ts";
 import { aplicarModificadores, TODO_DESBLOQUEADO, type AtributosEnBatalla, type Modificador } from "./modificadores.ts";
 import { calcularFlujo, regiones, type Flujo } from "./rutas.ts";
@@ -57,7 +57,9 @@ export interface Bloque extends Tropa {
 export type Despliegue = [Bloque[], Bloque[]];
 
 /** Subirla cuando un cambio de reglas o de atributos haga que las batallas viejas ya no salgan iguales. */
-export const VERSION_MOTOR = 7;
+export const VERSION_MOTOR = 8;
+/** Las repeticiones de la versión 7 conservan los rodeos por terreno lento. */
+export const versionReproducible = (v: number) => v === VERSION_MOTOR || v === 7;
 
 export const CONFIG: Config = {
   ancho: 200,
@@ -121,6 +123,8 @@ const PACIENCIA_SIN_GOLPES = 40;
 
 /** Segundos a pasos, sin el ruido del ultimo decimal: 1 s son 30 pasos y no 30,000000000000004. */
 const enPasos = (segundos: number): number => Math.round((segundos / DT) * 1e6) / 1e6;
+
+export type Instantanea = ReturnType<Batalla["snapshot"]>;
 
 export class Batalla {
   readonly total: number;
@@ -190,17 +194,21 @@ export class Batalla {
   readonly cfg: Config;
   readonly terreno: Terreno;
   private readonly llano: boolean;
+  private readonly rutasDirectas: boolean;
   /** Altura bajo cada soldado en este paso. */
   private readonly nivel: Uint8Array;
   private readonly regiones: (Int32Array | undefined)[] = [];
-  private readonly flujos = new Map<string, Flujo & { paso: number }>();
+  private readonly flujos = new Map<string, { paso: number; metas: Map<number, number>; campo?: Flujo }>();
+  private readonly azar?: AzarConEstado;
 
   /**
    * Con `modificadores`, cada batallon obedece solo las ordenes que su bando tiene desbloqueadas.
    * `azar` solo interviene en el despliegue. Pasar un PRNG con semilla alcanza para repetir una batalla.
    */
-  constructor(despliegue: Despliegue, cfg: Config = CONFIG, azar: () => number = Math.random, terreno = new Terreno(cfg.ancho, cfg.alto), modificadores: [Modificador[], Modificador[]] = [TODO_DESBLOQUEADO, TODO_DESBLOQUEADO]) {
+  constructor(despliegue: Despliegue, cfg: Config = CONFIG, azar: () => number = Math.random, terreno = new Terreno(cfg.ancho, cfg.alto), modificadores: [Modificador[], Modificador[]] = [TODO_DESBLOQUEADO, TODO_DESBLOQUEADO], version = VERSION_MOTOR) {
     this.cfg = cfg;
+    this.rutasDirectas = version !== 7;
+    if ("snapshot" in azar && "restore" in azar) this.azar = azar as AzarConEstado;
     const aDistancia = (a: Atributos) => a.alcance > A_DISTANCIA;
     this.atributos = [aplicarModificadores(cfg.atributos, modificadores[AZUL], aDistancia), aplicarModificadores(cfg.atributos, modificadores[ROJO], aDistancia)];
     this.calma = Math.max(1, ...this.atributos.flatMap((lado) => lado.map((a, t) => cfg.atributos[t].velocidad / a.velocidad)));
@@ -240,6 +248,56 @@ export class Batalla {
 
   get tiempo(): number {
     return this.paso * DT;
+  }
+
+  /** Estado entre dos pasos. El terreno, las rutas originales y los atributos son fijos para este combate. */
+  snapshot() {
+    return {
+      paso: this.paso, resultado: this.resultado, vivos: [...this.vivos] as [number, number],
+      azar: this.azar?.snapshot(), sinGolpes: this.sinGolpes, quietud: this.quietud, sinGuardias: this.sinGuardias,
+      activos: Uint32Array.from(this.activos), // El orden desempata objetivos a igual distancia.
+      disparos: this.disparos.map(([i, j]): [number, number] => [i, j]),
+      robos: this.robos.map(([i, j, d]): [number, number, number] => [i, j, d]),
+      datos: {
+        x: this.x.slice(), y: this.y.slice(), vida: this.vida.slice(), golpes: this.golpes.slice(),
+        objetivo: this.objetivo.slice(), espera: this.espera.slice(), ultimaHerida: this.ultimaHerida.slice(),
+        provocado: this.provocado.slice(), corrido: this.corrido.slice(), firme: this.firme.slice(),
+        puestoX: this.puestoX.slice(), puestoY: this.puestoY.slice(), tramo: this.tramo.slice(),
+        masCerca: this.masCerca.slice(), pasoMasCerca: this.pasoMasCerca.slice(),
+        dx: this.dx.slice(), dy: this.dy.slice(), herida: this.herida.slice(), cura: this.cura.slice(),
+        nivel: this.nivel.slice(), firmeLuego: this.firmeLuego.slice(),
+      },
+      // Un flujo puede seguir vigente aunque ya se hayan movido sus blancos.
+      // Conservar sus destinos en orden permite regenerarlo sin guardar una grilla por tipo y segundo.
+      flujos: Array.from(this.flujos, ([clave, { paso, metas }]) => ({
+        clave, paso, casillas: Uint32Array.from(metas.keys()), costos: Float64Array.from(metas.values()),
+      })),
+    };
+  }
+
+  /** Restaura en una batalla con el mismo despliegue y configuración, sin tomar posesión de los datos. */
+  restore(s: Instantanea): void {
+    if (s.datos.x.length !== this.total || s.datos.provocado.length !== this.provocado.length) {
+      throw new Error("La instantánea pertenece a otro despliegue");
+    }
+    if (s.azar) this.azar?.restore(s.azar);
+    this.paso = s.paso;
+    this.resultado = s.resultado;
+    [this.vivos[0], this.vivos[1]] = s.vivos;
+    this.sinGolpes = s.sinGolpes;
+    this.quietud = s.quietud;
+    this.sinGuardias = s.sinGuardias;
+    this.activos = Array.from(s.activos);
+    this.disparos = s.disparos.map(([i, j]) => [i, j]);
+    this.robos = s.robos.map(([i, j, d]) => [i, j, d]);
+    for (const k of Object.keys(s.datos) as (keyof typeof s.datos)[]) this[k].set(s.datos[k]);
+    this.flujos.clear();
+    for (const { clave, paso, casillas, costos } of s.flujos) {
+      const metas = new Map<number, number>();
+      casillas.forEach((c, i) => metas.set(c, costos[i]));
+      this.flujos.set(clave, { paso, metas });
+    }
+    // Los caminos a puestos fijos y las regiones dependen solo del mapa y del despliegue.
   }
 
   /** Cada bloque es un rectangulo que mira al rival, con un leve desorden para que no choquen en filas perfectas. */
@@ -492,8 +550,9 @@ export class Batalla {
         }
         let ux = ex / d;
         let uy = ey / d;
-        // Las guardias no rodean: defienden su zona y vuelven.
-        if (!this.llano && zona === undefined && !this.recto(i, j, d)) {
+        // En ruta ya comprobamos que el rival cercano es accesible en línea recta.
+        // Buscar un atajo hacia cualquier enemigo aquí podría abandonar la ruta.
+        if (!(enRuta && this.rutasDirectas) && !this.llano && zona === undefined && !this.recto(i, j, d)) {
           const flujo = this.flujo(i);
           const c = this.terreno.indice(x[i], y[i]);
           if (flujo.dx[c] !== 0 || flujo.dy[c] !== 0) [ux, uy] = [flujo.dx[c], flujo.dy[c]];
@@ -552,8 +611,11 @@ export class Batalla {
     const { activos, bando, tipo, x, y } = this;
     const conducta = this.comportamiento[i];
     const clave = `${bando[i]}-${tipo[i]}-${conducta.nombre}`;
+    const dominio = this.atributos[bando[i]][tipo[i]].dominio;
     const previo = this.flujos.get(clave);
-    if (previo && this.paso - previo.paso < PASOS_FLUJO) return previo;
+    if (previo && this.paso - previo.paso < PASOS_FLUJO) {
+      return previo.campo ??= calcularFlujo(this.terreno, tipo[i] as Tipo, previo.metas, dominio);
+    }
     const metas = new Map<number, number>();
     for (const j of activos) {
       if (bando[j] === bando[i]) continue;
@@ -561,8 +623,8 @@ export class Batalla {
       const costo = (conducta.recargo(tipo[j] as Tipo) - 1) * DESVIO_POR_RECARGO;
       metas.set(c, Math.min(costo, metas.get(c) ?? Infinity));
     }
-    const nuevo = { ...calcularFlujo(this.terreno, tipo[i] as Tipo, metas, this.atributos[bando[i]][tipo[i]].dominio), paso: this.paso };
-    this.flujos.set(clave, nuevo);
+    const nuevo = calcularFlujo(this.terreno, tipo[i] as Tipo, metas, dominio);
+    this.flujos.set(clave, { paso: this.paso, metas, campo: nuevo });
     return nuevo;
   }
 
@@ -582,11 +644,14 @@ export class Batalla {
     let ux = ex / d;
     let uy = ey / d;
     const tipo = this.tipo[i] as Tipo;
-    const recto = this.llano || (d > DERECHO
+    // Una orden explícita elige por dónde cruzar, aunque el terreno sea lento.
+    // Solo se optimiza el tiempo al regresar a un puesto sin ruta pendiente.
+    const seguirLinea = enRuta && this.rutasDirectas;
+    const recto = this.llano || (!seguirLinea && d > DERECHO
       ? terreno.caminoLibre(x[i], y[i], puestoX[i], puestoY[i], tipo, this.atributos[this.bando[i]][tipo].dominio)
       : terreno.pasable(x[i], y[i], puestoX[i], puestoY[i], tipo));
     if (!recto) {
-      const flujo = this.caminoAlPuesto(i);
+      const flujo = this.caminoAlPuesto(i, seguirLinea);
       const c = terreno.indice(x[i], y[i]);
       if (flujo.dx[c] !== 0 || flujo.dy[c] !== 0) [ux, uy] = [flujo.dx[c], flujo.dy[c]];
       else if (flujo.costo[c] === Infinity) return false;
@@ -604,11 +669,12 @@ export class Batalla {
   }
 
   /** Camino del batallon del soldado `i` a su puesto o al punto de su tramo. No cambia durante la batalla. */
-  private caminoAlPuesto(i: number): Flujo {
+  private caminoAlPuesto(i: number, seguirLinea: boolean): Flujo {
     const id = this.batallon[i];
     const cuantos = this.rutas[id].length;
     const k = Math.min(this.tramo[i], cuantos - 1);
-    const clave = id * TRAMOS_MAXIMOS + Math.max(0, k);
+    // La marcha y el regreso de una guardia pueden compartir destino, pero usan criterios distintos.
+    const clave = (id * TRAMOS_MAXIMOS + Math.max(0, k)) * 2 + Number(seguirLinea);
     let flujo = this.marchas.get(clave);
     if (!flujo) {
       const metas = new Map<number, number>();
@@ -618,7 +684,8 @@ export class Batalla {
         const [px, py] = cuantos ? [this.puntosX[j * TRAMOS_MAXIMOS + k], this.puntosY[j * TRAMOS_MAXIMOS + k]] : [this.puestoX[j], this.puestoY[j]];
         metas.set(this.terreno.indice(px, py), 0);
       }
-      flujo = calcularFlujo(this.terreno, this.tipo[i] as Tipo, metas, this.atributos[this.bando[i]][this.tipo[i]].dominio);
+      // Si un flanco de la formación tropieza con un risco, minimizar el rodeo.
+      flujo = calcularFlujo(this.terreno, this.tipo[i] as Tipo, metas, this.atributos[this.bando[i]][this.tipo[i]].dominio, seguirLinea ? "distancia" : "tiempo");
       this.marchas.set(clave, flujo);
     }
     return flujo;

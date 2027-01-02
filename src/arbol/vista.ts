@@ -1,6 +1,6 @@
 /** El arbol en pantalla completa: se arrastra, se acerca y se toca. Dibuja lo que dicen arbol.ts y nodos.ts. */
 import type { Bando } from "../motor.ts";
-import { ajena, ALCANCE, CAMINOS, centro, estadoDe, estadoDelCamino, hexDe, horizonte, lejos, proximo, RADIOS, RAMA_DE, type Arbol, type EstadoNodo } from "./arbol.ts";
+import { ajena, marcar, ALCANCE, CAMINOS, centro, estadoDe, estadoDelCamino, hexDe, horizonte, lejos, proximo, RADIOS, RAMA_DE, type Arbol, type EstadoNodo } from "./arbol.ts";
 import { bonusDe, type Bonus } from "./bonus.ts";
 import { cumple, nombradas, valoresDe, type Condicion, type Requisito, type Valores } from "./condiciones.ts";
 import { HORIZONTE, ISLAS, NODOS, NOMBRE_ISLA, type Dibujo, type IdIsla, type Nodo, type Rama } from "./nodos.ts";
@@ -33,8 +33,7 @@ export interface Enlace {
   leer(b: Bonus): { destino: string; texto: string };
   /** Si el horizonte se acaba de ampliar, el numero de antes: se lo ve crecer. */
   antes?: number;
-  /** Guarda el cambio. false si no se pudo. */
-  marcar(bando: Bando, id: string, si: boolean, valores: Valores): boolean;
+  economia(b: Bando, n: Nodo | null, refrescar: () => void): { saldo: string; panel: HTMLElement; ficha: HTMLElement };
   icono(d: Dibujo): HTMLCanvasElement;
   retrato(b: Bando): HTMLCanvasElement;
   cerrar(): void;
@@ -79,12 +78,13 @@ export function mostrarArbol(enlace: Enlace): HTMLElement {
   let bando = enlace.bando;
   let elegido: Nodo | null = null;
   let sobre: Nodo | null = null;
-  // Mientras el arbol esta abierto la partida no cambia: las condiciones se leen una vez por personaje.
+  let muestra: Arbol | null = null;
+  const arbolActual = () => muestra ?? enlace.arbol();
   const reales = [enlace.condiciones(0), enlace.condiciones(1)];
   /** Los numeros cambiados a mano para probar. No se guardan. */
   const probados: [Record<string, number>, Record<string, number>] = [{}, {}];
   let valores: Valores = {};
-  const leer = () => { valores = { ...valoresDe(reales[bando]), ...probados[bando] }; };
+  const leer = () => { valores = { ...valoresDe(reales[bando]), ...(muestra && probados[bando]) }; };
   leer();
   /** El circulo que se ve, que va detras del verdadero. No se aleja mas de lo que ocupa el arbol. */
   const TOPE = Math.max(...NODOS.map(lejos)) + 1.4;
@@ -100,30 +100,29 @@ export function mostrarArbol(enlace: Enlace): HTMLElement {
   const ficha = h("aside", "ficha");
   ficha.setAttribute("aria-live", "polite");
   const panel = h("aside", "condiciones");
-  panel.hidden = true;
-  panel.setAttribute("aria-label", "Condiciones");
-  const abrirPanel = boton("", "Condiciones", "", () => {
-    panel.hidden = !panel.hidden;
-    abrirPanel.setAttribute("aria-expanded", String(!panel.hidden));
-    if (!panel.hidden) listar();
-    if (!panel.hidden && !salida.hidden) abrirSalida.click();
-  });
-  abrirPanel.setAttribute("aria-expanded", "false");
   const salida = h("aside", "condiciones salida");
-  salida.hidden = true;
-  salida.setAttribute("aria-label", "Bonus");
-  const abrirSalida = boton("", "Bonus", "", () => {
-    salida.hidden = !salida.hidden;
-    abrirSalida.setAttribute("aria-expanded", String(!salida.hidden));
-    if (!salida.hidden && !panel.hidden) abrirPanel.click();
+  const gestion = h("aside", "condiciones ciencia");
+  const abrirPanel = boton("", "Condiciones", "", () => {
+    desplegar(panel);
+    if (!panel.hidden) listar();
   });
-  abrirSalida.setAttribute("aria-expanded", "false");
+  const abrirSalida = boton("", "Bonus", "", () => desplegar(salida));
+  const abrirPI = boton("saldo-pi", "PI", "Investigación y compra de PI", () => muestra ? alternar() : desplegar(gestion));
+  const paneles = [[panel, abrirPanel, "Condiciones"], [salida, abrirSalida, "Bonus"], [gestion, abrirPI, "Investigación"]] as const;
+  function desplegar(cual?: HTMLElement) {
+    for (const [caja, control, nombre] of paneles) {
+      caja.hidden = caja !== cual || !caja.hidden;
+      caja.setAttribute("aria-label", nombre);
+      control.setAttribute("aria-expanded", String(!caja.hidden));
+    }
+  }
+  desplegar();
   const cambiar = boton("personaje", "", "", () => girar());
   const raiz = h("div", "arbol", lienzo,
-    h("div", "arbol-barra", h("h2", "", "Árbol tecnológico"), cambiar, abrirPanel, abrirSalida, boton("cerrar", "Volver al mapa", "", () => cerrar())),
-    h("div", "arbol-islas", ...ISLAS.map((i) => boton("", NOMBRE_ISLA[i], "", () => irA(i)))),
+    h("div", "arbol-barra", h("h2", "", "Árbol tecnológico"), cambiar, abrirPI, abrirPanel, abrirSalida, boton("cerrar", "Volver al mapa", "", () => cerrar())),
+    h("div", "arbol-islas", ...ISLAS.map((i) => boton("", NOMBRE_ISLA[i], "", () => { irA(i); elegir(NODOS.find((n) => n.isla === i && !n.desde.length)!); }))),
     h("div", "arbol-zoom", boton("", "+", "Acercar", () => acercar(1.35)), boton("", "−", "Alejar", () => acercar(1 / 1.35)), boton("", "⌂", "Ver todo", () => encuadrar())),
-    cuenta, panel, salida, ficha);
+    cuenta, panel, salida, gestion, ficha);
   raiz.setAttribute("role", "dialog");
   raiz.setAttribute("aria-modal", "true");
   raiz.setAttribute("aria-label", "Árbol tecnológico");
@@ -204,7 +203,7 @@ export function mostrarArbol(enlace: Enlace): HTMLElement {
   }
 
   function pintar(ahora: number): void {
-    const arbol = enlace.arbol();
+    const arbol = arbolActual();
     const dpr = lienzo.width / ancho;
     const { x, y, z } = camara;
     g.setTransform(1, 0, 0, 1, 0, 0);
@@ -468,7 +467,7 @@ export function mostrarArbol(enlace: Enlace): HTMLElement {
   let recorrido = 0;
   const tocado = (px: number, py: number): Nodo | null => {
     const [x, y] = enArbol(px, py);
-    const arbol = enlace.arbol();
+    const arbol = arbolActual();
     // De lejos los nodos son chiquitos: se perdona hasta 14 pixeles.
     const cerca = NODOS.map((n) => ({ n, d: Math.hypot(LUGAR.get(n)![0] - x, LUGAR.get(n)![1] - y) })).filter(({ n, d }) => d <= Math.max(RADIO[n.tamanio], 14 / camara.z) && seVe(estadoDe(arbol, bando, n, valores)));
     return cerca.sort((a, b) => a.d - b.d)[0]?.n ?? null;
@@ -528,8 +527,8 @@ export function mostrarArbol(enlace: Enlace): HTMLElement {
     const paso = 70 / camara.z;
     const flecha: Record<string, [number, number]> = { ArrowLeft: [-paso, 0], ArrowRight: [paso, 0], ArrowUp: [0, -paso], ArrowDown: [0, paso] };
     // En un campo o un boton del panel, solo Escape es del arbol.
-    if (panel.contains(e.target as Node) && e.key !== "Escape") return;
-    if (e.key === "Escape") !panel.hidden ? abrirPanel.click() : !salida.hidden ? abrirSalida.click() : elegido ? elegir(null) : cerrar();
+    if ((panel.contains(e.target as Node) || gestion.contains(e.target as Node)) && e.key !== "Escape") return;
+    if (e.key === "Escape") !gestion.hidden ? abrirPI.click() : !panel.hidden ? abrirPanel.click() : !salida.hidden ? abrirSalida.click() : elegido ? elegir(null) : cerrar();
     else if (flecha[e.key]) { const base = meta ?? camara; viajar({ x: base.x + flecha[e.key][0], y: base.y + flecha[e.key][1], z: base.z }); }
     else if (e.key === "+" || e.key === "=") acercar(1.25);
     else if (e.key === "-") acercar(0.8);
@@ -542,7 +541,7 @@ export function mostrarArbol(enlace: Enlace): HTMLElement {
 
   // --- Ficha y personaje
   function recordar(estrenar: boolean, con = valores): void {
-    const arbol = enlace.arbol();
+    const arbol = arbolActual();
     for (const n of NODOS) {
       const clave = `${bando}/${n.id}`;
       if (!seVe(estadoDe(arbol, bando, n, con))) conocidos.delete(clave);
@@ -559,17 +558,24 @@ export function mostrarArbol(enlace: Enlace): HTMLElement {
     elegido = n;
     entregar();
     ficha.hidden = !n;
+    const economia = muestra ? null : enlace.economia(bando, n, refrescar);
+    abrirPI.textContent = economia?.saldo ?? "Salir de prueba";
+    if (economia) abrirPI.title = "Compra y cola de investigación";
+    if (!economia) gestion.replaceChildren();
+    else gestion.replaceChildren(boton("cerrar-ficha", "×", "Cerrar", () => abrirPI.click()), economia.panel);
     if (n) {
-      const arbol = enlace.arbol();
+      const arbol = arbolActual();
       const estado = estadoDe(arbol, bando, n, valores);
-      const deOtro = ajena(n, bando);
       const listo = estado === "investigado";
       const secreta = estado === "silueta";
       const falta = estado !== "visible" && !secreta ? "" : n.rama === "convergencia"
         ? `Pide ${n.desde.map((d) => NODOS.find((x) => x.id === d)!).map((x) => (!seVe(estadoDe(arbol, bando, x, valores)) || estadoDe(arbol, bando, x, valores) === "silueta" ? "algo sin descubrir" : x.nombre)).join(" y ")}.`
         : `Antes hay que llegar por ${n.desde.map((d) => NODOS.find((x) => x.id === d)!.nombre).join(" o ")}.`;
       const probar = boton("oro", listo ? "Quitar" : "Investigar", "", () => {
-        if (!enlace.marcar(bando, n.id, !listo, valores)) return;
+        if (!muestra) return;
+        const copia = marcar(muestra, bando, n.id, !listo, valores);
+        if (!copia) return;
+        muestra = copia;
         recordar(true);
         elegir(n);
       });
@@ -578,14 +584,13 @@ export function mostrarArbol(enlace: Enlace): HTMLElement {
         boton("cerrar-ficha", "×", "Cerrar", () => elegir(null)),
         h("small", n.rama, `${NOMBRE_ISLA[n.isla]} · ${NOMBRE_RAMA[n.rama]}`),
         h("h3", "", secreta ? "Sin recordar" : n.nombre),
-        h("p", "", secreta ? "Sabés que acá hay algo. Hay que volver a unir las dos ramas." : n.da ? n.da.map(leerBonus).join(". ") + "." : n.efecto),
-        ...(!n.da && !secreta ? [h("small", "prueba", "Es una idea: todavía no hace nada.")] : []),
-        h("p", "estado", ESTADO[estado]),
+        h("p", "", secreta ? "Sabés que acá hay algo. Hay que volver a unir las dos ramas." : n.da ? n.da.map(leerBonus).join(". ") + "." : muestra ? n.efecto : "Sin beneficio en esta versión."),
+        ...(muestra && !n.da && !secreta ? [h("small", "prueba", "Es una idea: todavía no hace nada.")] : []),
+        ...(muestra || listo || secreta ? [h("p", "estado", ESTADO[estado])] : []),
         ...(n.pide && !secreta && !listo ? [h("ul", "pide", ...n.pide.map(renglon))] : []),
         ...(falta ? [h("small", "", falta)] : []),
-        ...(deOtro && !listo ? [h("small", "", `Es del ${bando === 0 ? "villano" : "héroe"}: se va a aprender conquistando sus edificios.`)] : []),
-        probar,
-        h("small", "prueba", "Modo de prueba: investigar no cuesta nada."));
+        ...(economia ? (secreta ? [] : [economia.ficha]) :
+          [probar, h("small", "prueba", "Modo de prueba · Cambios temporales y gratuitos.") ]));
     }
     pedir();
   }
@@ -596,7 +601,7 @@ export function mostrarArbol(enlace: Enlace): HTMLElement {
   };
   /** Lo que el arbol le entrega al resto del juego, ya sumado. */
   function entregar(): void {
-    const lista = bonusDe(enlace.arbol(), bando, () => valores).map(enlace.leer);
+    const lista = bonusDe(arbolActual(), bando, () => valores).map(enlace.leer);
     abrirSalida.textContent = lista.length ? `Bonus (${lista.length})` : "Bonus";
     salida.replaceChildren(
       boton("cerrar-ficha", "×", "Cerrar", () => abrirSalida.click()),
@@ -618,11 +623,12 @@ export function mostrarArbol(enlace: Enlace): HTMLElement {
   // --- Condiciones: lo que llega de afuera, y se puede mover para probar.
   let todas = false;
   const abiertos = new Set<string>();
-  const refrescar = () => {
+  function refrescar() {
+    reales[bando] = enlace.condiciones(bando);
     leer();
     recordar(true);
-    elegir(elegido && seVe(estadoDe(enlace.arbol(), bando, elegido, valores)) ? elegido : null);
-  };
+    elegir(elegido && seVe(estadoDe(arbolActual(), bando, elegido, valores)) ? elegido : null);
+  }
   function listar(): void {
     const arriba = panel.scrollTop;
     const lista = reales[bando].filter((c) => todas || USADAS.has(c.id));
@@ -658,15 +664,15 @@ export function mostrarArbol(enlace: Enlace): HTMLElement {
       };
       const menos = boton("", "−", `Bajar ${c.nombre}`, () => mover(-1));
       const mas = boton("", "+", `Subir ${c.nombre}`, () => mover(1));
-      const e = h("div", "condicion", h("span", "", c.nombre), menos, numero, mas);
+      const e = h("div", "condicion", h("span", "", c.nombre), ...(muestra ? [menos, numero, mas] : [numero]));
       poner();
       return e;
     };
     panel.replaceChildren(
       boton("cerrar-ficha", "×", "Cerrar", () => abrirPanel.click()),
       h("h3", "", "Condiciones"),
-      h("p", "", `Lo que el árbol sabe de la partida de ${enlace.nombres[bando]}. Con − y + se prueban otros números, sin tocar la campaña.`),
-      h("div", "acciones", soltar, ver),
+      h("p", "", muestra ? "Estás en una copia descartable. Podés cambiar condiciones y marcar tecnologías." : "Condiciones reales de " + enlace.nombres[bando] + "."),
+      h("div", "acciones", boton("chico", muestra ? "Salir de prueba" : "Modo de prueba", "", alternar), ...(muestra ? [soltar] : []), ver),
       ...grupos.map((grupo) => {
         const suyas = lista.filter((c) => c.grupo === grupo);
         const d = h("details", "", h("summary", "", grupo), ...suyas.map(fila)) as HTMLDetailsElement;
@@ -675,6 +681,16 @@ export function mostrarArbol(enlace: Enlace): HTMLElement {
         return d;
       }));
     panel.scrollTop = arriba;
+  }
+  function alternar() {
+    muestra = muestra ? null : structuredClone(enlace.arbol());
+    probados[0] = {};
+    probados[1] = {};
+    abrirPI.title = muestra ? "Salir de prueba" : "Investigación y compra de PI";
+    abrirPI.setAttribute("aria-label", abrirPI.title);
+    raiz.classList.toggle("muestra", !!muestra);
+    refrescar();
+    if (!panel.hidden) listar();
   }
   function rotular(): void {
     const nombre = enlace.nombres[bando];
@@ -690,7 +706,7 @@ export function mostrarArbol(enlace: Enlace): HTMLElement {
     if (!panel.hidden) listar();
     recordar(false);
     rotular();
-    elegir(elegido && seVe(estadoDe(enlace.arbol(), bando, elegido, valores)) ? elegido : null);
+    elegir(elegido && seVe(estadoDe(arbolActual(), bando, elegido, valores)) ? elegido : null);
   }
   function cerrar(): void {
     tamanio.disconnect();

@@ -1,0 +1,1601 @@
+ensayo,perfil,variante,zona,semilla,lado,soldados,rivales,prUsados,prRival,resultado,vivos,vivosRival,segundos
+frontera,1,base,Albor,0,0,200,300,28,42,D,0,49,53.47
+frontera,1,base,Albor,0,1,200,300,28,42,D,0,51,56.67
+frontera,1,escudos,Albor,0,0,200,300,28,42,D,0,31,60.73
+frontera,1,escudos,Albor,0,1,200,300,28,42,D,0,22,72.23
+frontera,2,base,Albor,0,0,200,300,28,42,D,0,31,60.73
+frontera,2,base,Albor,0,1,200,300,28,42,D,0,22,72.23
+frontera,2,escudos,Albor,0,0,200,300,28,42,D,0,31,60.73
+frontera,2,escudos,Albor,0,1,200,300,28,42,D,0,22,72.23
+frontera,3,base,Albor,0,0,200,300,28,42,D,0,31,60.73
+frontera,3,base,Albor,0,1,200,300,28,42,D,0,22,72.23
+frontera,3,escudos,Albor,0,0,200,300,28,42,V,22,0,62.03
+frontera,3,escudos,Albor,0,1,200,300,28,42,V,24,0,73.53
+frontera,4,base,Albor,0,0,200,300,28,42,D,0,4,75.97
+frontera,4,base,Albor,0,1,200,300,28,42,D,0,3,82.20
+frontera,4,escudos,Albor,0,0,200,300,28,42,V,31,0,56.27
+frontera,4,escudos,Albor,0,1,200,300,28,42,V,33,0,70.67
+frontera,1,base,Fresneda,0,0,200,300,28,42,D,0,57,65.27
+frontera,1,base,Fresneda,0,1,200,300,28,42,D,0,52,65.23
+frontera,1,escudos,Fresneda,0,0,200,300,28,42,D,0,36,69.47
+frontera,1,escudos,Fresneda,0,1,200,300,28,42,D,0,25,75.10
+frontera,2,base,Fresneda,0,0,200,300,28,42,D,0,36,69.47
+frontera,2,base,Fresneda,0,1,200,300,28,42,D,0,25,75.10
+frontera,2,escudos,Fresneda,0,0,200,300,28,42,D,0,36,69.47
+frontera,2,escudos,Fresneda,0,1,200,300,28,42,D,0,25,75.10
+frontera,3,base,Fresneda,0,0,200,300,28,42,D,0,36,69.47
+frontera,3,base,Fresneda,0,1,200,300,28,42,D,0,25,75.10
+frontera,3,escudos,Fresneda,0,0,200,300,28,42,V,28,0,72.43
+frontera,3,escudos,Fresneda,0,1,200,300,28,42,V,28,0,71.07
+frontera,4,base,Fresneda,0,0,200,300,28,42,V,12,0,76.60
+frontera,4,base,Fresneda,0,1,200,300,28,42,D,0,14,85.13
+frontera,4,escudos,Fresneda,0,0,200,300,28,42,V,31,0,70.47
+frontera,4,escudos,Fresneda,0,1,200,300,28,42,V,31,0,69.43
+frontera,1,base,Valdepuente,0,0,200,300,28,42,D,0,48,90.00
+frontera,1,base,Valdepuente,0,1,200,300,28,42,D,0,47,93.87
+frontera,1,escudos,Valdepuente,0,0,200,300,28,42,D,0,19,102.13
+frontera,1,escudos,Valdepuente,0,1,200,300,28,42,V,8,0,120.27
+frontera,2,base,Valdepuente,0,0,200,300,28,42,D,0,19,102.13
+frontera,2,base,Valdepuente,0,1,200,300,28,42,V,8,0,120.27
+frontera,2,escudos,Valdepuente,0,0,200,300,28,42,D,0,19,102.13
+frontera,2,escudos,Valdepuente,0,1,200,300,28,42,V,8,0,120.27
+frontera,3,base,Valdepuente,0,0,200,300,28,42,D,0,19,102.13
+frontera,3,base,Valdepuente,0,1,200,300,28,42,V,8,0,120.27
+frontera,3,escudos,Valdepuente,0,0,200,300,28,42,V,17,0,99.00
+frontera,3,escudos,Valdepuente,0,1,200,300,28,42,V,25,0,108.50
+frontera,4,base,Valdepuente,0,0,200,300,28,42,D,0,14,108.17
+frontera,4,base,Valdepuente,0,1,200,300,28,42,D,0,4,112.83
+frontera,4,escudos,Valdepuente,0,0,200,300,28,42,V,26,0,93.17
+frontera,4,escudos,Valdepuente,0,1,200,300,28,42,V,29,0,87.60
+frontera,1,base,Risco Alto,0,0,200,300,28,42,D,0,51,77.53
+frontera,1,base,Risco Alto,0,1,200,300,28,42,D,0,36,92.77
+frontera,1,escudos,Risco Alto,0,0,200,300,28,42,D,0,13,91.63
+frontera,1,escudos,Risco Alto,0,1,200,300,28,42,D,0,23,99.10
+frontera,2,base,Risco Alto,0,0,200,300,28,42,D,0,13,91.63
+frontera,2,base,Risco Alto,0,1,200,300,28,42,D,0,23,99.10
+frontera,2,escudos,Risco Alto,0,0,200,300,28,42,D,0,13,91.63
+frontera,2,escudos,Risco Alto,0,1,200,300,28,42,D,0,23,99.10
+frontera,3,base,Risco Alto,0,0,200,300,28,42,D,0,13,91.63
+frontera,3,base,Risco Alto,0,1,200,300,28,42,D,0,23,99.10
+frontera,3,escudos,Risco Alto,0,0,200,300,28,42,V,39,0,76.23
+frontera,3,escudos,Risco Alto,0,1,200,300,28,42,V,23,0,98.90
+frontera,4,base,Risco Alto,0,0,200,300,28,42,D,0,5,90.97
+frontera,4,base,Risco Alto,0,1,200,300,28,42,V,14,0,97.37
+frontera,4,escudos,Risco Alto,0,0,200,300,28,42,V,34,0,79.27
+frontera,4,escudos,Risco Alto,0,1,200,300,28,42,V,36,0,94.73
+frontera,1,base,Umbra,0,0,200,300,28,42,D,0,56,67.20
+frontera,1,base,Umbra,0,1,200,300,28,42,D,0,23,84.00
+frontera,1,escudos,Umbra,0,0,200,300,28,42,D,0,36,71.57
+frontera,1,escudos,Umbra,0,1,200,300,28,42,V,19,0,85.90
+frontera,2,base,Umbra,0,0,200,300,28,42,D,0,36,71.57
+frontera,2,base,Umbra,0,1,200,300,28,42,V,19,0,85.90
+frontera,2,escudos,Umbra,0,0,200,300,28,42,D,0,36,71.57
+frontera,2,escudos,Umbra,0,1,200,300,28,42,V,19,0,85.90
+frontera,3,base,Umbra,0,0,200,300,28,42,D,0,36,71.57
+frontera,3,base,Umbra,0,1,200,300,28,42,V,19,0,85.90
+frontera,3,escudos,Umbra,0,0,200,300,28,42,D,0,13,83.60
+frontera,3,escudos,Umbra,0,1,200,300,28,42,V,41,0,70.67
+frontera,4,base,Umbra,0,0,200,300,28,42,D,0,14,82.47
+frontera,4,base,Umbra,0,1,200,300,28,42,V,31,0,72.40
+frontera,4,escudos,Umbra,0,0,200,300,28,42,V,13,0,90.20
+frontera,4,escudos,Umbra,0,1,200,300,28,42,V,50,0,68.23
+frontera,1,base,Albor,1,0,200,300,28,42,D,0,53,55.30
+frontera,1,base,Albor,1,1,200,300,28,42,D,0,68,51.50
+frontera,1,escudos,Albor,1,0,200,300,28,42,D,0,13,73.50
+frontera,1,escudos,Albor,1,1,200,300,28,42,D,0,29,58.97
+frontera,2,base,Albor,1,0,200,300,28,42,D,0,13,73.50
+frontera,2,base,Albor,1,1,200,300,28,42,D,0,29,58.97
+frontera,2,escudos,Albor,1,0,200,300,28,42,D,0,13,73.50
+frontera,2,escudos,Albor,1,1,200,300,28,42,D,0,29,58.97
+frontera,3,base,Albor,1,0,200,300,28,42,D,0,13,73.50
+frontera,3,base,Albor,1,1,200,300,28,42,D,0,29,58.97
+frontera,3,escudos,Albor,1,0,200,300,28,42,V,28,0,59.30
+frontera,3,escudos,Albor,1,1,200,300,28,42,V,15,0,64.13
+frontera,4,base,Albor,1,0,200,300,28,42,V,14,0,63.17
+frontera,4,base,Albor,1,1,200,300,28,42,D,0,5,72.23
+frontera,4,escudos,Albor,1,0,200,300,28,42,V,38,0,55.77
+frontera,4,escudos,Albor,1,1,200,300,28,42,V,26,0,58.70
+frontera,1,base,Fresneda,1,0,200,300,28,42,D,0,61,78.30
+frontera,1,base,Fresneda,1,1,200,300,28,42,D,0,62,70.50
+frontera,1,escudos,Fresneda,1,0,200,300,28,42,D,0,47,83.67
+frontera,1,escudos,Fresneda,1,1,200,300,28,42,D,0,17,82.23
+frontera,2,base,Fresneda,1,0,200,300,28,42,D,0,47,83.67
+frontera,2,base,Fresneda,1,1,200,300,28,42,D,0,17,82.23
+frontera,2,escudos,Fresneda,1,0,200,300,28,42,D,0,47,83.67
+frontera,2,escudos,Fresneda,1,1,200,300,28,42,D,0,17,82.23
+frontera,3,base,Fresneda,1,0,200,300,28,42,D,0,47,83.67
+frontera,3,base,Fresneda,1,1,200,300,28,42,D,0,17,82.23
+frontera,3,escudos,Fresneda,1,0,200,300,28,42,V,9,0,95.57
+frontera,3,escudos,Fresneda,1,1,200,300,28,42,V,23,0,80.17
+frontera,4,base,Fresneda,1,0,200,300,28,42,D,0,10,89.93
+frontera,4,base,Fresneda,1,1,200,300,28,42,V,6,0,81.57
+frontera,4,escudos,Fresneda,1,0,200,300,28,42,V,20,0,92.93
+frontera,4,escudos,Fresneda,1,1,200,300,28,42,V,29,0,75.97
+frontera,1,base,Valdepuente,1,0,200,300,28,42,D,0,38,87.27
+frontera,1,base,Valdepuente,1,1,200,300,28,42,D,0,82,70.57
+frontera,1,escudos,Valdepuente,1,0,200,300,28,42,D,0,4,101.17
+frontera,1,escudos,Valdepuente,1,1,200,300,28,42,D,0,52,75.93
+frontera,2,base,Valdepuente,1,0,200,300,28,42,D,0,4,101.17
+frontera,2,base,Valdepuente,1,1,200,300,28,42,D,0,52,75.93
+frontera,2,escudos,Valdepuente,1,0,200,300,28,42,D,0,4,101.17
+frontera,2,escudos,Valdepuente,1,1,200,300,28,42,D,0,52,75.93
+frontera,3,base,Valdepuente,1,0,200,300,28,42,D,0,4,101.17
+frontera,3,base,Valdepuente,1,1,200,300,28,42,D,0,52,75.93
+frontera,3,escudos,Valdepuente,1,0,200,300,28,42,V,22,0,86.20
+frontera,3,escudos,Valdepuente,1,1,200,300,28,42,D,0,29,86.00
+frontera,4,base,Valdepuente,1,0,200,300,28,42,V,19,0,85.97
+frontera,4,base,Valdepuente,1,1,200,300,28,42,D,0,36,80.83
+frontera,4,escudos,Valdepuente,1,0,200,300,28,42,V,37,0,80.53
+frontera,4,escudos,Valdepuente,1,1,200,300,28,42,D,0,9,90.47
+frontera,1,base,Risco Alto,1,0,200,300,28,42,D,0,46,87.23
+frontera,1,base,Risco Alto,1,1,200,300,28,42,D,0,44,78.90
+frontera,1,escudos,Risco Alto,1,0,200,300,28,42,D,0,23,101.07
+frontera,1,escudos,Risco Alto,1,1,200,300,28,42,D,0,12,99.43
+frontera,2,base,Risco Alto,1,0,200,300,28,42,D,0,23,101.07
+frontera,2,base,Risco Alto,1,1,200,300,28,42,D,0,12,99.43
+frontera,2,escudos,Risco Alto,1,0,200,300,28,42,D,0,23,101.07
+frontera,2,escudos,Risco Alto,1,1,200,300,28,42,D,0,12,99.43
+frontera,3,base,Risco Alto,1,0,200,300,28,42,D,0,23,101.07
+frontera,3,base,Risco Alto,1,1,200,300,28,42,D,0,12,99.43
+frontera,3,escudos,Risco Alto,1,0,200,300,28,42,V,14,0,103.83
+frontera,3,escudos,Risco Alto,1,1,200,300,28,42,V,16,0,96.77
+frontera,4,base,Risco Alto,1,0,200,300,28,42,V,6,0,105.67
+frontera,4,base,Risco Alto,1,1,200,300,28,42,V,4,0,100.13
+frontera,4,escudos,Risco Alto,1,0,200,300,28,42,V,23,0,98.30
+frontera,4,escudos,Risco Alto,1,1,200,300,28,42,V,26,0,82.73
+frontera,1,base,Umbra,1,0,200,300,28,42,D,0,77,62.27
+frontera,1,base,Umbra,1,1,200,300,28,42,D,0,57,63.97
+frontera,1,escudos,Umbra,1,0,200,300,28,42,D,0,51,71.93
+frontera,1,escudos,Umbra,1,1,200,300,28,42,D,0,32,78.80
+frontera,2,base,Umbra,1,0,200,300,28,42,D,0,51,71.93
+frontera,2,base,Umbra,1,1,200,300,28,42,D,0,32,78.80
+frontera,2,escudos,Umbra,1,0,200,300,28,42,D,0,51,71.93
+frontera,2,escudos,Umbra,1,1,200,300,28,42,D,0,32,78.80
+frontera,3,base,Umbra,1,0,200,300,28,42,D,0,51,71.93
+frontera,3,base,Umbra,1,1,200,300,28,42,D,0,32,78.80
+frontera,3,escudos,Umbra,1,0,200,300,28,42,D,0,24,77.97
+frontera,3,escudos,Umbra,1,1,200,300,28,42,D,0,16,83.53
+frontera,4,base,Umbra,1,0,200,300,28,42,D,0,23,76.10
+frontera,4,base,Umbra,1,1,200,300,28,42,D,0,15,81.60
+frontera,4,escudos,Umbra,1,0,200,300,28,42,V,20,0,78.37
+frontera,4,escudos,Umbra,1,1,200,300,28,42,V,23,0,73.33
+frontera,1,base,Albor,2,0,200,300,28,42,D,0,69,52.90
+frontera,1,base,Albor,2,1,200,300,28,42,D,0,56,57.97
+frontera,1,escudos,Albor,2,0,200,300,28,42,D,0,32,61.40
+frontera,1,escudos,Albor,2,1,200,300,28,42,D,0,14,72.90
+frontera,2,base,Albor,2,0,200,300,28,42,D,0,32,61.40
+frontera,2,base,Albor,2,1,200,300,28,42,D,0,14,72.90
+frontera,2,escudos,Albor,2,0,200,300,28,42,D,0,32,61.40
+frontera,2,escudos,Albor,2,1,200,300,28,42,D,0,14,72.90
+frontera,3,base,Albor,2,0,200,300,28,42,D,0,32,61.40
+frontera,3,base,Albor,2,1,200,300,28,42,D,0,14,72.90
+frontera,3,escudos,Albor,2,0,200,300,28,42,V,17,0,62.13
+frontera,3,escudos,Albor,2,1,200,300,28,42,V,22,0,66.90
+frontera,4,base,Albor,2,0,200,300,28,42,D,0,9,75.03
+frontera,4,base,Albor,2,1,200,300,28,42,V,6,0,76.87
+frontera,4,escudos,Albor,2,0,200,300,28,42,V,30,0,61.27
+frontera,4,escudos,Albor,2,1,200,300,28,42,V,36,0,61.27
+frontera,1,base,Fresneda,2,0,200,300,28,42,D,0,55,75.67
+frontera,1,base,Fresneda,2,1,200,300,28,42,D,0,79,55.27
+frontera,1,escudos,Fresneda,2,0,200,300,28,42,D,0,22,82.63
+frontera,1,escudos,Fresneda,2,1,200,300,28,42,D,0,46,68.83
+frontera,2,base,Fresneda,2,0,200,300,28,42,D,0,22,82.63
+frontera,2,base,Fresneda,2,1,200,300,28,42,D,0,46,68.83
+frontera,2,escudos,Fresneda,2,0,200,300,28,42,D,0,22,82.63
+frontera,2,escudos,Fresneda,2,1,200,300,28,42,D,0,46,68.83
+frontera,3,base,Fresneda,2,0,200,300,28,42,D,0,22,82.63
+frontera,3,base,Fresneda,2,1,200,300,28,42,D,0,46,68.83
+frontera,3,escudos,Fresneda,2,0,200,300,28,42,V,23,0,84.07
+frontera,3,escudos,Fresneda,2,1,200,300,28,42,V,10,0,79.17
+frontera,4,base,Fresneda,2,0,200,300,28,42,D,0,11,92.30
+frontera,4,base,Fresneda,2,1,200,300,28,42,D,0,31,69.40
+frontera,4,escudos,Fresneda,2,0,200,300,28,42,V,34,0,81.37
+frontera,4,escudos,Fresneda,2,1,200,300,28,42,V,26,0,65.17
+frontera,1,base,Valdepuente,2,0,200,300,28,42,D,0,48,63.60
+frontera,1,base,Valdepuente,2,1,200,300,28,42,D,0,52,67.90
+frontera,1,escudos,Valdepuente,2,0,200,300,28,42,D,0,2,89.80
+frontera,1,escudos,Valdepuente,2,1,200,300,28,42,D,0,12,91.73
+frontera,2,base,Valdepuente,2,0,200,300,28,42,D,0,2,89.80
+frontera,2,base,Valdepuente,2,1,200,300,28,42,D,0,12,91.73
+frontera,2,escudos,Valdepuente,2,0,200,300,28,42,D,0,2,89.80
+frontera,2,escudos,Valdepuente,2,1,200,300,28,42,D,0,12,91.73
+frontera,3,base,Valdepuente,2,0,200,300,28,42,D,0,2,89.80
+frontera,3,base,Valdepuente,2,1,200,300,28,42,D,0,12,91.73
+frontera,3,escudos,Valdepuente,2,0,200,300,28,42,V,37,0,67.47
+frontera,3,escudos,Valdepuente,2,1,200,300,28,42,V,18,0,88.63
+frontera,4,base,Valdepuente,2,0,200,300,28,42,V,19,0,74.40
+frontera,4,base,Valdepuente,2,1,200,300,28,42,V,13,0,87.93
+frontera,4,escudos,Valdepuente,2,0,200,300,28,42,V,47,0,65.70
+frontera,4,escudos,Valdepuente,2,1,200,300,28,42,V,24,0,82.10
+frontera,1,base,Risco Alto,2,0,200,300,28,42,D,0,40,79.30
+frontera,1,base,Risco Alto,2,1,200,300,28,42,D,0,38,80.50
+frontera,1,escudos,Risco Alto,2,0,200,300,28,42,D,0,11,86.87
+frontera,1,escudos,Risco Alto,2,1,200,300,28,42,D,0,14,96.37
+frontera,2,base,Risco Alto,2,0,200,300,28,42,D,0,11,86.87
+frontera,2,base,Risco Alto,2,1,200,300,28,42,D,0,14,96.37
+frontera,2,escudos,Risco Alto,2,0,200,300,28,42,D,0,11,86.87
+frontera,2,escudos,Risco Alto,2,1,200,300,28,42,D,0,14,96.37
+frontera,3,base,Risco Alto,2,0,200,300,28,42,D,0,11,86.87
+frontera,3,base,Risco Alto,2,1,200,300,28,42,D,0,14,96.37
+frontera,3,escudos,Risco Alto,2,0,200,300,28,42,V,27,0,81.33
+frontera,3,escudos,Risco Alto,2,1,200,300,28,42,V,28,0,87.17
+frontera,4,base,Risco Alto,2,0,200,300,28,42,V,19,0,83.30
+frontera,4,base,Risco Alto,2,1,200,300,28,42,V,14,0,92.97
+frontera,4,escudos,Risco Alto,2,0,200,300,28,42,V,32,0,81.33
+frontera,4,escudos,Risco Alto,2,1,200,300,28,42,V,34,0,81.57
+frontera,1,base,Umbra,2,0,200,300,28,42,D,0,68,58.27
+frontera,1,base,Umbra,2,1,200,300,28,42,D,0,71,58.67
+frontera,1,escudos,Umbra,2,0,200,300,28,42,D,0,24,74.70
+frontera,1,escudos,Umbra,2,1,200,300,28,42,D,0,31,78.33
+frontera,2,base,Umbra,2,0,200,300,28,42,D,0,24,74.70
+frontera,2,base,Umbra,2,1,200,300,28,42,D,0,31,78.33
+frontera,2,escudos,Umbra,2,0,200,300,28,42,D,0,24,74.70
+frontera,2,escudos,Umbra,2,1,200,300,28,42,D,0,31,78.33
+frontera,3,base,Umbra,2,0,200,300,28,42,D,0,24,74.70
+frontera,3,base,Umbra,2,1,200,300,28,42,D,0,31,78.33
+frontera,3,escudos,Umbra,2,0,200,300,28,42,V,15,0,76.87
+frontera,3,escudos,Umbra,2,1,200,300,28,42,V,5,0,78.83
+frontera,4,base,Umbra,2,0,200,300,28,42,D,0,18,81.37
+frontera,4,base,Umbra,2,1,200,300,28,42,D,0,17,79.53
+frontera,4,escudos,Umbra,2,0,200,300,28,42,V,22,0,68.30
+frontera,4,escudos,Umbra,2,1,200,300,28,42,V,19,0,80.73
+frontera,1,base,Albor,3,0,200,300,28,42,D,0,61,55.43
+frontera,1,base,Albor,3,1,200,300,28,42,D,0,56,56.77
+frontera,1,escudos,Albor,3,0,200,300,28,42,D,0,21,74.30
+frontera,1,escudos,Albor,3,1,200,300,28,42,D,0,22,71.43
+frontera,2,base,Albor,3,0,200,300,28,42,D,0,21,74.30
+frontera,2,base,Albor,3,1,200,300,28,42,D,0,22,71.43
+frontera,2,escudos,Albor,3,0,200,300,28,42,D,0,21,74.30
+frontera,2,escudos,Albor,3,1,200,300,28,42,D,0,22,71.43
+frontera,3,base,Albor,3,0,200,300,28,42,D,0,21,74.30
+frontera,3,base,Albor,3,1,200,300,28,42,D,0,22,71.43
+frontera,3,escudos,Albor,3,0,200,300,28,42,V,24,0,74.37
+frontera,3,escudos,Albor,3,1,200,300,28,42,V,11,0,74.17
+frontera,4,base,Albor,3,0,200,300,28,42,V,9,0,78.43
+frontera,4,base,Albor,3,1,200,300,28,42,D,0,6,77.73
+frontera,4,escudos,Albor,3,0,200,300,28,42,V,31,0,62.13
+frontera,4,escudos,Albor,3,1,200,300,28,42,V,29,0,60.83
+frontera,1,base,Fresneda,3,0,200,300,28,42,D,0,55,65.93
+frontera,1,base,Fresneda,3,1,200,300,28,42,D,0,29,77.93
+frontera,1,escudos,Fresneda,3,0,200,300,28,42,D,0,8,87.13
+frontera,1,escudos,Fresneda,3,1,200,300,28,42,V,15,0,88.00
+frontera,2,base,Fresneda,3,0,200,300,28,42,D,0,8,87.13
+frontera,2,base,Fresneda,3,1,200,300,28,42,V,15,0,88.00
+frontera,2,escudos,Fresneda,3,0,200,300,28,42,D,0,8,87.13
+frontera,2,escudos,Fresneda,3,1,200,300,28,42,V,15,0,88.00
+frontera,3,base,Fresneda,3,0,200,300,28,42,D,0,8,87.13
+frontera,3,base,Fresneda,3,1,200,300,28,42,V,15,0,88.00
+frontera,3,escudos,Fresneda,3,0,200,300,28,42,V,19,0,82.80
+frontera,3,escudos,Fresneda,3,1,200,300,28,42,V,39,0,73.90
+frontera,4,base,Fresneda,3,0,200,300,28,42,V,15,0,82.00
+frontera,4,base,Fresneda,3,1,200,300,28,42,V,23,0,84.97
+frontera,4,escudos,Fresneda,3,0,200,300,28,42,V,36,0,70.50
+frontera,4,escudos,Fresneda,3,1,200,300,28,42,V,45,0,66.90
+frontera,1,base,Valdepuente,3,0,200,300,28,42,D,0,56,87.87
+frontera,1,base,Valdepuente,3,1,200,300,28,42,D,0,32,107.37
+frontera,1,escudos,Valdepuente,3,0,200,300,28,42,D,0,18,104.90
+frontera,1,escudos,Valdepuente,3,1,200,300,28,42,D,0,4,119.80
+frontera,2,base,Valdepuente,3,0,200,300,28,42,D,0,18,104.90
+frontera,2,base,Valdepuente,3,1,200,300,28,42,D,0,4,119.80
+frontera,2,escudos,Valdepuente,3,0,200,300,28,42,D,0,18,104.90
+frontera,2,escudos,Valdepuente,3,1,200,300,28,42,D,0,4,119.80
+frontera,3,base,Valdepuente,3,0,200,300,28,42,D,0,18,104.90
+frontera,3,base,Valdepuente,3,1,200,300,28,42,D,0,4,119.80
+frontera,3,escudos,Valdepuente,3,0,200,300,28,42,V,11,0,116.63
+frontera,3,escudos,Valdepuente,3,1,200,300,28,42,V,33,0,111.23
+frontera,4,base,Valdepuente,3,0,200,300,28,42,D,0,7,114.63
+frontera,4,base,Valdepuente,3,1,200,300,28,42,V,12,0,113.00
+frontera,4,escudos,Valdepuente,3,0,200,300,28,42,V,27,0,103.23
+frontera,4,escudos,Valdepuente,3,1,200,300,28,42,V,37,0,105.47
+frontera,1,base,Risco Alto,3,0,200,300,28,42,D,0,62,72.40
+frontera,1,base,Risco Alto,3,1,200,300,28,42,D,0,60,65.07
+frontera,1,escudos,Risco Alto,3,0,200,300,28,42,D,0,32,78.63
+frontera,1,escudos,Risco Alto,3,1,200,300,28,42,D,0,24,75.90
+frontera,2,base,Risco Alto,3,0,200,300,28,42,D,0,32,78.63
+frontera,2,base,Risco Alto,3,1,200,300,28,42,D,0,24,75.90
+frontera,2,escudos,Risco Alto,3,0,200,300,28,42,D,0,32,78.63
+frontera,2,escudos,Risco Alto,3,1,200,300,28,42,D,0,24,75.90
+frontera,3,base,Risco Alto,3,0,200,300,28,42,D,0,32,78.63
+frontera,3,base,Risco Alto,3,1,200,300,28,42,D,0,24,75.90
+frontera,3,escudos,Risco Alto,3,0,200,300,28,42,V,13,0,92.77
+frontera,3,escudos,Risco Alto,3,1,200,300,28,42,V,18,0,89.30
+frontera,4,base,Risco Alto,3,0,200,300,28,42,D,0,5,95.43
+frontera,4,base,Risco Alto,3,1,200,300,28,42,V,8,0,80.17
+frontera,4,escudos,Risco Alto,3,0,200,300,28,42,V,23,0,88.20
+frontera,4,escudos,Risco Alto,3,1,200,300,28,42,V,29,0,75.27
+frontera,1,base,Umbra,3,0,200,300,28,42,D,0,46,70.17
+frontera,1,base,Umbra,3,1,200,300,28,42,D,0,65,67.47
+frontera,1,escudos,Umbra,3,0,200,300,28,42,D,0,24,76.47
+frontera,1,escudos,Umbra,3,1,200,300,28,42,D,0,30,80.77
+frontera,2,base,Umbra,3,0,200,300,28,42,D,0,24,76.47
+frontera,2,base,Umbra,3,1,200,300,28,42,D,0,30,80.77
+frontera,2,escudos,Umbra,3,0,200,300,28,42,D,0,24,76.47
+frontera,2,escudos,Umbra,3,1,200,300,28,42,D,0,30,80.77
+frontera,3,base,Umbra,3,0,200,300,28,42,D,0,24,76.47
+frontera,3,base,Umbra,3,1,200,300,28,42,D,0,30,80.77
+frontera,3,escudos,Umbra,3,0,200,300,28,42,V,32,0,66.03
+frontera,3,escudos,Umbra,3,1,200,300,28,42,V,10,0,88.00
+frontera,4,base,Umbra,3,0,200,300,28,42,V,14,0,77.73
+frontera,4,base,Umbra,3,1,200,300,28,42,D,0,23,82.17
+frontera,4,escudos,Umbra,3,0,200,300,28,42,V,44,0,63.27
+frontera,4,escudos,Umbra,3,1,200,300,28,42,V,18,0,86.17
+frontera,1,base,Albor,4,0,200,300,28,42,D,0,50,56.43
+frontera,1,base,Albor,4,1,200,300,28,42,D,0,46,56.23
+frontera,1,escudos,Albor,4,0,200,300,28,42,D,0,10,75.80
+frontera,1,escudos,Albor,4,1,200,300,28,42,V,11,0,73.67
+frontera,2,base,Albor,4,0,200,300,28,42,D,0,10,75.80
+frontera,2,base,Albor,4,1,200,300,28,42,V,11,0,73.67
+frontera,2,escudos,Albor,4,0,200,300,28,42,D,0,10,75.80
+frontera,2,escudos,Albor,4,1,200,300,28,42,V,11,0,73.67
+frontera,3,base,Albor,4,0,200,300,28,42,D,0,10,75.80
+frontera,3,base,Albor,4,1,200,300,28,42,V,11,0,73.67
+frontera,3,escudos,Albor,4,0,200,300,28,42,V,27,0,62.13
+frontera,3,escudos,Albor,4,1,200,300,28,42,V,32,0,60.47
+frontera,4,base,Albor,4,0,200,300,28,42,V,17,0,64.67
+frontera,4,base,Albor,4,1,200,300,28,42,V,22,0,72.17
+frontera,4,escudos,Albor,4,0,200,300,28,42,V,50,0,56.17
+frontera,4,escudos,Albor,4,1,200,300,28,42,V,41,0,56.63
+frontera,1,base,Fresneda,4,0,200,300,28,42,D,0,59,65.87
+frontera,1,base,Fresneda,4,1,200,300,28,42,D,0,42,76.00
+frontera,1,escudos,Fresneda,4,0,200,300,28,42,D,0,26,78.23
+frontera,1,escudos,Fresneda,4,1,200,300,28,42,D,0,14,87.80
+frontera,2,base,Fresneda,4,0,200,300,28,42,D,0,26,78.23
+frontera,2,base,Fresneda,4,1,200,300,28,42,D,0,14,87.80
+frontera,2,escudos,Fresneda,4,0,200,300,28,42,D,0,26,78.23
+frontera,2,escudos,Fresneda,4,1,200,300,28,42,D,0,14,87.80
+frontera,3,base,Fresneda,4,0,200,300,28,42,D,0,26,78.23
+frontera,3,base,Fresneda,4,1,200,300,28,42,D,0,14,87.80
+frontera,3,escudos,Fresneda,4,0,200,300,28,42,V,13,0,79.60
+frontera,3,escudos,Fresneda,4,1,200,300,28,42,V,20,0,84.93
+frontera,4,base,Fresneda,4,0,200,300,28,42,D,0,21,79.20
+frontera,4,base,Fresneda,4,1,200,300,28,42,V,12,0,86.30
+frontera,4,escudos,Fresneda,4,0,200,300,28,42,V,34,0,66.07
+frontera,4,escudos,Fresneda,4,1,200,300,28,42,V,40,0,71.37
+frontera,1,base,Valdepuente,4,0,200,300,28,42,D,0,43,89.83
+frontera,1,base,Valdepuente,4,1,200,300,28,42,D,0,55,97.13
+frontera,1,escudos,Valdepuente,4,0,200,300,28,42,D,0,6,112.50
+frontera,1,escudos,Valdepuente,4,1,200,300,28,42,D,0,12,131.80
+frontera,2,base,Valdepuente,4,0,200,300,28,42,D,0,6,112.50
+frontera,2,base,Valdepuente,4,1,200,300,28,42,D,0,12,131.80
+frontera,2,escudos,Valdepuente,4,0,200,300,28,42,D,0,6,112.50
+frontera,2,escudos,Valdepuente,4,1,200,300,28,42,D,0,12,131.80
+frontera,3,base,Valdepuente,4,0,200,300,28,42,D,0,6,112.50
+frontera,3,base,Valdepuente,4,1,200,300,28,42,D,0,12,131.80
+frontera,3,escudos,Valdepuente,4,0,200,300,28,42,V,27,0,90.17
+frontera,3,escudos,Valdepuente,4,1,200,300,28,42,V,13,0,134.90
+frontera,4,base,Valdepuente,4,0,200,300,28,42,V,21,0,86.23
+frontera,4,base,Valdepuente,4,1,200,300,28,42,V,5,0,133.37
+frontera,4,escudos,Valdepuente,4,0,200,300,28,42,V,34,0,84.60
+frontera,4,escudos,Valdepuente,4,1,200,300,28,42,V,18,0,124.40
+frontera,1,base,Risco Alto,4,0,200,300,28,42,D,0,20,97.57
+frontera,1,base,Risco Alto,4,1,200,300,28,42,D,0,40,88.63
+frontera,1,escudos,Risco Alto,4,0,200,300,28,42,V,19,0,112.50
+frontera,1,escudos,Risco Alto,4,1,200,300,28,42,V,7,0,107.73
+frontera,2,base,Risco Alto,4,0,200,300,28,42,V,19,0,112.50
+frontera,2,base,Risco Alto,4,1,200,300,28,42,V,7,0,107.73
+frontera,2,escudos,Risco Alto,4,0,200,300,28,42,V,19,0,112.50
+frontera,2,escudos,Risco Alto,4,1,200,300,28,42,V,7,0,107.73
+frontera,3,base,Risco Alto,4,0,200,300,28,42,V,19,0,112.50
+frontera,3,base,Risco Alto,4,1,200,300,28,42,V,7,0,107.73
+frontera,3,escudos,Risco Alto,4,0,200,300,28,42,V,30,0,100.10
+frontera,3,escudos,Risco Alto,4,1,200,300,28,42,V,19,0,96.00
+frontera,4,base,Risco Alto,4,0,200,300,28,42,V,26,0,109.50
+frontera,4,base,Risco Alto,4,1,200,300,28,42,V,18,0,89.07
+frontera,4,escudos,Risco Alto,4,0,200,300,28,42,V,35,0,90.50
+frontera,4,escudos,Risco Alto,4,1,200,300,28,42,V,40,0,82.63
+frontera,1,base,Umbra,4,0,200,300,28,42,D,0,63,56.20
+frontera,1,base,Umbra,4,1,200,300,28,42,D,0,64,58.97
+frontera,1,escudos,Umbra,4,0,200,300,28,42,D,0,39,62.27
+frontera,1,escudos,Umbra,4,1,200,300,28,42,D,0,24,75.17
+frontera,2,base,Umbra,4,0,200,300,28,42,D,0,39,62.27
+frontera,2,base,Umbra,4,1,200,300,28,42,D,0,24,75.17
+frontera,2,escudos,Umbra,4,0,200,300,28,42,D,0,39,62.27
+frontera,2,escudos,Umbra,4,1,200,300,28,42,D,0,24,75.17
+frontera,3,base,Umbra,4,0,200,300,28,42,D,0,39,62.27
+frontera,3,base,Umbra,4,1,200,300,28,42,D,0,24,75.17
+frontera,3,escudos,Umbra,4,0,200,300,28,42,V,11,0,70.73
+frontera,3,escudos,Umbra,4,1,200,300,28,42,V,32,0,66.37
+frontera,4,base,Umbra,4,0,200,300,28,42,D,0,19,71.30
+frontera,4,base,Umbra,4,1,200,300,28,42,D,0,2,84.57
+frontera,4,escudos,Umbra,4,0,200,300,28,42,V,27,0,63.67
+frontera,4,escudos,Umbra,4,1,200,300,28,42,V,31,0,66.90
+frontera,1,base,Albor,5,0,200,300,28,42,D,0,53,64.77
+frontera,1,base,Albor,5,1,200,300,28,42,D,0,66,60.07
+frontera,1,escudos,Albor,5,0,200,300,28,42,D,0,23,77.53
+frontera,1,escudos,Albor,5,1,200,300,28,42,D,0,33,65.97
+frontera,2,base,Albor,5,0,200,300,28,42,D,0,23,77.53
+frontera,2,base,Albor,5,1,200,300,28,42,D,0,33,65.97
+frontera,2,escudos,Albor,5,0,200,300,28,42,D,0,23,77.53
+frontera,2,escudos,Albor,5,1,200,300,28,42,D,0,33,65.97
+frontera,3,base,Albor,5,0,200,300,28,42,D,0,23,77.53
+frontera,3,base,Albor,5,1,200,300,28,42,D,0,33,65.97
+frontera,3,escudos,Albor,5,0,200,300,28,42,V,25,0,71.77
+frontera,3,escudos,Albor,5,1,200,300,28,42,V,10,0,75.70
+frontera,4,base,Albor,5,0,200,300,28,42,V,6,0,84.00
+frontera,4,base,Albor,5,1,200,300,28,42,D,0,13,79.63
+frontera,4,escudos,Albor,5,0,200,300,28,42,V,31,0,65.87
+frontera,4,escudos,Albor,5,1,200,300,28,42,V,22,0,68.07
+frontera,1,base,Fresneda,5,0,200,300,28,42,D,0,32,82.83
+frontera,1,base,Fresneda,5,1,200,300,28,42,D,0,30,76.47
+frontera,1,escudos,Fresneda,5,0,200,300,28,42,V,9,0,90.27
+frontera,1,escudos,Fresneda,5,1,200,300,28,42,V,15,0,87.10
+frontera,2,base,Fresneda,5,0,200,300,28,42,V,9,0,90.27
+frontera,2,base,Fresneda,5,1,200,300,28,42,V,15,0,87.10
+frontera,2,escudos,Fresneda,5,0,200,300,28,42,V,9,0,90.27
+frontera,2,escudos,Fresneda,5,1,200,300,28,42,V,15,0,87.10
+frontera,3,base,Fresneda,5,0,200,300,28,42,V,9,0,90.27
+frontera,3,base,Fresneda,5,1,200,300,28,42,V,15,0,87.10
+frontera,3,escudos,Fresneda,5,0,200,300,28,42,V,27,0,83.90
+frontera,3,escudos,Fresneda,5,1,200,300,28,42,V,39,0,74.47
+frontera,4,base,Fresneda,5,0,200,300,28,42,V,25,0,88.03
+frontera,4,base,Fresneda,5,1,200,300,28,42,V,19,0,86.63
+frontera,4,escudos,Fresneda,5,0,200,300,28,42,V,33,0,76.10
+frontera,4,escudos,Fresneda,5,1,200,300,28,42,V,39,0,78.87
+frontera,1,base,Valdepuente,5,0,200,300,28,42,D,0,51,86.00
+frontera,1,base,Valdepuente,5,1,200,300,28,42,D,0,45,86.00
+frontera,1,escudos,Valdepuente,5,0,200,300,28,42,D,0,25,98.57
+frontera,1,escudos,Valdepuente,5,1,200,300,28,42,D,0,20,100.77
+frontera,2,base,Valdepuente,5,0,200,300,28,42,D,0,25,98.57
+frontera,2,base,Valdepuente,5,1,200,300,28,42,D,0,20,100.77
+frontera,2,escudos,Valdepuente,5,0,200,300,28,42,D,0,25,98.57
+frontera,2,escudos,Valdepuente,5,1,200,300,28,42,D,0,20,100.77
+frontera,3,base,Valdepuente,5,0,200,300,28,42,D,0,25,98.57
+frontera,3,base,Valdepuente,5,1,200,300,28,42,D,0,20,100.77
+frontera,3,escudos,Valdepuente,5,0,200,300,28,42,V,14,0,107.10
+frontera,3,escudos,Valdepuente,5,1,200,300,28,42,V,22,0,95.73
+frontera,4,base,Valdepuente,5,0,200,300,28,42,D,0,4,110.57
+frontera,4,base,Valdepuente,5,1,200,300,28,42,V,3,0,115.57
+frontera,4,escudos,Valdepuente,5,0,200,300,28,42,V,20,0,105.27
+frontera,4,escudos,Valdepuente,5,1,200,300,28,42,V,34,0,91.27
+frontera,1,base,Risco Alto,5,0,200,300,28,42,D,0,32,88.73
+frontera,1,base,Risco Alto,5,1,200,300,28,42,D,0,75,79.47
+frontera,1,escudos,Risco Alto,5,0,200,300,28,42,V,16,0,98.43
+frontera,1,escudos,Risco Alto,5,1,200,300,28,42,D,0,48,85.03
+frontera,2,base,Risco Alto,5,0,200,300,28,42,V,16,0,98.43
+frontera,2,base,Risco Alto,5,1,200,300,28,42,D,0,48,85.03
+frontera,2,escudos,Risco Alto,5,0,200,300,28,42,V,16,0,98.43
+frontera,2,escudos,Risco Alto,5,1,200,300,28,42,D,0,48,85.03
+frontera,3,base,Risco Alto,5,0,200,300,28,42,V,16,0,98.43
+frontera,3,base,Risco Alto,5,1,200,300,28,42,D,0,48,85.03
+frontera,3,escudos,Risco Alto,5,0,200,300,28,42,V,33,0,85.20
+frontera,3,escudos,Risco Alto,5,1,200,300,28,42,D,0,12,93.97
+frontera,4,base,Risco Alto,5,0,200,300,28,42,V,37,0,82.67
+frontera,4,base,Risco Alto,5,1,200,300,28,42,D,0,24,90.73
+frontera,4,escudos,Risco Alto,5,0,200,300,28,42,V,41,0,85.63
+frontera,4,escudos,Risco Alto,5,1,200,300,28,42,V,11,0,99.80
+frontera,1,base,Umbra,5,0,200,300,28,42,D,0,62,70.17
+frontera,1,base,Umbra,5,1,200,300,28,42,D,0,66,60.60
+frontera,1,escudos,Umbra,5,0,200,300,28,42,D,0,26,86.10
+frontera,1,escudos,Umbra,5,1,200,300,28,42,D,0,31,67.40
+frontera,2,base,Umbra,5,0,200,300,28,42,D,0,26,86.10
+frontera,2,base,Umbra,5,1,200,300,28,42,D,0,31,67.40
+frontera,2,escudos,Umbra,5,0,200,300,28,42,D,0,26,86.10
+frontera,2,escudos,Umbra,5,1,200,300,28,42,D,0,31,67.40
+frontera,3,base,Umbra,5,0,200,300,28,42,D,0,26,86.10
+frontera,3,base,Umbra,5,1,200,300,28,42,D,0,31,67.40
+frontera,3,escudos,Umbra,5,0,200,300,28,42,V,11,0,90.50
+frontera,3,escudos,Umbra,5,1,200,300,28,42,V,13,0,70.87
+frontera,4,base,Umbra,5,0,200,300,28,42,D,0,17,88.03
+frontera,4,base,Umbra,5,1,200,300,28,42,D,0,21,69.07
+frontera,4,escudos,Umbra,5,0,200,300,28,42,V,22,0,86.60
+frontera,4,escudos,Umbra,5,1,200,300,28,42,V,23,0,68.87
+frontera,1,base,Albor,6,0,200,300,28,42,D,0,55,62.20
+frontera,1,base,Albor,6,1,200,300,28,42,D,0,61,63.70
+frontera,1,escudos,Albor,6,0,200,300,28,42,D,0,22,77.97
+frontera,1,escudos,Albor,6,1,200,300,28,42,D,0,34,70.23
+frontera,2,base,Albor,6,0,200,300,28,42,D,0,22,77.97
+frontera,2,base,Albor,6,1,200,300,28,42,D,0,34,70.23
+frontera,2,escudos,Albor,6,0,200,300,28,42,D,0,22,77.97
+frontera,2,escudos,Albor,6,1,200,300,28,42,D,0,34,70.23
+frontera,3,base,Albor,6,0,200,300,28,42,D,0,22,77.97
+frontera,3,base,Albor,6,1,200,300,28,42,D,0,34,70.23
+frontera,3,escudos,Albor,6,0,200,300,28,42,V,19,0,81.37
+frontera,3,escudos,Albor,6,1,200,300,28,42,V,12,0,78.37
+frontera,4,base,Albor,6,0,200,300,28,42,V,18,0,81.43
+frontera,4,base,Albor,6,1,200,300,28,42,D,0,7,82.07
+frontera,4,escudos,Albor,6,0,200,300,28,42,V,27,0,80.30
+frontera,4,escudos,Albor,6,1,200,300,28,42,V,30,0,66.20
+frontera,1,base,Fresneda,6,0,200,300,28,42,D,0,50,69.33
+frontera,1,base,Fresneda,6,1,200,300,28,42,D,0,49,89.00
+frontera,1,escudos,Fresneda,6,0,200,300,28,42,D,0,21,86.50
+frontera,1,escudos,Fresneda,6,1,200,300,28,42,D,0,13,105.40
+frontera,2,base,Fresneda,6,0,200,300,28,42,D,0,21,86.50
+frontera,2,base,Fresneda,6,1,200,300,28,42,D,0,13,105.40
+frontera,2,escudos,Fresneda,6,0,200,300,28,42,D,0,21,86.50
+frontera,2,escudos,Fresneda,6,1,200,300,28,42,D,0,13,105.40
+frontera,3,base,Fresneda,6,0,200,300,28,42,D,0,21,86.50
+frontera,3,base,Fresneda,6,1,200,300,28,42,D,0,13,105.40
+frontera,3,escudos,Fresneda,6,0,200,300,28,42,V,34,0,75.30
+frontera,3,escudos,Fresneda,6,1,200,300,28,42,V,18,0,96.93
+frontera,4,base,Fresneda,6,0,200,300,28,42,V,4,0,94.47
+frontera,4,base,Fresneda,6,1,200,300,28,42,D,0,13,101.43
+frontera,4,escudos,Fresneda,6,0,200,300,28,42,V,31,0,73.67
+frontera,4,escudos,Fresneda,6,1,200,300,28,42,V,28,0,96.50
+frontera,1,base,Valdepuente,6,0,200,300,28,42,D,0,56,81.10
+frontera,1,base,Valdepuente,6,1,200,300,28,42,D,0,54,82.10
+frontera,1,escudos,Valdepuente,6,0,200,300,28,42,D,0,26,92.17
+frontera,1,escudos,Valdepuente,6,1,200,300,28,42,D,0,21,97.53
+frontera,2,base,Valdepuente,6,0,200,300,28,42,D,0,26,92.17
+frontera,2,base,Valdepuente,6,1,200,300,28,42,D,0,21,97.53
+frontera,2,escudos,Valdepuente,6,0,200,300,28,42,D,0,26,92.17
+frontera,2,escudos,Valdepuente,6,1,200,300,28,42,D,0,21,97.53
+frontera,3,base,Valdepuente,6,0,200,300,28,42,D,0,26,92.17
+frontera,3,base,Valdepuente,6,1,200,300,28,42,D,0,21,97.53
+frontera,3,escudos,Valdepuente,6,0,200,300,28,42,V,24,0,100.33
+frontera,3,escudos,Valdepuente,6,1,200,300,28,42,V,21,0,103.93
+frontera,4,base,Valdepuente,6,0,200,300,28,42,D,0,7,113.77
+frontera,4,base,Valdepuente,6,1,200,300,28,42,V,13,0,104.10
+frontera,4,escudos,Valdepuente,6,0,200,300,28,42,V,26,0,97.87
+frontera,4,escudos,Valdepuente,6,1,200,300,28,42,V,26,0,98.10
+frontera,1,base,Risco Alto,6,0,200,300,28,42,E,19,98,88.33
+frontera,1,base,Risco Alto,6,1,200,300,28,42,E,16,19,111.83
+frontera,1,escudos,Risco Alto,6,0,200,300,28,42,E,19,72,97.07
+frontera,1,escudos,Risco Alto,6,1,200,300,28,42,E,40,19,104.57
+frontera,2,base,Risco Alto,6,0,200,300,28,42,E,19,72,97.07
+frontera,2,base,Risco Alto,6,1,200,300,28,42,E,40,19,104.57
+frontera,2,escudos,Risco Alto,6,0,200,300,28,42,E,19,72,97.07
+frontera,2,escudos,Risco Alto,6,1,200,300,28,42,E,40,19,104.57
+frontera,3,base,Risco Alto,6,0,200,300,28,42,E,19,72,97.07
+frontera,3,base,Risco Alto,6,1,200,300,28,42,E,40,19,104.57
+frontera,3,escudos,Risco Alto,6,0,200,300,28,42,E,19,60,96.97
+frontera,3,escudos,Risco Alto,6,1,200,300,28,42,E,56,19,99.83
+frontera,4,base,Risco Alto,6,0,200,300,28,42,E,19,70,96.73
+frontera,4,base,Risco Alto,6,1,200,300,28,42,E,46,19,102.83
+frontera,4,escudos,Risco Alto,6,0,200,300,28,42,E,19,43,101.70
+frontera,4,escudos,Risco Alto,6,1,200,300,28,42,E,63,19,97.57
+frontera,1,base,Umbra,6,0,200,300,28,42,D,0,67,68.93
+frontera,1,base,Umbra,6,1,200,300,28,42,D,0,44,66.73
+frontera,1,escudos,Umbra,6,0,200,300,28,42,D,0,31,79.87
+frontera,1,escudos,Umbra,6,1,200,300,28,42,V,2,0,85.23
+frontera,2,base,Umbra,6,0,200,300,28,42,D,0,31,79.87
+frontera,2,base,Umbra,6,1,200,300,28,42,V,2,0,85.23
+frontera,2,escudos,Umbra,6,0,200,300,28,42,D,0,31,79.87
+frontera,2,escudos,Umbra,6,1,200,300,28,42,V,2,0,85.23
+frontera,3,base,Umbra,6,0,200,300,28,42,D,0,31,79.87
+frontera,3,base,Umbra,6,1,200,300,28,42,V,2,0,85.23
+frontera,3,escudos,Umbra,6,0,200,300,28,42,D,0,9,85.00
+frontera,3,escudos,Umbra,6,1,200,300,28,42,V,26,0,64.10
+frontera,4,base,Umbra,6,0,200,300,28,42,D,0,35,82.33
+frontera,4,base,Umbra,6,1,200,300,28,42,V,24,0,64.83
+frontera,4,escudos,Umbra,6,0,200,300,28,42,V,5,0,87.37
+frontera,4,escudos,Umbra,6,1,200,300,28,42,V,37,0,62.63
+frontera,1,base,Albor,7,0,200,300,28,42,D,0,74,54.23
+frontera,1,base,Albor,7,1,200,300,28,42,D,0,56,51.97
+frontera,1,escudos,Albor,7,0,200,300,28,42,D,0,54,57.93
+frontera,1,escudos,Albor,7,1,200,300,28,42,D,0,28,67.30
+frontera,2,base,Albor,7,0,200,300,28,42,D,0,54,57.93
+frontera,2,base,Albor,7,1,200,300,28,42,D,0,28,67.30
+frontera,2,escudos,Albor,7,0,200,300,28,42,D,0,54,57.93
+frontera,2,escudos,Albor,7,1,200,300,28,42,D,0,28,67.30
+frontera,3,base,Albor,7,0,200,300,28,42,D,0,54,57.93
+frontera,3,base,Albor,7,1,200,300,28,42,D,0,28,67.30
+frontera,3,escudos,Albor,7,0,200,300,28,42,D,0,21,73.30
+frontera,3,escudos,Albor,7,1,200,300,28,42,V,17,0,65.40
+frontera,4,base,Albor,7,0,200,300,28,42,D,0,36,62.33
+frontera,4,base,Albor,7,1,200,300,28,42,D,0,11,76.80
+frontera,4,escudos,Albor,7,0,200,300,28,42,V,1,0,82.13
+frontera,4,escudos,Albor,7,1,200,300,28,42,V,24,0,60.33
+frontera,1,base,Fresneda,7,0,200,300,28,42,D,0,72,65.47
+frontera,1,base,Fresneda,7,1,200,300,28,42,D,0,62,75.60
+frontera,1,escudos,Fresneda,7,0,200,300,28,42,D,0,41,72.70
+frontera,1,escudos,Fresneda,7,1,200,300,28,42,D,0,34,82.93
+frontera,2,base,Fresneda,7,0,200,300,28,42,D,0,41,72.70
+frontera,2,base,Fresneda,7,1,200,300,28,42,D,0,34,82.93
+frontera,2,escudos,Fresneda,7,0,200,300,28,42,D,0,41,72.70
+frontera,2,escudos,Fresneda,7,1,200,300,28,42,D,0,34,82.93
+frontera,3,base,Fresneda,7,0,200,300,28,42,D,0,41,72.70
+frontera,3,base,Fresneda,7,1,200,300,28,42,D,0,34,82.93
+frontera,3,escudos,Fresneda,7,0,200,300,28,42,D,0,11,85.67
+frontera,3,escudos,Fresneda,7,1,200,300,28,42,V,9,0,92.87
+frontera,4,base,Fresneda,7,0,200,300,28,42,D,0,37,72.77
+frontera,4,base,Fresneda,7,1,200,300,28,42,D,0,20,90.73
+frontera,4,escudos,Fresneda,7,0,200,300,28,42,V,30,0,70.70
+frontera,4,escudos,Fresneda,7,1,200,300,28,42,V,23,0,88.83
+frontera,1,base,Valdepuente,7,0,200,300,28,42,D,0,46,96.53
+frontera,1,base,Valdepuente,7,1,200,300,28,42,D,0,61,79.37
+frontera,1,escudos,Valdepuente,7,0,200,300,28,42,D,0,19,110.03
+frontera,1,escudos,Valdepuente,7,1,200,300,28,42,D,0,42,85.67
+frontera,2,base,Valdepuente,7,0,200,300,28,42,D,0,19,110.03
+frontera,2,base,Valdepuente,7,1,200,300,28,42,D,0,42,85.67
+frontera,2,escudos,Valdepuente,7,0,200,300,28,42,D,0,19,110.03
+frontera,2,escudos,Valdepuente,7,1,200,300,28,42,D,0,42,85.67
+frontera,3,base,Valdepuente,7,0,200,300,28,42,D,0,19,110.03
+frontera,3,base,Valdepuente,7,1,200,300,28,42,D,0,42,85.67
+frontera,3,escudos,Valdepuente,7,0,200,300,28,42,V,25,0,98.60
+frontera,3,escudos,Valdepuente,7,1,200,300,28,42,D,0,7,101.43
+frontera,4,base,Valdepuente,7,0,200,300,28,42,V,16,0,97.27
+frontera,4,base,Valdepuente,7,1,200,300,28,42,D,0,29,85.90
+frontera,4,escudos,Valdepuente,7,0,200,300,28,42,V,38,0,91.67
+frontera,4,escudos,Valdepuente,7,1,200,300,28,42,V,15,0,92.50
+frontera,1,base,Risco Alto,7,0,200,300,28,42,E,25,114,94.70
+frontera,1,base,Risco Alto,7,1,200,300,28,42,E,22,24,120.70
+frontera,1,escudos,Risco Alto,7,0,200,300,28,42,E,25,90,101.33
+frontera,1,escudos,Risco Alto,7,1,200,300,28,42,E,37,24,114.90
+frontera,2,base,Risco Alto,7,0,200,300,28,42,E,25,90,101.33
+frontera,2,base,Risco Alto,7,1,200,300,28,42,E,37,24,114.90
+frontera,2,escudos,Risco Alto,7,0,200,300,28,42,E,25,90,101.33
+frontera,2,escudos,Risco Alto,7,1,200,300,28,42,E,37,24,114.90
+frontera,3,base,Risco Alto,7,0,200,300,28,42,E,25,90,101.33
+frontera,3,base,Risco Alto,7,1,200,300,28,42,E,37,24,114.90
+frontera,3,escudos,Risco Alto,7,0,200,300,28,42,E,25,68,110.10
+frontera,3,escudos,Risco Alto,7,1,200,300,28,42,E,58,24,106.17
+frontera,4,base,Risco Alto,7,0,200,300,28,42,E,25,67,107.50
+frontera,4,base,Risco Alto,7,1,200,300,28,42,E,47,24,109.23
+frontera,4,escudos,Risco Alto,7,0,200,300,28,42,E,25,63,109.80
+frontera,4,escudos,Risco Alto,7,1,200,300,28,42,E,67,24,104.50
+frontera,1,base,Umbra,7,0,200,300,28,42,D,0,70,61.40
+frontera,1,base,Umbra,7,1,200,300,28,42,D,0,71,60.10
+frontera,1,escudos,Umbra,7,0,200,300,28,42,D,0,49,66.27
+frontera,1,escudos,Umbra,7,1,200,300,28,42,D,0,43,67.67
+frontera,2,base,Umbra,7,0,200,300,28,42,D,0,49,66.27
+frontera,2,base,Umbra,7,1,200,300,28,42,D,0,43,67.67
+frontera,2,escudos,Umbra,7,0,200,300,28,42,D,0,49,66.27
+frontera,2,escudos,Umbra,7,1,200,300,28,42,D,0,43,67.67
+frontera,3,base,Umbra,7,0,200,300,28,42,D,0,49,66.27
+frontera,3,base,Umbra,7,1,200,300,28,42,D,0,43,67.67
+frontera,3,escudos,Umbra,7,0,200,300,28,42,V,5,0,85.90
+frontera,3,escudos,Umbra,7,1,200,300,28,42,V,12,0,80.10
+frontera,4,base,Umbra,7,0,200,300,28,42,D,0,38,77.03
+frontera,4,base,Umbra,7,1,200,300,28,42,D,0,34,71.63
+frontera,4,escudos,Umbra,7,0,200,300,28,42,V,20,0,80.43
+frontera,4,escudos,Umbra,7,1,200,300,28,42,V,8,0,78.40
+frontera,1,base,Albor,8,0,200,300,28,42,D,0,60,59.93
+frontera,1,base,Albor,8,1,200,300,28,42,D,0,57,59.07
+frontera,1,escudos,Albor,8,0,200,300,28,42,D,0,41,66.33
+frontera,1,escudos,Albor,8,1,200,300,28,42,D,0,24,70.70
+frontera,2,base,Albor,8,0,200,300,28,42,D,0,41,66.33
+frontera,2,base,Albor,8,1,200,300,28,42,D,0,24,70.70
+frontera,2,escudos,Albor,8,0,200,300,28,42,D,0,41,66.33
+frontera,2,escudos,Albor,8,1,200,300,28,42,D,0,24,70.70
+frontera,3,base,Albor,8,0,200,300,28,42,D,0,41,66.33
+frontera,3,base,Albor,8,1,200,300,28,42,D,0,24,70.70
+frontera,3,escudos,Albor,8,0,200,300,28,42,V,21,0,77.57
+frontera,3,escudos,Albor,8,1,200,300,28,42,V,19,0,75.13
+frontera,4,base,Albor,8,0,200,300,28,42,V,3,0,83.60
+frontera,4,base,Albor,8,1,200,300,28,42,V,15,0,76.33
+frontera,4,escudos,Albor,8,0,200,300,28,42,V,26,0,74.70
+frontera,4,escudos,Albor,8,1,200,300,28,42,V,39,0,60.70
+frontera,1,base,Fresneda,8,0,200,300,28,42,D,0,71,61.83
+frontera,1,base,Fresneda,8,1,200,300,28,42,D,0,36,65.27
+frontera,1,escudos,Fresneda,8,0,200,300,28,42,D,0,41,78.03
+frontera,1,escudos,Fresneda,8,1,200,300,28,42,V,16,0,67.70
+frontera,2,base,Fresneda,8,0,200,300,28,42,D,0,41,78.03
+frontera,2,base,Fresneda,8,1,200,300,28,42,V,16,0,67.70
+frontera,2,escudos,Fresneda,8,0,200,300,28,42,D,0,41,78.03
+frontera,2,escudos,Fresneda,8,1,200,300,28,42,V,16,0,67.70
+frontera,3,base,Fresneda,8,0,200,300,28,42,D,0,41,78.03
+frontera,3,base,Fresneda,8,1,200,300,28,42,V,16,0,67.70
+frontera,3,escudos,Fresneda,8,0,200,300,28,42,V,18,0,76.00
+frontera,3,escudos,Fresneda,8,1,200,300,28,42,V,37,0,65.50
+frontera,4,base,Fresneda,8,0,200,300,28,42,D,0,19,78.47
+frontera,4,base,Fresneda,8,1,200,300,28,42,V,30,0,64.03
+frontera,4,escudos,Fresneda,8,0,200,300,28,42,V,23,0,75.20
+frontera,4,escudos,Fresneda,8,1,200,300,28,42,V,51,0,62.37
+frontera,1,base,Valdepuente,8,0,200,300,28,42,D,0,55,91.87
+frontera,1,base,Valdepuente,8,1,200,300,28,42,D,0,26,113.83
+frontera,1,escudos,Valdepuente,8,0,200,300,28,42,D,0,36,103.37
+frontera,1,escudos,Valdepuente,8,1,200,300,28,42,V,12,0,122.77
+frontera,2,base,Valdepuente,8,0,200,300,28,42,D,0,36,103.37
+frontera,2,base,Valdepuente,8,1,200,300,28,42,V,12,0,122.77
+frontera,2,escudos,Valdepuente,8,0,200,300,28,42,D,0,36,103.37
+frontera,2,escudos,Valdepuente,8,1,200,300,28,42,V,12,0,122.77
+frontera,3,base,Valdepuente,8,0,200,300,28,42,D,0,36,103.37
+frontera,3,base,Valdepuente,8,1,200,300,28,42,V,12,0,122.77
+frontera,3,escudos,Valdepuente,8,0,200,300,28,42,V,10,0,120.63
+frontera,3,escudos,Valdepuente,8,1,200,300,28,42,V,24,0,120.20
+frontera,4,base,Valdepuente,8,0,200,300,28,42,D,0,35,99.73
+frontera,4,base,Valdepuente,8,1,200,300,28,42,V,20,0,122.17
+frontera,4,escudos,Valdepuente,8,0,200,300,28,42,V,8,0,122.57
+frontera,4,escudos,Valdepuente,8,1,200,300,28,42,V,33,0,119.03
+frontera,1,base,Risco Alto,8,0,200,300,28,42,D,0,14,113.57
+frontera,1,base,Risco Alto,8,1,200,300,28,42,D,0,82,95.23
+frontera,1,escudos,Risco Alto,8,0,200,300,28,42,V,39,0,105.13
+frontera,1,escudos,Risco Alto,8,1,200,300,28,42,D,0,49,97.40
+frontera,2,base,Risco Alto,8,0,200,300,28,42,V,39,0,105.13
+frontera,2,base,Risco Alto,8,1,200,300,28,42,D,0,49,97.40
+frontera,2,escudos,Risco Alto,8,0,200,300,28,42,V,39,0,105.13
+frontera,2,escudos,Risco Alto,8,1,200,300,28,42,D,0,49,97.40
+frontera,3,base,Risco Alto,8,0,200,300,28,42,V,39,0,105.13
+frontera,3,base,Risco Alto,8,1,200,300,28,42,D,0,49,97.40
+frontera,3,escudos,Risco Alto,8,0,200,300,28,42,V,47,0,105.03
+frontera,3,escudos,Risco Alto,8,1,200,300,28,42,D,0,31,105.27
+frontera,4,base,Risco Alto,8,0,200,300,28,42,V,33,0,102.73
+frontera,4,base,Risco Alto,8,1,200,300,28,42,D,0,46,95.20
+frontera,4,escudos,Risco Alto,8,0,200,300,28,42,V,54,0,95.73
+frontera,4,escudos,Risco Alto,8,1,200,300,28,42,D,0,34,107.43
+frontera,1,base,Umbra,8,0,200,300,28,42,D,0,68,66.13
+frontera,1,base,Umbra,8,1,200,300,28,42,D,0,51,61.03
+frontera,1,escudos,Umbra,8,0,200,300,28,42,D,0,38,77.73
+frontera,1,escudos,Umbra,8,1,200,300,28,42,D,0,10,72.00
+frontera,2,base,Umbra,8,0,200,300,28,42,D,0,38,77.73
+frontera,2,base,Umbra,8,1,200,300,28,42,D,0,10,72.00
+frontera,2,escudos,Umbra,8,0,200,300,28,42,D,0,38,77.73
+frontera,2,escudos,Umbra,8,1,200,300,28,42,D,0,10,72.00
+frontera,3,base,Umbra,8,0,200,300,28,42,D,0,38,77.73
+frontera,3,base,Umbra,8,1,200,300,28,42,D,0,10,72.00
+frontera,3,escudos,Umbra,8,0,200,300,28,42,D,0,21,85.30
+frontera,3,escudos,Umbra,8,1,200,300,28,42,V,27,0,69.33
+frontera,4,base,Umbra,8,0,200,300,28,42,D,0,31,78.17
+frontera,4,base,Umbra,8,1,200,300,28,42,V,11,0,67.37
+frontera,4,escudos,Umbra,8,0,200,300,28,42,V,17,0,85.93
+frontera,4,escudos,Umbra,8,1,200,300,28,42,V,34,0,62.50
+frontera,1,base,Albor,9,0,200,300,28,42,D,0,62,54.87
+frontera,1,base,Albor,9,1,200,300,28,42,D,0,65,57.73
+frontera,1,escudos,Albor,9,0,200,300,28,42,D,0,28,65.30
+frontera,1,escudos,Albor,9,1,200,300,28,42,D,0,33,63.53
+frontera,2,base,Albor,9,0,200,300,28,42,D,0,28,65.30
+frontera,2,base,Albor,9,1,200,300,28,42,D,0,33,63.53
+frontera,2,escudos,Albor,9,0,200,300,28,42,D,0,28,65.30
+frontera,2,escudos,Albor,9,1,200,300,28,42,D,0,33,63.53
+frontera,3,base,Albor,9,0,200,300,28,42,D,0,28,65.30
+frontera,3,base,Albor,9,1,200,300,28,42,D,0,33,63.53
+frontera,3,escudos,Albor,9,0,200,300,28,42,V,14,0,65.37
+frontera,3,escudos,Albor,9,1,200,300,28,42,V,13,0,74.73
+frontera,4,base,Albor,9,0,200,300,28,42,D,0,13,70.33
+frontera,4,base,Albor,9,1,200,300,28,42,D,0,13,71.43
+frontera,4,escudos,Albor,9,0,200,300,28,42,V,31,0,61.00
+frontera,4,escudos,Albor,9,1,200,300,28,42,V,35,0,58.47
+frontera,1,base,Fresneda,9,0,200,300,28,42,D,0,39,70.03
+frontera,1,base,Fresneda,9,1,200,300,28,42,D,0,48,76.63
+frontera,1,escudos,Fresneda,9,0,200,300,28,42,D,0,14,81.23
+frontera,1,escudos,Fresneda,9,1,200,300,28,42,D,0,32,90.03
+frontera,2,base,Fresneda,9,0,200,300,28,42,D,0,14,81.23
+frontera,2,base,Fresneda,9,1,200,300,28,42,D,0,32,90.03
+frontera,2,escudos,Fresneda,9,0,200,300,28,42,D,0,14,81.23
+frontera,2,escudos,Fresneda,9,1,200,300,28,42,D,0,32,90.03
+frontera,3,base,Fresneda,9,0,200,300,28,42,D,0,14,81.23
+frontera,3,base,Fresneda,9,1,200,300,28,42,D,0,32,90.03
+frontera,3,escudos,Fresneda,9,0,200,300,28,42,V,22,0,75.50
+frontera,3,escudos,Fresneda,9,1,200,300,28,42,V,13,0,96.90
+frontera,4,base,Fresneda,9,0,200,300,28,42,V,11,0,77.50
+frontera,4,base,Fresneda,9,1,200,300,28,42,D,0,22,90.23
+frontera,4,escudos,Fresneda,9,0,200,300,28,42,V,27,0,72.00
+frontera,4,escudos,Fresneda,9,1,200,300,28,42,V,30,0,90.67
+frontera,1,base,Valdepuente,9,0,200,300,28,42,D,0,35,119.07
+frontera,1,base,Valdepuente,9,1,200,300,28,42,D,0,56,98.20
+frontera,1,escudos,Valdepuente,9,0,200,300,28,42,V,8,0,128.13
+frontera,1,escudos,Valdepuente,9,1,200,300,28,42,D,0,35,108.97
+frontera,2,base,Valdepuente,9,0,200,300,28,42,V,8,0,128.13
+frontera,2,base,Valdepuente,9,1,200,300,28,42,D,0,35,108.97
+frontera,2,escudos,Valdepuente,9,0,200,300,28,42,V,8,0,128.13
+frontera,2,escudos,Valdepuente,9,1,200,300,28,42,D,0,35,108.97
+frontera,3,base,Valdepuente,9,0,200,300,28,42,V,8,0,128.13
+frontera,3,base,Valdepuente,9,1,200,300,28,42,D,0,35,108.97
+frontera,3,escudos,Valdepuente,9,0,200,300,28,42,V,25,0,122.73
+frontera,3,escudos,Valdepuente,9,1,200,300,28,42,V,12,0,118.37
+frontera,4,base,Valdepuente,9,0,200,300,28,42,V,18,0,124.07
+frontera,4,base,Valdepuente,9,1,200,300,28,42,D,0,23,112.13
+frontera,4,escudos,Valdepuente,9,0,200,300,28,42,V,34,0,119.87
+frontera,4,escudos,Valdepuente,9,1,200,300,28,42,V,21,0,111.10
+frontera,1,base,Risco Alto,9,0,200,300,28,42,D,0,40,85.57
+frontera,1,base,Risco Alto,9,1,200,300,28,42,D,0,58,74.37
+frontera,1,escudos,Risco Alto,9,0,200,300,28,42,D,0,24,93.17
+frontera,1,escudos,Risco Alto,9,1,200,300,28,42,D,0,26,96.80
+frontera,2,base,Risco Alto,9,0,200,300,28,42,D,0,24,93.17
+frontera,2,base,Risco Alto,9,1,200,300,28,42,D,0,26,96.80
+frontera,2,escudos,Risco Alto,9,0,200,300,28,42,D,0,24,93.17
+frontera,2,escudos,Risco Alto,9,1,200,300,28,42,D,0,26,96.80
+frontera,3,base,Risco Alto,9,0,200,300,28,42,D,0,24,93.17
+frontera,3,base,Risco Alto,9,1,200,300,28,42,D,0,26,96.80
+frontera,3,escudos,Risco Alto,9,0,200,300,28,42,V,8,0,103.17
+frontera,3,escudos,Risco Alto,9,1,200,300,28,42,V,12,0,98.53
+frontera,4,base,Risco Alto,9,0,200,300,28,42,D,0,14,95.87
+frontera,4,base,Risco Alto,9,1,200,300,28,42,D,0,11,98.20
+frontera,4,escudos,Risco Alto,9,0,200,300,28,42,V,23,0,92.63
+frontera,4,escudos,Risco Alto,9,1,200,300,28,42,V,21,0,92.47
+frontera,1,base,Umbra,9,0,200,300,28,42,D,0,72,65.57
+frontera,1,base,Umbra,9,1,200,300,28,42,D,0,58,65.20
+frontera,1,escudos,Umbra,9,0,200,300,28,42,D,0,47,68.13
+frontera,1,escudos,Umbra,9,1,200,300,28,42,D,0,6,94.47
+frontera,2,base,Umbra,9,0,200,300,28,42,D,0,47,68.13
+frontera,2,base,Umbra,9,1,200,300,28,42,D,0,6,94.47
+frontera,2,escudos,Umbra,9,0,200,300,28,42,D,0,47,68.13
+frontera,2,escudos,Umbra,9,1,200,300,28,42,D,0,6,94.47
+frontera,3,base,Umbra,9,0,200,300,28,42,D,0,47,68.13
+frontera,3,base,Umbra,9,1,200,300,28,42,D,0,6,94.47
+frontera,3,escudos,Umbra,9,0,200,300,28,42,V,12,0,74.97
+frontera,3,escudos,Umbra,9,1,200,300,28,42,V,27,0,82.87
+frontera,4,base,Umbra,9,0,200,300,28,42,D,0,23,79.90
+frontera,4,base,Umbra,9,1,200,300,28,42,V,22,0,81.80
+frontera,4,escudos,Umbra,9,0,200,300,28,42,V,26,0,66.37
+frontera,4,escudos,Umbra,9,1,200,300,28,42,V,36,0,84.43
+frontera,1,base,Albor,10,0,200,300,28,42,D,0,62,48.97
+frontera,1,base,Albor,10,1,200,300,28,42,D,0,66,53.93
+frontera,1,escudos,Albor,10,0,200,300,28,42,D,0,37,54.87
+frontera,1,escudos,Albor,10,1,200,300,28,42,D,0,42,55.53
+frontera,2,base,Albor,10,0,200,300,28,42,D,0,37,54.87
+frontera,2,base,Albor,10,1,200,300,28,42,D,0,42,55.53
+frontera,2,escudos,Albor,10,0,200,300,28,42,D,0,37,54.87
+frontera,2,escudos,Albor,10,1,200,300,28,42,D,0,42,55.53
+frontera,3,base,Albor,10,0,200,300,28,42,D,0,37,54.87
+frontera,3,base,Albor,10,1,200,300,28,42,D,0,42,55.53
+frontera,3,escudos,Albor,10,0,200,300,28,42,V,15,0,61.20
+frontera,3,escudos,Albor,10,1,200,300,28,42,V,11,0,71.67
+frontera,4,base,Albor,10,0,200,300,28,42,D,0,21,58.10
+frontera,4,base,Albor,10,1,200,300,28,42,D,0,10,72.67
+frontera,4,escudos,Albor,10,0,200,300,28,42,V,31,0,57.77
+frontera,4,escudos,Albor,10,1,200,300,28,42,V,29,0,56.87
+frontera,1,base,Fresneda,10,0,200,300,28,42,D,0,49,67.27
+frontera,1,base,Fresneda,10,1,200,300,28,42,D,0,58,72.73
+frontera,1,escudos,Fresneda,10,0,200,300,28,42,D,0,24,75.23
+frontera,1,escudos,Fresneda,10,1,200,300,28,42,D,0,27,85.97
+frontera,2,base,Fresneda,10,0,200,300,28,42,D,0,24,75.23
+frontera,2,base,Fresneda,10,1,200,300,28,42,D,0,27,85.97
+frontera,2,escudos,Fresneda,10,0,200,300,28,42,D,0,24,75.23
+frontera,2,escudos,Fresneda,10,1,200,300,28,42,D,0,27,85.97
+frontera,3,base,Fresneda,10,0,200,300,28,42,D,0,24,75.23
+frontera,3,base,Fresneda,10,1,200,300,28,42,D,0,27,85.97
+frontera,3,escudos,Fresneda,10,0,200,300,28,42,V,14,0,82.23
+frontera,3,escudos,Fresneda,10,1,200,300,28,42,V,16,0,96.70
+frontera,4,base,Fresneda,10,0,200,300,28,42,V,9,0,86.50
+frontera,4,base,Fresneda,10,1,200,300,28,42,D,0,19,89.43
+frontera,4,escudos,Fresneda,10,0,200,300,28,42,V,31,0,68.17
+frontera,4,escudos,Fresneda,10,1,200,300,28,42,V,30,0,88.03
+frontera,1,base,Valdepuente,10,0,200,300,28,42,D,0,47,84.17
+frontera,1,base,Valdepuente,10,1,200,300,28,42,D,0,61,71.27
+frontera,1,escudos,Valdepuente,10,0,200,300,28,42,D,0,20,96.57
+frontera,1,escudos,Valdepuente,10,1,200,300,28,42,D,0,22,88.47
+frontera,2,base,Valdepuente,10,0,200,300,28,42,D,0,20,96.57
+frontera,2,base,Valdepuente,10,1,200,300,28,42,D,0,22,88.47
+frontera,2,escudos,Valdepuente,10,0,200,300,28,42,D,0,20,96.57
+frontera,2,escudos,Valdepuente,10,1,200,300,28,42,D,0,22,88.47
+frontera,3,base,Valdepuente,10,0,200,300,28,42,D,0,20,96.57
+frontera,3,base,Valdepuente,10,1,200,300,28,42,D,0,22,88.47
+frontera,3,escudos,Valdepuente,10,0,200,300,28,42,V,22,0,94.50
+frontera,3,escudos,Valdepuente,10,1,200,300,28,42,V,20,0,88.43
+frontera,4,base,Valdepuente,10,0,200,300,28,42,V,20,0,93.53
+frontera,4,base,Valdepuente,10,1,200,300,28,42,D,0,15,88.33
+frontera,4,escudos,Valdepuente,10,0,200,300,28,42,V,33,0,89.17
+frontera,4,escudos,Valdepuente,10,1,200,300,28,42,V,31,0,78.03
+frontera,1,base,Risco Alto,10,0,200,300,28,42,D,0,48,93.53
+frontera,1,base,Risco Alto,10,1,200,300,28,42,D,0,61,91.23
+frontera,1,escudos,Risco Alto,10,0,200,300,28,42,D,0,21,103.73
+frontera,1,escudos,Risco Alto,10,1,200,300,28,42,D,0,45,97.37
+frontera,2,base,Risco Alto,10,0,200,300,28,42,D,0,21,103.73
+frontera,2,base,Risco Alto,10,1,200,300,28,42,D,0,45,97.37
+frontera,2,escudos,Risco Alto,10,0,200,300,28,42,D,0,21,103.73
+frontera,2,escudos,Risco Alto,10,1,200,300,28,42,D,0,45,97.37
+frontera,3,base,Risco Alto,10,0,200,300,28,42,D,0,21,103.73
+frontera,3,base,Risco Alto,10,1,200,300,28,42,D,0,45,97.37
+frontera,3,escudos,Risco Alto,10,0,200,300,28,42,V,15,0,107.53
+frontera,3,escudos,Risco Alto,10,1,200,300,28,42,V,9,0,100.83
+frontera,4,base,Risco Alto,10,0,200,300,28,42,V,14,0,106.43
+frontera,4,base,Risco Alto,10,1,200,300,28,42,D,0,23,100.30
+frontera,4,escudos,Risco Alto,10,0,200,300,28,42,V,26,0,100.83
+frontera,4,escudos,Risco Alto,10,1,200,300,28,42,V,24,0,89.77
+frontera,1,base,Umbra,10,0,200,300,28,42,D,0,55,70.77
+frontera,1,base,Umbra,10,1,200,300,28,42,D,0,52,77.07
+frontera,1,escudos,Umbra,10,0,200,300,28,42,D,0,18,86.87
+frontera,1,escudos,Umbra,10,1,200,300,28,42,D,0,11,92.37
+frontera,2,base,Umbra,10,0,200,300,28,42,D,0,18,86.87
+frontera,2,base,Umbra,10,1,200,300,28,42,D,0,11,92.37
+frontera,2,escudos,Umbra,10,0,200,300,28,42,D,0,18,86.87
+frontera,2,escudos,Umbra,10,1,200,300,28,42,D,0,11,92.37
+frontera,3,base,Umbra,10,0,200,300,28,42,D,0,18,86.87
+frontera,3,base,Umbra,10,1,200,300,28,42,D,0,11,92.37
+frontera,3,escudos,Umbra,10,0,200,300,28,42,V,21,0,87.77
+frontera,3,escudos,Umbra,10,1,200,300,28,42,V,28,0,85.27
+frontera,4,base,Umbra,10,0,200,300,28,42,V,8,0,90.50
+frontera,4,base,Umbra,10,1,200,300,28,42,V,16,0,90.13
+frontera,4,escudos,Umbra,10,0,200,300,28,42,V,32,0,85.67
+frontera,4,escudos,Umbra,10,1,200,300,28,42,V,33,0,81.53
+frontera,1,base,Albor,11,0,200,300,28,42,D,0,78,51.00
+frontera,1,base,Albor,11,1,200,300,28,42,D,0,69,56.47
+frontera,1,escudos,Albor,11,0,200,300,28,42,D,0,41,56.60
+frontera,1,escudos,Albor,11,1,200,300,28,42,D,0,40,61.57
+frontera,2,base,Albor,11,0,200,300,28,42,D,0,41,56.60
+frontera,2,base,Albor,11,1,200,300,28,42,D,0,40,61.57
+frontera,2,escudos,Albor,11,0,200,300,28,42,D,0,41,56.60
+frontera,2,escudos,Albor,11,1,200,300,28,42,D,0,40,61.57
+frontera,3,base,Albor,11,0,200,300,28,42,D,0,41,56.60
+frontera,3,base,Albor,11,1,200,300,28,42,D,0,40,61.57
+frontera,3,escudos,Albor,11,0,200,300,28,42,V,23,0,64.43
+frontera,3,escudos,Albor,11,1,200,300,28,42,V,11,0,72.07
+frontera,4,base,Albor,11,0,200,300,28,42,D,0,8,71.90
+frontera,4,base,Albor,11,1,200,300,28,42,D,0,25,66.27
+frontera,4,escudos,Albor,11,0,200,300,28,42,V,33,0,64.33
+frontera,4,escudos,Albor,11,1,200,300,28,42,V,26,0,62.97
+frontera,1,base,Fresneda,11,0,200,300,28,42,D,0,68,71.50
+frontera,1,base,Fresneda,11,1,200,300,28,42,D,0,75,63.33
+frontera,1,escudos,Fresneda,11,0,200,300,28,42,D,0,25,85.93
+frontera,1,escudos,Fresneda,11,1,200,300,28,42,D,0,37,72.43
+frontera,2,base,Fresneda,11,0,200,300,28,42,D,0,25,85.93
+frontera,2,base,Fresneda,11,1,200,300,28,42,D,0,37,72.43
+frontera,2,escudos,Fresneda,11,0,200,300,28,42,D,0,25,85.93
+frontera,2,escudos,Fresneda,11,1,200,300,28,42,D,0,37,72.43
+frontera,3,base,Fresneda,11,0,200,300,28,42,D,0,25,85.93
+frontera,3,base,Fresneda,11,1,200,300,28,42,D,0,37,72.43
+frontera,3,escudos,Fresneda,11,0,200,300,28,42,V,20,0,88.30
+frontera,3,escudos,Fresneda,11,1,200,300,28,42,D,0,17,78.03
+frontera,4,base,Fresneda,11,0,200,300,28,42,D,0,12,89.40
+frontera,4,base,Fresneda,11,1,200,300,28,42,D,0,37,78.07
+frontera,4,escudos,Fresneda,11,0,200,300,28,42,V,25,0,85.83
+frontera,4,escudos,Fresneda,11,1,200,300,28,42,V,17,0,76.93
+frontera,1,base,Valdepuente,11,0,200,300,28,42,D,0,74,85.37
+frontera,1,base,Valdepuente,11,1,200,300,28,42,D,0,38,94.97
+frontera,1,escudos,Valdepuente,11,0,200,300,28,42,D,0,35,98.20
+frontera,1,escudos,Valdepuente,11,1,200,300,28,42,D,0,3,111.33
+frontera,2,base,Valdepuente,11,0,200,300,28,42,D,0,35,98.20
+frontera,2,base,Valdepuente,11,1,200,300,28,42,D,0,3,111.33
+frontera,2,escudos,Valdepuente,11,0,200,300,28,42,D,0,35,98.20
+frontera,2,escudos,Valdepuente,11,1,200,300,28,42,D,0,3,111.33
+frontera,3,base,Valdepuente,11,0,200,300,28,42,D,0,35,98.20
+frontera,3,base,Valdepuente,11,1,200,300,28,42,D,0,3,111.33
+frontera,3,escudos,Valdepuente,11,0,200,300,28,42,D,0,3,126.37
+frontera,3,escudos,Valdepuente,11,1,200,300,28,42,V,12,0,109.80
+frontera,4,base,Valdepuente,11,0,200,300,28,42,D,0,22,110.53
+frontera,4,base,Valdepuente,11,1,200,300,28,42,V,13,0,97.10
+frontera,4,escudos,Valdepuente,11,0,200,300,28,42,V,13,0,113.10
+frontera,4,escudos,Valdepuente,11,1,200,300,28,42,V,45,0,86.40
+frontera,1,base,Risco Alto,11,0,200,300,28,42,D,0,57,90.43
+frontera,1,base,Risco Alto,11,1,200,300,28,42,D,0,32,91.97
+frontera,1,escudos,Risco Alto,11,0,200,300,28,42,D,0,35,100.30
+frontera,1,escudos,Risco Alto,11,1,200,300,28,42,V,15,0,104.27
+frontera,2,base,Risco Alto,11,0,200,300,28,42,D,0,35,100.30
+frontera,2,base,Risco Alto,11,1,200,300,28,42,V,15,0,104.27
+frontera,2,escudos,Risco Alto,11,0,200,300,28,42,D,0,35,100.30
+frontera,2,escudos,Risco Alto,11,1,200,300,28,42,V,15,0,104.27
+frontera,3,base,Risco Alto,11,0,200,300,28,42,D,0,35,100.30
+frontera,3,base,Risco Alto,11,1,200,300,28,42,V,15,0,104.27
+frontera,3,escudos,Risco Alto,11,0,200,300,28,42,V,16,0,103.40
+frontera,3,escudos,Risco Alto,11,1,200,300,28,42,V,34,0,96.57
+frontera,4,base,Risco Alto,11,0,200,300,28,42,D,0,15,98.87
+frontera,4,base,Risco Alto,11,1,200,300,28,42,V,29,0,94.57
+frontera,4,escudos,Risco Alto,11,0,200,300,28,42,V,23,0,94.77
+frontera,4,escudos,Risco Alto,11,1,200,300,28,42,V,42,0,94.40
+frontera,1,base,Umbra,11,0,200,300,28,42,D,0,66,64.77
+frontera,1,base,Umbra,11,1,200,300,28,42,D,0,60,62.47
+frontera,1,escudos,Umbra,11,0,200,300,28,42,D,0,34,73.43
+frontera,1,escudos,Umbra,11,1,200,300,28,42,D,0,27,79.50
+frontera,2,base,Umbra,11,0,200,300,28,42,D,0,34,73.43
+frontera,2,base,Umbra,11,1,200,300,28,42,D,0,27,79.50
+frontera,2,escudos,Umbra,11,0,200,300,28,42,D,0,34,73.43
+frontera,2,escudos,Umbra,11,1,200,300,28,42,D,0,27,79.50
+frontera,3,base,Umbra,11,0,200,300,28,42,D,0,34,73.43
+frontera,3,base,Umbra,11,1,200,300,28,42,D,0,27,79.50
+frontera,3,escudos,Umbra,11,0,200,300,28,42,V,12,0,81.80
+frontera,3,escudos,Umbra,11,1,200,300,28,42,V,25,0,81.53
+frontera,4,base,Umbra,11,0,200,300,28,42,D,0,19,79.77
+frontera,4,base,Umbra,11,1,200,300,28,42,D,0,17,87.60
+frontera,4,escudos,Umbra,11,0,200,300,28,42,V,21,0,80.47
+frontera,4,escudos,Umbra,11,1,200,300,28,42,V,25,0,81.47
+frontera,1,base,Albor,12,0,200,300,28,42,D,0,55,59.80
+frontera,1,base,Albor,12,1,200,300,28,42,D,0,59,62.27
+frontera,1,escudos,Albor,12,0,200,300,28,42,D,0,13,83.17
+frontera,1,escudos,Albor,12,1,200,300,28,42,D,0,26,73.73
+frontera,2,base,Albor,12,0,200,300,28,42,D,0,13,83.17
+frontera,2,base,Albor,12,1,200,300,28,42,D,0,26,73.73
+frontera,2,escudos,Albor,12,0,200,300,28,42,D,0,13,83.17
+frontera,2,escudos,Albor,12,1,200,300,28,42,D,0,26,73.73
+frontera,3,base,Albor,12,0,200,300,28,42,D,0,13,83.17
+frontera,3,base,Albor,12,1,200,300,28,42,D,0,26,73.73
+frontera,3,escudos,Albor,12,0,200,300,28,42,V,20,0,83.17
+frontera,3,escudos,Albor,12,1,200,300,28,42,V,5,0,86.50
+frontera,4,base,Albor,12,0,200,300,28,42,V,14,0,81.23
+frontera,4,base,Albor,12,1,200,300,28,42,D,0,15,79.93
+frontera,4,escudos,Albor,12,0,200,300,28,42,V,24,0,78.23
+frontera,4,escudos,Albor,12,1,200,300,28,42,V,26,0,82.50
+frontera,1,base,Fresneda,12,0,200,300,28,42,D,0,62,66.77
+frontera,1,base,Fresneda,12,1,200,300,28,42,D,0,49,70.47
+frontera,1,escudos,Fresneda,12,0,200,300,28,42,D,0,24,85.63
+frontera,1,escudos,Fresneda,12,1,200,300,28,42,V,7,0,87.30
+frontera,2,base,Fresneda,12,0,200,300,28,42,D,0,24,85.63
+frontera,2,base,Fresneda,12,1,200,300,28,42,V,7,0,87.30
+frontera,2,escudos,Fresneda,12,0,200,300,28,42,D,0,24,85.63
+frontera,2,escudos,Fresneda,12,1,200,300,28,42,V,7,0,87.30
+frontera,3,base,Fresneda,12,0,200,300,28,42,D,0,24,85.63
+frontera,3,base,Fresneda,12,1,200,300,28,42,V,7,0,87.30
+frontera,3,escudos,Fresneda,12,0,200,300,28,42,V,19,0,87.83
+frontera,3,escudos,Fresneda,12,1,200,300,28,42,V,28,0,75.57
+frontera,4,base,Fresneda,12,0,200,300,28,42,V,13,0,86.03
+frontera,4,base,Fresneda,12,1,200,300,28,42,V,17,0,73.90
+frontera,4,escudos,Fresneda,12,0,200,300,28,42,V,30,0,87.20
+frontera,4,escudos,Fresneda,12,1,200,300,28,42,V,38,0,71.83
+frontera,1,base,Valdepuente,12,0,200,300,28,42,D,0,54,84.50
+frontera,1,base,Valdepuente,12,1,200,300,28,42,D,0,56,92.80
+frontera,1,escudos,Valdepuente,12,0,200,300,28,42,D,0,14,106.73
+frontera,1,escudos,Valdepuente,12,1,200,300,28,42,D,0,36,101.13
+frontera,2,base,Valdepuente,12,0,200,300,28,42,D,0,14,106.73
+frontera,2,base,Valdepuente,12,1,200,300,28,42,D,0,36,101.13
+frontera,2,escudos,Valdepuente,12,0,200,300,28,42,D,0,14,106.73
+frontera,2,escudos,Valdepuente,12,1,200,300,28,42,D,0,36,101.13
+frontera,3,base,Valdepuente,12,0,200,300,28,42,D,0,14,106.73
+frontera,3,base,Valdepuente,12,1,200,300,28,42,D,0,36,101.13
+frontera,3,escudos,Valdepuente,12,0,200,300,28,42,V,22,0,104.77
+frontera,3,escudos,Valdepuente,12,1,200,300,28,42,V,5,0,112.27
+frontera,4,base,Valdepuente,12,0,200,300,28,42,V,12,0,106.90
+frontera,4,base,Valdepuente,12,1,200,300,28,42,D,0,22,106.63
+frontera,4,escudos,Valdepuente,12,0,200,300,28,42,V,23,0,102.23
+frontera,4,escudos,Valdepuente,12,1,200,300,28,42,V,22,0,101.10
+frontera,1,base,Risco Alto,12,0,200,300,28,42,D,0,39,103.63
+frontera,1,base,Risco Alto,12,1,200,300,28,42,D,0,71,71.90
+frontera,1,escudos,Risco Alto,12,0,200,300,28,42,D,0,17,120.27
+frontera,1,escudos,Risco Alto,12,1,200,300,28,42,D,0,38,74.53
+frontera,2,base,Risco Alto,12,0,200,300,28,42,D,0,17,120.27
+frontera,2,base,Risco Alto,12,1,200,300,28,42,D,0,38,74.53
+frontera,2,escudos,Risco Alto,12,0,200,300,28,42,D,0,17,120.27
+frontera,2,escudos,Risco Alto,12,1,200,300,28,42,D,0,38,74.53
+frontera,3,base,Risco Alto,12,0,200,300,28,42,D,0,17,120.27
+frontera,3,base,Risco Alto,12,1,200,300,28,42,D,0,38,74.53
+frontera,3,escudos,Risco Alto,12,0,200,300,28,42,V,21,0,103.33
+frontera,3,escudos,Risco Alto,12,1,200,300,28,42,V,14,0,92.87
+frontera,4,base,Risco Alto,12,0,200,300,28,42,D,0,12,124.30
+frontera,4,base,Risco Alto,12,1,200,300,28,42,V,4,0,95.70
+frontera,4,escudos,Risco Alto,12,0,200,300,28,42,V,24,0,92.77
+frontera,4,escudos,Risco Alto,12,1,200,300,28,42,V,18,0,90.63
+frontera,1,base,Umbra,12,0,200,300,28,42,D,0,57,75.47
+frontera,1,base,Umbra,12,1,200,300,28,42,D,0,47,64.30
+frontera,1,escudos,Umbra,12,0,200,300,28,42,D,0,39,80.77
+frontera,1,escudos,Umbra,12,1,200,300,28,42,D,0,22,86.60
+frontera,2,base,Umbra,12,0,200,300,28,42,D,0,39,80.77
+frontera,2,base,Umbra,12,1,200,300,28,42,D,0,22,86.60
+frontera,2,escudos,Umbra,12,0,200,300,28,42,D,0,39,80.77
+frontera,2,escudos,Umbra,12,1,200,300,28,42,D,0,22,86.60
+frontera,3,base,Umbra,12,0,200,300,28,42,D,0,39,80.77
+frontera,3,base,Umbra,12,1,200,300,28,42,D,0,22,86.60
+frontera,3,escudos,Umbra,12,0,200,300,28,42,V,19,0,76.93
+frontera,3,escudos,Umbra,12,1,200,300,28,42,V,19,0,82.67
+frontera,4,base,Umbra,12,0,200,300,28,42,V,3,0,98.73
+frontera,4,base,Umbra,12,1,200,300,28,42,V,16,0,86.03
+frontera,4,escudos,Umbra,12,0,200,300,28,42,V,35,0,71.43
+frontera,4,escudos,Umbra,12,1,200,300,28,42,V,35,0,76.37
+frontera,1,base,Albor,13,0,200,300,28,42,D,0,76,54.97
+frontera,1,base,Albor,13,1,200,300,28,42,D,0,74,54.53
+frontera,1,escudos,Albor,13,0,200,300,28,42,D,0,34,67.07
+frontera,1,escudos,Albor,13,1,200,300,28,42,D,0,42,60.87
+frontera,2,base,Albor,13,0,200,300,28,42,D,0,34,67.07
+frontera,2,base,Albor,13,1,200,300,28,42,D,0,42,60.87
+frontera,2,escudos,Albor,13,0,200,300,28,42,D,0,34,67.07
+frontera,2,escudos,Albor,13,1,200,300,28,42,D,0,42,60.87
+frontera,3,base,Albor,13,0,200,300,28,42,D,0,34,67.07
+frontera,3,base,Albor,13,1,200,300,28,42,D,0,42,60.87
+frontera,3,escudos,Albor,13,0,200,300,28,42,D,0,9,81.97
+frontera,3,escudos,Albor,13,1,200,300,28,42,V,13,0,76.43
+frontera,4,base,Albor,13,0,200,300,28,42,D,0,26,66.53
+frontera,4,base,Albor,13,1,200,300,28,42,D,0,28,62.60
+frontera,4,escudos,Albor,13,0,200,300,28,42,V,15,0,62.60
+frontera,4,escudos,Albor,13,1,200,300,28,42,V,21,0,65.20
+frontera,1,base,Fresneda,13,0,200,300,28,42,D,0,70,62.50
+frontera,1,base,Fresneda,13,1,200,300,28,42,D,0,53,70.53
+frontera,1,escudos,Fresneda,13,0,200,300,28,42,D,0,43,69.10
+frontera,1,escudos,Fresneda,13,1,200,300,28,42,D,0,18,86.63
+frontera,2,base,Fresneda,13,0,200,300,28,42,D,0,43,69.10
+frontera,2,base,Fresneda,13,1,200,300,28,42,D,0,18,86.63
+frontera,2,escudos,Fresneda,13,0,200,300,28,42,D,0,43,69.10
+frontera,2,escudos,Fresneda,13,1,200,300,28,42,D,0,18,86.63
+frontera,3,base,Fresneda,13,0,200,300,28,42,D,0,43,69.10
+frontera,3,base,Fresneda,13,1,200,300,28,42,D,0,18,86.63
+frontera,3,escudos,Fresneda,13,0,200,300,28,42,D,0,8,86.03
+frontera,3,escudos,Fresneda,13,1,200,300,28,42,V,15,0,88.10
+frontera,4,base,Fresneda,13,0,200,300,28,42,D,0,27,68.50
+frontera,4,base,Fresneda,13,1,200,300,28,42,D,0,11,88.50
+frontera,4,escudos,Fresneda,13,0,200,300,28,42,V,14,0,75.40
+frontera,4,escudos,Fresneda,13,1,200,300,28,42,V,23,0,80.80
+frontera,1,base,Valdepuente,13,0,200,300,28,42,D,0,79,99.17
+frontera,1,base,Valdepuente,13,1,200,300,28,42,V,4,0,122.63
+frontera,1,escudos,Valdepuente,13,0,200,300,28,42,D,0,60,103.30
+frontera,1,escudos,Valdepuente,13,1,200,300,28,42,V,30,0,117.00
+frontera,2,base,Valdepuente,13,0,200,300,28,42,D,0,60,103.30
+frontera,2,base,Valdepuente,13,1,200,300,28,42,V,30,0,117.00
+frontera,2,escudos,Valdepuente,13,0,200,300,28,42,D,0,60,103.30
+frontera,2,escudos,Valdepuente,13,1,200,300,28,42,V,30,0,117.00
+frontera,3,base,Valdepuente,13,0,200,300,28,42,D,0,60,103.30
+frontera,3,base,Valdepuente,13,1,200,300,28,42,V,30,0,117.00
+frontera,3,escudos,Valdepuente,13,0,200,300,28,42,D,0,35,111.63
+frontera,3,escudos,Valdepuente,13,1,200,300,28,42,V,42,0,102.87
+frontera,4,base,Valdepuente,13,0,200,300,28,42,D,0,50,104.63
+frontera,4,base,Valdepuente,13,1,200,300,28,42,V,41,0,112.40
+frontera,4,escudos,Valdepuente,13,0,200,300,28,42,D,0,11,117.30
+frontera,4,escudos,Valdepuente,13,1,200,300,28,42,V,51,0,102.33
+frontera,1,base,Risco Alto,13,0,200,300,28,42,D,0,69,76.97
+frontera,1,base,Risco Alto,13,1,200,300,28,42,D,0,47,79.97
+frontera,1,escudos,Risco Alto,13,0,200,300,28,42,D,0,44,86.70
+frontera,1,escudos,Risco Alto,13,1,200,300,28,42,V,5,0,92.00
+frontera,2,base,Risco Alto,13,0,200,300,28,42,D,0,44,86.70
+frontera,2,base,Risco Alto,13,1,200,300,28,42,V,5,0,92.00
+frontera,2,escudos,Risco Alto,13,0,200,300,28,42,D,0,44,86.70
+frontera,2,escudos,Risco Alto,13,1,200,300,28,42,V,5,0,92.00
+frontera,3,base,Risco Alto,13,0,200,300,28,42,D,0,44,86.70
+frontera,3,base,Risco Alto,13,1,200,300,28,42,V,5,0,92.00
+frontera,3,escudos,Risco Alto,13,0,200,300,28,42,D,0,14,95.43
+frontera,3,escudos,Risco Alto,13,1,200,300,28,42,V,40,0,80.57
+frontera,4,base,Risco Alto,13,0,200,300,28,42,D,0,29,86.53
+frontera,4,base,Risco Alto,13,1,200,300,28,42,V,16,0,83.13
+frontera,4,escudos,Risco Alto,13,0,200,300,28,42,V,21,0,84.30
+frontera,4,escudos,Risco Alto,13,1,200,300,28,42,V,34,0,78.93
+frontera,1,base,Umbra,13,0,200,300,28,42,D,0,56,70.20
+frontera,1,base,Umbra,13,1,200,300,28,42,D,0,45,68.53
+frontera,1,escudos,Umbra,13,0,200,300,28,42,D,0,42,73.83
+frontera,1,escudos,Umbra,13,1,200,300,28,42,D,0,20,85.97
+frontera,2,base,Umbra,13,0,200,300,28,42,D,0,42,73.83
+frontera,2,base,Umbra,13,1,200,300,28,42,D,0,20,85.97
+frontera,2,escudos,Umbra,13,0,200,300,28,42,D,0,42,73.83
+frontera,2,escudos,Umbra,13,1,200,300,28,42,D,0,20,85.97
+frontera,3,base,Umbra,13,0,200,300,28,42,D,0,42,73.83
+frontera,3,base,Umbra,13,1,200,300,28,42,D,0,20,85.97
+frontera,3,escudos,Umbra,13,0,200,300,28,42,D,0,10,80.43
+frontera,3,escudos,Umbra,13,1,200,300,28,42,V,13,0,87.60
+frontera,4,base,Umbra,13,0,200,300,28,42,D,0,23,74.83
+frontera,4,base,Umbra,13,1,200,300,28,42,D,0,5,91.27
+frontera,4,escudos,Umbra,13,0,200,300,28,42,V,18,0,73.57
+frontera,4,escudos,Umbra,13,1,200,300,28,42,V,27,0,85.20
+frontera,1,base,Albor,14,0,200,300,28,42,D,0,72,55.03
+frontera,1,base,Albor,14,1,200,300,28,42,D,0,47,68.80
+frontera,1,escudos,Albor,14,0,200,300,28,42,D,0,37,61.03
+frontera,1,escudos,Albor,14,1,200,300,28,42,D,0,24,77.00
+frontera,2,base,Albor,14,0,200,300,28,42,D,0,37,61.03
+frontera,2,base,Albor,14,1,200,300,28,42,D,0,24,77.00
+frontera,2,escudos,Albor,14,0,200,300,28,42,D,0,37,61.03
+frontera,2,escudos,Albor,14,1,200,300,28,42,D,0,24,77.00
+frontera,3,base,Albor,14,0,200,300,28,42,D,0,37,61.03
+frontera,3,base,Albor,14,1,200,300,28,42,D,0,24,77.00
+frontera,3,escudos,Albor,14,0,200,300,28,42,V,10,0,77.60
+frontera,3,escudos,Albor,14,1,200,300,28,42,V,26,0,78.87
+frontera,4,base,Albor,14,0,200,300,28,42,D,0,14,78.67
+frontera,4,base,Albor,14,1,200,300,28,42,D,0,2,91.50
+frontera,4,escudos,Albor,14,0,200,300,28,42,V,27,0,66.47
+frontera,4,escudos,Albor,14,1,200,300,28,42,V,33,0,80.10
+frontera,1,base,Fresneda,14,0,200,300,28,42,D,0,59,69.97
+frontera,1,base,Fresneda,14,1,200,300,28,42,D,0,61,62.47
+frontera,1,escudos,Fresneda,14,0,200,300,28,42,D,0,7,94.07
+frontera,1,escudos,Fresneda,14,1,200,300,28,42,D,0,12,85.97
+frontera,2,base,Fresneda,14,0,200,300,28,42,D,0,7,94.07
+frontera,2,base,Fresneda,14,1,200,300,28,42,D,0,12,85.97
+frontera,2,escudos,Fresneda,14,0,200,300,28,42,D,0,7,94.07
+frontera,2,escudos,Fresneda,14,1,200,300,28,42,D,0,12,85.97
+frontera,3,base,Fresneda,14,0,200,300,28,42,D,0,7,94.07
+frontera,3,base,Fresneda,14,1,200,300,28,42,D,0,12,85.97
+frontera,3,escudos,Fresneda,14,0,200,300,28,42,V,31,0,85.03
+frontera,3,escudos,Fresneda,14,1,200,300,28,42,V,14,0,86.73
+frontera,4,base,Fresneda,14,0,200,300,28,42,V,10,0,93.90
+frontera,4,base,Fresneda,14,1,200,300,28,42,V,6,0,91.07
+frontera,4,escudos,Fresneda,14,0,200,300,28,42,V,46,0,77.00
+frontera,4,escudos,Fresneda,14,1,200,300,28,42,V,24,0,88.57
+frontera,1,base,Valdepuente,14,0,200,300,28,42,D,0,40,78.70
+frontera,1,base,Valdepuente,14,1,200,300,28,42,D,0,67,70.17
+frontera,1,escudos,Valdepuente,14,0,200,300,28,42,V,9,0,95.97
+frontera,1,escudos,Valdepuente,14,1,200,300,28,42,D,0,26,82.97
+frontera,2,base,Valdepuente,14,0,200,300,28,42,V,9,0,95.97
+frontera,2,base,Valdepuente,14,1,200,300,28,42,D,0,26,82.97
+frontera,2,escudos,Valdepuente,14,0,200,300,28,42,V,9,0,95.97
+frontera,2,escudos,Valdepuente,14,1,200,300,28,42,D,0,26,82.97
+frontera,3,base,Valdepuente,14,0,200,300,28,42,V,9,0,95.97
+frontera,3,base,Valdepuente,14,1,200,300,28,42,D,0,26,82.97
+frontera,3,escudos,Valdepuente,14,0,200,300,28,42,V,30,0,87.30
+frontera,3,escudos,Valdepuente,14,1,200,300,28,42,V,30,0,76.67
+frontera,4,base,Valdepuente,14,0,200,300,28,42,V,20,0,90.33
+frontera,4,base,Valdepuente,14,1,200,300,28,42,V,10,0,85.37
+frontera,4,escudos,Valdepuente,14,0,200,300,28,42,V,46,0,72.63
+frontera,4,escudos,Valdepuente,14,1,200,300,28,42,V,37,0,71.47
+frontera,1,base,Risco Alto,14,0,200,300,28,42,D,0,44,86.87
+frontera,1,base,Risco Alto,14,1,200,300,28,42,D,0,61,61.80
+frontera,1,escudos,Risco Alto,14,0,200,300,28,42,D,0,6,92.60
+frontera,1,escudos,Risco Alto,14,1,200,300,28,42,D,0,40,72.83
+frontera,2,base,Risco Alto,14,0,200,300,28,42,D,0,6,92.60
+frontera,2,base,Risco Alto,14,1,200,300,28,42,D,0,40,72.83
+frontera,2,escudos,Risco Alto,14,0,200,300,28,42,D,0,6,92.60
+frontera,2,escudos,Risco Alto,14,1,200,300,28,42,D,0,40,72.83
+frontera,3,base,Risco Alto,14,0,200,300,28,42,D,0,6,92.60
+frontera,3,base,Risco Alto,14,1,200,300,28,42,D,0,40,72.83
+frontera,3,escudos,Risco Alto,14,0,200,300,28,42,V,23,0,88.23
+frontera,3,escudos,Risco Alto,14,1,200,300,28,42,V,11,0,86.80
+frontera,4,base,Risco Alto,14,0,200,300,28,42,V,14,0,89.03
+frontera,4,base,Risco Alto,14,1,200,300,28,42,D,0,15,81.67
+frontera,4,escudos,Risco Alto,14,0,200,300,28,42,V,36,0,86.73
+frontera,4,escudos,Risco Alto,14,1,200,300,28,42,V,20,0,82.83
+frontera,1,base,Umbra,14,0,200,300,28,42,D,0,52,80.93
+frontera,1,base,Umbra,14,1,200,300,28,42,D,0,40,84.53
+frontera,1,escudos,Umbra,14,0,200,300,28,42,D,0,21,94.43
+frontera,1,escudos,Umbra,14,1,200,300,28,42,D,0,19,96.43
+frontera,2,base,Umbra,14,0,200,300,28,42,D,0,21,94.43
+frontera,2,base,Umbra,14,1,200,300,28,42,D,0,19,96.43
+frontera,2,escudos,Umbra,14,0,200,300,28,42,D,0,21,94.43
+frontera,2,escudos,Umbra,14,1,200,300,28,42,D,0,19,96.43
+frontera,3,base,Umbra,14,0,200,300,28,42,D,0,21,94.43
+frontera,3,base,Umbra,14,1,200,300,28,42,D,0,19,96.43
+frontera,3,escudos,Umbra,14,0,200,300,28,42,V,13,0,98.23
+frontera,3,escudos,Umbra,14,1,200,300,28,42,V,18,0,93.33
+frontera,4,base,Umbra,14,0,200,300,28,42,V,7,0,99.23
+frontera,4,base,Umbra,14,1,200,300,28,42,V,8,0,95.40
+frontera,4,escudos,Umbra,14,0,200,300,28,42,V,28,0,85.57
+frontera,4,escudos,Umbra,14,1,200,300,28,42,V,25,0,90.97
+frontera,1,base,Albor,15,0,200,300,28,42,D,0,70,55.93
+frontera,1,base,Albor,15,1,200,300,28,42,D,0,51,57.43
+frontera,1,escudos,Albor,15,0,200,300,28,42,D,0,34,70.50
+frontera,1,escudos,Albor,15,1,200,300,28,42,V,7,0,75.63
+frontera,2,base,Albor,15,0,200,300,28,42,D,0,34,70.50
+frontera,2,base,Albor,15,1,200,300,28,42,V,7,0,75.63
+frontera,2,escudos,Albor,15,0,200,300,28,42,D,0,34,70.50
+frontera,2,escudos,Albor,15,1,200,300,28,42,V,7,0,75.63
+frontera,3,base,Albor,15,0,200,300,28,42,D,0,34,70.50
+frontera,3,base,Albor,15,1,200,300,28,42,V,7,0,75.63
+frontera,3,escudos,Albor,15,0,200,300,28,42,V,21,0,75.43
+frontera,3,escudos,Albor,15,1,200,300,28,42,V,29,0,59.30
+frontera,4,base,Albor,15,0,200,300,28,42,D,0,32,65.87
+frontera,4,base,Albor,15,1,200,300,28,42,V,17,0,64.33
+frontera,4,escudos,Albor,15,0,200,300,28,42,V,25,0,68.80
+frontera,4,escudos,Albor,15,1,200,300,28,42,V,33,0,58.73
+frontera,1,base,Fresneda,15,0,200,300,28,42,D,0,53,61.70
+frontera,1,base,Fresneda,15,1,200,300,28,42,D,0,41,81.57
+frontera,1,escudos,Fresneda,15,0,200,300,28,42,D,0,33,66.67
+frontera,1,escudos,Fresneda,15,1,200,300,28,42,D,0,9,100.07
+frontera,2,base,Fresneda,15,0,200,300,28,42,D,0,33,66.67
+frontera,2,base,Fresneda,15,1,200,300,28,42,D,0,9,100.07
+frontera,2,escudos,Fresneda,15,0,200,300,28,42,D,0,33,66.67
+frontera,2,escudos,Fresneda,15,1,200,300,28,42,D,0,9,100.07
+frontera,3,base,Fresneda,15,0,200,300,28,42,D,0,33,66.67
+frontera,3,base,Fresneda,15,1,200,300,28,42,D,0,9,100.07
+frontera,3,escudos,Fresneda,15,0,200,300,28,42,V,7,0,88.37
+frontera,3,escudos,Fresneda,15,1,200,300,28,42,V,24,0,90.60
+frontera,4,base,Fresneda,15,0,200,300,28,42,D,0,16,72.23
+frontera,4,base,Fresneda,15,1,200,300,28,42,V,19,0,88.33
+frontera,4,escudos,Fresneda,15,0,200,300,28,42,V,13,0,70.73
+frontera,4,escudos,Fresneda,15,1,200,300,28,42,V,38,0,90.03
+frontera,1,base,Valdepuente,15,0,200,300,28,42,D,0,22,103.67
+frontera,1,base,Valdepuente,15,1,200,300,28,42,D,0,66,95.73
+frontera,1,escudos,Valdepuente,15,0,200,300,28,42,V,25,0,94.10
+frontera,1,escudos,Valdepuente,15,1,200,300,28,42,D,0,37,101.40
+frontera,2,base,Valdepuente,15,0,200,300,28,42,V,25,0,94.10
+frontera,2,base,Valdepuente,15,1,200,300,28,42,D,0,37,101.40
+frontera,2,escudos,Valdepuente,15,0,200,300,28,42,V,25,0,94.10
+frontera,2,escudos,Valdepuente,15,1,200,300,28,42,D,0,37,101.40
+frontera,3,base,Valdepuente,15,0,200,300,28,42,V,25,0,94.10
+frontera,3,base,Valdepuente,15,1,200,300,28,42,D,0,37,101.40
+frontera,3,escudos,Valdepuente,15,0,200,300,28,42,V,37,0,109.67
+frontera,3,escudos,Valdepuente,15,1,200,300,28,42,D,0,13,108.57
+frontera,4,base,Valdepuente,15,0,200,300,28,42,V,36,0,92.50
+frontera,4,base,Valdepuente,15,1,200,300,28,42,D,0,29,98.67
+frontera,4,escudos,Valdepuente,15,0,200,300,28,42,V,48,0,96.07
+frontera,4,escudos,Valdepuente,15,1,200,300,28,42,V,12,0,99.93
+frontera,1,base,Risco Alto,15,0,200,300,28,42,D,0,49,77.33
+frontera,1,base,Risco Alto,15,1,200,300,28,42,D,0,71,75.30
+frontera,1,escudos,Risco Alto,15,0,200,300,28,42,D,0,4,99.63
+frontera,1,escudos,Risco Alto,15,1,200,300,28,42,D,0,39,83.43
+frontera,2,base,Risco Alto,15,0,200,300,28,42,D,0,4,99.63
+frontera,2,base,Risco Alto,15,1,200,300,28,42,D,0,39,83.43
+frontera,2,escudos,Risco Alto,15,0,200,300,28,42,D,0,4,99.63
+frontera,2,escudos,Risco Alto,15,1,200,300,28,42,D,0,39,83.43
+frontera,3,base,Risco Alto,15,0,200,300,28,42,D,0,4,99.63
+frontera,3,base,Risco Alto,15,1,200,300,28,42,D,0,39,83.43
+frontera,3,escudos,Risco Alto,15,0,200,300,28,42,V,32,0,87.90
+frontera,3,escudos,Risco Alto,15,1,200,300,28,42,V,9,0,110.33
+frontera,4,base,Risco Alto,15,0,200,300,28,42,V,13,0,97.00
+frontera,4,base,Risco Alto,15,1,200,300,28,42,D,0,26,94.43
+frontera,4,escudos,Risco Alto,15,0,200,300,28,42,V,39,0,84.07
+frontera,4,escudos,Risco Alto,15,1,200,300,28,42,V,19,0,100.83
+frontera,1,base,Umbra,15,0,200,300,28,42,D,0,52,66.97
+frontera,1,base,Umbra,15,1,200,300,28,42,D,0,53,72.87
+frontera,1,escudos,Umbra,15,0,200,300,28,42,D,0,19,85.43
+frontera,1,escudos,Umbra,15,1,200,300,28,42,D,0,23,93.80
+frontera,2,base,Umbra,15,0,200,300,28,42,D,0,19,85.43
+frontera,2,base,Umbra,15,1,200,300,28,42,D,0,23,93.80
+frontera,2,escudos,Umbra,15,0,200,300,28,42,D,0,19,85.43
+frontera,2,escudos,Umbra,15,1,200,300,28,42,D,0,23,93.80
+frontera,3,base,Umbra,15,0,200,300,28,42,D,0,19,85.43
+frontera,3,base,Umbra,15,1,200,300,28,42,D,0,23,93.80
+frontera,3,escudos,Umbra,15,0,200,300,28,42,V,19,0,89.07
+frontera,3,escudos,Umbra,15,1,200,300,28,42,V,12,0,91.70
+frontera,4,base,Umbra,15,0,200,300,28,42,V,18,0,88.40
+frontera,4,base,Umbra,15,1,200,300,28,42,D,0,16,84.57
+frontera,4,escudos,Umbra,15,0,200,300,28,42,V,36,0,64.90
+frontera,4,escudos,Umbra,15,1,200,300,28,42,V,21,0,81.33
+frontera,1,base,Albor,16,0,200,300,28,42,D,0,58,62.83
+frontera,1,base,Albor,16,1,200,300,28,42,D,0,51,58.87
+frontera,1,escudos,Albor,16,0,200,300,28,42,D,0,22,74.07
+frontera,1,escudos,Albor,16,1,200,300,28,42,D,0,3,82.57
+frontera,2,base,Albor,16,0,200,300,28,42,D,0,22,74.07
+frontera,2,base,Albor,16,1,200,300,28,42,D,0,3,82.57
+frontera,2,escudos,Albor,16,0,200,300,28,42,D,0,22,74.07
+frontera,2,escudos,Albor,16,1,200,300,28,42,D,0,3,82.57
+frontera,3,base,Albor,16,0,200,300,28,42,D,0,22,74.07
+frontera,3,base,Albor,16,1,200,300,28,42,D,0,3,82.57
+frontera,3,escudos,Albor,16,0,200,300,28,42,V,25,0,82.33
+frontera,3,escudos,Albor,16,1,200,300,28,42,V,29,0,73.50
+frontera,4,base,Albor,16,0,200,300,28,42,D,0,6,86.13
+frontera,4,base,Albor,16,1,200,300,28,42,V,18,0,75.90
+frontera,4,escudos,Albor,16,0,200,300,28,42,V,27,0,76.30
+frontera,4,escudos,Albor,16,1,200,300,28,42,V,39,0,59.73
+frontera,1,base,Fresneda,16,0,200,300,28,42,D,0,41,72.47
+frontera,1,base,Fresneda,16,1,200,300,28,42,D,0,46,66.20
+frontera,1,escudos,Fresneda,16,0,200,300,28,42,V,10,0,86.23
+frontera,1,escudos,Fresneda,16,1,200,300,28,42,D,0,15,87.27
+frontera,2,base,Fresneda,16,0,200,300,28,42,V,10,0,86.23
+frontera,2,base,Fresneda,16,1,200,300,28,42,D,0,15,87.27
+frontera,2,escudos,Fresneda,16,0,200,300,28,42,V,10,0,86.23
+frontera,2,escudos,Fresneda,16,1,200,300,28,42,D,0,15,87.27
+frontera,3,base,Fresneda,16,0,200,300,28,42,V,10,0,86.23
+frontera,3,base,Fresneda,16,1,200,300,28,42,D,0,15,87.27
+frontera,3,escudos,Fresneda,16,0,200,300,28,42,V,38,0,72.97
+frontera,3,escudos,Fresneda,16,1,200,300,28,42,V,31,0,77.30
+frontera,4,base,Fresneda,16,0,200,300,28,42,V,11,0,82.40
+frontera,4,base,Fresneda,16,1,200,300,28,42,D,0,4,88.50
+frontera,4,escudos,Fresneda,16,0,200,300,28,42,V,32,0,80.30
+frontera,4,escudos,Fresneda,16,1,200,300,28,42,V,33,0,77.90
+frontera,1,base,Valdepuente,16,0,200,300,28,42,D,0,30,114.87
+frontera,1,base,Valdepuente,16,1,200,300,28,42,D,0,62,90.93
+frontera,1,escudos,Valdepuente,16,0,200,300,28,42,V,3,0,137.77
+frontera,1,escudos,Valdepuente,16,1,200,300,28,42,D,0,24,115.83
+frontera,2,base,Valdepuente,16,0,200,300,28,42,V,3,0,137.77
+frontera,2,base,Valdepuente,16,1,200,300,28,42,D,0,24,115.83
+frontera,2,escudos,Valdepuente,16,0,200,300,28,42,V,3,0,137.77
+frontera,2,escudos,Valdepuente,16,1,200,300,28,42,D,0,24,115.83
+frontera,3,base,Valdepuente,16,0,200,300,28,42,V,3,0,137.77
+frontera,3,base,Valdepuente,16,1,200,300,28,42,D,0,24,115.83
+frontera,3,escudos,Valdepuente,16,0,200,300,28,42,V,23,0,114.00
+frontera,3,escudos,Valdepuente,16,1,200,300,28,42,V,10,0,121.33
+frontera,4,base,Valdepuente,16,0,200,300,28,42,V,20,0,118.00
+frontera,4,base,Valdepuente,16,1,200,300,28,42,D,0,31,98.80
+frontera,4,escudos,Valdepuente,16,0,200,300,28,42,V,30,0,111.57
+frontera,4,escudos,Valdepuente,16,1,200,300,28,42,V,21,0,116.83
+frontera,1,base,Risco Alto,16,0,200,300,28,42,D,0,67,68.23
+frontera,1,base,Risco Alto,16,1,200,300,28,42,D,0,70,70.27
+frontera,1,escudos,Risco Alto,16,0,200,300,28,42,D,0,26,77.33
+frontera,1,escudos,Risco Alto,16,1,200,300,28,42,D,0,43,74.67
+frontera,2,base,Risco Alto,16,0,200,300,28,42,D,0,26,77.33
+frontera,2,base,Risco Alto,16,1,200,300,28,42,D,0,43,74.67
+frontera,2,escudos,Risco Alto,16,0,200,300,28,42,D,0,26,77.33
+frontera,2,escudos,Risco Alto,16,1,200,300,28,42,D,0,43,74.67
+frontera,3,base,Risco Alto,16,0,200,300,28,42,D,0,26,77.33
+frontera,3,base,Risco Alto,16,1,200,300,28,42,D,0,43,74.67
+frontera,3,escudos,Risco Alto,16,0,200,300,28,42,V,35,0,68.37
+frontera,3,escudos,Risco Alto,16,1,200,300,28,42,D,0,11,96.57
+frontera,4,base,Risco Alto,16,0,200,300,28,42,D,0,26,74.20
+frontera,4,base,Risco Alto,16,1,200,300,28,42,D,0,22,84.13
+frontera,4,escudos,Risco Alto,16,0,200,300,28,42,V,42,0,65.57
+frontera,4,escudos,Risco Alto,16,1,200,300,28,42,V,15,0,86.50
+frontera,1,base,Umbra,16,0,200,300,28,42,D,0,60,55.97
+frontera,1,base,Umbra,16,1,200,300,28,42,D,0,45,60.43
+frontera,1,escudos,Umbra,16,0,200,300,28,42,D,0,26,68.80
+frontera,1,escudos,Umbra,16,1,200,300,28,42,D,0,15,74.57
+frontera,2,base,Umbra,16,0,200,300,28,42,D,0,26,68.80
+frontera,2,base,Umbra,16,1,200,300,28,42,D,0,15,74.57
+frontera,2,escudos,Umbra,16,0,200,300,28,42,D,0,26,68.80
+frontera,2,escudos,Umbra,16,1,200,300,28,42,D,0,15,74.57
+frontera,3,base,Umbra,16,0,200,300,28,42,D,0,26,68.80
+frontera,3,base,Umbra,16,1,200,300,28,42,D,0,15,74.57
+frontera,3,escudos,Umbra,16,0,200,300,28,42,V,14,0,78.43
+frontera,3,escudos,Umbra,16,1,200,300,28,42,V,18,0,74.87
+frontera,4,base,Umbra,16,0,200,300,28,42,D,0,20,69.20
+frontera,4,base,Umbra,16,1,200,300,28,42,V,19,0,71.07
+frontera,4,escudos,Umbra,16,0,200,300,28,42,V,23,0,66.23
+frontera,4,escudos,Umbra,16,1,200,300,28,42,V,47,0,55.43
+frontera,1,base,Albor,17,0,200,300,28,42,D,0,49,57.60
+frontera,1,base,Albor,17,1,200,300,28,42,D,0,55,54.33
+frontera,1,escudos,Albor,17,0,200,300,28,42,D,0,25,62.47
+frontera,1,escudos,Albor,17,1,200,300,28,42,D,0,29,61.70
+frontera,2,base,Albor,17,0,200,300,28,42,D,0,25,62.47
+frontera,2,base,Albor,17,1,200,300,28,42,D,0,29,61.70
+frontera,2,escudos,Albor,17,0,200,300,28,42,D,0,25,62.47
+frontera,2,escudos,Albor,17,1,200,300,28,42,D,0,29,61.70
+frontera,3,base,Albor,17,0,200,300,28,42,D,0,25,62.47
+frontera,3,base,Albor,17,1,200,300,28,42,D,0,29,61.70
+frontera,3,escudos,Albor,17,0,200,300,28,42,V,24,0,61.67
+frontera,3,escudos,Albor,17,1,200,300,28,42,V,21,0,72.50
+frontera,4,base,Albor,17,0,200,300,28,42,V,13,0,71.67
+frontera,4,base,Albor,17,1,200,300,28,42,V,5,0,77.50
+frontera,4,escudos,Albor,17,0,200,300,28,42,V,39,0,54.97
+frontera,4,escudos,Albor,17,1,200,300,28,42,V,29,0,59.00
+frontera,1,base,Fresneda,17,0,200,300,28,42,D,0,43,70.37
+frontera,1,base,Fresneda,17,1,200,300,28,42,D,0,62,67.00
+frontera,1,escudos,Fresneda,17,0,200,300,28,42,D,0,5,89.43
+frontera,1,escudos,Fresneda,17,1,200,300,28,42,D,0,31,77.77
+frontera,2,base,Fresneda,17,0,200,300,28,42,D,0,5,89.43
+frontera,2,base,Fresneda,17,1,200,300,28,42,D,0,31,77.77
+frontera,2,escudos,Fresneda,17,0,200,300,28,42,D,0,5,89.43
+frontera,2,escudos,Fresneda,17,1,200,300,28,42,D,0,31,77.77
+frontera,3,base,Fresneda,17,0,200,300,28,42,D,0,5,89.43
+frontera,3,base,Fresneda,17,1,200,300,28,42,D,0,31,77.77
+frontera,3,escudos,Fresneda,17,0,200,300,28,42,V,20,0,89.60
+frontera,3,escudos,Fresneda,17,1,200,300,28,42,D,0,5,93.50
+frontera,4,base,Fresneda,17,0,200,300,28,42,V,12,0,88.23
+frontera,4,base,Fresneda,17,1,200,300,28,42,D,0,20,79.53
+frontera,4,escudos,Fresneda,17,0,200,300,28,42,V,32,0,76.40
+frontera,4,escudos,Fresneda,17,1,200,300,28,42,V,22,0,76.13
+frontera,1,base,Valdepuente,17,0,200,300,28,42,D,0,70,63.63
+frontera,1,base,Valdepuente,17,1,200,300,28,42,D,0,68,75.77
+frontera,1,escudos,Valdepuente,17,0,200,300,28,42,D,0,44,72.03
+frontera,1,escudos,Valdepuente,17,1,200,300,28,42,D,0,32,86.13
+frontera,2,base,Valdepuente,17,0,200,300,28,42,D,0,44,72.03
+frontera,2,base,Valdepuente,17,1,200,300,28,42,D,0,32,86.13
+frontera,2,escudos,Valdepuente,17,0,200,300,28,42,D,0,44,72.03
+frontera,2,escudos,Valdepuente,17,1,200,300,28,42,D,0,32,86.13
+frontera,3,base,Valdepuente,17,0,200,300,28,42,D,0,44,72.03
+frontera,3,base,Valdepuente,17,1,200,300,28,42,D,0,32,86.13
+frontera,3,escudos,Valdepuente,17,0,200,300,28,42,V,7,0,85.97
+frontera,3,escudos,Valdepuente,17,1,200,300,28,42,V,18,0,87.50
+frontera,4,base,Valdepuente,17,0,200,300,28,42,D,0,34,79.03
+frontera,4,base,Valdepuente,17,1,200,300,28,42,D,0,10,90.90
+frontera,4,escudos,Valdepuente,17,0,200,300,28,42,V,32,0,73.97
+frontera,4,escudos,Valdepuente,17,1,200,300,28,42,V,28,0,83.10
+frontera,1,base,Risco Alto,17,0,200,300,28,42,D,0,41,97.80
+frontera,1,base,Risco Alto,17,1,200,300,28,42,D,0,59,89.83
+frontera,1,escudos,Risco Alto,17,0,200,300,28,42,D,0,19,101.13
+frontera,1,escudos,Risco Alto,17,1,200,300,28,42,D,0,41,91.57
+frontera,2,base,Risco Alto,17,0,200,300,28,42,D,0,19,101.13
+frontera,2,base,Risco Alto,17,1,200,300,28,42,D,0,41,91.57
+frontera,2,escudos,Risco Alto,17,0,200,300,28,42,D,0,19,101.13
+frontera,2,escudos,Risco Alto,17,1,200,300,28,42,D,0,41,91.57
+frontera,3,base,Risco Alto,17,0,200,300,28,42,D,0,19,101.13
+frontera,3,base,Risco Alto,17,1,200,300,28,42,D,0,41,91.57
+frontera,3,escudos,Risco Alto,17,0,200,300,28,42,V,35,0,96.03
+frontera,3,escudos,Risco Alto,17,1,200,300,28,42,V,20,0,109.07
+frontera,4,base,Risco Alto,17,0,200,300,28,42,V,22,0,104.93
+frontera,4,base,Risco Alto,17,1,200,300,28,42,D,0,8,106.73
+frontera,4,escudos,Risco Alto,17,0,200,300,28,42,V,40,0,100.47
+frontera,4,escudos,Risco Alto,17,1,200,300,28,42,V,27,0,92.37
+frontera,1,base,Umbra,17,0,200,300,28,42,D,0,30,75.47
+frontera,1,base,Umbra,17,1,200,300,28,42,D,0,66,66.27
+frontera,1,escudos,Umbra,17,0,200,300,28,42,V,13,0,84.97
+frontera,1,escudos,Umbra,17,1,200,300,28,42,D,0,44,72.87
+frontera,2,base,Umbra,17,0,200,300,28,42,V,13,0,84.97
+frontera,2,base,Umbra,17,1,200,300,28,42,D,0,44,72.87
+frontera,2,escudos,Umbra,17,0,200,300,28,42,V,13,0,84.97
+frontera,2,escudos,Umbra,17,1,200,300,28,42,D,0,44,72.87
+frontera,3,base,Umbra,17,0,200,300,28,42,V,13,0,84.97
+frontera,3,base,Umbra,17,1,200,300,28,42,D,0,44,72.87
+frontera,3,escudos,Umbra,17,0,200,300,28,42,V,38,0,68.00
+frontera,3,escudos,Umbra,17,1,200,300,28,42,V,18,0,83.03
+frontera,4,base,Umbra,17,0,200,300,28,42,V,34,0,66.00
+frontera,4,base,Umbra,17,1,200,300,28,42,D,0,23,72.83
+frontera,4,escudos,Umbra,17,0,200,300,28,42,V,49,0,61.77
+frontera,4,escudos,Umbra,17,1,200,300,28,42,V,24,0,71.00
+frontera,1,base,Albor,18,0,200,300,28,42,D,0,59,57.23
+frontera,1,base,Albor,18,1,200,300,28,42,D,0,51,53.33
+frontera,1,escudos,Albor,18,0,200,300,28,42,D,0,23,69.57
+frontera,1,escudos,Albor,18,1,200,300,28,42,D,0,25,61.20
+frontera,2,base,Albor,18,0,200,300,28,42,D,0,23,69.57
+frontera,2,base,Albor,18,1,200,300,28,42,D,0,25,61.20
+frontera,2,escudos,Albor,18,0,200,300,28,42,D,0,23,69.57
+frontera,2,escudos,Albor,18,1,200,300,28,42,D,0,25,61.20
+frontera,3,base,Albor,18,0,200,300,28,42,D,0,23,69.57
+frontera,3,base,Albor,18,1,200,300,28,42,D,0,25,61.20
+frontera,3,escudos,Albor,18,0,200,300,28,42,V,25,0,62.63
+frontera,3,escudos,Albor,18,1,200,300,28,42,V,30,0,60.33
+frontera,4,base,Albor,18,0,200,300,28,42,D,0,13,77.50
+frontera,4,base,Albor,18,1,200,300,28,42,V,11,0,71.43
+frontera,4,escudos,Albor,18,0,200,300,28,42,V,28,0,62.30
+frontera,4,escudos,Albor,18,1,200,300,28,42,V,39,0,56.77
+frontera,1,base,Fresneda,18,0,200,300,28,42,D,0,52,62.80
+frontera,1,base,Fresneda,18,1,200,300,28,42,D,0,52,64.77
+frontera,1,escudos,Fresneda,18,0,200,300,28,42,D,0,20,78.30
+frontera,1,escudos,Fresneda,18,1,200,300,28,42,D,0,21,76.93
+frontera,2,base,Fresneda,18,0,200,300,28,42,D,0,20,78.30
+frontera,2,base,Fresneda,18,1,200,300,28,42,D,0,21,76.93
+frontera,2,escudos,Fresneda,18,0,200,300,28,42,D,0,20,78.30
+frontera,2,escudos,Fresneda,18,1,200,300,28,42,D,0,21,76.93
+frontera,3,base,Fresneda,18,0,200,300,28,42,D,0,20,78.30
+frontera,3,base,Fresneda,18,1,200,300,28,42,D,0,21,76.93
+frontera,3,escudos,Fresneda,18,0,200,300,28,42,V,25,0,66.87
+frontera,3,escudos,Fresneda,18,1,200,300,28,42,V,15,0,81.27
+frontera,4,base,Fresneda,18,0,200,300,28,42,D,0,6,83.00
+frontera,4,base,Fresneda,18,1,200,300,28,42,D,0,7,82.60
+frontera,4,escudos,Fresneda,18,0,200,300,28,42,V,34,0,62.93
+frontera,4,escudos,Fresneda,18,1,200,300,28,42,V,24,0,73.87
+frontera,1,base,Valdepuente,18,0,200,300,28,42,D,0,45,85.07
+frontera,1,base,Valdepuente,18,1,200,300,28,42,D,0,52,102.17
+frontera,1,escudos,Valdepuente,18,0,200,300,28,42,D,0,7,106.47
+frontera,1,escudos,Valdepuente,18,1,200,300,28,42,D,0,19,113.80
+frontera,2,base,Valdepuente,18,0,200,300,28,42,D,0,7,106.47
+frontera,2,base,Valdepuente,18,1,200,300,28,42,D,0,19,113.80
+frontera,2,escudos,Valdepuente,18,0,200,300,28,42,D,0,7,106.47
+frontera,2,escudos,Valdepuente,18,1,200,300,28,42,D,0,19,113.80
+frontera,3,base,Valdepuente,18,0,200,300,28,42,D,0,7,106.47
+frontera,3,base,Valdepuente,18,1,200,300,28,42,D,0,19,113.80
+frontera,3,escudos,Valdepuente,18,0,200,300,28,42,V,28,0,100.07
+frontera,3,escudos,Valdepuente,18,1,200,300,28,42,V,20,0,122.87
+frontera,4,base,Valdepuente,18,0,200,300,28,42,V,11,0,97.47
+frontera,4,base,Valdepuente,18,1,200,300,28,42,V,13,0,109.13
+frontera,4,escudos,Valdepuente,18,0,200,300,28,42,V,30,0,94.73
+frontera,4,escudos,Valdepuente,18,1,200,300,28,42,V,26,0,122.13
+frontera,1,base,Risco Alto,18,0,200,300,28,42,D,0,53,82.00
+frontera,1,base,Risco Alto,18,1,200,300,28,42,D,0,59,79.23
+frontera,1,escudos,Risco Alto,18,0,200,300,28,42,D,0,7,100.27
+frontera,1,escudos,Risco Alto,18,1,200,300,28,42,V,11,0,86.97
+frontera,2,base,Risco Alto,18,0,200,300,28,42,D,0,7,100.27
+frontera,2,base,Risco Alto,18,1,200,300,28,42,V,11,0,86.97
+frontera,2,escudos,Risco Alto,18,0,200,300,28,42,D,0,7,100.27
+frontera,2,escudos,Risco Alto,18,1,200,300,28,42,V,11,0,86.97
+frontera,3,base,Risco Alto,18,0,200,300,28,42,D,0,7,100.27
+frontera,3,base,Risco Alto,18,1,200,300,28,42,V,11,0,86.97
+frontera,3,escudos,Risco Alto,18,0,200,300,28,42,V,20,0,89.30
+frontera,3,escudos,Risco Alto,18,1,200,300,28,42,V,20,0,86.53
+frontera,4,base,Risco Alto,18,0,200,300,28,42,D,0,25,92.13
+frontera,4,base,Risco Alto,18,1,200,300,28,42,D,0,23,88.53
+frontera,4,escudos,Risco Alto,18,0,200,300,28,42,V,32,0,86.30
+frontera,4,escudos,Risco Alto,18,1,200,300,28,42,V,43,0,76.80
+frontera,1,base,Umbra,18,0,200,300,28,42,D,0,67,66.27
+frontera,1,base,Umbra,18,1,200,300,28,42,D,0,61,62.13
+frontera,1,escudos,Umbra,18,0,200,300,28,42,D,0,43,63.80
+frontera,1,escudos,Umbra,18,1,200,300,28,42,D,0,23,76.20
+frontera,2,base,Umbra,18,0,200,300,28,42,D,0,43,63.80
+frontera,2,base,Umbra,18,1,200,300,28,42,D,0,23,76.20
+frontera,2,escudos,Umbra,18,0,200,300,28,42,D,0,43,63.80
+frontera,2,escudos,Umbra,18,1,200,300,28,42,D,0,23,76.20
+frontera,3,base,Umbra,18,0,200,300,28,42,D,0,43,63.80
+frontera,3,base,Umbra,18,1,200,300,28,42,D,0,23,76.20
+frontera,3,escudos,Umbra,18,0,200,300,28,42,V,13,0,86.07
+frontera,3,escudos,Umbra,18,1,200,300,28,42,V,11,0,84.37
+frontera,4,base,Umbra,18,0,200,300,28,42,D,0,33,65.83
+frontera,4,base,Umbra,18,1,200,300,28,42,D,0,13,82.73
+frontera,4,escudos,Umbra,18,0,200,300,28,42,V,23,0,67.00
+frontera,4,escudos,Umbra,18,1,200,300,28,42,V,18,0,80.37
+frontera,1,base,Albor,19,0,200,300,28,42,D,0,68,53.10
+frontera,1,base,Albor,19,1,200,300,28,42,D,0,70,58.33
+frontera,1,escudos,Albor,19,0,200,300,28,42,D,0,44,56.90
+frontera,1,escudos,Albor,19,1,200,300,28,42,D,0,38,63.10
+frontera,2,base,Albor,19,0,200,300,28,42,D,0,44,56.90
+frontera,2,base,Albor,19,1,200,300,28,42,D,0,38,63.10
+frontera,2,escudos,Albor,19,0,200,300,28,42,D,0,44,56.90
+frontera,2,escudos,Albor,19,1,200,300,28,42,D,0,38,63.10
+frontera,3,base,Albor,19,0,200,300,28,42,D,0,44,56.90
+frontera,3,base,Albor,19,1,200,300,28,42,D,0,38,63.10
+frontera,3,escudos,Albor,19,0,200,300,28,42,V,12,0,65.27
+frontera,3,escudos,Albor,19,1,200,300,28,42,V,7,0,82.10
+frontera,4,base,Albor,19,0,200,300,28,42,D,0,24,62.67
+frontera,4,base,Albor,19,1,200,300,28,42,D,0,20,69.50
+frontera,4,escudos,Albor,19,0,200,300,28,42,V,20,0,70.33
+frontera,4,escudos,Albor,19,1,200,300,28,42,V,20,0,66.90
+frontera,1,base,Fresneda,19,0,200,300,28,42,D,0,61,74.77
+frontera,1,base,Fresneda,19,1,200,300,28,42,D,0,68,75.53
+frontera,1,escudos,Fresneda,19,0,200,300,28,42,D,0,24,87.30
+frontera,1,escudos,Fresneda,19,1,200,300,28,42,D,0,39,89.90
+frontera,2,base,Fresneda,19,0,200,300,28,42,D,0,24,87.30
+frontera,2,base,Fresneda,19,1,200,300,28,42,D,0,39,89.90
+frontera,2,escudos,Fresneda,19,0,200,300,28,42,D,0,24,87.30
+frontera,2,escudos,Fresneda,19,1,200,300,28,42,D,0,39,89.90
+frontera,3,base,Fresneda,19,0,200,300,28,42,D,0,24,87.30
+frontera,3,base,Fresneda,19,1,200,300,28,42,D,0,39,89.90
+frontera,3,escudos,Fresneda,19,0,200,300,28,42,V,14,0,94.60
+frontera,3,escudos,Fresneda,19,1,200,300,28,42,D,0,5,105.90
+frontera,4,base,Fresneda,19,0,200,300,28,42,D,0,11,97.30
+frontera,4,base,Fresneda,19,1,200,300,28,42,V,3,0,102.63
+frontera,4,escudos,Fresneda,19,0,200,300,28,42,V,28,0,87.83
+frontera,4,escudos,Fresneda,19,1,200,300,28,42,V,20,0,96.37
+frontera,1,base,Valdepuente,19,0,200,300,28,42,D,0,69,67.63
+frontera,1,base,Valdepuente,19,1,200,300,28,42,D,0,25,74.60
+frontera,1,escudos,Valdepuente,19,0,200,300,28,42,D,0,46,81.10
+frontera,1,escudos,Valdepuente,19,1,200,300,28,42,V,21,0,76.67
+frontera,2,base,Valdepuente,19,0,200,300,28,42,D,0,46,81.10
+frontera,2,base,Valdepuente,19,1,200,300,28,42,V,21,0,76.67
+frontera,2,escudos,Valdepuente,19,0,200,300,28,42,D,0,46,81.10
+frontera,2,escudos,Valdepuente,19,1,200,300,28,42,V,21,0,76.67
+frontera,3,base,Valdepuente,19,0,200,300,28,42,D,0,46,81.10
+frontera,3,base,Valdepuente,19,1,200,300,28,42,V,21,0,76.67
+frontera,3,escudos,Valdepuente,19,0,200,300,28,42,D,0,12,90.37
+frontera,3,escudos,Valdepuente,19,1,200,300,28,42,V,39,0,67.50
+frontera,4,base,Valdepuente,19,0,200,300,28,42,D,0,18,87.47
+frontera,4,base,Valdepuente,19,1,200,300,28,42,V,30,0,65.57
+frontera,4,escudos,Valdepuente,19,0,200,300,28,42,V,21,0,83.63
+frontera,4,escudos,Valdepuente,19,1,200,300,28,42,V,51,0,65.57
+frontera,1,base,Risco Alto,19,0,200,300,28,42,D,0,44,83.63
+frontera,1,base,Risco Alto,19,1,200,300,28,42,D,0,57,70.83
+frontera,1,escudos,Risco Alto,19,0,200,300,28,42,D,0,2,101.30
+frontera,1,escudos,Risco Alto,19,1,200,300,28,42,D,0,22,87.87
+frontera,2,base,Risco Alto,19,0,200,300,28,42,D,0,2,101.30
+frontera,2,base,Risco Alto,19,1,200,300,28,42,D,0,22,87.87
+frontera,2,escudos,Risco Alto,19,0,200,300,28,42,D,0,2,101.30
+frontera,2,escudos,Risco Alto,19,1,200,300,28,42,D,0,22,87.87
+frontera,3,base,Risco Alto,19,0,200,300,28,42,D,0,2,101.30
+frontera,3,base,Risco Alto,19,1,200,300,28,42,D,0,22,87.87
+frontera,3,escudos,Risco Alto,19,0,200,300,28,42,V,24,0,82.60
+frontera,3,escudos,Risco Alto,19,1,200,300,28,42,V,13,0,92.43
+frontera,4,base,Risco Alto,19,0,200,300,28,42,V,12,0,90.73
+frontera,4,base,Risco Alto,19,1,200,300,28,42,V,2,0,97.87
+frontera,4,escudos,Risco Alto,19,0,200,300,28,42,V,34,0,84.37
+frontera,4,escudos,Risco Alto,19,1,200,300,28,42,V,30,0,87.93
+frontera,1,base,Umbra,19,0,200,300,28,42,D,0,69,55.80
+frontera,1,base,Umbra,19,1,200,300,28,42,D,0,76,60.23
+frontera,1,escudos,Umbra,19,0,200,300,28,42,D,0,38,60.97
+frontera,1,escudos,Umbra,19,1,200,300,28,42,D,0,51,69.80
+frontera,2,base,Umbra,19,0,200,300,28,42,D,0,38,60.97
+frontera,2,base,Umbra,19,1,200,300,28,42,D,0,51,69.80
+frontera,2,escudos,Umbra,19,0,200,300,28,42,D,0,38,60.97
+frontera,2,escudos,Umbra,19,1,200,300,28,42,D,0,51,69.80
+frontera,3,base,Umbra,19,0,200,300,28,42,D,0,38,60.97
+frontera,3,base,Umbra,19,1,200,300,28,42,D,0,51,69.80
+frontera,3,escudos,Umbra,19,0,200,300,28,42,V,8,0,72.97
+frontera,3,escudos,Umbra,19,1,200,300,28,42,V,12,0,86.83
+frontera,4,base,Umbra,19,0,200,300,28,42,D,0,22,66.87
+frontera,4,base,Umbra,19,1,200,300,28,42,D,0,16,85.80
+frontera,4,escudos,Umbra,19,0,200,300,28,42,V,26,0,63.67
+frontera,4,escudos,Umbra,19,1,200,300,28,42,V,21,0,82.07
